@@ -1,0 +1,147 @@
+extends Node
+## Opens every menu screen with a sample profile and saves PNGs. Uses save slot 9 only and deletes it afterwards.
+## xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --audio-driver Dummy res://tools/ui_shots.tscn -- <output dir> [name filter,...] [late]
+var out := ""
+var only: PackedStringArray = []
+var late := false
+var failed := 0
+
+func _ready() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0] if a.size() > 0 else "user://shots"
+	if a.size() > 1 and a[1] != "all": only = a[1].split(",")
+	late = "late" in a
+	DirAccess.make_dir_recursive_absolute(out)
+	Game.host = self
+	await run()
+	print("all done")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.save_path(9)))
+	get_tree().quit()
+
+func sample() -> void:
+	Game.slot = 9
+	Game.p = Game.new_profile("normal")
+	Game.p.seed = 4242
+	Game.p.credits = 4350
+	Game.p.day = 6
+	Game.p.stats.missions = 5
+	Game.p.stats.kills = 412
+	Game.p.stats.earned = 21800
+	Game.p.cargo = {"noodles": 4, "bolts": 2}
+	Game.p.loadout.front = {"id": "spread", "lvl": 3}
+	Game.p.loadout.left = {"id": "side_drone", "lvl": 2}
+	Game.p.loadout.special = {"id": "sp_bomb", "lvl": 1}
+	Game.p.stash = [{"id": "pulse", "lvl": 2}, {"id": "loot_earth", "lvl": 1}]
+	for m in Game.story("earth").slice(0, 2): Game.p.done.append(m.id)
+	Game.p.flags = {"landed": "earth_port", "prices": {"earth_yard": {"scrap": [16, 4], "noodles": [40, 4], "bolts": [77, 4], "decaf": [141, 4], "oxygen": [255, 4], "apology": [330, 4]}}}
+	if late:
+		Game.p.credits = 86400
+		Game.p.regions = ["earth", "moon", "mars"]
+		Game.p.loc = "mars_bazaar"
+		Game.p.flags.landed = "mars_bazaar"
+		Game.p.ships.append("mule")
+		Game.p.ship = "mule"
+		Game.p.loadout.front = {"id": "plasma", "lvl": 5}
+		Game.p.loadout.generator = {"id": "gen_3", "lvl": 3}
+
+func want(n: String) -> bool:
+	if only.is_empty(): return true
+	for o in only:
+		if n.begins_with(o): return true
+	return false
+
+func shot(n: String, wait := 1.0) -> void:
+	await get_tree().create_timer(wait).timeout
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(out.path_join(n + ".png"))
+	print("shot ", n)
+
+func press(a: String, wait := 0.35) -> void:
+	for d in [true, false]:
+		var e := InputEventAction.new()
+		e.action = a
+		e.pressed = d
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+	await get_tree().create_timer(wait).timeout
+
+func run() -> void:
+	sample()
+	if want("cast"):
+		var c := Control.new()
+		add_child(c)
+		var i := 0
+		for ch in DB.all("characters"):
+			UiPortrait.make(c, Rect2(20 + (i % 6) * 316, 20 + (i / 6) * 350, 300, 330), ch.id).talking = 99.0 if i % 2 else 0.0
+			i += 1
+		await shot("cast")
+		c.free()
+	if want("title"):
+		Game.goto("title")
+		await shot("title")
+		await press("ui_accept")
+		await shot("title_new")
+		await press("ui_cancel")
+		Game.screen.show_options()
+		await shot("title_options", 0.6)
+	for i in ["dock", "jobs", "outfitter", "hangar", "market"].size():
+		var n: String = ["dock", "jobs", "outfitter", "hangar", "market"][i]
+		if not want("base_" + n): continue
+		sample()
+		Game.goto("base", {"tab": i})
+		await shot("base_" + n, 1.4)
+		if n in ["outfitter", "hangar", "market"]:
+			await press("ui_right")
+			await press("ui_down")
+			await press("ui_down")
+			await shot("base_" + n + "_2", 0.5)
+	if want("base_arrive"):
+		sample()
+		Game.p.flags.landed = ""
+		Game.goto("base")
+		await shot("base_arrive", 0.9)
+	if want("map"):
+		sample()
+		Game.goto("map")
+		await shot("map", 1.2)
+		await press("ui_right")
+		await shot("map_2", 0.5)
+	if want("brief"):
+		sample()
+		Game.goto("brief", {"mission": demo_mission()})
+		await shot("brief_1", 1.6)
+		await press("ui_accept")
+		await press("ui_accept", 1.2)
+		await press("ui_accept")
+		await press("ui_accept", 0.5)
+		await press("ui_accept", 0.5)
+		await shot("brief_2", 0.8)
+	if want("results"):
+		sample()
+		var m := demo_mission()
+		var r: Dictionary = Game.finish_mission(m, {"win": true, "money": 1830, "kills": 141, "total": 150, "best_combo": 88, "time": 203.0, "loot": ["rear_flak"], "crates": {"scrap": 2, "decaf": 1}, "bosses": 1, "hits": 4})
+		Game.goto("results", {"mission": m, "result": r})
+		await shot("results_1", 1.4)
+		await shot("results_2", 5.0)
+		if m.has("unlocks") or true:
+			await press("ui_accept", 1.4)
+			await shot("results_3", 1.0)
+		sample()
+		r = Game.finish_mission({"id": "zz", "name": "Routine Patrol", "region": "earth"}, {"win": false, "money": 310, "kills": 20, "total": 150, "best_combo": 9, "time": 40.0, "hits": 9})
+		Game.goto("results", {"mission": {"id": "zz", "name": "Routine Patrol", "region": "earth"}, "result": r})
+		await shot("results_fail", 5.0)
+	if want("pause"):
+		if Game.screen: Game.screen.queue_free()
+		Game.screen = null
+		var p: Control = load("res://ui/pause.gd").new()
+		add_child(p)
+		await shot("pause", 0.8)
+		p.queue_free()
+
+func demo_mission() -> Dictionary:
+	return {"id": "shot_demo", "region": "earth", "order": 9, "name": "HOSTILE MERGER", "story": true, "reward": 2600, "unlocks": "moon", "events": [],
+		"brief": [{"who": "accounts", "text": "Dear Contractor. Attached is a list of aircraft. Please make it shorter."},
+			{"who": "handler", "text": "I read the contract. All of it. I would like that hour of my life back, and hazard pay for my eyes."},
+			{"who": "overhead", "text": "I have nine hundred consultants and a tank. Between them they own one idea: you, on fire."},
+			{"who": "you", "text": "Do I get paid per idea?"}],
+		"outro": "General Overhead has been restructured across four counties. Accounts sends its regards, and a map of the Moon."}

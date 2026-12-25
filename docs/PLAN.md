@@ -1,0 +1,10 @@
+# Plan and state (2026-12-25)
+Spec from Maro: Tyrian/Raptor combat + Privateer trade; 4 worlds; mini-bosses and chapter bosses; ships/weapons to buy; 2.5D low poly; comic + Tron vibe, dark humour (Fury Unleashed); 3-4 min missions; death = lose repair bill and cargo; keyboard, gamepad, Steam Deck; tracker-demo music (Lotus 3, Tyrian 2000). Open structure so a fuller Privateer mode (factions, free travel) can be added.
+Fun priorities: juicy destruction, build tinkering, big boss fights.
+Approach: Godot 4.8 (installed, reused know-how), everything data-driven in data/, models and UI made in code. Alternatives rejected: Love2D (no 3D), sprites (no image generator).
+1. [x] Core: data registry, economy, saves, input, sound, Kit models
+2. [x] Combat engine (play/)
+3. [ ] Agents: audio | UI | ships+weapons | earth | moon | mars | ledger
+4. [ ] Integration, full-campaign bot runs, balance
+5. [ ] Upgrades: polish, extra content, Deck build
+Rules for contributors: docs/CONTRACT.md. Weapon semantics: data/weapons/README.md.

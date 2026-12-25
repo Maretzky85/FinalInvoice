@@ -1,0 +1,74 @@
+class_name UiOptions
+extends Control
+## Settings panel, used by the title and the pause menu. Emits closed.
+signal closed
+const ROWS := [["music", "MUSIC", "s"], ["sfx", "SOUND EFFECTS", "s"], ["shake", "SCREEN SHAKE", "s"], ["autofire", "AUTOFIRE", "b"], ["rumble", "RUMBLE", "b"], ["fullscreen", "FULLSCREEN", "b"]]
+var back: Control
+var btns := []
+
+static func open(parent: Control) -> UiOptions:
+	var o := UiOptions.new()
+	o.back = parent.get_viewport().gui_get_focus_owner()
+	o.size = parent.size
+	o.z_index = 41
+	parent.add_child(o)
+	return o
+
+func _ready() -> void:
+	var w := 900.0
+	var h := 150.0 + 7 * 78.0
+	var box := UiPanel.make(self, Rect2((size.x - w) * 0.5, (size.y - h) * 0.5, w, h), Ui.CYAN, func(c):
+		Ui.text(c, Vector2(50, 26), "OPTIONS", 60, Ui.CYAN, {"title": true})
+		Ui.text(c, Vector2(320, 48), "Complaints are not among them.", 26, Ui.DIM))
+	var y := 112.0
+	for r in ROWS:
+		var key: String = r[0]
+		var slider: bool = r[2] == "s"
+		var b := UiBtn.at(box, Rect2(44, y, w - 88, 72), "", func(): _change(key, 1, true), {"snd": "", "on_side": func(d): _change(key, d, false)})
+		b.painter = func(c: UiBtn, heat: float, ink: Color):
+			Ui.text(c, Vector2(30, 14), r[1], 32, ink, {"title": true})
+			var x := c.size.x - 360.0
+			if slider:
+				var v: float = Game.settings.get(key, 1.0)
+				Ui.bar(c, Rect2(x, 24, 230, 22), v, Ui.CYAN if heat < 0.5 else Ui.INK)
+				Ui.text(c, Vector2(x + 250, 17), "%d%%" % int(round(v * 100.0)), 28, ink)
+			else:
+				var on: bool = Game.settings.get(key, false)
+				Ui.text(c, Vector2(x, 14), "ON" if on else "OFF", 32, ink if heat > 0.5 else (Ui.GREEN if on else Ui.DIM), {"title": true, "w": 230.0, "al": 1})
+		btns.append(b)
+		y += 78.0
+	btns.append(UiBtn.at(box, Rect2(44, y, w - 88, 72), "DONE", close, {"center": true, "accent": Ui.GOLD, "snd": "ui_back"}))
+	Ui.chain(btns)
+	Ui.grab(btns[0])
+	Ui.pop(box)
+
+func _change(key: String, d: int, wrap_it: bool) -> void:
+	var v = Game.settings.get(key)
+	if v is bool: v = not v
+	else:
+		v = snappedf(float(v) + 0.1 * d, 0.1)
+		if v > 1.001: v = 0.0 if wrap_it else 1.0
+		v = maxf(0.0, v)
+	Game.settings[key] = v
+	Game.save_settings()
+	if key == "fullscreen": Ui.apply_window()
+	if key == "rumble" and v: Pad.rumble(0.5, 0.5, 0.2)
+	Sfx.play("ui_move")
+	for b in btns: b.queue_redraw()
+
+func close() -> void:
+	if is_queued_for_deletion(): return
+	queue_free()
+	if back and is_instance_valid(back): Ui.grab(back)
+	closed.emit()
+
+func _draw() -> void: draw_rect(Rect2(Vector2(-900, 0), size + Vector2(1800, 0)), Color(Ui.INK, 0.72))
+
+func _unhandled_input(e: InputEvent) -> void:
+	for a in ["ui_cancel", "tab_prev", "tab_next", "alt", "pause", "ui_accept"]:
+		if e.is_action_pressed(a):
+			get_viewport().set_input_as_handled()
+			if a in ["ui_cancel", "pause"]:
+				Sfx.play("ui_back")
+				close()
+			return

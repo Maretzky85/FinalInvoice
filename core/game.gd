@@ -1,0 +1,349 @@
+extends Node
+## Profile, economy, save files and screen flow. No rendering here: every rule is a plain function so tools can test it.
+
+const SCREENS := {
+	"title": "res://ui/title.gd",
+	"map": "res://ui/starmap.gd",
+	"base": "res://ui/base.gd",
+	"brief": "res://ui/briefing.gd",
+	"mission": "res://play/mission.gd",
+	"results": "res://ui/results.gd",
+}
+const SLOTS := ["front", "rear", "left", "right", "special", "shield", "generator"]
+const MAX_LEVEL := 7
+const DIFF := {
+	"easy": {"name": "UNPAID INTERN", "hp": 0.75, "dmg": 0.6, "pay": 0.9, "fire": 0.8},
+	"normal": {"name": "FREELANCER", "hp": 1.0, "dmg": 1.0, "pay": 1.0, "fire": 1.0},
+	"hard": {"name": "SENIOR PARTNER", "hp": 1.35, "dmg": 1.45, "pay": 1.25, "fire": 1.25},
+}
+
+signal changed              ## profile changed (credits, loadout, cargo...)
+var host: Node
+var screen: Node
+var args := {}              ## arguments given to the current screen
+var p := {}                 ## the profile, see new_profile()
+var slot := 0
+var settings := {"music": 0.7, "sfx": 0.8, "shake": 1.0, "autofire": false, "rumble": true, "fullscreen": true}
+
+func _enter_tree() -> void:
+	var s = _read("user://settings.json")
+	if s is Dictionary: settings.merge(s, true)
+
+# ---------- screens ----------
+func goto(name: String, a := {}) -> void:
+	args = a
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	if screen: screen.queue_free()
+	screen = load(SCREENS[name]).new()
+	screen.name = "Screen"
+	host.add_child(screen)
+
+# ---------- profile ----------
+func new_profile(difficulty := "normal") -> Dictionary:
+	return {
+		"version": 1, "difficulty": difficulty, "credits": 1000, "day": 1, "seed": randi() % 1000000,
+		"loc": "earth_port", "ship": "sparrow", "ships": ["sparrow"],
+		"loadout": {"front": {"id": "pulse", "lvl": 1}, "rear": null, "left": null, "right": null, "special": null,
+			"shield": {"id": "shield_1", "lvl": 1}, "generator": {"id": "gen_1", "lvl": 1}},
+		"stash": [],         # spare parts: [{id, lvl}]
+		"cargo": {},         # good id -> quantity
+		"done": [],          # finished story mission ids
+		"regions": ["earth"],# unlocked regions
+		"flags": {},         # free for new systems (factions, reputation...)
+		"stats": {"kills": 0, "missions": 0, "deaths": 0, "earned": 0, "best_combo": 0, "bosses": 0},
+	}
+
+func save_path(i: int) -> String: return "user://save_%d.json" % i
+
+func start_new(i: int, difficulty: String) -> void:
+	slot = i
+	p = new_profile(difficulty)
+	save()
+
+func load_slot(i: int) -> bool:
+	var d = _read(save_path(i))
+	if not d is Dictionary: return false
+	slot = i
+	p = new_profile()
+	p.merge(d, true)
+	return true
+
+func peek_slot(i: int) -> Dictionary:
+	var d = _read(save_path(i))
+	return d if d is Dictionary else {}
+
+func save() -> void:
+	_write(save_path(slot), p)
+
+func save_settings() -> void:
+	_write("user://settings.json", settings)
+	Sfx.apply_volumes()
+
+func _read(path: String):
+	return JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+
+func _write(path: String, d: Dictionary) -> void:
+	var f := FileAccess.open(path + ".tmp", FileAccess.WRITE)
+	if f == null: return
+	f.store_string(JSON.stringify(d))
+	f.close()
+	DirAccess.rename_absolute(path + ".tmp", path)
+
+func diff() -> Dictionary: return DIFF[p.get("difficulty", "normal")]
+
+func pay(n: int) -> void:
+	p.credits = int(p.credits) + n
+	if n > 0: p.stats.earned = int(p.stats.earned) + n
+	changed.emit()
+
+# ---------- parts: weapons and gear ----------
+## Which part slot-kind goes in a loadout slot: weapons have slot front/rear/side/special, gear has shield/generator.
+func fits(id: String, sl: String) -> bool:
+	var k: String = DB.part(id).slot
+	return k == sl or (k == "side" and sl in ["left", "right"])
+
+func has_slot(sl: String, ship := "") -> bool:
+	var s: Dictionary = DB.item("ships", ship if ship != "" else p.ship)
+	return not sl in s.get("no_slots", [])
+
+## Cost of going from lvl to lvl + 1.
+func upgrade_cost(id: String, lvl: int) -> int:
+	return int(round(float(DB.part(id).price) * 0.35 * lvl / 10.0) * 10)
+
+func max_level(id: String) -> int:
+	return mini(MAX_LEVEL, DB.part(id).levels.size()) if DB.part(id).has("levels") else 1
+
+## Everything paid for a part. Selling refunds all of it: experimenting is free.
+func value(part) -> int:
+	if part == null: return 0
+	var v := int(DB.part(part.id).price)
+	for l in range(1, int(part.lvl)): v += upgrade_cost(part.id, l)
+	return v
+
+func buy_part(id: String, sl: String) -> bool:
+	var price := int(DB.part(id).price)
+	if int(p.credits) < price or not fits(id, sl) or not has_slot(sl): return false
+	pay(-price)
+	if p.loadout[sl] != null: p.stash.append(p.loadout[sl])
+	p.loadout[sl] = {"id": id, "lvl": 1}
+	changed.emit()
+	return true
+
+func upgrade(sl: String) -> bool:
+	var it = p.loadout[sl]
+	if it == null or int(it.lvl) >= max_level(it.id): return false
+	var c := upgrade_cost(it.id, int(it.lvl))
+	if int(p.credits) < c: return false
+	pay(-c)
+	it.lvl = int(it.lvl) + 1
+	changed.emit()
+	return true
+
+func downgrade(sl: String) -> bool:
+	var it = p.loadout[sl]
+	if it == null or int(it.lvl) <= 1: return false
+	it.lvl = int(it.lvl) - 1
+	pay(upgrade_cost(it.id, int(it.lvl)))
+	return true
+
+func equip_from_stash(i: int, sl: String) -> bool:
+	var it = p.stash[i]
+	if not fits(it.id, sl) or not has_slot(sl): return false
+	p.stash.remove_at(i)
+	if p.loadout[sl] != null: p.stash.append(p.loadout[sl])
+	p.loadout[sl] = it
+	changed.emit()
+	return true
+
+func unequip(sl: String) -> bool:
+	if p.loadout[sl] == null or sl in ["front", "shield", "generator"]: return false
+	p.stash.append(p.loadout[sl])
+	p.loadout[sl] = null
+	changed.emit()
+	return true
+
+func sell_stash(i: int) -> void:
+	var it = p.stash[i]
+	p.stash.remove_at(i)
+	p.credits = int(p.credits) + value(it)
+	changed.emit()
+
+func give_part(id: String, lvl := 1) -> void:
+	p.stash.append({"id": id, "lvl": lvl})
+	changed.emit()
+
+## Parts on sale here: tier within the location's tech level, not "unique".
+func stock(sl: String, loc := "") -> Array:
+	var l: Dictionary = DB.item("locations", loc if loc != "" else p.loc)
+	var kind := "side" if sl in ["left", "right"] else sl
+	return (DB.all("weapons") + DB.all("gear")).filter(func(w): return w.slot == kind and _sold_at(w, l))
+
+func _sold_at(w: Dictionary, l: Dictionary) -> bool:
+	if w.get("unique", false) or float(w.get("tier", 1)) > float(l.tech): return false
+	return not w.has("only_at") or l.id in w.only_at
+
+# ---------- ships ----------
+func ship_stock(loc := "") -> Array:
+	var l: Dictionary = DB.item("locations", loc if loc != "" else p.loc)
+	return DB.all("ships").filter(func(s): return float(s.get("tier", 1)) <= float(l.tech) or s.id in p.ships)
+
+## Ships are kept once bought; switching is free in any hangar. Parts that do not fit move to the stash.
+func buy_ship(id: String) -> bool:
+	if id in p.ships: return use_ship(id)
+	var price := int(DB.item("ships", id).price)
+	if int(p.credits) < price: return false
+	pay(-price)
+	p.ships.append(id)
+	use_ship(id)
+	return true
+
+func use_ship(id: String) -> bool:
+	if not id in p.ships or cargo_used() > int(DB.item("ships", id).cargo): return false
+	p.ship = id
+	for sl in SLOTS:
+		if p.loadout[sl] != null and not has_slot(sl):
+			p.stash.append(p.loadout[sl])
+			p.loadout[sl] = null
+	changed.emit()
+	return true
+
+# ---------- market ----------
+func cargo_used() -> int:
+	var n := 0
+	for g in p.cargo: n += int(p.cargo[g])
+	return n
+
+func cargo_max() -> int: return int(DB.item("ships", p.ship).cargo)
+
+func goods_here(loc := "") -> Array:
+	var l: String = loc if loc != "" else p.loc
+	return DB.all("goods").filter(func(g): return g.prices.has(l))
+
+## Unit price: base for that location, moved up to +-25% by day.
+func price(good: String, loc := "", day := -1) -> int:
+	var l: String = loc if loc != "" else p.loc
+	var g: Dictionary = DB.item("goods", good)
+	if not g.prices.has(l): return 0
+	var d: int = day if day >= 0 else int(p.day)
+	var h := hash("%s|%s|%d|%d" % [good, l, d / 2, int(p.seed)])
+	return maxi(1, int(float(g.prices[l]) * (1.0 + (float(h % 1000) / 1000.0 - 0.5) * 0.5 * float(g.get("swing", 1.0)))))
+
+func buy_good(good: String, n := 1) -> int:
+	n = mini(n, cargo_max() - cargo_used())
+	n = mini(n, int(p.credits) / price(good))
+	if n <= 0: return 0
+	pay(-n * price(good))
+	p.cargo[good] = int(p.cargo.get(good, 0)) + n
+	changed.emit()
+	return n
+
+func sell_good(good: String, n := 1) -> int:
+	n = mini(n, int(p.cargo.get(good, 0)))
+	if n <= 0: return 0
+	p.cargo[good] = int(p.cargo[good]) - n
+	if p.cargo[good] <= 0: p.cargo.erase(good)
+	pay(n * price(good))
+	return n
+
+func cargo_value() -> int:
+	var v := 0
+	for g in p.cargo: v += int(p.cargo[g]) * int(DB.item("goods", g).get("base", 50))
+	return v
+
+# ---------- travel ----------
+func loc_open(id: String) -> bool:
+	return DB.item("locations", id).region in p.regions
+
+func neighbours(id := "") -> Array:
+	return DB.item("locations", id if id != "" else p.loc).links.filter(func(l): return loc_open(l))
+
+## Moves one hop. Returns an ambush mission definition if pirates smelled the cargo, else {}.
+func travel(to: String) -> Dictionary:
+	p.loc = to
+	p.day = int(p.day) + 1
+	var risk := clampf(0.08 + cargo_value() / 25000.0, 0.0, 0.55)
+	for g in p.cargo:
+		if DB.item("goods", g).get("illegal", false): risk = minf(0.7, risk + 0.15)
+	changed.emit()
+	save()
+	if int(p.stats.missions) > 0 and randf() < risk:
+		return Contracts.make("ambush", DB.item("locations", to).region, int(p.day), power())
+	return {}
+
+# ---------- missions ----------
+func story(region: String) -> Array:
+	return DB.all("missions").filter(func(m): return m.region == region and m.get("story", true))
+
+## Next unfinished story mission of a region, or {} when it is cleared.
+func next_story(region: String) -> Dictionary:
+	for m in story(region):
+		if not m.id in p.done: return m
+	return {}
+
+## Three or four contracts at each location, new ones each day.
+func contracts(loc := "") -> Array:
+	var l: Dictionary = DB.item("locations", loc if loc != "" else p.loc)
+	return Contracts.board(l, int(p.day), int(p.seed), power())
+
+## Rough strength of the pilot: 0 at the start to about 1 with top gear. Scales contracts and ambushes.
+func power() -> float:
+	var v := float(DB.item("ships", p.ship).price)
+	for sl in SLOTS: v += value(p.loadout[sl])
+	return clampf(log(1.0 + v / 4000.0) / log(1.0 + 600000.0 / 4000.0), 0.0, 1.0)
+
+func start_mission(def: Dictionary) -> void:
+	goto("brief" if def.has("brief") else "mission", {"mission": def})
+
+## Called by the mission when it ends. r: {win, money, kills, total, best_combo, time, loot: [part ids], crates: {good: n}, bosses, secrets}
+## Fills in r.lines ([text, amount]) and r.total_pay, applies everything to the profile and saves.
+func finish_mission(def: Dictionary, r: Dictionary) -> Dictionary:
+	var lines := []
+	var st: Dictionary = p.stats
+	st.kills = int(st.kills) + int(r.kills)
+	st.best_combo = maxi(int(st.best_combo), int(r.best_combo))
+	st.bosses = int(st.bosses) + int(r.get("bosses", 0))
+	st.missions = int(st.missions) + 1
+	p.day = int(p.day) + 1
+	var mul: float = diff().pay
+	lines.append(["Wrecks, itemised", int(r.money * mul)])
+	r.first = false
+	r.unlocked = ""
+	if r.win:
+		var base := int(def.get("reward", 0) * mul)
+		if def.id in p.done: base = int(base * 0.4)
+		if base > 0: lines.append(["Contract fee", base])
+		var frac := float(r.kills) / maxf(1.0, r.total)
+		r.grade = "S" if frac >= 0.97 and r.get("hits", 1) == 0 else ("A" if frac >= 0.9 else ("B" if frac >= 0.7 else "C"))
+		var bonus: int = {"S": 60, "A": 35, "B": 15, "C": 0}[r.grade] * base / 100
+		if bonus > 0: lines.append(["Thoroughness bonus (%s)" % r.grade, bonus])
+		if def.get("story", false) and not def.id in p.done:
+			p.done.append(def.id)
+			r.first = true
+			if def.has("unlocks") and not def.unlocks in p.regions:
+				p.regions.append(def.unlocks)
+				r.unlocked = def.unlocks
+		if def.has("deliver"):
+			p.loc = def.deliver
+		for id in r.get("loot", []): give_part(id)
+		for g in r.get("crates", {}):
+			var room := cargo_max() - cargo_used()
+			var n := mini(int(r.crates[g]), room)
+			if n > 0: p.cargo[g] = int(p.cargo.get(g, 0)) + n
+	else:
+		st.deaths = int(st.deaths) + 1
+		r.grade = "F"
+		var repair := mini(int(float(DB.item("ships", p.ship).price) * 0.04) + 150, int(p.credits / 4.0) + 100)
+		lines.append(["Scraping you off the scenery", -repair])
+		if not p.cargo.is_empty():
+			lines.append(["Cargo lost: %d units" % cargo_used(), 0])
+			p.cargo.clear()
+	var sum := 0
+	for l in lines: sum += int(l[1])
+	p.credits = maxi(0, int(p.credits) + sum)
+	if sum > 0: st.earned = int(st.earned) + sum
+	r.lines = lines
+	r.total_pay = sum
+	changed.emit()
+	save()
+	return r

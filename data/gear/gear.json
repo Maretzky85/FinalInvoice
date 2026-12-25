@@ -1,0 +1,130 @@
+[{
+  "id": "shield_1",
+  "name": "Bubble Wrap",
+  "desc": "Balanced starter shield. Absorbs a few hits and makes a satisfying sound each time.",
+  "slot": "shield", "price": 600, "tier": 1,
+  "levels": [
+    {"cap": 40, "regen": 6, "delay": 2.5},
+    {"cap": 48, "regen": 7},
+    {"cap": 57, "regen": 8, "delay": 2.4},
+    {"cap": 67, "regen": 9.5, "delay": 2.3},
+    {"cap": 80, "regen": 11, "delay": 2.2}
+  ]
+},
+{
+  "id": "shield_2",
+  "name": "Flinch Field",
+  "desc": "Thin, but back almost immediately. Built for pilots who get hit often and apologise quickly.",
+  "slot": "shield", "price": 2600, "tier": 1,
+  "levels": [
+    {"cap": 36, "regen": 16, "delay": 1.1},
+    {"cap": 42, "regen": 19, "delay": 1.0},
+    {"cap": 49, "regen": 22, "delay": 0.95},
+    {"cap": 57, "regen": 26, "delay": 0.9},
+    {"cap": 66, "regen": 31, "delay": 0.8}
+  ]
+},
+{
+  "id": "shield_3",
+  "name": "The Duvet",
+  "desc": "Enormous, soft and slow to get out of bed. Takes a beating, then takes its time.",
+  "slot": "shield", "price": 6500, "tier": 2,
+  "levels": [
+    {"cap": 125, "regen": 7, "delay": 4},
+    {"cap": 150, "regen": 8.5, "delay": 3.9},
+    {"cap": 178, "regen": 10, "delay": 3.8},
+    {"cap": 210, "regen": 12, "delay": 3.6},
+    {"cap": 250, "regen": 14, "delay": 3.4}
+  ]
+},
+{
+  "id": "shield_4",
+  "name": "Plausible Deniability",
+  "desc": "Recovers so fast that, officially, you were never hit. The reactor remembers everything.",
+  "slot": "shield", "price": 15000, "tier": 3,
+  "levels": [
+    {"cap": 80, "regen": 34, "delay": 0.8},
+    {"cap": 94, "regen": 41, "delay": 0.75},
+    {"cap": 110, "regen": 48, "delay": 0.7},
+    {"cap": 128, "regen": 57, "delay": 0.65},
+    {"cap": 150, "regen": 68, "delay": 0.55}
+  ]
+},
+{
+  "id": "shield_5",
+  "name": "Act of God Clause",
+  "desc": "Huge and reasonably brisk. Declines responsibility for all known forms of damage.",
+  "slot": "shield", "price": 40000, "tier": 4,
+  "levels": [
+    {"cap": 220, "regen": 24, "delay": 2.4},
+    {"cap": 255, "regen": 28, "delay": 2.3},
+    {"cap": 295, "regen": 33, "delay": 2.2},
+    {"cap": 340, "regen": 39, "delay": 2.0},
+    {"cap": 400, "regen": 46, "delay": 1.8}
+  ]
+},
+{
+  "id": "gen_1",
+  "name": "Lawnmower Heart",
+  "desc": "Starter reactor. Runs one gun and most of its own cooling. Pull cord twice.",
+  "slot": "generator", "price": 600, "tier": 1,
+  "levels": [
+    {"power": 14, "store": 40},
+    {"power": 16, "store": 45},
+    {"power": 18, "store": 50},
+    {"power": 20.5, "store": 56},
+    {"power": 23, "store": 64}
+  ]
+},
+{
+  "id": "gen_2",
+  "name": "Second-Hand Sun",
+  "desc": "Modest output, enormous battery. Fire like a maniac, then sit quietly and think about it.",
+  "slot": "generator", "price": 2400, "tier": 1,
+  "levels": [
+    {"power": 18, "store": 120},
+    {"power": 21, "store": 140},
+    {"power": 24, "store": 165},
+    {"power": 27, "store": 195},
+    {"power": 31, "store": 230}
+  ]
+},
+{
+  "id": "gen_3",
+  "name": "Espresso Core",
+  "desc": "High output, almost no storage. Perfect for guns that never stop. Neither will your left eyelid.",
+  "slot": "generator", "price": 6500, "tier": 2,
+  "levels": [
+    {"power": 33, "store": 30},
+    {"power": 37, "store": 34},
+    {"power": 42, "store": 38},
+    {"power": 47, "store": 42},
+    {"power": 53, "store": 48}
+  ]
+},
+{
+  "id": "gen_4",
+  "name": "The Boiler Room",
+  "desc": "Decent output and a battery the size of a regret. Feeds the shields, the beams and the lawsuits.",
+  "slot": "generator", "price": 16000, "tier": 3,
+  "levels": [
+    {"power": 40, "store": 260},
+    {"power": 45.5, "store": 300},
+    {"power": 51, "store": 345},
+    {"power": 57, "store": 400},
+    {"power": 64, "store": 470}
+  ]
+},
+{
+  "id": "gen_5",
+  "name": "Perpetual Overtime",
+  "desc": "Violates two laws of thermodynamics and most labour laws. The most power money can buy.",
+  "slot": "generator", "price": 38000, "tier": 4,
+  "levels": [
+    {"power": 60, "store": 130},
+    {"power": 67, "store": 145},
+    {"power": 75, "store": 165},
+    {"power": 82, "store": 185},
+    {"power": 90, "store": 210}
+  ]
+}]

@@ -1,0 +1,6 @@
+[
+ {"id":"earth","order":1,"name":"EARTH","color":"#28e6ff","terrain":"earth","music":"earth","boss_music":"boss_earth","tagline":"Birthplace of paperwork."},
+ {"id":"moon","order":2,"name":"THE MOON","color":"#b9a4ff","terrain":"moon","music":"moon","boss_music":"boss_moon","tagline":"No air. Rent still due."},
+ {"id":"mars","order":3,"name":"MARS","color":"#ff7a3c","terrain":"mars","music":"mars","boss_music":"boss_mars","tagline":"Red planet. Red numbers."},
+ {"id":"ledger","order":4,"name":"THE LEDGER","color":"#4dff9a","terrain":"ledger","music":"ledger","boss_music":"boss_ledger","tagline":"It has always been counting."}
+]

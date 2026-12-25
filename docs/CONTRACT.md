@@ -1,0 +1,62 @@
+# FINAL INVOICE: shared rules for contributors
+Personal-use vertical shooter: Raptor/Tyrian combat + Privateer trading. Godot 4.8, GDScript, GL Compatibility, must hold 60 fps on a Steam Deck.
+**What Maro wants ("miodność")**: juicy destruction, build tinkering, big boss fights. Power trip, not bullet hell. Missions last 3-4 minutes.
+**Look**: comic book + Tron. 2.5D low poly, black ink outlines, flat bold colours; dark hulls with glowing neon circuit lines and light trails; neon-on-dark comic panels in the UI.
+Player side = cyan/teal neon (#28e6ff) with white. Enemy side = orange/red/magenta neon. Enemy BULLETS are always hot pink/orange/yellow, never cyan or green. Pickups are gold/green.
+**Tone**: dark humour, like Fury Unleashed. You are a freelance mercenary paid per wreck, and everything in war is an invoice line. English, short (1-3 sentences), actually funny, deadpan bureaucracy. No real people, brands or film quotes.
+**Story**: Earth → Moon → Mars → The Ledger. Your invoices come from "Accounts", a client nobody ever met. Each region is a bit more digitised (neon grid patches in the terrain, wireframe glitches). The Ledger is the inside of the machine: a Tron-like neon accounting system that has been running the wars to balance its books. The final boss is THE AUDITOR.
+
+## Rules
+- Own only the files you are told to own. Need a change elsewhere? Say so in your final report. Never run git. Never edit project.godot.
+- No external assets, no .tscn files: models via `Kit`, UI in code, audio from the synth scripts.
+- Never open a window on the user's screen: use `--headless` or `xvfb-run -a`, always with `timeout`. In shell scripts use /bin/ls, not ls (the alias can hang). Temporary files go in your scratch directory, not the project.
+- GDScript trap: `:=` fails on Variant values (dictionary/array items). Use `var x: float = d.x` or plain `=`. JSON numbers are floats: use int() for indices.
+- After adding a `class_name`: `timeout 100 godot --headless --path ~/projects/final-invoice --import`.
+
+## Space
+Gameplay is 2D: `Vector2(x, y)`, x right, y DOWN the screen; the 3D position is `Vector3(x, height, y)`. Flying things are at height 0, the ground is at `Terrain.GROUND` = -8.
+Playfield: x -15..15, y -13 (top) .. 9 (bottom). Spawns happen at y = -17. The camera looks down with a slight tilt. The player's ship is about 2.6 wide with its nose to -z. ENEMY NOSES POINT TO +z (down the screen).
+Enemy sizes: popcorn 1.5-2, medium 3-4, large 5-7, mini-boss 8-10, boss 14-22 wide.
+
+## Models: `models/<file>.gd`
+`static func build(name: String) -> Node3D` with a match on name, built with Kit (read models/kit.gd, its header explains everything). Id used in data = "file/name". Child parts may spin. Aim for 20-80 pieces for a small enemy, up to 400 for a boss: silhouettes must be distinct and readable at 60-100 px. Use neon lines (thin glow boxes) generously but keep the hull darker than the bullets.
+
+## Data: `data/<category>/<anything>.json` = one entry or an array; each has a unique "id"
+All fields not marked * are optional.
+**ships**: id*, name*, desc*, price*, tier*(1-4), hull*, speed*(13-22), cargo*, model*, no_slots[], energy (generator multiplier, 1), fire (fire-rate multiplier), trait (text), perk (id, see player.gd)
+**weapons**: id*, name*, desc*, slot*(front|rear|side|special), price*, tier*, color*, kind*(bullet|homing|beam|lightning|wave|mine|orbit|bomb), dmg*, rate*(shots/s), energy*(per shot), speed, size, life, pierce(extra targets), splash(radius), knock, sfx,
+ levels*: array of up to 7, each a dictionary of overrides, normally {"shots": [[x offset, angle deg, damage mult], ...]} (angle 0 = up, 180 = backwards), plus any of dmg/rate/...; levels accumulate (level 3 = base + L1 + L2 + L3).
+ specials: also ammo (per mission) and cooldown (s). unique:true = boss loot only. only_at:[location ids]
+**gear**: id*, name*, desc*, slot*(shield|generator), price*, tier*, levels*; shield: cap, regen (/s), delay (s after a hit); generator: power (/s), store
+**enemies**: id*, name*, model*, hp*, r*(hit radius), pay*, move*{}, guns[], ground(bool), blast{r,dmg}(explodes and hurts neighbours: chain reactions!), drop{"kind":chance}(coin|repair|shield|energy|fury|crate), armor(flat damage reduction, min 1), size("s"|"m"|"l": explosion), turret(model id of a part that turns to the player), collide(damage when rammed)
+ move: {"type": ...}: straight{speed} | sine{speed,amp,freq} | dive{speed,turn} | swoop{speed,side} | hover{y,speed,drift,stay} | chase{speed,turn} | strafe{y,speed} | orbit{y,rad,speed,stay} | kamikaze{speed,turn} | path{points[[x,y]..],dur} | ground{} (scrolls with the terrain) | ground_drive{vx,vy}
+ gun: {"type": "aimed|fan|ring|spiral|rain|homing|laser|mine|wall", every*, delay, count, spread(deg), speed(7-14), dmg(6-20), size(0.3-0.8), burst, gap(s between burst shots), at[x,y], color, spin(deg/s), accel}
+  laser{every, warn, dur, width, angle, sweep(deg/s), dmg per second}
+**bosses**: id*, name*, title*(funny subtitle), model*, hp*, r*, hits[[x,y,r],...](extra hit circles), enter[x,y], pay*, music, loot(weapon/gear id),
+ parts[]: {id*, name, model*, at*[x,y], hp*, r*, guns[], pay, turret(bool: turns to the player), height},
+ shielded_by[part ids] (the core takes no damage while any of them lives),
+ phases*[]: {until(core hp fraction where the phase ends, last = 0), move{type: sway{amp,speed} | figure8{ax,ay,speed} | charge{every} | hold}, guns[], say(text), adds{enemy,n,every}}
+**regions**: id*, name*, order*, color*, terrain*, music*, boss_music, pool{small[],medium[],large[],ground[],mini[]} (used by contracts), scenes[] (terrain variants)
+**locations**: id*, name*, region*, tech*(1-4), pos*[x,y] (0-1, star map), links*[ids], desc*, keeper{name,lines[]} (shopkeeper), look (background hint for the UI)
+**goods**: id*, name*, desc*, base*, prices*{location: price} (sold only where listed), swing, illegal, color
+**missions**: id*, region*, order*, name*, story(true), scene(terrain variant), music, reward*, brief*[{who, text}...] (2-4 comic panels), outro, unlocks(region id), speed(scroll, default 7), events*[]
+ event: {"t": seconds*, one of:
+  "spawn": enemy id, n, form(line|v|col|arc|rand|pair|wall|sides), x, gap(s, for col), y, side("top"|"left"|"right"), move{override}, hp(mult), guns[override]
+  "boss": boss id, "mini": true for a mini-boss (the timeline stops until it is dead)
+  "say": text, "who": character id
+  "warn": big banner text  |  "drop": pickup kind, x  |  "speed": new scroll speed  |  "scene": change of terrain variant  |  "music": name }
+**characters** (data/characters): id*, name*, color*, role; drawn by ui/portraits.gd
+
+## Terrain: `terrain/<region>.gd extends Terrain` (read play/terrain.gd)
+`func look(scene: String) -> Dictionary` (colours for sky, fog, sun, ambient) and `func build_chunk(scene: String, rng: RandomNumberGenerator, index: int) -> Node3D`; chunks are Terrain.LEN long and WIDTH wide; use MultiMesh through `scatter()`.
+
+## API you may call
+`DB.item(cat, id)`, `DB.all(cat)`; `Game.*` (core/game.gd: profile `Game.p`, shop, market, travel, contracts, finish_mission); `Sfx.play(name, db, pitch)`, `Sfx.play_music(name)`; `Pad.glyph(action)`; `Kit.model(id)`.
+
+## Sound names (audio/<name>.wav)
+UI: ui_move ui_ok ui_back ui_buy ui_sell ui_deny ui_equip ui_page ui_travel ui_stamp
+Player: shot_pulse shot_vulcan shot_spread shot_laser shot_plasma shot_missile shot_wave shot_rail shot_lightning shot_mine shot_flame special_bomb special_beam special_emp fury_ready fury_on fury_off hit_shield hit_hull shield_down low_hull player_die engine
+Enemy: eshot_small eshot_big eshot_laser_warn eshot_laser hit_metal hit_armor boom_small boom_mid boom_big boom_huge boom_ground part_break boss_warn boss_enter boss_phase
+Game: coin crate powerup combo_up combo_lost warn go win lose text_blip glitch
+## Music names (music/<name>.ogg, loops)
+title base map earth moon mars ledger boss_mini boss_earth boss_moon boss_mars boss_ledger win lose

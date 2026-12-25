@@ -1,0 +1,3 @@
+[{"id":"t_drone","name":"Drone","model":"none/x","hp":12,"r":0.9,"pay":12,"move":{"type":"sine","speed":7,"amp":3,"freq":2}},
+{"id":"t_gun","name":"Gunship","model":"none/x","hp":60,"r":1.5,"pay":45,"size":"m","move":{"type":"hover","y":-7,"speed":9,"drift":4,"stay":9},"guns":[{"type":"aimed","every":1.6,"count":3,"spread":24,"speed":9,"dmg":8}]},
+{"id":"t_tank","name":"Tank","model":"none/x","hp":30,"r":1.1,"pay":25,"ground":true,"move":{"type":"ground"},"blast":{"r":4,"dmg":40},"guns":[{"type":"aimed","every":2.4,"speed":8,"dmg":8}]}]

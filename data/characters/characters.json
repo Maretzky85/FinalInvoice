@@ -1,0 +1,18 @@
+[
+ {"id":"you","name":"YOU","color":"#28e6ff","role":"Freelance mercenary. Paid per wreck."},
+ {"id":"accounts","name":"ACCOUNTS","color":"#ffd23d","role":"The client. Nobody has ever met them."},
+ {"id":"handler","name":"DOLORES","color":"#ff9a2e","role":"Your agent. Ten percent of you, before tax."},
+ {"id":"mags","name":"MAGS OVERDUE","color":"#ff9a2e","role":"Dockmistress, Port Overdraft"},
+ {"id":"salvage","name":"UNCLE SALVAGE","color":"#a8d84a","role":"Owner, Write-Off Yard"},
+ {"id":"unit7","name":"UNIT 7B","color":"#8ff5ff","role":"Storage attendant, Tranquility Storage"},
+ {"id":"variance","name":"LADY VARIANCE","color":"#ff5fa8","role":"Host, The Low-Gravity Casino"},
+ {"id":"olm","name":"CLERK OLM","color":"#ff7a3c","role":"Permits, Red Tape Colony"},
+ {"id":"discount","name":"BROTHER DISCOUNT","color":"#ffc24d","role":"Abbot of the Rust Bazaar"},
+ {"id":"captcha","name":"CAPTCHA","color":"#4dff9a","role":"Gatekeeper, Port 8080"},
+ {"id":"halfcent","name":"HALF-CENT","color":"#c45cff","role":"Bartender, The Rounding Error"},
+ {"id":"overhead","name":"GENERAL OVERHEAD","color":"#ff4d3d","role":"Earth. Commands an army of consultants."},
+ {"id":"escrow","name":"BARON ESCROW","color":"#b06bff","role":"The Moon. Landlord of everything without air."},
+ {"id":"quota","name":"FOREMAN QUOTA","color":"#ff7a1e","role":"Mars. Has never missed one."},
+ {"id":"depreciator","name":"THE DEPRECIATOR","color":"#ff2e88","role":"The Ledger. Everything it touches is worth less."},
+ {"id":"auditor","name":"THE AUDITOR","color":"#ff2e4d","role":"The Ledger. Balances the books. You are the remainder."}
+]

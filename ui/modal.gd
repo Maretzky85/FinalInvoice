@@ -1,0 +1,56 @@
+class_name UiModal
+extends Control
+## Question box: UiModal.ask(parent, title, text, [[label, callable, {button opts}], ...]). Cancel closes it. Traps focus, gives it back.
+signal closed
+var back: Control
+var box: UiPanel
+var on_cancel := Callable()
+
+static func ask(parent: Control, title: String, text: String, options: Array, col := Ui.CYAN, start := 0, w := 900.0) -> UiModal:
+	var m := UiModal.new()
+	m.back = parent.get_viewport().gui_get_focus_owner()
+	m.z_index = 40
+	parent.add_child(m)
+	var sz := parent.size
+	m.position = Vector2(-600, 0)
+	m.size = sz + Vector2(1200, 0)
+	var th := Ui.para_h(text, w - 100.0, 28) if text != "" else 0.0
+	var bh := 0.0
+	for o in options: bh += float((o[2] if o.size() > 2 else {}).get("h", 76.0)) + 10.0
+	var h := 130.0 + th + bh + 24.0
+	m.box = UiPanel.make(m, Rect2(600 + (sz.x - w) * 0.5, (sz.y - h) * 0.5, w, h), col, func(c):
+		Ui.text(c, Vector2(50, 28), title, 56, col, {"title": true, "w": w - 100.0})
+		Ui.para(c, Vector2(50, 100), text, w - 100.0, 28))
+	var y := 116.0 + th
+	var btns := []
+	for o in options:
+		var op: Dictionary = (o[2] if o.size() > 2 else {}).duplicate()
+		var oh: float = op.get("h", 76.0)
+		op.erase("h")
+		var cb: Callable = o[1]
+		var b := UiBtn.at(m.box, Rect2(44, y, w - 88, oh), o[0], func():
+			m.close()
+			if cb.is_valid(): cb.call(), op)
+		y += oh + 10.0
+		btns.append(b)
+	Ui.chain(btns)
+	Ui.grab(btns[start])
+	Ui.pop(m.box)
+	return m
+
+func close() -> void:
+	closed.emit()
+	if back and is_instance_valid(back): Ui.grab(back)
+	queue_free()
+
+func _draw() -> void: draw_rect(Rect2(Vector2.ZERO, size), Color(Ui.INK, 0.72))
+
+func _unhandled_input(e: InputEvent) -> void:
+	for a in ["ui_cancel", "tab_prev", "tab_next", "alt", "pause", "ui_accept"]:
+		if e.is_action_pressed(a):
+			get_viewport().set_input_as_handled()
+			if a in ["ui_cancel", "pause"]:
+				Sfx.play("ui_back")
+				close()
+				if on_cancel.is_valid(): on_cancel.call()
+			return

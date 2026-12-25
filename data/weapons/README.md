@@ -1,0 +1,28 @@
+# Weapon data: exact meaning of the fields
+Nominal DPS = dmg × rate × sum(shot mults). Energy/s = energy × rate (once per volley, not per pellet).
+Levels accumulate: a level only lists what changes.
+
+| kind | how the ordinary fields are read |
+|---|---|
+| bullet | each shot = one projectile. `life` s (default: until off screen), `pierce` extra targets, `splash` radius: full damage to the target, half to others |
+| homing | bullet that steers to the nearest enemy; keeps flying straight without one |
+| wave | bullet that widens while it flies: half-width = `size` × (1 + 1.5 × age in s); hits each enemy once |
+| lightning | each shot hits the nearest enemy within ±35° of its angle (range about 14), then jumps `pierce` times to the nearest enemy not yet hit within 5 units, 80% damage per jump |
+| beam | one line per shot from the ship to the edge; `rate` = damage ticks/s, `dmg` per tick to everything in it, `size` = half-width. Special beams last `life` s |
+| mine | flies at `speed` in its angle, slows to a stop within 1 s (reach = speed / 2), then stays there; explodes (`splash`, full damage to all) on contact or after `life` |
+| orbit | each shot is a blade: [orbit radius, start phase deg, mult]. `speed` = deg/s (negative = other way), `size` = blade radius. An enemy touched by a blade takes `dmg` at most `rate` times/s per blade. Always on while firing or not; upkeep = energy × rate per s. Special orbits last `life` s |
+| bomb | special. `splash` 40 = whole screen: `dmg` to everything and all enemy bullets removed |
+
+Specials: one use = one volley, costs 1 `ammo`, no energy, then `cooldown` s.
+
+## New fields (6)
+- `return`: true. The projectile flies out for `life`/2 s, slowing to zero, then flies back to the ship accelerating to `speed` and disappears there. Its hit list is cleared at the turning point, so every enemy can be hit once per direction.
+- `bounce`: n. The projectile reflects off the left, right and top playfield edges up to n times instead of leaving.
+- `split`: n. On its FIRST hit a projectile spawns n small bullets (45% `dmg`, 70% `size`, `life` 0.5 s) evenly spread over ±50° around its direction, starting at the hit point and ignoring the enemy just hit. Children do not split.
+- `gravity`: strength (units/s²). For kind bomb: instead of an instant blast, a ball flies up at `speed` for 1 s and stops. For `life` s everything within `splash` is pulled to it (small enemies fully, medium half, large and bosses not at all) and takes `dmg` `rate` times/s; enemy bullets within `splash`/2 are eaten. It ends with a blast of 6 × `dmg`.
+- `block`: true. For kind orbit: blades remove enemy bullets they touch.
+- `stun`: s. For kind bomb: every enemy hit stops moving and shooting for that long (bosses 40% of it).
+
+## Visual only
+- `model`: the sidekick pod shown next to the ship ("pods/<weapon id>", sides only).
+- Projectile models in models/pods.gd: missile, rocket, mine, saw, blade (boomerang), goldblade, plus hole/moon for the gravity bombs. Noses point to -z.

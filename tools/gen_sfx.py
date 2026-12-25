@@ -1,0 +1,705 @@
+#!/usr/bin/env python3
+"""Synthesises every sound effect into audio/. numpy only. Run: python3 tools/gen_sfx.py [name ...]
+Each sound is a function that returns mono or stereo; LEVEL holds its loudness (loudest 50 ms, K-weighted dBFS)."""
+import os, struct, sys, zlib
+import numpy as np
+
+SR = 44100
+TAU = 2 * np.pi
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "audio")
+SFX, LEVEL = {}, {}
+rng = np.random.default_rng(1)
+
+
+def sfx(level, name=None):
+    def d(f):
+        n = name or f.__name__
+        SFX[n], LEVEL[n] = f, level
+        return f
+    return d
+
+
+# ---------------------------------------------------------------- building blocks
+def T(d): return np.arange(int(d * SR)) / SR
+def st(l, r=None): return np.stack([l, l if r is None else r])
+def mono(x): return x if x.ndim == 1 else x.mean(0)
+
+
+def fade(x, a=.001, r=.01):
+    x = np.array(x, float)
+    n = x.shape[-1]
+    i, o = min(n // 2, max(1, int(a * SR))), min(n // 2, max(2, int(r * SR)))
+    x[..., :i] *= .5 - .5 * np.cos(np.pi * np.arange(i) / i)
+    x[..., -o:] *= .5 + .5 * np.cos(np.pi * np.arange(1, o + 1) / o)
+    return x
+
+
+def mix(dur, *layers):
+    """layers: (start seconds, gain, signal[, pan -1..1])"""
+    y = np.zeros((2, int(dur * SR)))
+    for l in layers:
+        s, g, x = l[:3]
+        p = l[3] if len(l) > 3 else 0
+        x = st(x) if x.ndim == 1 else x
+        i = int(s * SR)
+        n = min(x.shape[1], y.shape[1] - i)
+        if n > 0: y[:, i:i + n] += x[:, :n] * g * np.array([[min(1, 1 - p)], [min(1, 1 + p)]])
+    return y
+
+
+def filt(x, lo=0, hi=0, order=2, circular=False):
+    n = x.shape[-1]
+    m = n if circular else n + 4096
+    f = np.fft.rfftfreq(m, 1 / SR)
+    g = np.ones(len(f))
+    if hi: g = g / np.sqrt(1 + (f / hi) ** (2 * order))
+    if lo: g = g * (f / lo) ** order / np.sqrt(1 + (f / lo) ** (2 * order))
+    return np.fft.irfft(np.fft.rfft(x, m) * g, m)[..., :n]
+
+
+def noise(d, lo=20, hi=16000, order=2):
+    x = filt(rng.standard_normal(int(d * SR)), lo, hi, order)
+    return x / (np.abs(x).max() + 1e-9)
+
+
+def tvf(x, lo, hi, q=0.0, N=512):
+    """time-varying band-pass: lo and hi are functions of time in seconds; q adds a resonant peak at hi"""
+    n = len(x)
+    H, w = N // 4, np.hanning(N + 1)[:N]
+    x = np.concatenate([np.zeros(N), x, np.zeros(N * 2)])
+    k = (len(x) - N) // H
+    idx = np.arange(N)[None] + H * np.arange(k)[:, None]
+    t = (np.arange(k) * H - N / 2) / SR
+    t = np.clip(t, 0, None)[:, None]
+    f = np.fft.rfftfreq(N, 1 / SR)[None]
+    h, l = np.broadcast_to(hi(t), t.shape), np.broadcast_to(lo(t), t.shape)
+    g = 1 / np.sqrt(1 + (f / h) ** 6) * (1 - 1 / np.sqrt(1 + (f / l) ** 6))
+    if q: g = g + q * np.exp(-((f - h) / (h * .18 + 60)) ** 2)
+    fr = np.fft.irfft(np.fft.rfft(x[idx] * w, axis=1) * g, N, axis=1) * w
+    y = np.zeros(len(x))
+    for j in range(4):  # frames j, j+4, ... do not overlap
+        s = fr[j::4]
+        y[j * H:j * H + s.size] += s.ravel()
+    return y[N:N + n] / 1.5
+
+
+def sine(f, t, ph=0.0):
+    """f may be a curve"""
+    return np.sin(TAU * np.cumsum(np.broadcast_to(f, t.shape)) / SR + ph)
+
+
+def osc(f, t, kind="saw", cut=8000.0, ph=0.0):
+    """additive, band limited oscillator through a gentle low-pass; f and cut may be curves"""
+    f = np.broadcast_to(np.asarray(f, float), t.shape)
+    phase = np.cumsum(f) / SR + ph
+    z = np.exp(1j * TAU * phase)
+    p, x = np.ones_like(z), np.zeros(len(t))
+    for k in range(1, max(2, min(48, int(15000 / f.min())) + 1)):
+        p = p * z
+        a = 1 / k if kind == "saw" else (k % 2) * 1.2 / k if kind == "square" else (k % 2) * (1 - 2 * (k // 2 % 2)) * 1.6 / k ** 2 if kind == "tri" else 1.4 * np.sin(np.pi * k * .2) / k
+        if a: x += a * (k * f < 16000) / (1 + (k * f / cut) ** 4) ** .5 * p.imag
+    return x
+
+
+def verb(x, d=1.0, wet=.25, lo=250, hi=6000, pre=.008, tail=None):
+    x = st(x) if x.ndim == 1 else x
+    t = T(d)
+    n = x.shape[1] + (len(t) if tail is None else int(tail * SR))
+    ir = np.stack([filt(rng.standard_normal(len(t)), lo, hi) * 10 ** (-3 * t / d) * np.clip((t - pre) * 300, 0, 1) for _ in "LR"])
+    ir /= np.sqrt((ir ** 2).sum(1, keepdims=True))
+    m = x.shape[1] + len(t)
+    w = np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(ir, m), m)[:, :n]
+    y = np.zeros((2, n))
+    y[:, :x.shape[1]] = x
+    return y + wet * w
+
+
+def echo(x, d, g, k=4, extra=.6):
+    x = st(x) if x.ndim == 1 else x
+    y = np.concatenate([x, np.zeros((2, int(extra * SR)))], 1)
+    out = y.copy()
+    for i in range(1, k):
+        s = int(d * i * SR)
+        if s < y.shape[1]: out[:, s:] += y[:, :y.shape[1] - s] * g ** i * np.array([[1.3 if i % 2 else .6], [.6 if i % 2 else 1.3]])
+    return out
+
+
+def ping(f, d, dec, amps=(1, .5, .3, .15), ratios=(1, 2.76, 5.4, 8.93)):
+    t = T(d)
+    return fade(sum(a * np.sin(TAU * f * r * t + i) * np.exp(-t * dec * (1 + i * .8)) for i, (a, r) in enumerate(zip(amps, ratios)) if f * r < 15000), .0008, .02)
+
+
+def bell(f, d, dec=6.0, idx=1.6, ratio=2.0):
+    t = T(d)
+    return fade(np.sin(TAU * f * t + idx * np.exp(-t * dec * 2) * np.sin(TAU * ratio * f * t)) * np.exp(-t * dec), .001, .03)
+
+
+def crush(x, step, bits=5):
+    """sample and hold for the digital glitches, then smoothed"""
+    y = np.repeat(x[::step], step)[:len(x)]
+    q = 2 ** bits
+    return filt(np.round(y * q) / q, 0, 9000)
+
+
+def hz(m): return 440.0 * 2 ** ((m - 69) / 12)
+
+
+# ---------------------------------------------------------------- explosions
+def boom(dur, sub=(150, 38), punch=1.0, top=7000, fall=5.0, debris=20, crack=1.0, pitch_t=18, sub_dec=6.0, metal=.3, wet=.3, drive=2.2, second=None):
+    t = T(dur)
+    n = len(t)
+    # transient: a clipped click and a very short full-band burst
+    c = np.tanh(6 * noise(.05, 900, 15000) * np.exp(-T(.05) * 110))
+    # sub drop: this is the punch in the chest
+    s = np.tanh(1.8 * sine(sub[1] + (sub[0] - sub[1]) * np.exp(-t * pitch_t), t) * np.exp(-t * sub_dec) * np.clip(t * 800, 0, 1))
+    s2 = sine(1.9 * (sub[1] + (sub[0] * 1.6 - sub[1]) * np.exp(-t * pitch_t * 1.6)), t) * np.exp(-t * sub_dec * 2.2)
+    # fire: noise whose top closes, saturated so that it growls; decorrelated left and right
+    rum = 1 + .45 * np.interp(t, np.arange(0, dur + .06, .03), rng.uniform(-1, 1, len(np.arange(0, dur + .06, .03))))
+    fire = []
+    for _ in "LR":
+        x = tvf(rng.standard_normal(n), lambda u: 45 + 0 * u, lambda u: 170 + top * np.exp(-u * fall * 1.7))
+        fire.append(np.tanh(drive * x * np.exp(-t * fall) * rum * np.clip(t * 400, 0, 1)))
+    fire = np.stack(fire)
+    fire = .65 * fire + .35 * fire.mean(0)
+    layers = [(0, .75 * crack, c), (0, 1.15 * punch, s), (0, .4 * punch, s2), (.002, 1.0, fire)]
+    # debris: grains get sparser, small pieces of hull ring
+    for i in range(debris):
+        at = min(dur * .8, .05 + rng.exponential(dur * .2))
+        d = rng.uniform(.015, .06)
+        g = rng.uniform(.08, .3) * np.exp(-at * 1.6 / dur)
+        if rng.random() < metal: x = ping(rng.uniform(700, 3200), .16, rng.uniform(18, 40)) * .5
+        else: x = noise(d, rng.uniform(300, 1500), rng.uniform(2500, 7000)) * np.exp(-T(d) * 90)
+        layers.append((at, g, x, rng.uniform(-.8, .8)))
+    for a in second or []: layers.append(a)
+    return fade(verb(mix(dur, *layers), min(2.2, dur), wet, 120, 4000, tail=0), .0003, dur * .3)
+
+
+@sfx(-15)
+def boom_small():
+    return boom(.42, (240, 62), .8, 8000, 11, 7, .9, 30, 13, .4, .15)
+
+
+@sfx(-12.5)
+def boom_mid():
+    return boom(.8, (190, 48), 1.0, 7500, 6.5, 16, 1, 22, 8, .35, .25)
+
+
+@sfx(-10.5)
+def boom_big():
+    return boom(1.5, (160, 38), 1.15, 7000, 3.6, 34, 1.1, 15, 4.6, .35, .35, 2.6,
+                [(.09, .55, boom(.7, (130, 45), .8, 5000, 7, 5, .7)), (.21, .35, boom(.6, (170, 50), .7, 6000, 8, 5, .6), .4)])
+
+
+@sfx(-8.5)
+def boom_huge():
+    t = T(3.0)
+    # a digital shriek falls apart above the blast, and a slow sub wave rolls after it
+    wire = crush(osc(1800 * np.exp(-T(1.2) * 3.2) + 60, T(1.2), "saw", 5000) * np.exp(-T(1.2) * 2.5), 9, 4)
+    roll = sine(30 + 34 * np.exp(-t * 1.2), t) * np.clip(t * 6, 0, 1) * np.exp(-t * 1.25)
+    sec = [(.13, .75, boom(1.1, (150, 40), 1, 6500, 5, 10, 1), -.35), (.31, .7, boom(1.2, (120, 36), 1, 5500, 4.5, 10, .9), .4),
+           (.62, .5, boom(1.4, (110, 33), 1, 4500, 4, 14, .7), -.2), (1.0, .3, boom(1.3, (100, 32), .9, 3500, 4, 12, .5), .25),
+           (0, .16, st(wire, np.roll(wire, 400))), (0, .8, roll)]
+    x = boom(3.0, (190, 30), 1.4, 9000, 1.75, 80, 1.5, 8, 2.0, .4, .5, 3.2, sec)
+    return fade(np.tanh(x * .55), .0003, .9)
+
+
+@sfx(-12)
+def boom_ground():
+    dirt = [(rng.uniform(.08, .7), rng.uniform(.1, .28), noise(.05, 200, 1600) * np.exp(-T(.05) * 70), rng.uniform(-.8, .8)) for _ in range(26)]
+    return boom(1.1, (120, 34), 1.35, 2600, 5.0, 8, .6, 14, 6, .1, .25, 2.4, dirt)
+
+
+@sfx(-12)
+def part_break():
+    t = T(.7)
+    wr = sum(ping(f, .9, d) for f, d in ((310, 7), (467, 8), (742, 9), (1190, 13)))
+    rip = tvf(rng.standard_normal(len(t)), lambda u: 500 + 0 * u, lambda u: 6500 * np.exp(-u * 4) + 700, .8) * np.exp(-t * 6)
+    zap = crush(osc(1400 * np.exp(-T(.35) * 7) + 120, T(.35), "square", 5000) * np.exp(-T(.35) * 8), 11, 4)
+    return mix(1.1, (0, .9, boom(1.0, (200, 45), 1, 7000, 6.5, 14, 1.2, 22, 7, .8)), (.0, .28, wr, .2), (.02, .55, rip, -.2), (.05, .3, zap, .3))
+
+
+# ---------------------------------------------------------------- player weapons: short, soft on top, each with its own register
+@sfx(-23.5)
+def shot_pulse():
+    t = T(.1)
+    f = 480 + 900 * np.exp(-t * 38)
+    x = osc(f, t, "tri", 5000) + .35 * osc(f * 1.007, t, "square", 2600)
+    return fade(filt(x * np.exp(-t * 34) + .5 * sine(110 + 160 * np.exp(-t * 60), t) * np.exp(-t * 45), 0, 5200), .0015, .03)
+
+
+@sfx(-23.5)
+def shot_vulcan():
+    t = T(.08)
+    x = noise(.08, 350, 3800) * np.exp(-t * 70) * 1.5 + np.tanh(2 * sine(78 + 210 * np.exp(-t * 90), t) * np.exp(-t * 42)) + .16 * ping(1450, .08, 60)
+    return fade(filt(x, 0, 5500), .0006, .02)
+
+
+@sfx(-23)
+def shot_spread():
+    out = []
+    for i, (m, p) in enumerate(((1, 0), (1.26, -.6), (.8, .6))):
+        t = T(.11)
+        out.append((i * .009, .7, fade(osc(m * (330 + 520 * np.exp(-t * 32)), t, "pulse", 2800) * np.exp(-t * 30), .002, .03), p))
+    t = T(.1)
+    return mix(.13, *out, (0, .5, fade(noise(.1, 300, 2200) * np.exp(-t * 50), .001, .02)))
+
+
+@sfx(-24.5)
+def shot_laser():
+    t = T(.13)
+    f = 700 + 1500 * np.exp(-t * 20)
+    x = np.sin(TAU * np.cumsum(f) / SR + 1.1 * np.exp(-t * 25) * sine(f * 1.5, t))
+    y = np.sin(TAU * np.cumsum(f * 1.012) / SR + 1.1 * np.exp(-t * 25) * sine(f * 1.506, t))
+    return fade(filt(st(x, y) * np.exp(-t * 24), 0, 5500), .002, .04)
+
+
+@sfx(-22)
+def shot_plasma():
+    t = T(.2)
+    f = 95 + 330 * np.exp(-t * 15)
+    x = np.sin(TAU * np.cumsum(f) / SR + (2.2 * np.exp(-t * 14) + .3) * sine(f * .5, t)) * np.exp(-t * 14)
+    b = .35 * sine(700 + 260 * np.sin(TAU * 31 * t), t) * np.exp(-t * 26)
+    return fade(mix(.2, (0, 1, x), (0, 1, b, .3), (0, .3, noise(.2, 200, 1500) * np.exp(-t * 22), -.3)), .003, .05)
+
+
+@sfx(-20.5)
+def shot_missile():
+    t = T(.5)
+    j = tvf(rng.standard_normal(len(t)), lambda u: 220 + 500 * u, lambda u: 700 + 3300 * np.clip(u * 9, 0, 1) * np.exp(-u * 4), .7)
+    j *= np.clip(t * 22, 0, 1) * np.exp(-t * 6.5)
+    k = np.tanh(2 * sine(55 + 130 * np.exp(-t * 45), t) * np.exp(-t * 17))
+    return fade(mix(.5, (0, 1.3, j, -.15), (.01, .9, np.roll(j, 500), .3), (0, .8, k), (.0, .15, ping(820, .2, 30))), .002, .12)
+
+
+@sfx(-22.5)
+def shot_wave():
+    t = T(.24)
+    f = 210 + 320 * np.sin(np.pi * np.clip(t / .2, 0, 1)) ** 2
+    e = np.exp(-t * 11) * np.clip(t * 120, 0, 1)
+    return fade(st(osc(f, t, "saw", 1400 * np.exp(-t * 6) + 300), osc(f * 1.015, t, "saw", 1400 * np.exp(-t * 6) + 300, .2)) * e, .004, .06)
+
+
+@sfx(-18)
+def shot_rail():
+    t = T(.6)
+    crack = np.tanh(4 * noise(.6, 500, 8000) * np.exp(-t * 90))
+    zing = sum(sine(f * (1 + .5 * np.exp(-t * 40)), t) * np.exp(-t * d) * a for f, d, a in ((1180, 11, .4), (1770, 14, .22), (2655, 19, .1)))
+    s = np.tanh(2 * sine(50 + 260 * np.exp(-t * 40), t) * np.exp(-t * 13))
+    air = tvf(rng.standard_normal(len(t)), lambda u: 400 + 0 * u, lambda u: 5000 * np.exp(-u * 9) + 400) * np.exp(-t * 9)
+    return fade(verb(mix(.6, (0, .8, crack), (0, .5, zing, .3), (0, 1, s), (0, .7, air, -.3)), .5, .2, tail=0), .0004, .15)
+
+
+@sfx(-22)
+def shot_lightning():
+    t = T(.2)
+    lr = []
+    for _ in "LR":
+        gate = np.repeat(rng.random(40) ** 2.2, len(t) // 40 + 1)[:len(t)]
+        lr.append(filt(tvf(rng.standard_normal(len(t)), lambda u: 500 + 0 * u, lambda u: 3200 + 2500 * np.exp(-u * 20)) * filt(gate, 0, 700), 0, 6000))
+    hum = osc(98 + 0 * t, t, "square", 1500) * (.6 + .4 * np.sign(np.sin(TAU * 61 * t)))
+    return fade((np.stack(lr) * 1.5 + .28 * filt(hum, 0, 2500)) * np.exp(-t * 13), .001, .05)
+
+
+@sfx(-20)
+def shot_mine():
+    t = T(.12)
+    clunk = np.tanh(2 * sine(90 + 140 * np.exp(-t * 60), t) * np.exp(-t * 28)) + .3 * noise(.12, 500, 3000) * np.exp(-t * 90)
+    return mix(.34, (0, 1, fade(clunk, .001, .02)), (.1, .3, bell(988, .1, 20), -.3), (.18, .3, bell(1319, .14, 18), .3))
+
+
+@sfx(-23.5)
+def shot_flame():
+    t = T(.26)
+    lr = [tvf(rng.standard_normal(len(t)), lambda u: 110 + 0 * u, lambda u: 500 + 1500 * np.exp(-((u - .06) / .07) ** 2)) for _ in "LR"]
+    e = np.sin(np.pi * np.clip(t / .26, 0, 1) ** .55) ** 1.4
+    return fade(np.tanh(2 * np.stack(lr)) * e + .25 * sine(75 + 12 * np.sin(TAU * 17 * t), t) * e, .01, .08)
+
+
+# ---------------------------------------------------------------- specials, fury, player state
+@sfx(-10)
+def special_bomb():
+    t = T(.28)
+    suck = tvf(rng.standard_normal(len(t)), lambda u: 200 + 0 * u, lambda u: 300 + 5000 * (u / .28) ** 2, 1) * (t / .28) ** 2
+    b = boom(1.8, (210, 34), 1.4, 9000, 3.0, 40, 1.4, 10, 3.0, .3, .45, 2.8)
+    ring = sum(sine(f * np.exp(-T(1.4) * .25), T(1.4)) * np.exp(-T(1.4) * 3.5) for f in (220, 331, 441))
+    return fade(mix(2.1, (0, .5, suck), (.26, 1, b), (.27, .12, ring)), .002, .5)
+
+
+@sfx(-15)
+def special_beam():
+    t = T(1.3)
+    e = np.clip(t / .06, 0, 1) * np.where(t < .9, 1, np.exp(-(t - .9) * 9))
+    f = 82.4 * (1 + 1.5 * np.exp(-t * 22))
+    lr = [osc(f * d, t, "saw", 1500 + 700 * np.sin(TAU * 7 * t) + 3000 * np.exp(-t * 6), p) for d, p in ((.994, 0), (1.006, .4))]
+    hiss = tvf(rng.standard_normal(len(t)), lambda u: 1200 + 0 * u, lambda u: 4500 + 1500 * np.sin(TAU * 9 * u)) * .5
+    hi = .3 * np.sin(TAU * np.cumsum(659 * (1 + .4 * np.exp(-t * 14))) / SR + 1.4 * np.sin(TAU * 41 * t))
+    kick = np.tanh(2.5 * sine(45 + 180 * np.exp(-t * 25), t) * np.exp(-t * 7))
+    return fade(np.tanh((np.stack(lr) + hiss + hi) * e * .8 + kick), .002, .2)
+
+
+@sfx(-14)
+def special_emp():
+    t = T(1.4)
+    f = 40 + 1500 * np.exp(-t * 6)
+    x = np.sin(TAU * np.cumsum(f) / SR + 3 * np.exp(-t * 3) * np.sin(TAU * 63 * t))
+    wob = st(x * (1 + .5 * np.sin(TAU * 13 * t)), x * (1 - .5 * np.sin(TAU * 13 * t)))
+    fizz = crush(noise(1.4, 800, 9000), 7, 4) * np.repeat(rng.random(120), len(t) // 120 + 1)[:len(t)] ** 3
+    return fade(verb(wob * np.exp(-t * 4) + .5 * fizz * np.exp(-t * 3) + np.tanh(2 * sine(38 + 120 * np.exp(-t * 14), t) * np.exp(-t * 4)), 1.2, .3, tail=0), .001, .5)
+
+
+@sfx(-19)
+def fury_ready():
+    l = [(i * .07, .5, fade(osc(hz(m), T(.32), "saw", 4500 * np.exp(-T(.32) * 7) + 500) * np.exp(-T(.32) * 9), .003, .05), (-1) ** i * .4) for i, m in enumerate((62, 69, 74, 77, 81))]
+    return verb(mix(.75, *l, (.28, .5, bell(hz(86), .45, 7))), .8, .3, tail=.3)
+
+
+@sfx(-13)
+def fury_on():
+    t = T(1.3)
+    ch = sum(st(osc(hz(m) * .995, t, "saw", 500 + 4500 * np.exp(-((t - .12) / .3) ** 2)), osc(hz(m) * 1.005, t, "saw", 500 + 4500 * np.exp(-((t - .12) / .3) ** 2), .3)) for m in (38, 50, 57, 62, 69))
+    k = np.tanh(3 * sine(42 + 200 * np.exp(-t * 20), t) * np.exp(-t * 5))
+    up = tvf(rng.standard_normal(len(t)), lambda u: 500 + 0 * u, lambda u: 1500 + 6500 * np.clip(u * 3, 0, 1), .5) * np.exp(-((t - .16) / .22) ** 2)
+    return fade(verb(np.tanh(.42 * ch * np.exp(-t * 2.6) * np.clip(t * 60, 0, 1) + k + .5 * up), 1.2, .25, tail=.3), .001, .5)
+
+
+@sfx(-20)
+def fury_off():
+    t = T(.6)
+    f = 65 + 380 * np.exp(-t * 5)
+    return fade(verb(st(osc(f, t, "saw", 1800 * np.exp(-t * 5) + 150), osc(f * 1.01, t, "saw", 1800 * np.exp(-t * 5) + 150)) * np.exp(-t * 4), .6, .25, tail=.1), .004, .25)
+
+
+@sfx(-18)
+def hit_shield():
+    t = T(.35)
+    f = 520 + 900 * np.exp(-t * 26)
+    x = np.sin(TAU * np.cumsum(f) / SR + 1.8 * np.exp(-t * 9) * np.sin(TAU * 1.41 * np.cumsum(f) / SR)) * np.exp(-t * 13)
+    return fade(st(x, np.roll(x, 90)) + .4 * noise(.35, 1500, 7000) * np.exp(-t * 38) + .6 * sine(80 + 120 * np.exp(-t * 40), t) * np.exp(-t * 20), .001, .1)
+
+
+@sfx(-14.5)
+def hit_hull():
+    t = T(.4)
+    x = np.tanh(2.5 * sine(62 + 190 * np.exp(-t * 34), t) * np.exp(-t * 13)) + .8 * np.tanh(3 * noise(.4, 300, 5000) * np.exp(-t * 30))
+    return fade(mix(.4, (0, 1, x), (0, .35, ping(233, .4, 11, (1, .7, .5, .3), (1, 1.59, 2.83, 4.2)), .2)), .0005, .12)
+
+
+@sfx(-15)
+def shield_down():
+    t = T(.8)
+    f = 130 + 900 * np.exp(-t * 5)
+    x = osc(f, t, "pulse", 2600) * np.exp(-t * 4.5) * (.6 + .4 * np.sign(np.sin(TAU * (30 * t - 14 * t * t))))
+    glass = [(rng.uniform(0, .25), rng.uniform(.06, .18), ping(rng.uniform(1300, 3600), .3, 16), rng.uniform(-.8, .8)) for _ in range(12)]
+    return fade(verb(mix(.9, (0, .7, filt(x, 0, 5000)), (0, .8, np.tanh(2 * sine(45 + 170 * np.exp(-t * 25), t) * np.exp(-t * 9))), *glass), .8, .25, tail=.1), .001, .3)
+
+
+@sfx(-19)
+def low_hull():
+    t = T(.16)
+    b = fade(osc(hz(73), t, "square", 2400) + osc(hz(67), t, "square", 1900), .004, .03)
+    return verb(mix(.55, (0, .5, b), (.22, .5, b)), .3, .12, tail=.1)
+
+
+@sfx(-9.5)
+def player_die():
+    t = T(1.9)
+    f = 48 + 620 * np.exp(-t * 2.1)
+    dn = crush(osc(f, t, "saw", 3500 * np.exp(-t * 1.6) + 200) * np.exp(-t * 1.7) * (.7 + .3 * np.sin(TAU * (22 * t - 5 * t * t))), 5, 5)
+    return fade(mix(2.4, (0, 1, boom(2.3, (200, 34), 1.3, 8000, 2.5, 45, 1.3, 11, 2.8, .5, .45, 2.8, [(.18, .7, boom(1, (150, 40)), .3), (.42, .6, boom(1.2, (130, 36)), -.3)])), (.03, .33, dn)), .0005, .7)
+
+
+@sfx(-27)
+def engine():
+    """seamless loop: every part has a whole number of cycles in 2 s, the noise is filtered circularly"""
+    d = 2.0
+    t = T(d)
+    n = len(t)
+    lr = []
+    for det, ph in ((55, 0), (55.5, .3)):
+        x = sum(np.sin(TAU * k * det * t + ph * k + .5 * np.sin(TAU * 3 * t)) / k / (1 + (k * det / 260) ** 2) for k in range(1, 14))
+        w = filt(rng.standard_normal(n), 120, 700, 2, True)
+        lr.append(x + .5 * w / w.std() * .4 * (1 + .3 * np.sin(TAU * 11 * t)))
+    return np.stack(lr) + .25 * np.sin(TAU * 220 * t + 1.5 * np.sin(TAU * 27.5 * t * 2))
+
+
+# ---------------------------------------------------------------- enemies
+@sfx(-24.5)
+def eshot_small():
+    t = T(.13)
+    f = 230 + 420 * np.exp(-t * 26)
+    return fade(osc(f, t, "pulse", 1700) * np.exp(-t * 24) + .3 * noise(.13, 300, 1800) * np.exp(-t * 45), .002, .04)
+
+
+@sfx(-20.5)
+def eshot_big():
+    t = T(.32)
+    f = 85 + 260 * np.exp(-t * 15)
+    x = np.sin(TAU * np.cumsum(f) / SR + 2.6 * np.exp(-t * 9) * np.sin(TAU * .5 * np.cumsum(f) / SR)) * np.exp(-t * 10)
+    return fade(np.tanh(1.6 * x) + .35 * noise(.32, 200, 1800) * np.exp(-t * 20), .002, .1)
+
+
+@sfx(-19.5)
+def eshot_laser_warn():
+    t = T(.7)
+    f = 330 * 2 ** (t / .7 * 1.6)
+    x = osc(f, t, "square", 2600) * (.55 + .45 * np.sin(TAU * np.cumsum(9 + 24 * t / .7) / SR)) * (.25 + .75 * t / .7)
+    return fade(filt(st(x, np.roll(x, 160)), 0, 4500), .02, .03)
+
+
+@sfx(-15)
+def eshot_laser():
+    t = T(.9)
+    e = np.where(t < .5, 1, np.exp(-(t - .5) * 9))
+    f = 61.7 * (1 + 2 * np.exp(-t * 30))
+    x = np.stack([osc(f * d, t, "saw", 1100 + 2600 * np.exp(-t * 7) + 400 * np.sin(TAU * 23 * t), p) for d, p in ((.99, 0), (1.01, .5))])
+    return fade(np.tanh(1.4 * x * e + .5 * noise(.9, 700, 5000) * e * (.4 + np.exp(-t * 10)) + np.tanh(3 * sine(40 + 160 * np.exp(-t * 28), t) * np.exp(-t * 9))), .001, .2)
+
+
+@sfx(-24.5)
+def hit_metal():
+    t = T(.09)
+    return fade(ping(870, .09, 48, (1, .6, .3), (1, 1.83, 3.1)) * .7 + noise(.09, 700, 5000) * np.exp(-t * 95) + .5 * sine(170 + 100 * np.exp(-t * 80), t) * np.exp(-t * 60), .0006, .02)
+
+
+@sfx(-22.5)
+def hit_armor():
+    t = T(.2)
+    return fade(ping(415, .2, 20, (1, .7, .4, .2), (1, 1.52, 2.61, 4.1)) + .7 * noise(.2, 400, 3500) * np.exp(-t * 80) + .7 * sine(100 + 90 * np.exp(-t * 60), t) * np.exp(-t * 35), .0006, .06)
+
+
+@sfx(-13)
+def boss_warn():
+    """klaxon: two brass-like tritone blasts that bend upwards, over a sub pulse"""
+    def blast(d):
+        t = T(d)
+        b = 1 - .16 * np.exp(-t * 16) - .1 * np.clip((t - d + .12) / .12, 0, 1)
+        cut = 500 + 2600 * np.clip(t * 14, 0, 1)
+        x = np.stack([sum(osc(f * b * k, t, "saw", cut, p) for f in (146.8, 207.6, 73.4)) for k, p in ((.995, 0), (1.005, .3))])
+        return fade(np.tanh(1.1 * x * (.85 + .15 * np.sin(TAU * 27 * t))), .012, .06)
+    t = T(.6)
+    s = np.tanh(2 * sine(41 + 60 * np.exp(-t * 14), t) * np.exp(-t * 5))
+    return fade(verb(mix(2.1, (0, .7, blast(.55)), (.75, .7, blast(.55)), (1.5, .7, blast(.5)), *[(a, .8, s) for a in (0, .75, 1.5)]), 1.4, .35, 200, 3500, tail=.5), .002, .4)
+
+
+@sfx(-11)
+def boss_enter():
+    t = T(2.4)
+    r = tvf(rng.standard_normal(len(t)), lambda u: 35 + 0 * u, lambda u: 120 + 1400 * np.clip(u / 1.1, 0, 1) ** 2 * np.exp(-np.clip(u - 1.1, 0, 9) * 2)) * np.clip(t / 1.1, 0, 1) ** 1.5 * np.exp(-np.clip(t - 1.1, 0, 9) * 2)
+    dr = np.stack([osc(f * (1 + .06 * np.clip(t - 1.1, 0, 1)), t, "saw", 200 + 1800 * np.clip(t / 1.1, 0, 1) ** 2 * np.exp(-np.clip(t - 1.1, 0, 9) * 2)) for f in (36.7, 37.1)]) * np.clip(t / 1.1, 0, 1) * np.exp(-np.clip(t - 1.1, 0, 9) * 2)
+    return fade(mix(2.6, (0, 1.6, r), (0, .5, dr), (1.1, 1, boom(1.5, (140, 32), 1.4, 5000, 3.2, 20, 1, 9, 3, .7, .5))), .02, .6)
+
+
+@sfx(-12.5)
+def boss_phase():
+    t = T(1.4)
+    f = 110 * (1 + 2.2 * np.exp(-t * 3.5))
+    growl = np.stack([osc(f * k, t, "saw", 700 + 2800 * np.exp(-t * 3)) for k in (.99, 1.012)]) * (.6 + .4 * np.sin(TAU * (34 * t - 6 * t * t))) * np.exp(-t * 2.6)
+    gl = crush(noise(.4, 500, 8000), 13, 3) * np.repeat(rng.random(24) > .45, int(.4 * SR) // 24 + 1)[:int(.4 * SR)]
+    return fade(verb(mix(1.5, (0, .8, np.tanh(1.6 * growl)), (0, .3, filt(gl, 0, 6000)), (0, .8, boom(1.2, (170, 38), 1.2, 4000, 4.5, 8, 1, 14, 4.5))), 1.2, .3, tail=.2), .001, .5)
+
+
+# ---------------------------------------------------------------- pickups and game events
+@sfx(-23.5)
+def coin():
+    return fade(filt(mix(.36, (0, .55, bell(hz(88), .12, 18, .9, 2), -.15), (.055, .8, bell(hz(93), .3, 13, .8, 2), .15), (.055, .1, ping(hz(105), .2, 22, (1,), (1,)), .4)), 0, 8000), .001, .08)
+
+
+@sfx(-19)
+def crate():
+    t = T(.14)
+    th = np.tanh(2 * sine(95 + 120 * np.exp(-t * 50), t) * np.exp(-t * 24)) + .4 * noise(.14, 400, 3000) * np.exp(-t * 60)
+    return verb(mix(.55, (0, .8, fade(th, .001, .03)), *[(.07 + i * .05, .35, bell(hz(m), .3, 10), (-1) ** i * .4) for i, m in enumerate((74, 78, 81))]), .4, .18, tail=.1)
+
+
+@sfx(-18.5)
+def powerup():
+    l = []
+    for i, m in enumerate((62, 66, 69, 74, 78, 81, 86)):
+        t = T(.26)
+        l.append((i * .045, .45, fade(osc(hz(m), t, "pulse", 3800 * np.exp(-t * 7) + 600) * np.exp(-t * 11), .002, .05), (-1) ** i * .45))
+    return verb(mix(.7, *l, (.27, .45, bell(hz(86), .4, 7))), .7, .28, tail=.25)
+
+
+@sfx(-22)
+def combo_up():
+    return verb(mix(.3, (0, .6, bell(hz(81), .15, 16, 1.2), -.2), (.05, .7, bell(hz(86), .24, 12, 1.2), .2)), .3, .15, tail=.05)
+
+
+@sfx(-21)
+def combo_lost():
+    t = T(.35)
+    x = lambda m, d: fade(osc(hz(m) * (1 - .05 * T(d) / d), T(d), "square", 1500) * np.exp(-T(d) * 8), .003, .05)
+    return verb(mix(.45, (0, .5, x(65, .16)), (.11, .5, x(59, .3))), .3, .15, tail=.05)
+
+
+@sfx(-17)
+def warn():
+    t = T(.2)
+    b = fade(np.stack([osc(hz(69) * d, t, "saw", 2600) + osc(hz(75) * d, t, "saw", 2000) for d in (.996, 1.004)]), .005, .03)
+    return verb(mix(.85, (0, .5, b), (.27, .5, b), (.54, .5, b)), .5, .18, tail=.15)
+
+
+@sfx(-15)
+def go():
+    t = T(.9)
+    ch = sum(np.stack([osc(hz(m) * d, t, "saw", 700 + 4200 * np.exp(-t * 5), p) for d, p in ((.995, 0), (1.005, .4))]) for m in (50, 57, 62, 66, 69))
+    return fade(verb(mix(1, (0, .28, ch * np.exp(-t * 3.5)), (0, .9, np.tanh(2 * sine(46 + 160 * np.exp(-t * 25), t) * np.exp(-t * 8))), (0, .25, noise(.5, 2000, 9000) * np.exp(-T(.5) * 9))), .9, .25, tail=.2), .001, .4)
+
+
+@sfx(-16)
+def win():
+    l = []
+    for a, d, ms in ((0, .16, (62, 66, 69)), (.17, .16, (62, 66, 69)), (.34, .16, (64, 67, 71)), (.51, 1.1, (66, 69, 74, 78))):
+        t = T(d)
+        for m in ms:
+            l.append((a, .22, fade(np.stack([osc(hz(m) * k, t, "saw", 800 + 3500 * np.exp(-t * 4)) for k in (.995, 1.005)]) * np.exp(-t * 2.2), .006, .06)))
+    return fade(verb(mix(1.7, *l, (.51, .3, bell(hz(90), 1, 4)), (.51, .7, np.tanh(2 * sine(46 + 120 * np.exp(-T(.6) * 25), T(.6)) * np.exp(-T(.6) * 7)))), 1.2, .3, tail=.3), .002, .5)
+
+
+@sfx(-16)
+def lose():
+    l = []
+    for a, d, ms in ((0, .3, (62, 65, 69)), (.32, .3, (61, 65, 68)), (.64, 1.3, (57, 60, 63))):
+        t = T(d)
+        for m in ms:
+            l.append((a, .25, fade(np.stack([osc(hz(m) * k * (1 - .06 * (d > 1) * t), t, "saw", 500 + 1800 * np.exp(-t * 4)) for k in (.994, 1.006)]) * np.exp(-t * 1.8), .01, .08)))
+    return fade(verb(mix(2.0, *l, (.64, .8, sine(46 - 8 * T(1.2), T(1.2)) * np.exp(-T(1.2) * 3))), 1.3, .3, tail=.3), .002, .6)
+
+
+@sfx(-27.5)
+def text_blip():
+    t = T(.035)
+    return fade(osc(740 + 0 * t, t, "tri", 3000), .003, .02)
+
+
+@sfx(-18.5)
+def glitch():
+    l, a = [], 0.0
+    while a < .42:
+        d = rng.uniform(.015, .06)
+        t = T(d)
+        c = rng.integers(3)
+        x = osc(rng.choice([110, 220, 440, 880, 1318]) + 0 * t, t, "square", 4000) if c == 0 else crush(noise(d, 300, 8000), int(rng.integers(6, 24)), 3) if c == 1 else osc(rng.uniform(300, 1500) * np.exp(-t * 20), t, "saw", 4500)
+        l.append((a, rng.uniform(.3, .8), fade(x, .001, .003), rng.uniform(-.7, .7)))
+        a += d * rng.choice([1, 1, 1.6])
+    return filt(mix(.5, *l), 60, 6500)
+
+
+# ---------------------------------------------------------------- UI: one family, D minor pentatonic, dry and quick
+def tick(m, d=.07, dec=45, body=.4):
+    t = T(d)
+    return fade(osc(hz(m) + 0 * t, t, "tri", 4000) * np.exp(-t * dec) + body * sine(150 + 90 * np.exp(-t * 80), t) * np.exp(-t * 60), .0015, .02)
+
+
+@sfx(-27)
+def ui_move(): return tick(81, .06, 60)
+
+
+@sfx(-22)
+def ui_ok(): return verb(mix(.2, (0, .7, tick(77)), (.045, .8, tick(84, .14, 24))), .25, .12, tail=.05)
+
+
+@sfx(-23)
+def ui_back(): return verb(mix(.2, (0, .7, tick(77)), (.05, .8, tick(70, .14, 24))), .25, .12, tail=.05)
+
+
+@sfx(-19)
+def ui_buy():
+    """cash register: a ratchet, a thunk and two bells"""
+    r = [(i * .018, .25, fade(noise(.012, 1200, 6000), .001, .006), -.3) for i in range(5)]
+    t = T(.12)
+    return verb(mix(.7, *r, (.09, .8, fade(np.tanh(2 * sine(85 + 90 * np.exp(-t * 50), t) * np.exp(-t * 26)), .001, .03)), (.1, .5, bell(hz(91), .5, 8, 1), .2), (.16, .4, bell(hz(98), .5, 8, .8), -.2)), .5, .18, tail=.1)
+
+
+@sfx(-20.5)
+def ui_sell(): return verb(mix(.55, *[(i * .05, .5, bell(hz(m), .3, 13, .9), (-1) ** i * .4) for i, m in enumerate((93, 89, 86, 81))], (.2, .25, noise(.12, 2000, 7000) * np.exp(-T(.12) * 30))), .4, .15, tail=.05)
+
+
+@sfx(-20)
+def ui_deny():
+    t = T(.11)
+    b = fade(osc(116.5 + 0 * t, t, "square", 1300) + osc(123.5 + 0 * t, t, "square", 1300), .003, .02)
+    return mix(.28, (0, .6, b), (.14, .6, b))
+
+
+@sfx(-18.5)
+def ui_equip():
+    t = T(.2)
+    whir = osc(180 + 900 * t / .2, t, "saw", 1800) * np.sin(np.pi * t / .2) * .35
+    k = lambda f: fade(ping(f, .16, 26, (1, .6, .4), (1, 1.7, 2.9)) * .5 + np.tanh(2 * sine(90 + 120 * np.exp(-T(.16) * 60), T(.16)) * np.exp(-T(.16) * 26)) + .5 * noise(.16, 600, 5000) * np.exp(-T(.16) * 90), .0006, .03)
+    return verb(mix(.55, (0, .6, k(520)), (.05, .6, whir), (.24, 1, k(390))), .3, .12, tail=.05)
+
+
+@sfx(-24)
+def ui_page():
+    t = T(.2)
+    x = [tvf(rng.standard_normal(len(t)), lambda u: 700 + 0 * u, lambda u: 1500 + 4500 * np.sin(np.pi * np.clip(u / .2, 0, 1))) * np.sin(np.pi * t / .2) ** 1.5 for _ in "LR"]
+    return fade(np.stack(x) * (1 + .5 * filt(rng.standard_normal(len(t)), 0, 60) * 8), .004, .05)
+
+
+@sfx(-16.5)
+def ui_travel():
+    t = T(1.4)
+    e = np.exp(-((t - .55) / .33) ** 2)
+    lr = [tvf(rng.standard_normal(len(t)), lambda u: 150 + 0 * u, lambda u: 300 + 5500 * np.exp(-((u - .6) / .28) ** 2), .5) for _ in "LR"]
+    f = 110 * 2 ** (3 * np.clip(t / .75, 0, 1) ** 2)
+    x = np.stack([osc(f * d, t, "saw", 600 + 3000 * e, p) for d, p in ((.992, 0), (1.008, .4))])
+    return fade(verb(np.stack(lr) * e * 1.2 + .35 * x * e, 1.2, .35, tail=.2), .03, .4)
+
+
+@sfx(-15)
+def ui_stamp():
+    t = T(.3)
+    x = np.tanh(3 * sine(58 + 170 * np.exp(-t * 55), t) * np.exp(-t * 17)) + .9 * np.tanh(3 * noise(.3, 250, 4000) * np.exp(-t * 75))
+    return fade(mix(.4, (0, 1, x), (.0, .14, ping(610, .2, 30)), (.03, .25, noise(.1, 1500, 5000) * np.exp(-T(.1) * 40), .2)), .0005, .1)
+
+
+# ---------------------------------------------------------------- output
+def loud(x):
+    """loudest 50 ms, with the low end discounted roughly as the ear does"""
+    x = np.atleast_2d(x)
+    n = x.shape[1] + 4096
+    f = np.fft.rfftfreq(n, 1 / SR)
+    g = f ** 2 / (f ** 2 + 90.0 ** 2) * np.sqrt((1 + 2.5 * (f / 1700) ** 4) / (1 + (f / 1700) ** 4))
+    p = (np.fft.irfft(np.fft.rfft(x, n) * g, n) ** 2).mean(0)
+    w = int(.05 * SR)
+    c = np.concatenate([[0], np.cumsum(p)])
+    return 10 * np.log10(max((c[w:] - c[:-w]).max() / w, 1e-12))
+
+
+def limit(x, top=.89):
+    """soft knee above 60 % of the ceiling"""
+    k = .6 * top
+    a = np.abs(x)
+    return np.sign(x) * np.where(a < k, a, k + (top - k) * np.tanh((a - k) / (top - k)))
+
+
+def write(name, x, loop=False):
+    x = np.atleast_2d(x)
+    d = (np.clip(x, -1, 1).T * 32767).round().astype("<i2").tobytes()
+    ch = x.shape[0]
+    smpl = b"smpl" + struct.pack("<I9I6I", 60, 0, 0, 22676, 60, 0, 0, 0, 1, 0, 0, 0, 0, x.shape[1] - 1, 0, 0) if loop else b""
+    body = b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, ch, SR, SR * ch * 2, ch * 2, 16) + smpl + b"data" + struct.pack("<I", len(d)) + d
+    with open(os.path.join(OUT, name + ".wav"), "wb") as f: f.write(b"RIFF" + struct.pack("<I", len(body)) + body)
+
+
+def main():
+    global rng
+    os.makedirs(OUT, exist_ok=True)
+    print("%-17s %5s %6s %6s %6s %6s" % ("name", "sec", "peak", "loud", "want", "centr"))
+    for n in sys.argv[1:] or SFX:
+        rng = np.random.default_rng(zlib.crc32(n.encode()))
+        x = np.atleast_2d(SFX[n]())
+        if n != "engine":
+            x = filt(x, 24)
+            x = fade(x, .0003, .008)
+        else: x = x - x.mean(1, keepdims=True)
+        if x.shape[0] == 2 and np.abs(x[0] - x[1]).max() < 1e-6: x = x[:1]
+        for _ in range(4): x = limit(x * 10 ** ((LEVEL[n] - loud(x)) / 20))
+        write(n, x, n == "engine")
+        s = np.abs(np.fft.rfft(x.mean(0))) ** 2
+        print("%-17s %5.2f %6.1f %6.1f %6.1f %6.0f %s" % (n, x.shape[1] / SR, 20 * np.log10(np.abs(x).max()), loud(x), LEVEL[n],
+              (s * np.fft.rfftfreq(x.shape[1], 1 / SR)).sum() / s.sum(), "stereo" if len(x) == 2 else ""))
+
+
+if __name__ == "__main__": main()

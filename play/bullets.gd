@@ -1,0 +1,289 @@
+class_name Bullets
+extends Node3D
+## Both sides' projectiles, lasers and lightning. Drawn in two MultiMeshes (enemy bullets always on top).
+class B:
+	var pos: Vector2
+	var vel: Vector2
+	var r := 0.25           ## hit radius
+	var len := 1.0          ## drawn length / width
+	var wid := 0.3
+	var dmg := 1.0
+	var t := 0.0
+	var life := 4.0
+	var shape := 0
+	var col := Color.CYAN
+	var pierce := 0
+	var splash := 0.0
+	var knock := 0.0
+	var turn := 0.0         ## homing, rad/s
+	var accel := 0.0
+	var grow := 0.0         ## width per second (waves)
+	var ang := 0.0
+	var hits := {}          ## enemy -> time of last hit
+	var target = null
+	var w: Dictionary = {}  ## weapon stats, for special behaviour
+	var sd := 0.0
+	var spd := 0.0
+	var side := 1.0
+	var bounces := 0
+	var hp := 0.0           ## > 0: can be shot down (enemy missiles)
+	var home := Vector2.ZERO
+class Laser:
+	var owner: Enemy
+	var at := Vector2.ZERO
+	var ang := 90.0
+	var sweep := 0.0
+	var t := 0.0
+	var warn := 0.8
+	var dur := 1.5
+	var width := 0.8
+	var dmg := 20.0
+	var col := Color("ff3860")
+	var fired := false
+const CAP := 900
+var m: Mission
+var mine: Array[B] = []
+var foe: Array[B] = []
+var lasers: Array[Laser] = []
+var arcs := []              # [from, to, col, t]
+var beams := []             # drawn this frame: [from, to, width, col]
+var a: MultiMesh
+var e: MultiMesh
+
+func _init() -> void:
+	a = _pool(6)
+	e = _pool(9)
+
+func _pool(prio: int) -> MultiMesh:
+	var pm := PlaneMesh.new()
+	pm.size = Vector2.ONE
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://play/shot.gdshader")
+	mat.render_priority = prio
+	pm.material = mat
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = pm
+	mm.instance_count = CAP
+	mm.visible_instance_count = 0
+	mm.custom_aabb = AABB(Vector3(-100, -60, -100), Vector3(200, 120, 200))
+	var n := MultiMeshInstance3D.new()
+	n.multimesh = mm
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(n)
+	return mm
+
+# ---------- enemy fire ----------
+func shoot(pos: Vector2, dir: float, speed: float, dmg: float, size: float, col: Color, shape := 1, accel := 0.0) -> B:
+	if foe.size() > 420: return null
+	var b := B.new()
+	b.pos = pos
+	b.vel = Vector2.from_angle(dir) * speed
+	b.ang = dir
+	b.r = size * 0.7
+	b.wid = size * 2.0
+	b.len = size * (3.2 if shape == 10 else 2.0)
+	b.dmg = dmg
+	b.col = col
+	b.shape = shape
+	b.accel = accel
+	b.life = 9.0
+	foe.append(b)
+	return b
+
+func clear_foe(to_coins := false) -> void:
+	for b in foe:
+		m.fx.p(Fx.VOXEL, m.v3(b.pos), Vector3.ZERO, 0.3, 0.05, 0.4, b.col, 0.0, 1.0, 0.0, 6.0)
+		if to_coins and randf() < 0.35: m.pickups.add("coin", b.pos, 3)
+	foe.clear()
+	lasers.clear()
+
+# ---------- update ----------
+func step(dt: float) -> void:
+	beams.clear()
+	for x in arcs: x[3] += dt
+	arcs = arcs.filter(func(x): return x[3] < 0.14)
+	_mine(dt)
+	_foe(dt)
+	_lasers(dt)
+
+func _mine(dt: float) -> void:
+	var keep: Array[B] = []
+	for b in mine:
+		b.t += dt
+		b.life -= dt
+		var alive := b.life > 0.0
+		if b.turn > 0.0:
+			if b.target == null or b.target.dead or b.target.off: b.target = m.nearest(b.pos, 22.0)
+			if b.target:
+				var want: float = (b.target.pos - b.pos).angle()
+				b.ang = rotate_toward(b.ang, want, b.turn * dt * minf(1.0, b.t * 4.0))
+			b.vel = Vector2.from_angle(b.ang) * b.spd
+		if b.accel != 0.0:
+			b.spd = maxf(0.0, b.spd + b.accel * dt)
+			b.vel = Vector2.from_angle(b.ang) * b.spd
+		if b.w.has("wobble"):
+			b.pos += b.vel.orthogonal().normalized() * cos(b.t * 9.0) * float(b.w.wobble) * 9.0 * dt * b.side
+		if b.w.get("return", false):
+			var half := float(b.w.get("life", 1.5)) * 0.5
+			alive = true
+			if b.t < half: b.vel = Vector2.from_angle(b.ang) * b.spd * (1.0 - b.t / half) * 1.6
+			else:
+				if b.side > 0.0:
+					b.side = -1.0
+					b.hits.clear()
+				var to := m.player.pos - b.pos
+				b.vel = to.normalized() * b.spd * minf(1.0, (b.t - half) / half * 1.5 + 0.1)
+				if to.length() < 1.3 or b.t > 5.0: alive = false
+		if b.shape == 4: b.vel = b.vel.move_toward(Vector2.ZERO, b.spd * dt)
+		b.pos += b.vel * dt
+		if b.grow > 0.0:
+			b.wid += b.grow * dt
+			b.len += b.grow * 0.35 * dt
+			b.r = b.wid * 0.42
+		if b.shape == 6:
+			b.wid += 2.6 * dt
+			b.len = b.wid
+			b.r = b.wid * 0.45
+		if b.w.has("bounce") and b.bounces > 0 and (absf(b.pos.x) > 16.0 or b.pos.y < -13.0):
+			b.bounces -= 1
+			if absf(b.pos.x) > 16.0: b.vel.x = -signf(b.pos.x) * absf(b.vel.x)
+			else: b.vel.y = absf(b.vel.y)
+			b.ang = b.vel.angle()
+			b.hits.clear()
+		if b.pos.y < -16.0 or b.pos.y > 13.0 or absf(b.pos.x) > 21.0: alive = false
+		if alive:
+			for en in m.enemies:
+				if en.dead or en.off: continue
+				var d: Vector2 = en.pos - b.pos
+				if d.y > en.reach + b.r or d.y < -en.reach - b.r: continue
+				if b.hits.has(en) and (b.shape != 6 or m.t - b.hits[en] < 0.2): continue
+				if not en.touches(b.pos, b.r): continue
+				b.hits[en] = m.t
+				if b.splash > 0.0: m.blast(b.pos, b.splash, b.dmg * (1.0 if b.shape == 4 else 0.5), en, b.col)
+				en.hurt(b.dmg, b.pos, b.knock)
+				m.fx.sparks(m.v3(b.pos, 0.6), 2, 9.0, b.col, Vector3(0, 0.3, 0.5))
+				if b.w.has("split") and int(b.w.split) > 0: _split(b)
+				if b.pierce <= 0:
+					alive = false
+					break
+				b.pierce -= 1
+		if alive: keep.append(b)
+		elif b.shape == 4 and b.life <= 0.0 and b.splash > 0.0: m.blast(b.pos, b.splash, b.dmg, null, b.col)
+	mine = keep
+
+func _split(b: B) -> void:
+	var n := int(b.w.split)
+	for k in n:
+		var c := B.new()
+		c.w = b.w.duplicate()
+		c.w.split = 0
+		c.ang = b.ang + deg_to_rad((k - (n - 1) / 2.0) * 100.0 / maxf(1, n - 1))
+		c.spd = b.spd * 0.8
+		c.vel = Vector2.from_angle(c.ang) * c.spd
+		c.pos = b.pos
+		c.r = b.r * 0.7
+		c.wid = b.wid * 0.7
+		c.len = b.len * 0.6
+		c.dmg = b.dmg * 0.45
+		c.col = b.col
+		c.shape = 0
+		c.life = 0.5
+		c.hits = b.hits.duplicate()
+		c.sd = randf()
+		_late.append(c)
+var _late: Array[B] = []
+
+func _foe(dt: float) -> void:
+	mine.append_array(_late)
+	_late.clear()
+	var keep: Array[B] = []
+	var pl := m.player
+	for b in foe:
+		b.t += dt
+		b.life -= dt
+		if b.turn > 0.0 and b.t < 3.2 and not pl.dead:
+			b.ang = rotate_toward(b.ang, (pl.pos - b.pos).angle(), b.turn * dt)
+			b.vel = Vector2.from_angle(b.ang) * b.vel.length()
+			if randf() < dt * 40.0: m.fx.p(Fx.SMOKE, m.v3(b.pos), Vector3.ZERO, 0.12, 0.35, 0.4, Color(0.3, 0.2, 0.25, 0.5))
+		if b.accel != 0.0: b.vel = Vector2.from_angle(b.ang) * maxf(2.0, b.vel.length() + b.accel * dt)
+		b.pos += b.vel * dt
+		var ok := b.life > 0.0 and b.pos.y < 12.5 and b.pos.y > -18.0 and absf(b.pos.x) < 21.0
+		if ok and b.hp > 0.0:
+			for s in mine:
+				if s.pos.distance_squared_to(b.pos) < (s.r + b.r + 0.2) * (s.r + b.r + 0.2):
+					b.hp -= s.dmg
+					if s.pierce <= 0: s.life = 0.0
+					if b.hp <= 0.0:
+						ok = false
+						m.fx.explode(m.v3(b.pos), 0.8)
+						Sfx.play("boom_small", -8.0)
+						break
+		if ok and not pl.dead and b.pos.distance_squared_to(pl.pos) < (b.r + pl.r) * (b.r + pl.r):
+			pl.hurt(b.dmg, b.pos)
+			ok = false
+		if ok: keep.append(b)
+	foe = keep
+
+func _lasers(dt: float) -> void:
+	var keep: Array[Laser] = []
+	for l in lasers:
+		if l.owner == null or l.owner.dead: continue
+		l.t += dt
+		var from: Vector2 = l.owner.pos + l.at
+		if l.t > l.warn:
+			if not l.fired:
+				l.fired = true
+				Sfx.play("eshot_laser", -4.0)
+				m.shake(0.2)
+			l.ang += l.sweep * dt
+			var d := Vector2.from_angle(deg_to_rad(l.ang))
+			var q := m.player.pos - from
+			if q.dot(d) > 0.0 and absf(q.cross(d)) < l.width * 0.5 + m.player.r * 0.7: m.player.hurt(l.dmg * dt, m.player.pos, true)
+			if randf() < dt * 30.0: m.fx.sparks(m.v3(from), 2, 10.0, l.col)
+		if l.t < l.warn + l.dur: keep.append(l)
+	lasers = keep
+
+# ---------- drawing ----------
+var _n := 0
+func _put(mm: MultiMesh, pos: Vector2, ang: float, l: float, w: float, shape: int, col: Color, age: float, sd := 0.0, h := 0.0) -> void:
+	if _n >= CAP: return
+	var c := cos(ang); var s := sin(ang)
+	mm.set_instance_transform(_n, Transform3D(Vector3(c * l, 0, s * l), Vector3.UP, Vector3(-s * w, 0, c * w), Vector3(pos.x, h, pos.y)))
+	mm.set_instance_color(_n, col)
+	mm.set_instance_custom_data(_n, Color(shape, age, l / maxf(w, 0.01), sd))
+	_n += 1
+
+func _seg(mm: MultiMesh, p: Vector2, q: Vector2, w: float, shape: int, col: Color, age: float) -> void:
+	_put(mm, (p + q) * 0.5, (q - p).angle(), p.distance_to(q), w, shape, col, age)
+
+func draw() -> void:
+	_n = 0
+	for b in mine:
+		if b.shape == 3: _put(a, b.pos, b.ang, b.len, b.wid, 3, b.col, b.t, b.sd)
+		else: _put(a, b.pos, b.vel.angle() if b.shape in [0, 2] and b.vel != Vector2.ZERO else b.ang, b.len, b.wid, b.shape, b.col, b.t, b.sd)
+	for x in beams: _seg(a, x[0], x[1], x[2], 7, x[3], m.t)
+	for x in arcs:
+		var p: Vector2 = x[0]
+		var q: Vector2 = x[1]
+		var n := int(maxf(2.0, p.distance_to(q) / 1.2))
+		var last := p
+		var o := (q - p).orthogonal().normalized()
+		for k in range(1, n + 1):
+			var to := p.lerp(q, float(k) / n)
+			if k < n: to += o * randf_range(-0.6, 0.6)
+			_seg(a, last, to, 0.45, 8, Color(x[2], 1.0 - x[3] / 0.14), 0.0)
+			last = to
+	a.visible_instance_count = _n
+	_n = 0
+	for l in lasers:
+		var from: Vector2 = l.owner.pos + l.at
+		var to := from + Vector2.from_angle(deg_to_rad(l.ang)) * 34.0
+		if l.t < l.warn: _seg(e, from, to, l.width * 0.7, 9, l.col, l.t)
+		else:
+			var f := minf(1.0, minf((l.t - l.warn) * 10.0, (l.warn + l.dur - l.t) * 6.0))
+			_seg(e, from, to, l.width * 1.7 * f, 7, l.col, l.t)
+	for b in foe: _put(e, b.pos, b.ang, b.len, b.wid, b.shape, b.col, b.t)
+	e.visible_instance_count = _n
