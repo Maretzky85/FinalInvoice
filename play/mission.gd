@@ -482,7 +482,7 @@ func player_dead() -> void:
 func finish(win: bool) -> void:
 	if state == "done": return
 	state = "done"
-	var r := {"win": win, "money": int(money), "kills": kills, "total": total, "best_combo": best_combo, "time": clock,
+	var r := {"win": win, "money": int(money), "kills": kills, "total": maxi(total, kills), "best_combo": best_combo, "time": clock,
 		"loot": loot, "crates": crates, "bosses": boss_kills, "hits": hits}
 	if duty: duty.close(r)
 	if manual:
