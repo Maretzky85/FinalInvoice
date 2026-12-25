@@ -117,7 +117,7 @@ func max_level(id: String) -> int:
 ## Everything paid for a part. Selling refunds all of it: experimenting is free.
 func value(part) -> int:
 	if part == null: return 0
-	var v := int(DB.part(part.id).price)
+	var v := 0 if DB.part(part.id).get("unique", false) else int(DB.part(part.id).price)   # loot was free: only its upgrades are refunded
 	for l in range(1, int(part.lvl)): v += upgrade_cost(part.id, l)
 	return v
 
@@ -205,6 +205,12 @@ func use_ship(id: String) -> bool:
 		if p.loadout[sl] != null and not has_slot(sl):
 			p.stash.append(p.loadout[sl])
 			p.loadout[sl] = null
+	for sl in ["front", "shield", "generator"]:    # never leave a hangar without the essentials
+		if p.loadout[sl] != null or not has_slot(sl): continue
+		var best := -1
+		for i in p.stash.size():
+			if fits(p.stash[i].id, sl) and (best < 0 or value(p.stash[i]) > value(p.stash[best])): best = i
+		if best >= 0: p.loadout[sl] = p.stash.pop_at(best)
 	changed.emit()
 	return true
 

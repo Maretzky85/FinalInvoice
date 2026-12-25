@@ -22,7 +22,7 @@ func open() -> void:
 			b.focus_entered.connect(func(): _select(far))
 			list.row("far", b)
 	list.heading("TODAY'S CONTRACTS", Ui.PINK, "New ones after every flight or job.")
-	for m in Game.contracts(): _row(m, false)
+	for m in (Game.contracts() if DB.has("pools", base.loc.region) else []): _row(m, false)
 	for m in Game.story(base.loc.region):
 		if m.id in Game.p.done and list.rows.size() < 12:
 			if list.keys.find("again") < 0: list.heading("ALREADY PAID", Ui.DIM, "Do it again for 40% of the fee.")

@@ -14,6 +14,7 @@ static func dps(id: String, lvl: int) -> float:
 	if not s.has("dmg") or s.slot == "special": return 0.0
 	var m := 0.0
 	for sh in s.get("shots", [[0, 0, 1]]): m += float(sh[2]) if sh.size() > 2 else 1.0
+	if s.kind == "orbit": m *= 0.2      # a blade touches a target only part of its circle
 	return float(s.dmg) * float(s.rate) * m
 
 static func drain(id: String, lvl: int) -> float:

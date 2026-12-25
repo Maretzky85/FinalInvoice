@@ -13,10 +13,24 @@ func _ready() -> void:
 	late = "late" in a
 	DirAccess.make_dir_recursive_absolute(out)
 	Game.host = self
+	fill_missing()
 	await run()
 	print("all done")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.save_path(9)))
 	get_tree().quit()
+
+## Stand-ins, in memory only, for regions whose content is not written yet.
+static func fill_missing() -> void:
+	for c in ["pools", "missions"]:
+		if not DB.tables.has(c): DB.tables[c] = {}
+	for r in ["earth", "moon", "mars", "ledger"]:
+		if not DB.has("pools", r): DB.tables.pools[r] = {"id": r, "small": ["x"], "medium": ["x"], "large": ["x"], "ground": [], "mini": []}
+		if Game.story(r).is_empty():
+			var nx: String = {"earth": "moon", "moon": "mars", "mars": "ledger", "ledger": ""}[r]
+			for i in 3:
+				var m := {"id": "demo_%s_%d" % [r, i], "region": r, "order": i + 1, "name": ["Aggressive Onboarding", "Hostile Merger", "Final Reminder"][i], "story": true, "reward": 1800 + 900 * i, "events": [], "brief": [{"who": "accounts", "text": "Dear Contractor. Attached is a list of aircraft. Please make it shorter."}, {"who": "you", "text": "How much shorter?"}]}
+				if i == 2 and nx != "": m.unlocks = nx
+				DB.tables.missions[m.id] = m
 
 func sample() -> void:
 	Game.slot = 9

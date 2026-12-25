@@ -166,17 +166,21 @@ func _gun(g: Dictionary, dt: float) -> void:
 	var k := _rate(g)
 	if w.kind == "orbit":
 		var need := float(w.energy) * float(w.rate) * dt
-		if fury_t <= 0.0: energy = maxf(0.0, energy - need)
-		_orbit(w, g.sl, dt * k)
+		var fed := fury_t > 0.0 or energy > need
+		if fury_t <= 0.0 and fed: energy -= need
+		_orbit(w, g.sl, dt * k if fed else 0.0)
 		return
 	g.cd -= dt * k
 	var firing: bool = control and input.fire
 	if w.kind == "beam":
-		if firing and (energy > 0.5 or fury_t > 0.0):
+		if firing:   # without power the beam stays lit but flickers and does damage only for the ticks it can pay for
 			var n := _tick(g.sl, w, dt * k)
-			if fury_t <= 0.0: energy = maxf(0.0, energy - float(w.energy) * n)
-			_beam(w, g.x, dt, n)
-		elif firing: starved = 0.0
+			if fury_t <= 0.0:
+				var can := mini(n, int(energy / float(w.energy)))
+				energy -= can * float(w.energy)
+				if can < n: starved = 0.0
+				n = can
+			if starved > 0.1 or n > 0: _beam(w, g.x, dt, n)
 		return
 	if not firing or g.cd > 0.0: return
 	var e := float(w.energy)

@@ -265,7 +265,7 @@ func _fire(g: Dictionary, i: int, _b: Array) -> void:
 # ---------- damage ----------
 func hurt(d: float, _p := Vector2.ZERO, knock := 0.0) -> void:
 	if dead or off: return
-	d = maxf(minf(d, 1.0), d - armor)
+	d = maxf(d * 0.4, d - armor)
 	hp -= d
 	m.dealt += d
 	if flash <= 0.0:
