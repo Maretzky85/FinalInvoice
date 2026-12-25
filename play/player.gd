@@ -351,7 +351,8 @@ func use_special() -> void:
 			m.white(0.55, c)
 			m.shake(1.0)
 			m.slow(0.35, 0.25)
-			for k in 4: m.fx.p(Fx.RING, m.v3(pos), Vector3.ZERO, 0.5, 16.0 + k * 9.0, 0.8, c if k % 2 else Color.WHITE, k * 0.07)
+			for k in 5: m.fx.p(Fx.RING, m.v3(pos), Vector3.ZERO, 0.5, 14.0 + k * 7.0, 0.8, c if k % 2 else Color.WHITE, k * 0.07)
+			for k in 26: m.fx.p(Fx.FIRE, m.v3(pos + Vector2.from_angle(k * TAU / 26) * 2.0), m.v3(Vector2.from_angle(k * TAU / 26) * 26.0), 0.8, 2.6, 0.75, c, randf() * 0.1, 1.2)
 			for e in m.enemies.duplicate():
 				if e.dead or e.off: continue
 				if special.has("stun"): e.stun = float(special.stun) * (0.4 if e is Boss or e.boss else 1.0)

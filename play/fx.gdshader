@@ -34,7 +34,7 @@ void vertex() {
 	NORMAL = vec3(0.0, 0.0, 1.0);
 	UV = c;
 	vcol = COLOR;
-	info = vec4(kind, u, INSTANCE_CUSTOM.y, 0.0);
+	info = vec4(kind, u, INSTANCE_CUSTOM.y, s);
 }
 float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -61,8 +61,8 @@ void fragment() {
 		if (1.0 - r - n * 0.45 < u * 0.5) discard;
 		a = (1.0 - u) * 0.75 * vcol.a; add = 0.0;
 	} else if (k == 3.0) {
-		float w = 0.13 * (1.0 - u) + 0.012;
-		a = step(abs(r - (1.0 - w)), w) * (1.0 - u * u); add = 0.7; col *= 1.6;
+		float w = min(0.13, 0.45 / max(info.w, 0.1)) * (1.0 - u) + 0.01;
+		a = step(abs(r - (1.0 - w)), w) * (1.0 - u * u); add = 0.6; col *= 1.15;
 	} else if (k == 4.0) {
 		a = pow(max(0.0, 1.0 - r), 2.0) * (1.0 - u); add = 1.0; col = mix(col, vec3(1.0), 0.5) * 2.0;
 	} else {

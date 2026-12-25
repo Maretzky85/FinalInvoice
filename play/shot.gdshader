@@ -25,7 +25,7 @@ void fragment() {
 	} else if (s == 4.0) {
 		float an = atan(u.y, u.x) + q.y * 2.0; float rr = 0.6 + 0.32 * step(0.4, cos(an * 6.0)); a = step(r, rr); hot = step(r, 0.25) * step(0.0, sin(q.y * 14.0)); col = r < 0.45 ? c.rgb : c.rgb * 0.45; add = 0.0;
 	} else if (s == 5.0) {
-		float an = atan(u.y, u.x) + q.y * 18.0; float t = fract(an / 6.2832 * 8.0); a = step(r, 0.7 + 0.28 * t) * step(0.3, r); hot = step(0.6 + 0.2 * t, r) * a; add = 0.2;
+		float an = atan(u.y, u.x) + q.y * 18.0; float t = fract(an / 6.2832 * 8.0); a = step(r, 0.7 + 0.28 * t) * step(0.3, r); hot = step(0.62 + 0.28 * t, r) * a * 0.8; col = c.rgb * (0.45 + 0.4 * t); add = 0.0;
 	} else if (s == 6.0) {
 		float n = h(floor((u.x + q.w * 9.0) * 5.0) + floor((u.y + q.w * 7.0) * 5.0) * 17.0); a = step(r + n * 0.35, 1.0); col = mix(vec3(1.0, 0.9, 0.4), c.rgb, clamp(q.y * 3.0 + r * 0.5, 0.0, 1.0)) * 1.3; a *= clamp(1.6 - q.y * 2.6, 0.0, 1.0); add = 0.7;
 	} else if (s == 7.0 || s == 11.0) {

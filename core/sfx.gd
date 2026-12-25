@@ -7,6 +7,7 @@ var music: Array[AudioStreamPlayer] = []
 var cur := 0
 var cur_name := ""
 var muted := false
+var hush := false      ## weapon previews are silent
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -39,7 +40,7 @@ func _stream(path: String) -> AudioStream:
 
 ## The same sound is never retriggered within 45 ms, so mass explosions do not clip.
 func play(n: String, vol := 0.0, pitch := 1.0) -> void:
-	if muted: return
+	if muted or hush: return
 	var s := _stream("res://audio/%s.wav" % n)
 	if s == null: return
 	var now := Time.get_ticks_msec()
