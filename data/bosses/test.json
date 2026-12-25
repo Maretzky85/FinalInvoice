@@ -1,3 +1,0 @@
-{"id":"t_boss","name":"Test Boss","title":"Placeholder with a grudge","model":"none/x","hp":500,"r":3,"enter":[0,-7],"pay":500,"shielded_by":["l"],
-"parts":[{"id":"l","at":[-4,0],"model":"none/x","hp":120,"r":1.2,"guns":[{"type":"fan","every":2,"count":5,"spread":60}]},{"id":"r","at":[4,0],"model":"none/x","hp":120,"r":1.2,"turret":true,"guns":[{"type":"homing","every":4,"count":2,"dmg":14}]}],
-"phases":[{"until":0.5,"move":{"type":"sway","amp":6,"speed":0.7},"guns":[{"type":"spiral","every":0.15,"count":2,"spin":120,"speed":7}],"say":"Hello."},{"until":0,"move":{"type":"charge","every":6},"guns":[{"type":"laser","every":4,"warn":0.9,"dur":1.4,"width":1.4},{"type":"ring","every":2.5,"count":16}]}]}

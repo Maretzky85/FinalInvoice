@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_premul_alpha, depth_draw_never, depth_test_disabled, cull_disabled, shadows_disabled;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, depth_test_disabled, cull_disabled, shadows_disabled, fog_disabled;
 // custom.x shape: 0 bolt, 1 enemy orb, 2 missile, 3 crescent, 4 mine, 5 saw, 6 flame, 7 beam, 8 lightning, 9 warning line, 10 enemy dart, 11 rail
 // custom.y = age, custom.z = aspect (length / width), custom.w = seed
 varying flat vec4 c; varying flat vec4 q;

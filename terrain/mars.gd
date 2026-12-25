@@ -6,7 +6,7 @@ const EDGE := 5.0
 const LOOKS := {
 	"dunes": {"sky": Color("2a1c26"), "ambient": Color("a08aa8"), "ambient_energy": 0.5, "sun": Color("ffd9b8"), "sun_energy": 1.25, "sun_dir": Vector3(-0.75, -1.0, -0.3), "fog": Color("3a2830"), "fog_near": 40.0, "fog_far": 90.0},
 	"shrine": {"sky": Color("1b1428"), "ambient": Color("8a84c8"), "ambient_energy": 0.55, "sun": Color("e8b8c8"), "sun_energy": 0.95, "sun_dir": Vector3(0.8, -1.0, -0.2), "fog": Color("241a34"), "fog_near": 40.0, "fog_far": 85.0},
-	"canyon": {"sky": Color("150f1c"), "ambient": Color("7c86b8"), "ambient_energy": 0.5, "sun": Color("ffe0c0"), "sun_energy": 1.3, "sun_dir": Vector3(-0.9, -1.0, 0.25), "fog": Color("1c1526"), "fog_near": 39.0, "fog_far": 70.0},
+	"canyon": {"sky": Color("150f1c"), "ambient": Color("7c86b8"), "ambient_energy": 0.5, "sun": Color("ffe0c0"), "sun_energy": 1.12, "sun_dir": Vector3(-0.9, -1.0, 0.25), "fog": Color("1c1526"), "fog_near": 39.0, "fog_far": 70.0},
 	"storm": {"sky": Color("221d24"), "ambient": Color("8c8794"), "ambient_energy": 0.6, "sun": Color("c8b4a4"), "sun_energy": 0.6, "sun_dir": Vector3(-0.4, -1.0, -0.3), "fog": Color("352c33"), "fog_near": 32.0, "fog_far": 58.0},
 	"foundry": {"sky": Color("0e0b14"), "ambient": Color("7a78a8"), "ambient_energy": 0.5, "sun": Color("ffd0b0"), "sun_energy": 0.95, "sun_dir": Vector3(-0.6, -1.0, -0.5), "fog": Color("1a121c"), "fog_near": 40.0, "fog_far": 85.0},
 	"payroll": {"sky": Color("08060f"), "ambient": Color("7078b8"), "ambient_energy": 0.5, "sun": Color("c8c0ff"), "sun_energy": 0.8, "sun_dir": Vector3(-0.5, -1.0, -0.4), "fog": Color("0c0a18"), "fog_near": 42.0, "fog_far": 85.0},
@@ -356,7 +356,8 @@ func _board(k: Kit, p: Vector3, lines: Array, s: float) -> void:
 	for x in [-1.8, 1.8]: k.box(p + Vector3(x, 1.0, -0.6), Vector3(0.25, 2.4, 0.25), Color("4a3d48"))
 	k.box(p + Vector3(0, 2.2, 0), Vector3(6.4, 0.2, 3.6), Color("6d5b62"), Vector3(28, s * 9.0, 0))
 	k.box(p + Vector3(0, 2.3, 0), Vector3(6.0, 0.2, 3.2), Color("2b2433"), Vector3(28, s * 9.0, 0))
-	for i in lines.size(): M.text(k, lines[i], p + Vector3(0, 2.75 - i * 0.62, -0.75 + i * 1.25), 0.2, Color("8d7a72"), Vector3(28, s * 9.0, 0))
+	var b := Basis.from_euler(Vector3(28, s * 9.0, 0) * PI / 180.0)
+	for i in lines.size(): M.text(k, lines[i], p + Vector3(0, 2.3, 0) + b * Vector3(0, 0.14, (i - 0.5) * 1.35), 0.2, Color("8d7a72"), Vector3(28, s * 9.0, 0))
 
 func _rover(k: Kit, p: Vector3, r: RandomNumberGenerator) -> void:
 	k.box(p + Vector3(0, 0.6, 0), Vector3(2.0, 0.7, 3.2), Color("6a5a60"), Vector3(6, 24, 10))

@@ -45,8 +45,7 @@ func change_scene(sc: String) -> void:
 	for c in live + library: c.queue_free()
 	live.clear()
 	library.clear()
-	for i in VARIANTS:
-		library.append(build_chunk(sc, rng, i))
+	for i in VARIANTS: library.append(build_chunk(sc, rng, i))
 	for i in SHOWN: _add(16.0 - i * LEN)
 
 func _add(z: float) -> void:

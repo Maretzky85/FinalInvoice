@@ -14,6 +14,7 @@ var bullets: Bullets
 var fx: Fx
 var pickups: Pickups
 var terrain: Terrain
+var lands := {}             ## scene -> terrain built before the flight, for scene events
 var cam: Camera3D
 var hud: Hud
 var env: Environment
@@ -64,6 +65,7 @@ func _ready() -> void:
 	for n in [fx, bullets, pickups, player]: add_child(n)
 	if preview: return
 	player.setup(self, Game.p.ship, Game.p.loadout)
+	_preload()
 	total = 0
 	for e in def.get("events", []):
 		if e.has("spawn"): total += int(e.get("n", 1))
@@ -76,6 +78,27 @@ func _ready() -> void:
 	Sfx.play_music(def.get("music", reg.get("music", "earth")))
 	Sfx.play("go")
 	hud.banner(str(def.get("name", "")).to_upper(), 2.4, Color("28e6ff"))
+
+## Builds every model and landscape of this mission now, so nothing stutters in flight.
+func _preload() -> void:
+	var foes := {}
+	for e in def.get("events", []):
+		if e.has("spawn"): foes[e.spawn] = true
+		if e.has("scene") and not lands.has(e.scene):
+			lands[e.scene] = terrain.get_script().new()
+			lands[e.scene].setup(e.scene, hash(e.scene))
+		if e.has("boss") and DB.has("bosses", e.boss):
+			var b := DB.item("bosses", e.boss)
+			for q in [b] + b.get("parts", []):
+				if q.has("model"): Kit.model(q.model).free()
+			for ph in b.phases:
+				if ph.has("adds"): foes[ph.adds.enemy] = true
+	for id in foes:
+		if not DB.has("enemies", id): continue
+		var d := DB.item("enemies", id)
+		Kit.model(d.model).free()
+		if d.has("turret"): Kit.model(d.turret).free()
+	for k in ["coin", "repair", "shield", "energy", "fury", "crate", "case"]: Kit.model("pickups/" + k).free()
 
 func _scene() -> void:
 	var reg: String = def.get("region", "earth")
@@ -128,6 +151,10 @@ func _look(sc: String) -> void:
 		env.fog_density = float(l.get("fog_density", 0.7))
 		env.fog_depth_begin = float(l.get("fog_near", 38.0))
 		env.fog_depth_end = float(l.get("fog_far", 75.0))
+
+func _exit_tree() -> void:
+	for k in lands: lands[k].free()
+	lands.clear()
 
 func _camera(dt: float) -> void:
 	trauma = maxf(0.0, trauma - dt * 1.6)
@@ -256,7 +283,14 @@ func ev_music(e: Dictionary) -> void: Sfx.play_music(e.music)
 func ev_scene(e: Dictionary) -> void:
 	white(1.0, Color.WHITE)
 	Sfx.play("glitch")
-	terrain.change_scene(e.scene)
+	if lands.has(e.scene):
+		var sp := terrain.speed
+		terrain.queue_free()
+		terrain = lands[e.scene]
+		lands.erase(e.scene)
+		terrain.speed = sp
+		add_child(terrain)
+	else: terrain.change_scene(e.scene)
 	_look(e.scene)
 
 func ev_boss(e: Dictionary) -> void:

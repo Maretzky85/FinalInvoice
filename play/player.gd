@@ -79,6 +79,7 @@ func setup(mission: Mission, ship_id: String, lo: Dictionary) -> void:
 	tm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	tm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	tm.vertex_color_use_as_albedo = true
+	tm.disable_fog = true
 	tm.cull_mode = BaseMaterial3D.CULL_DISABLED
 	trail.material_override = tm
 	m.add_child(trail)

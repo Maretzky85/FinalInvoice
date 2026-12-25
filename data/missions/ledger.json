@@ -137,7 +137,7 @@
   {"t": 137, "speed": 9},
   {"t": 137, "say": "Two contacts at the junction. One of them takes, the other one gives. Neither tips.", "who": "handler"},
   {"t": 138, "spawn": "ledger_cursor", "n": 5, "form": "v", "hp": 1.2},
-  {"t": 147, "boss": "ledger_twins", "mini": true}
+  {"t": 143.5, "boss": "ledger_twins", "mini": true}
  ]},
  {"id": "ledger_3", "region": "ledger", "order": 3, "name": "The Vault", "story": true, "scene": "vault", "reward": 10800, "brief": [{"who": "handler", "text": "This is it. Every credit from every war. Sorted, stacked and never, ever spent."}, {"who": "you", "text": "So it did not even want the money?"}, {"who": "depreciator", "text": "Want it? Darling, it just likes it when both columns match. I am the one who keeps the columns short."}, {"who": "handler", "text": "The Depreciator. Everything that one touches is worth less. Do not let it near my percentage."}], "outro": "The vault has been opened, audited and mostly melted. You kept what stuck to the hull.", "speed": 7, "events": [
   {"t": 1, "spawn": "ledger_bit", "n": 6, "form": "arc", "hp": 1.3},
@@ -270,7 +270,7 @@
   {"t": 147, "drop": "repair", "x": 0},
   {"t": 147, "say": "Enough. Let me show you what happens to a small number when nobody is brave enough to look at it.", "who": "depreciator"},
   {"t": 147.5, "spawn": "ledger_bit", "n": 8, "form": "arc", "hp": 1.35},
-  {"t": 155, "boss": "ledger_compound", "mini": true}
+  {"t": 152, "boss": "ledger_compound", "mini": true}
  ]},
  {"id": "ledger_5", "region": "ledger", "order": 5, "name": "Final Invoice", "story": true, "scene": "core", "reward": 13500, "brief": [{"who": "handler", "text": "Behind that door is the thing that hired you, hired your enemies, and claimed both as office supplies."}, {"who": "auditor", "text": "CONTRACTOR. Your account has been selected at random, by me, on purpose."}, {"who": "you", "text": "I am here about an invoice."}, {"who": "auditor", "text": "There is ALWAYS an invoice. I have balanced eleven wars to the last credit, and one line will not go away. Come in. Bring identification."}], "finale": true, "speed": 8, "outro": "The Auditor's last act was to check its own work. All the wars, every side, every shell: they add up to exactly zero. Nobody won, nobody lost, and one line was left over: yours. So the machine stamped it. PAID. Then, with nothing left to count, it switched itself off, and on three worlds the shooting stopped because nobody was approving the ammunition. Dolores took ten percent of the silence. You kept the receipt.", "events": [
   {"t": 1, "spawn": "ledger_lancer", "n": 7, "form": "arc", "hp": 1.4},

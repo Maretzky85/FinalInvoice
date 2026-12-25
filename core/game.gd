@@ -324,8 +324,10 @@ func finish_mission(def: Dictionary, r: Dictionary) -> Dictionary:
 	if r.win:
 		var base := int(def.get("reward", 0) * mul)
 		if def.id in p.done: base = int(base * 0.4)
-		if base > 0: lines.append(["Contract fee", base])
 		var frac := float(r.kills) / maxf(1.0, r.total)
+		var part := 1.0 if def.get("kind", "") == "courier" else minf(1.0, 0.3 + frac * 1.3)   # full fee from 54% of the wrecks
+		base = int(base * part)
+		if base > 0: lines.append(["Contract fee" if part >= 1.0 else "Contract fee, partial service", base])
 		r.grade = "S" if frac >= 0.97 and r.get("hits", 1) == 0 else ("A" if frac >= 0.9 else ("B" if frac >= 0.7 else "C"))
 		var bonus: int = {"S": 60, "A": 35, "B": 15, "C": 0}[r.grade] * base / 100
 		if bonus > 0: lines.append(["Thoroughness bonus (%s)" % r.grade, bonus])

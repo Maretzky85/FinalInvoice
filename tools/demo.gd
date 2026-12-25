@@ -40,7 +40,7 @@ func _ready() -> void:
 	elif a.has("all"):
 		for x in DB.all("missions"):
 			if x.region == a.all and x.get("story", true): queue.append(x)
-	else: queue.append(DB.item("missions", a.get("mission", "t_1")))
+	else: queue.append(DB.item("missions", a.get("mission", "earth_1")))
 	next()
 
 func next() -> void:
@@ -62,6 +62,7 @@ func next() -> void:
 	m.god = a.has("god")
 	m.bot = Bot.new()
 	m.bot.skill = float(a.skill)
+	m.bot.lag = float(a.get("lag", 0.0))
 	next_shot = 0.5
 	n = 0
 	wall = Time.get_ticks_msec()

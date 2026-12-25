@@ -23,7 +23,7 @@ var gb := []                ## per gun: [shots left in the burst, time, angle]
 var gphase := []
 var body: Node3D
 var turret: Node3D
-var flash := 0.0
+var flash := -1.0
 var side := 1.0
 var armor := 0.0
 var boss: Boss = null       ## set for boss parts
@@ -34,6 +34,7 @@ var counted := true
 var stun := 0.0
 var elite := false          ## golden aura, three times the hp, carries a briefcase
 static var white: StandardMaterial3D
+static var soft: StandardMaterial3D      ## hit flash of big things: keeps their detail visible
 
 func setup(mission: Mission, d: Dictionary, p: Vector2, hpm := 1.0) -> void:
 	m = mission
@@ -124,9 +125,9 @@ func _looks(dt: float) -> void:
 	if elite and randf() < dt * 14.0:
 		m.fx.p(Fx.VOXEL, position + Vector3(randf_range(-r, r), 0.5, randf_range(-r, r)), Vector3(0, 2, -3), 0.16, 0.05, 0.6, Color("ffd23a"), 0.0, 1.0, 0.0, 4.0)
 		if randf() < 0.15: m.fx.p(Fx.RING, position, Vector3(vel.x, 0, vel.y), r * 0.8, r * 1.7, 0.5, Color("ffd23a"))
-	if flash > 0.0:
+	if flash > -0.1:
+		if flash > 0.0 and flash <= dt: _tint(null)
 		flash -= dt
-		if flash <= 0.0: _tint(null)
 
 func _tint(mat: Material) -> void:
 	for n in [body, turret]:
@@ -164,6 +165,10 @@ func _move(dt: float) -> void:
 			if t < stay:
 				pos.y += clampf((y - pos.y) * 2.0, -sp, sp) * dt
 				if pos.y > y - 3.0: pos.x = clampf(home.x + sin((t + seed_t) * 0.8) * float(mv.get("drift", 3.0)), -14.0, 14.0) if t > 60.0 else move_toward(pos.x, clampf(home.x + sin(t * 0.9 + seed_t) * float(mv.get("drift", 3.0)), -14.0, 14.0), 4.0 * dt)
+				for e in m.enemies:      # hovering neighbours keep apart
+					if e != self and not e.dead and e.boss == null and e.mv.type == "hover" and absf(e.pos.y - pos.y) < r + e.r and absf(e.pos.x - pos.x) < r + e.r:
+						home.x += (1.0 if pos.x > e.pos.x or (pos.x == e.pos.x and seed_t > e.seed_t) else -1.0) * 3.0 * dt
+						pos.x += (1.0 if pos.x > e.pos.x or (pos.x == e.pos.x and seed_t > e.seed_t) else -1.0) * 3.0 * dt
 			else: pos.y += sp * dt
 		"chase", "kamikaze":
 			var want := (m.player.pos - pos).angle()
@@ -279,15 +284,16 @@ func hurt(d: float, _p := Vector2.ZERO, knock := 0.0) -> void:
 	d = maxf(d * 0.4, d - armor)
 	hp -= d
 	m.dealt += d
-	if flash <= 0.0:
-		if white == null:
-			white = StandardMaterial3D.new()
-			white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			white.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-			white.albedo_color = Color(0.55, 0.5, 0.45)
-		_tint(white)
+	if white == null:
+		white = StandardMaterial3D.new()
+		white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		white.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		white.albedo_color = Color(0.55, 0.5, 0.45)
+		soft = white.duplicate()
+		soft.albedo_color = Color(0.22, 0.18, 0.15)
+	if flash < -0.06:       # pulses under steady fire instead of staying lit
+		_tint(white if boss == null and not (self is Boss) and size_n() < 1.5 else soft)
 		flash = 0.05
-	else: flash = 0.05
 	if knock > 0.0 and boss == null and not ground: pos.y -= knock * 0.1
 	if hp <= 0.0: die()
 

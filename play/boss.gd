@@ -26,7 +26,7 @@ func start(mission: Mission, d: Dictionary, is_mini: bool, hpm := 1.0) -> void:
 		if q.get("turret", false) and q.has("model"):
 			dd.turret = q.model
 			dd.turret_y = 0.0
-			dd.erase("model")
+			dd.model = "pickups/coin"      # replaced by the turret below
 		e.setup(m, dd, pos, hpm)
 		if dd.has("turret") and e.body:
 			e.body.queue_free()
@@ -43,10 +43,10 @@ func shielded() -> bool:
 func hurt(d: float, p := Vector2.ZERO, knock := 0.0) -> void:
 	if entering or dying > 0.0: return
 	if shielded():
-		if flash <= 0.0:
+		if flash < -0.06:
 			Sfx.play("hit_armor", -8.0)
 			m.fx.p(Fx.RING, m.v3(p, 1.0), Vector3.ZERO, 0.2, 1.1, 0.25, Color("ff9a3a"))
-		flash = 0.05
+			flash = 0.05
 		return
 	super(d, p, knock)
 

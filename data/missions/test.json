@@ -1,2 +1,0 @@
-{"id":"t_1","region":"earth","story":false,"order":0,"name":"Test Flight","reward":100,"events":[
-{"t":1,"spawn":"t_drone","n":6,"form":"v"},{"t":3,"say":"Testing the radio. Try not to die, it is a lot of forms.","who":"handler"},{"t":4,"spawn":"t_tank","n":5,"form":"rand"},{"t":6,"spawn":"t_gun","n":2,"form":"pair"},{"t":9,"spawn":"t_drone","n":8,"form":"col","x":-6},{"t":14,"spawn":"t_gun","n":3},{"t":18,"boss":"t_boss"},{"t":20,"spawn":"t_drone","n":8,"form":"arc"}]}

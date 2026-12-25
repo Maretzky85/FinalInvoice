@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_premul_alpha, depth_draw_never, depth_test_disabled, cull_disabled, skip_vertex_transform, shadows_disabled;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, depth_test_disabled, cull_disabled, skip_vertex_transform, shadows_disabled, fog_disabled;
 // One quad per particle, animated here. Instance transform: origin = start, basis.x = velocity, basis.y = (size0, size1, spin), basis.z = (birth, life, gravity).
 // custom.x = kind: 0 fireball, 1 spark streak, 2 smoke, 3 ring, 4 flash, 5 neon square (Tron voxel); custom.y = seed, custom.z = drag
 uniform float now = 0.0;
@@ -69,6 +69,7 @@ void fragment() {
 		float q = max(abs(UV.x), abs(UV.y));
 		a = (step(0.72, q) + 0.25) * (1.0 - u); add = 0.6; col *= 1.8;
 	}
+	if (a < 0.004) discard;
 	ALBEDO = col * a;
 	ALPHA = a * (1.0 - add);
 }

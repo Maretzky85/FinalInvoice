@@ -482,8 +482,8 @@ static func _auditor(k: Kit) -> void:
 		var ro := Vector3(0, -rad_to_deg(a) + 90, 0)
 		var l := 5.0 if i % 2 else 3.6
 		var d := Vector3(cos(a), 0, sin(a))
-		k.box(d * (1.6 + l * .5), Vector3(.9, .3, l), H2 if i % 2 else H1, ro, Vector2(1, 1))
-		k.box(d * (2.6 + l), Vector3(.9, .3, 2.0), H3, ro + Vector3(0, 180, 0), Vector2(.05, .4))
+		k.box(d * (1.6 + l * .5), Vector3(.5, .3, l), H2 if i % 2 else H1, ro, Vector2(1, 1))
+		k.box(d * (2.6 + l), Vector3(.5, .3, 2.0), H3, ro + Vector3(0, 180, 0), Vector2(.05, .4))
 		gb(k, d * (1.8 + l * .55) + Vector3(0, .18, 0), Vector3(.16, .06, l * 1.1), RD if i % 2 else AM, ro)
 
 static func _stamp(k: Kit, ok: bool) -> void:   # the rubber stamps of doom
@@ -544,7 +544,7 @@ class Rig extends Node3D:
 	func _ready() -> void:
 		kind = str(get_meta("rig", ""))
 		if kind == "copy": _copy()
-		elif kind == "auditor": _pose(0.0, true)
+		elif kind == "auditor": _pose(0.0)
 
 	## The player's own ship in enemy colours, turned around.
 	func _copy() -> void:
@@ -584,10 +584,16 @@ class Rig extends Node3D:
 		var dt := clampf(e.t - last, 0.0, 1.5)
 		last = e.t
 		match kind:
-			"split": _split(e)
+			"split":
+				_split(e)
+				return
 			"twins": _twins(e as Boss, dt)
 			"compound": _compound(e as Boss, dt)
 			"auditor": _auditor(e as Boss, dt)
+		if e is Boss:   # under constant fire: a blink, not a white blob
+			var lit := Enemy.white if e.flash > 0.0 and fmod(e.t, .16) < .045 else null
+			for c in get_children():
+				if c is GeometryInstance3D: c.material_overlay = lit
 
 	func ease_to(key: String, goal: float, k: float, dt: float) -> float:
 		amt[key] = lerpf(float(amt.get(key, goal)), goal, 1.0 - exp(-k * dt))
@@ -641,7 +647,7 @@ class Rig extends Node3D:
 		if b == null: return
 		var ph := maxi(0, b.phase)
 		if b.dying > 0.0: ph = 3
-		_pose(dt, false, ph)
+		_pose(dt, ph)
 		spin += dt * [0.0, 0.0, .5, .95][ph]
 		b.r = [3.9, 2.9, 2.9, 2.4][ph]
 		b.extra = [[[0, 2.2, 2.6], [0, -2.2, 2.6]], [[0, 1.6, 1.8]], [], []][ph]
@@ -658,7 +664,7 @@ class Rig extends Node3D:
 			q.at = q.at.lerp(goal, 1.0 - exp(-2.2 * dt))
 			i += 1
 
-	func _pose(dt: float, now: bool, ph := 0) -> void:
+	func _pose(dt: float, ph := 0) -> void:
 		var open := ease_to("open", [0.0, 1.0, 1.0, 1.0][ph], 2.6, dt)
 		var tear := ease_to("tear", 1.0 if ph >= 2 else 0.0, 1.6, dt)
 		var crack := ease_to("crack", 1.0 if ph >= 3 else 0.0, 1.5, dt)
@@ -669,12 +675,11 @@ class Rig extends Node3D:
 			c.rotation.y = s * tear * 2.4
 			c.visible = tear < .97
 			var f := get_node("faceL" if s < 0 else "faceR") as Node3D
-			f.position = Vector3(s * crack * 2.5, crack * .3, -crack * .4)
-			f.rotation = Vector3(0, -s * crack * .5, -s * crack * .45)
-		for q in [["ringA", tear], ["ringB", tear * (1.0 - crack * .25)], ["star", crack]]:
+			f.position = Vector3(s * crack * 3.6, crack * .9, -crack * .5)
+			f.rotation = Vector3(0, -s * crack * .35, -s * crack * .4)
+		for q in [["ringA", tear * (1.0 - crack)], ["ringB", tear * (1.0 + crack * .12)], ["star", crack * .92]]:
 			var n := get_node(str(q[0])) as Node3D
 			n.scale = Vector3.ONE * maxf(.02, q[1])
 			n.visible = q[1] > .03
 		var en := get_node("engine") as Node3D
-		en.scale = Vector3.ONE * (.7 + crack * 1.0)
-		if now: pass
+		en.scale = Vector3.ONE * (.7 + crack * 1.15 + crack * .12 * sin(last * 7.0))

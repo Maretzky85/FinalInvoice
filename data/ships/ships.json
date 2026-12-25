@@ -1,49 +1,107 @@
-[{
+[
+ {
   "id": "sparrow",
   "name": "Sparrow",
   "desc": "Three wrecks welded into one opinion. The door is from a van. It has survived everything except inspection.",
-  "price": 0, "tier": 1, "hull": 100, "speed": 17, "cargo": 8, "model": "ships/sparrow",
+  "price": 0,
+  "tier": 1,
+  "hull": 100,
+  "speed": 17,
+  "cargo": 8,
+  "model": "ships/sparrow",
   "trait": "No talents, no debts, no matching panels."
-},
-{
+ },
+ {
   "id": "pickpocket",
   "name": "Pickpocket",
   "desc": "Small, quick and gone. Its previous owner is still describing it to the police.",
-  "price": 7000, "tier": 1, "hull": 90, "speed": 22, "cargo": 12, "model": "ships/pickpocket", "perk": "magnet",
+  "price": 5000,
+  "tier": 1,
+  "hull": 90,
+  "speed": 22,
+  "cargo": 12,
+  "model": "ships/pickpocket",
+  "perk": "magnet",
   "trait": "MAGNET: pickups fly to you from much further away."
-},
-{
+ },
+ {
   "id": "mule",
   "name": "Tax Mule",
   "desc": "A warehouse with thrusters. Handles like one, too, but nobody has ever asked a warehouse to move twice.",
-  "price": 19000, "tier": 2, "hull": 280, "speed": 14, "cargo": 45, "model": "ships/mule", "perk": "ram", "energy": 1.1,
+  "price": 14000,
+  "tier": 2,
+  "hull": 280,
+  "speed": 14,
+  "cargo": 45,
+  "model": "ships/mule",
+  "perk": "ram",
+  "energy": 1.1,
   "trait": "RAM: collisions hurt them, not you. Largest cargo hold on the market."
-},
-{
+ },
+ {
   "id": "stiletto",
   "name": "Stiletto",
   "desc": "All engine, all gun, no margin for error. The safety manual is one page and it is blank.",
-  "price": 52000, "tier": 3, "hull": 70, "speed": 21.5, "cargo": 8, "model": "ships/stiletto", "perk": "fury_plus", "fire": 1.35, "energy": 1.25,
+  "price": 32000,
+  "tier": 3,
+  "hull": 70,
+  "speed": 21.5,
+  "cargo": 8,
+  "model": "ships/stiletto",
+  "perk": "fury_plus",
+  "fire": 1.35,
+  "energy": 1.25,
   "trait": "FURY PLUS: fury lasts 50% longer. All guns fire 35% faster. The hull is decorative."
-},
-{
+ },
+ {
   "id": "dynamo",
   "name": "Dynamo",
   "desc": "A reactor with a seat bolted on. There was no room for a shield, so they wrote one a very nice apology.",
-  "price": 85000, "tier": 3, "hull": 230, "speed": 17, "cargo": 16, "model": "ships/dynamo", "perk": "second_wind", "no_slots": ["shield"], "energy": 1.75, "fire": 1.05,
+  "price": 48000,
+  "tier": 3,
+  "hull": 230,
+  "speed": 17,
+  "cargo": 16,
+  "model": "ships/dynamo",
+  "perk": "second_wind",
+  "no_slots": [
+   "shield"
+  ],
+  "energy": 1.75,
+  "fire": 1.05,
   "trait": "SECOND WIND: survive death once per mission. +75% generator output, no shield slot."
-},
-{
+ },
+ {
   "id": "committee",
   "name": "The Committee",
   "desc": "Two hulls that disagree about most things. There is no front gun; that motion never passed. The sidekicks do all the work.",
-  "price": 125000, "tier": 4, "hull": 170, "speed": 18.5, "cargo": 24, "model": "ships/committee", "perk": "drone_boost", "no_slots": ["front"], "energy": 1.2, "fire": 1.15,
+  "price": 70000,
+  "tier": 4,
+  "hull": 170,
+  "speed": 18.5,
+  "cargo": 24,
+  "model": "ships/committee",
+  "perk": "drone_boost",
+  "no_slots": [
+   "front"
+  ],
+  "energy": 1.2,
+  "fire": 1.15,
   "trait": "DRONE BOOST: sidekicks fire 40% faster. All guns +15%, but no front gun slot."
-},
-{
+ },
+ {
   "id": "bottomline",
   "name": "The Bottom Line",
   "desc": "Drawn by a machine that had only ever seen money. No seams, no serial number, no known previous owners, all of them missing.",
-  "price": 250000, "tier": 4, "hull": 240, "speed": 21, "cargo": 20, "model": "ships/bottomline", "perk": "combo_keep", "energy": 1.4, "fire": 1.2,
+  "price": 130000,
+  "tier": 4,
+  "hull": 240,
+  "speed": 21,
+  "cargo": 20,
+  "model": "ships/bottomline",
+  "perk": "combo_keep",
+  "energy": 1.4,
+  "fire": 1.2,
   "trait": "COMBO KEEP: a hit only halves your combo. +20% fire rate, +40% generator output."
-}]
+ }
+]
