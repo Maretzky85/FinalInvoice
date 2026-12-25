@@ -1,0 +1,16 @@
+[
+{"id":"uninsured","name":"Uninsured","desc":"No shield. The premium was higher than you.","pay":0.6,"color":"#28e6ff","fx":{"no_shield":true}},
+{"id":"quarter","name":"Quarterly Targets","desc":"Enemies fire almost twice as often. You are the target.","pay":0.5,"color":"#ff4f7b","fx":{"foe_fire":1.8},"not":["complaints"]},
+{"id":"deposit","name":"Security Deposit","desc":"A big bonus, paid in advance. Every hit you take is deducted from it.","pay":0.8,"color":"#ffd23a","fx":{"deposit":0.08},"not":["ammo"]},
+{"id":"fragile","name":"Fragile, This Way Up","desc":"Enemies have half the hull and explode. Do not stand next to them.","pay":0.25,"color":"#9fd8ff","fx":{"foe_hp":0.5,"boom":3.4},"not":["gilded"]},
+{"id":"fumes","name":"Running on Fumes","desc":"Your tank is nearly empty. Wrecks refill it. Dry means your hull starts to fall off.","pay":0.55,"color":"#ff9a3a","fx":{"fuel":22}},
+{"id":"gilded","name":"Executive Class","desc":"Every enemy is gold-plated: much tougher, and worth more dead.","pay":0.35,"color":"#ffd23a","fx":{"foe_hp":1.7,"gild":true},"not":["fragile"]},
+{"id":"friendly","name":"Friendly Fire Insurance: Void","desc":"Shots that hit nothing may come home.","pay":0.4,"color":"#ffb35a","fx":{"boomerang":true},"not":["union"]},
+{"id":"blackout","name":"Unpaid Electricity Bill","desc":"The lights are off until somebody pays. You get a torch.","pay":0.4,"color":"#b98aff","fx":{"dark":true}},
+{"id":"union","name":"Front Gun on Strike","desc":"Only sidekicks fire, at double pay and double speed. No sidekicks? You get strike-breakers on loan.","pay":0.4,"color":"#ff5a5a","fx":{"union":2.2},"not":["ammo","friendly"]},
+{"id":"bigheads","name":"Big Personalities","desc":"Enemies are enormous, and so are their opinions.","pay":0.2,"color":"#7dffb0","fx":{"big":1.65},"not":["downsized"]},
+{"id":"downsized","name":"Downsizing","desc":"Same enemies, half the size, a third faster. Management calls it lean.","pay":0.35,"color":"#c9f26a","fx":{"big":0.62,"tempo":1.3},"not":["bigheads"]},
+{"id":"mandatory","name":"Mandatory Overtime","desc":"OVERTIME charges three times faster and starts by itself. Between shifts, half the power.","pay":0.25,"color":"#ffe08a","fx":{"fury":2.0,"power":0.5}},
+{"id":"ammo","name":"Itemised Ammunition","desc":"A huge fee, but you pay for your own bullets. Every second on the trigger costs you.","pay":0.8,"color":"#8ff5c0","fx":{"ammo":0.0065},"not":["deposit","union"]},
+{"id":"complaints","name":"Posthumous Complaints","desc":"Every wreck fires one last shot at you. It is mostly about the noise.","pay":0.45,"color":"#ff7ad0","fx":{"revenge":true},"not":["quarter"]}
+]

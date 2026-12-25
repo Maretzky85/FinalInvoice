@@ -8,7 +8,7 @@ func add(kind: String, p: Vector2, val := 0) -> void:
 	if list.size() > 90 and kind == "coin":
 		m.earn(val)
 		return
-	var n := Kit.model("pickups/" + kind)
+	var n := Kit.model(kind if "/" in kind else "pickups/" + kind)
 	add_child(n)
 	list.append({"kind": kind, "pos": p, "vel": Vector2.from_angle(randf() * TAU) * randf_range(2, 7), "val": val, "node": n, "t": randf() * 3.0, "age": 0.0})
 
@@ -41,6 +41,7 @@ func step(dt: float) -> void:
 func take(c: Dictionary) -> void:
 	var pl := m.player
 	var p := m.v3(c.pos, 0.5)
+	if m.duty and m.duty.take(c): return
 	match c.kind:
 		"coin":
 			m.earn(c.val)

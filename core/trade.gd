@@ -1,0 +1,106 @@
+class_name Trade
+## Market depth: news events that move prices for some days, prices that react to big orders, and the station's cut of every sale.
+## State lives in Game.p.flags: news [{id, until}], news_day, depth {"loc|good": [units, day]}. Missing keys mean a quiet market.
+const STEP := 0.005      ## one unit bought or sold moves the price by this share
+const HEAL := 0.78       ## share of that push left after each day
+const MAX_NEWS := 2
+
+# ---------- news ----------
+## Events running today: [{news entry, left: days left}]. Rolls the missing days first; the same seed gives the same news.
+static func news() -> Array:
+	return _live().map(func(n):
+		var e: Dictionary = DB.item("news", n.id).duplicate()
+		e.left = int(n.until) - int(Game.p.day)
+		return e)
+
+static func _live() -> Array:
+	var f: Dictionary = Game.p.get("flags", {})
+	var day := int(Game.p.get("day", 1))
+	if not f.has("news"): f.news = []
+	if not f.has("news_day"): f.news_day = maxi(1, day - 1)
+	while int(f.news_day) < day:
+		f.news_day = int(f.news_day) + 1
+		_roll(f, int(f.news_day))
+	return f.news.filter(func(n): return int(n.until) > day and DB.has("news", n.id))
+
+static func _roll(f: Dictionary, day: int) -> void:
+	f.news = f.news.filter(func(n): return int(n.until) > day - 6)          # ended ones are kept a while: no reruns
+	var live: Array = f.news.filter(func(n): return int(n.until) > day)
+	var h := absi(hash("news%d|%d" % [int(Game.p.get("seed", 0)), day]))
+	if day < 3 or live.size() >= MAX_NEWS or h % 100 >= 38: return
+	var busy := []
+	for n in f.news:
+		if DB.has("news", n.id): busy.append_array(DB.item("news", n.id).goods)
+	var pool := DB.all("news").filter(func(e): return not e.get("tip", false) and open_news(e) and not e.goods.any(func(g): return g in busy))
+	if not pool.is_empty(): start(pool[(h / 100) % pool.size()].id, day)
+
+static func open_news(e: Dictionary) -> bool:
+	return e.get("needs", e.get("region", "earth")) in Game.p.regions and e.get("region", "earth") in Game.p.regions
+
+static func start(id: String, day := -1) -> void:
+	if day < 0:
+		news()
+		day = int(Game.p.day)
+	var f: Dictionary = Game.p.flags
+	f.news = f.get("news", []).filter(func(n): return n.id != id)
+	f.news.append({"id": id, "until": day + int(DB.item("news", id).days)})
+
+static func hits(e: Dictionary, good: String, loc: String) -> bool:
+	return good in e.goods and (not e.has("region") or DB.item("locations", loc).region == e.region)
+
+## The event that moves this price today, or {}.
+static func event(good: String, loc: String) -> Dictionary:
+	for n in _live():
+		if hits(DB.item("news", n.id), good, loc): return DB.item("news", n.id)
+	return {}
+
+## Every event felt at a station.
+static func events_at(loc: String) -> Array:
+	return news().filter(func(e): return Game.goods_here(loc).any(func(g): return hits(e, g.id, loc)))
+
+# ---------- depth ----------
+static func _push(good: String, loc: String) -> float:
+	var d = Game.p.get("flags", {}).get("depth", {}).get(loc + "|" + good)
+	return 0.0 if d == null else float(d[0]) * pow(HEAL, maxi(0, int(Game.p.day) - int(d[1])))
+
+static func _set_push(good: String, loc: String, v: float) -> void:
+	if not Game.p.flags.has("depth"): Game.p.flags.depth = {}
+	if absf(v) < 0.3: Game.p.flags.depth.erase(loc + "|" + good)
+	else: Game.p.flags.depth[loc + "|" + good] = [v, int(Game.p.day)]
+
+## Called by Game.price: base price with the news, then the pressure of your own orders (extra = units on top of them).
+static func adjust(v: float, good: String, loc: String, extra := 0.0) -> int:
+	var e := event(good, loc)
+	if not e.is_empty(): v *= float(e.mul)
+	return maxi(1, int(v * exp(STEP * (_push(good, loc) + extra))))
+
+## The station's share of a sale: 0 for friends, 12% for enemies.
+static func cut(loc := "") -> float:
+	return cut_for(Corps.owner(loc if loc != "" else Game.p.loc))
+
+static func cut_for(corp: String) -> float: return clampf(0.04 - 0.0008 * Corps.rep(corp), 0.0, 0.12)
+
+## Total price of buying n units here, one after another.
+static func buy_cost(good: String, n: int) -> int:
+	var s := 0
+	for i in n: s += Game.price(good, "", -1, i)
+	return s
+
+## What n units bring here after the cut.
+static func sell_value(good: String, n: int, loc := "") -> int:
+	var s := 0
+	for i in range(1, n + 1): s += Game.price(good, loc, -1, -i)
+	return int(s * (1.0 - cut(loc)))
+
+## Units you can pay for.
+static func affordable(good: String, n: int) -> int:
+	var money := int(Game.p.credits)
+	for i in n:
+		money -= Game.price(good, "", -1, i)
+		if money < 0: return i
+	return n
+
+## Keeps the books after a trade: n > 0 bought, n < 0 sold.
+static func moved(good: String, n: int) -> void:
+	_set_push(good, Game.p.loc, _push(good, Game.p.loc) + n)
+	if n < 0 and DB.item("goods", good).get("illegal", false): Corps.smuggled()

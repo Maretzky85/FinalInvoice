@@ -1,0 +1,13 @@
+[
+ {"id":"inspector","order":50,"name":"INSPECTOR FINE","color":"#6fd0ff","role":"Customs. The name is also the outcome."},
+ {"id":"pirate","order":51,"name":"CAPTAIN REFUND","color":"#ff5240","role":"Pirate. Runs a loyalty scheme."},
+ {"id":"widow","order":52,"name":"MRS. REMAINDER","color":"#a8d84a","role":"Sales, Grave & Sons"},
+ {"id":"courier","order":53,"name":"TRACKING NO. 9","color":"#ff9a2e","role":"Courier, Parcel & Peril"},
+ {"id":"joy","order":54,"name":"JOY, COMPULSORY","color":"#ff5fa8","role":"Outreach, Mandatory Wellness"},
+ {"id":"lawyer","order":55,"name":"ATTORNEY PENDING","color":"#6fb0ff","role":"Partner, The Fine Print"},
+ {"id":"sister","order":56,"name":"SISTER SURCHARGE","color":"#c45cff","role":"Collects for the collection"},
+ {"id":"snax","order":57,"name":"SNAX-9","color":"#4dff9a","role":"Vending machine. Self-employed."},
+ {"id":"gran","order":58,"name":"GRANDMA VORTEX","color":"#ffc24d","role":"Passenger. Eighty-four. Armed."},
+ {"id":"doc","order":59,"name":"DR. PROBABLY","color":"#8ff5ff","role":"Scientist, on average"},
+ {"id":"goose","order":60,"name":"THE GOOSE","color":"#ffd9a0","role":"Goose"}
+]

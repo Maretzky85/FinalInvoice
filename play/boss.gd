@@ -10,9 +10,11 @@ var dying := 0.0
 var adds_t := 0.0
 var charge := 0.0
 var base := Vector2.ZERO
+var hp_mul := 1.0
 
 func start(mission: Mission, d: Dictionary, is_mini: bool, hpm := 1.0) -> void:
 	mini = is_mini
+	hp_mul = hpm
 	setup(mission, d, Vector2(0, -24), hpm)
 	mv = {"type": "hold"}
 	base = Vector2(d.get("enter", [0, -7])[0], d.get("enter", [0, -7])[1])
@@ -64,7 +66,7 @@ func step(dt: float) -> void:
 			entering = false
 			next_phase()
 	else:
-		_sway(dt)
+		if stun <= 0.0: _sway(dt)
 		var ph: Array = def.phases
 		if phase < ph.size() - 1 and hp / hp_max <= float(ph[phase].get("until", 0.0)): next_phase()
 		var a = ph[phase].get("adds")
@@ -72,7 +74,7 @@ func step(dt: float) -> void:
 			adds_t -= dt
 			if adds_t <= 0.0:
 				adds_t = float(a.every)
-				m.spawn({"spawn": a.enemy, "n": int(a.get("n", 3)), "form": a.get("form", "sides")})
+				m.spawn({"spawn": a.enemy, "n": int(a.get("n", 3)), "form": a.get("form", "sides"), "hp": hp_mul})
 	vel = (pos - old) / maxf(dt, 0.0001)
 	off = pos.y < -16.0
 	_looks(dt)

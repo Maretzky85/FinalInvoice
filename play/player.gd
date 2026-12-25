@@ -28,6 +28,7 @@ var fury_max := 6.0
 var dead := false
 var wind := true
 var iframe := 0.0
+var safe := 0.0              ## second wind: immune to everything, lasers too
 var control := false
 var body: Node3D
 var pods := {}
@@ -98,6 +99,7 @@ func setup(mission: Mission, ship_id: String, lo: Dictionary) -> void:
 	bubble.visible = false
 	add_child(bubble)
 	position = Vector3(pos.x, 0, pos.y)
+	Encounters.boost(self)
 
 # ---------- update ----------
 func step(dt: float) -> void:
@@ -119,6 +121,7 @@ func step(dt: float) -> void:
 		q.rotation.z = bank
 		Kit.animate(q, dt)
 	iframe -= dt
+	safe -= dt
 	if fury_t > 0.0:
 		fury_t -= dt
 		m.fx.p(Fx.SPARK, m.v3(pos + Vector2(randf_range(-1.3, 1.3), 1.0)), Vector3(randf_range(-2, 2), 0, 14), 0.1, 0.04, 0.3, Color("ffd23a"))
@@ -307,16 +310,19 @@ func _beam(w: Dictionary, x: float, _dt: float, n: int) -> void:
 		if n <= 0: continue
 		for e in m.enemies:
 			if e.dead or e.off: continue
-			var q: Vector2 = e.pos - p
-			if q.dot(d) > -e.r and absf(q.cross(d)) < hw + e.r * 0.9:
-				e.hurt(float(w.dmg) * float(s[2]) * n * dmg_mul(), p + d * q.dot(d))
-				m.fx.sparks(m.v3(p + d * maxf(0.0, q.dot(d) - e.r * 0.5), 0.6), 1, 9.0, col)
+			for c in [[0.0, 0.0, e.r]] + e.extra:      # big enemies have several hit circles
+				var cr := float(c[2])
+				var q: Vector2 = e.pos + Vector2(c[0], c[1]) - p
+				if q.dot(d) > -cr and absf(q.cross(d)) < hw + cr * 0.9:
+					e.hurt(float(w.dmg) * float(s[2]) * n * dmg_mul(), p + d * q.dot(d))
+					m.fx.sparks(m.v3(p + d * maxf(0.0, q.dot(d) - cr * 0.5), 0.6), 1, 9.0, col)
+					break
 	if n > 0: Sfx.play(w.get("sfx", "shot_laser"), -13.0)
 
 func _orbit(w: Dictionary, key: String, dt: float) -> void:
 	var col := Color(w.color)
 	var sz := float(w.size)
-	var base := m.t * float(w.speed)
+	var base := m.clock * float(w.speed)
 	var c := pos
 	for s in w.shots:
 		var q := c + Vector2.from_angle(deg_to_rad(base + float(s[1]))) * float(s[0])
@@ -342,7 +348,7 @@ func use_special() -> void:
 	ammo -= 1
 	sp_cd = float(special.get("cooldown", 3.0))
 	Sfx.play(special.get("sfx", "special_bomb"), 2.0)
-	Pad.rumble(0.4, 0.8, 0.3)
+	if not m.preview: Pad.rumble(0.4, 0.8, 0.3)
 	match special.kind:
 		"beam", "orbit":
 			sp_on = float(special.get("life", 2.0))
@@ -416,8 +422,9 @@ func _holes(dt: float) -> void:
 
 # ---------- damage ----------
 func hurt(d: float, from: Vector2, steady := false) -> void:
-	if dead or not control or m.god or (iframe > 0.0 and not steady): return
+	if dead or not control or m.god or safe > 0.0 or m.state == "outro" or (iframe > 0.0 and not steady): return
 	m.hits += 0 if steady else 1
+	if m.duty and not steady: m.duty.hit()
 	if fury_t > 0.0: d *= 0.5
 	sh_wait = float(sh.get("delay", 2.0))
 	if shield > 0.0:
@@ -445,7 +452,7 @@ func hurt(d: float, from: Vector2, steady := false) -> void:
 		if perk == "second_wind" and wind:
 			wind = false
 			hull = hull_max * 0.25
-			iframe = 2.0
+			safe = 2.0
 			m.bullets.clear_foe(true)
 			m.comic("NOT YET!", pos + Vector2(0, -3), 1.6, Color("7dffb0"))
 			m.slow(0.2, 0.5)

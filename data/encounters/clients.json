@@ -1,0 +1,60 @@
+[
+{"id":"friend_parcel","name":"EMPLOYEE OF THE MONTH","art":{"model":"earth/truck","sign":"NUMBER 1"},"once":true,"weight":4,"if":{"rep":{"parcel":35}},
+ "text":"Parcel & Peril has named you Employee of the Month. You are not an employee. The photo is of somebody else.",
+ "who":"courier","say":"You have delivered more than all of us together! Two parcels!",
+ "choices":[
+  {"t":"TAKE THE BONUS","hint":"A cheque, a handshake, a card with 40 names","out":[{"text":"Thirty-eight of the names are the same person. He seems nice.","fx":{"cr":2}}]},
+  {"t":"PICK FROM THE LOST SHELF","hint":"Things nobody ever claimed","out":[{"text":"It was sent to a general, by a widow, and lost on purpose. It is yours now.","fx":{"part":1}}]},
+  {"t":"RECOMMEND THE OTHER GUY","hint":"The one in the photo","out":[{"text":"He is promoted. He is speechless. It turns out that he is a cardboard cut-out. They love you for it.","fx":{"rep":{"parcel":12}}}]}]},
+{"id":"friend_grave","name":"FAMILY PLOT","art":{"model":"moon/care_coffin","sign":"RESERVED"},"once":true,"weight":4,"if":{"rep":{"grave":35}},
+ "text":"Grave & Sons would like to adopt you. There is a plot. There is a view. There is no rush, they add, looking at their watches.",
+ "who":"widow","say":"We bury only our best people. You have sent us so many of the others.",
+ "choices":[
+  {"t":"ACCEPT THE PLOT","hint":"Then sell it on","out":[{"text":"Prime soil, no neighbours yet. A developer pays well. You will be buried under a car park.","fx":{"cr":2}}]},
+  {"t":"ASK FOR SOMETHING OF GRANDFATHER'S","hint":"He was in the business end of the business","out":[{"text":"Grandfather's gun. He was buried with it. They checked, and he was not using it.","fx":{"part":1}}]},
+  {"t":"CALL HER \"MOTHER\"","hint":"Emotional warfare","out":[{"text":"She blinks, once. It is the most that anyone has ever seen her do.","fx":{"rep":{"grave":12}}}]}]},
+{"id":"friend_wellness","name":"SUCCESS STORY","art":{"model":"moon/care_core","sign":"BEFORE / AFTER"},"once":true,"weight":4,"if":{"rep":{"wellness":35}},
+ "text":"Mandatory Wellness wants you on a poster. You are the \"before\". You are also the \"after\". They ran out of patients.",
+ "who":"joy","say":"You are our most improved survivor! Our only one, actually! Hold still!",
+ "choices":[
+  {"t":"POSE FOR MONEY","hint":"Look healed","out":[{"text":"The poster goes up everywhere. Attendance falls by half. You keep the fee.","fx":{"cr":2}}]},
+  {"t":"ASK FOR THE STRONG STUFF","hint":"From the cabinet with two locks","out":[{"text":"Three injections and a biscuit. You can now see through walls, but only the boring ones.","fx":{"buff":["tonic","coffee","plating"]}}]},
+  {"t":"GIVE A TESTIMONIAL","hint":"\"I had no choice\"","out":[{"text":"\"So moving,\" says Joy. \"So true.\" They carve it over the exit. There is no exit.","fx":{"rep":{"wellness":12}}}]}]},
+{"id":"friend_legal","name":"MADE PARTNER","art":{"model":"earth/paper","sign":"ESQ."},"once":true,"weight":4,"if":{"rep":{"legal":35}},
+ "text":"The Fine Print offers you a partnership. The contract is one page long. That worries everybody.",
+ "who":"lawyer","say":"Sign here. Do not read it. We are proud of you for not reading it.",
+ "choices":[
+  {"t":"SIGN","hint":"There is a share of the profits","out":[{"text":"Your share arrives at once, minus the pen.","fx":{"cr":2}}]},
+  {"t":"READ IT","hint":"All of it. Out loud.","out":[{"text":"Clause 4 gives the reader a weapon, \"should there ever be a reader\". There is weeping in the back office.","fx":{"part":1}}]},
+  {"t":"SEND IT BACK WITH CORRECTIONS","hint":"You found a comma","out":[{"text":"They frame it. A junior is let go, from a height. You are spoken of in low voices.","fx":{"rep":{"legal":12}}}]}]},
+{"id":"angry_parcel","name":"RETURN TO SENDER","art":{"model":"earth/heli","sign":"RETURNS"},"rest":14,"weight":2.5,"if":{"rep_max":{"parcel":-25}},
+ "text":"Parcel & Peril has finally delivered something on time. It is a gunship. It is for you.",
+ "who":"courier","say":"Sorry! It says \"hand to customer\". Then it says \"hand\" is optional.",
+ "choices":[
+  {"t":"SIGN FOR IT","hint":"A fight, and they pay the postage","out":[{"text":"You sign. He salutes, and leaves at a speed that parcels never see.","fx":{"fight":{"pay":2,"name":"SPECIAL DELIVERY","text":"This side up. Keep away from children. Fire."}}}]},
+  {"t":"PAY THE REDELIVERY FEE","hint":"Peace, for a price","cost":{"cr":2},"out":[{"text":"The gunship is taken back to the depot. It will be lost by the weekend.","fx":{"rep":{"parcel":15}}}]},
+  {"t":"GIVE THEM SOMETHING TO LOSE","hint":"They miss it so much","cost":{"any":4},"out":[{"text":"They lose it before your eyes. The mood lifts at once.","fx":{"rep":{"parcel":12}}}]}]},
+{"id":"angry_grave","name":"EARLY BOOKING","art":{"model":"moon/ghost","sign":"YOUR NAME HERE"},"rest":14,"weight":2.5,"if":{"rep_max":{"grave":-25}},
+ "text":"There is a small funeral in the lane. The flowers are fresh. The name on the wreath is yours. The coffin is empty, for now.",
+ "who":"widow","say":"You are late, dear. We did say two o'clock.",
+ "choices":[
+  {"t":"OBJECT","hint":"With guns. They respect tradition.","out":[{"text":"\"They always struggle,\" she tells the choir. The choir is reloading.","fx":{"fight":{"pay":2,"name":"OPEN CASKET","text":"Friends and family only. You are the family."}}}]},
+  {"t":"PAY FOR THE FLOWERS","hint":"They were for you, after all","cost":{"cr":2},"out":[{"text":"She folds the wreath and puts it in the boot, next to the others. \"Another time, then.\"","fx":{"rep":{"grave":15}}}]},
+  {"t":"GIVE A SPEECH","hint":"You knew the deceased","out":[
+   {"text":"You are honest and brief. There is not a dry eye. She lets you go, as a review.","fx":{"rep":{"grave":10}}},
+   {"text":"You go on for too long. Somebody takes a day off your life. Probably you.","fx":{"days":1,"rep":{"grave":4},"buff":["dented"]}}]}]},
+{"id":"angry_wellness","name":"INTERVENTION","art":{"model":"moon/care_core","sign":"WE CARE"},"rest":14,"weight":2.5,"if":{"rep_max":{"wellness":-25}},
+ "text":"Twelve people sit in a circle in open space. One chair is empty. It has straps.",
+ "who":"joy","say":"This is a safe space! For us! Please sit down before someone gets well!",
+ "choices":[
+  {"t":"LEAVE THE CIRCLE","hint":"By force. Share your anger.","out":[{"text":"\"That is GREAT anger!\" says Joy, taking the safety off.","fx":{"fight":{"pay":2,"name":"GROUP THERAPY","text":"Everybody gets a turn to shoot."}}}]},
+  {"t":"PAY FOR THE COURSE","hint":"And skip it, like everyone","cost":{"cr":2},"out":[{"text":"You are declared cured in your absence. The certificate has a smile on it. It follows you around the cockpit.","fx":{"rep":{"wellness":15}}}]},
+  {"t":"SHARE YOUR FEELINGS","hint":"Costs a day. You have several.","out":[{"text":"By evening three of them need the chair. Joy hugs you with visible effort. You feel better, which is annoying.","fx":{"days":1,"rep":{"wellness":11}}}]}]},
+{"id":"angry_legal","name":"CEASE AND DESIST","art":{"model":"earth/jet","sign":"CEASE"},"rest":14,"weight":2.5,"if":{"rep_max":{"legal":-25}},
+ "text":"The Fine Print has got an order to stop you. Not from doing anything. Just generally.",
+ "who":"lawyer","say":"Please cease. If you cannot cease, then desist. If you can do neither, hold still.",
+ "choices":[
+  {"t":"DO NEITHER","hint":"See you in court, or near it","out":[{"text":"\"Let the record show that we tried.\" The record is a very large missile.","fx":{"fight":{"pay":2,"name":"OUT OF COURT","text":"They will settle this. Mostly over your wreck."}}}]},
+  {"t":"PAY THE FINE","hint":"It has your name on it, spelled right","cost":{"cr":2},"out":[{"text":"The file is closed, then opened to add that it was closed, then closed.","fx":{"rep":{"legal":15}}}]},
+  {"t":"BURY THEM IN PAPER","hint":"Needs blank forms","cost":{"goods":{"forms":2}},"out":[{"text":"You request everything, in writing, twice. They have not been this happy since the divorce.","fx":{"rep":{"legal":18}}}]}]}
+]

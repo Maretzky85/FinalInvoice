@@ -9,30 +9,43 @@ var flying := false
 var ship_pos := Vector2.ZERO
 var ship_ang := -PI / 2
 var trail := []
+var news := []
+var marks := {}            ## station id -> [1 dearer / -1 cheaper] from the news
 const PW := 520.0
 
 func _init() -> void:
 	music = "map"
 	sel = Game.p.loc
+	news = Trade.news()
+	for l in DB.all("locations"):
+		var ev := Trade.events_at(l.id) if Game.loc_open(l.id) else []
+		if not ev.is_empty(): marks[l.id] = 1 if float(ev[0].mul) > 1.0 else -1
 
 func backdrop() -> void: UiBackdrop.make(self, "map")
 
 func build() -> void:
 	nodes.clear()
-	zone = Rect2(40, 118, W - PW - 110, H - 118 - 84)
+	zone = Rect2(40, 118, W - PW - 110, H - 118 - 84 - 108)
 	UiPanel.make(stage, Rect2(0, 0, W, 104), Ui.PURPLE, func(c):
 		c.draw_rect(Rect2(-600, 0, W + 1200, 98), Color(Ui.INK, 0.88))
 		Ui.neon(c, PackedVector2Array([Vector2(-600, 98), Vector2(W + 600, 98)]), Ui.PURPLE, 3.0, 0.8)
 		Ui.text(c, Vector2(44, 14), "STAR MAP", 62, Ui.TEXT, {"title": true})
 		Ui.text(c, Vector2(320, 38), "Day %d. Every hop takes one more." % int(Game.p.day), 28, Ui.DIM)
+		var x := 830.0
+		for q in DB.all("corps"):
+			UiCorp.logo(c, q.id, Vector2(x, 49), 20)
+			Ui.text(c, Vector2(x + 32, 30), UiCorp.signed(Corps.rep(q.id)), 34, UiCorp.tone(Corps.rep(q.id)), {"title": true})
+			x += 146.0
 		Ui.icon(c, "coin", Vector2(W - 60, 50), 24, Ui.GOLD)
 		Ui.text(c, Vector2(W - 400, 18), Ui.num(int(Game.p.credits)), 56, Ui.GOLD, {"title": true, "w": 300.0, "al": 2}), {"frame": false})
 	chart = UiPanel.make(stage, Rect2(Vector2.ZERO, Vector2(W, H)), Ui.CYAN, _draw_chart, {"frame": false, "live": true})
+	UiPanel.make(stage, Rect2(40, zone.end.y + 12, zone.size.x, 96), Ui.GOLD, _draw_news, {"skew": 8.0})
 	info = UiPanel.make(stage, Rect2(W - PW - 44, 118, PW, H - 118 - 84), Ui.CYAN, _draw_info)
 	for l in DB.all("locations"):
 		if not Game.loc_open(l.id): continue
 		var b := MapNode.new()
 		b.loc = l
+		b.mark = marks.get(l.id, 0)
 		b.size = Vector2(290, 130)
 		b.position = at(l.id) - Vector2(145, 46)
 		b.go.connect(_go.bind(str(l.id)))
@@ -55,6 +68,23 @@ func build() -> void:
 			nodes[a].set("focus_neighbor_" + d[1], nodes[a].get_path_to(nodes[best]))
 	ship_pos = at(Game.p.loc)
 	Ui.grab.call_deferred(nodes.get(sel, nodes.get(Game.p.loc)))
+	var on: String = Game.args.get("fly", "")                       # an encounter interrupted a longer flight
+	Game.args.erase("fly")
+	if on != "" and nodes.has(on):
+		_select(on)
+		_go.call_deferred(on)
+
+func _draw_news(c: Control) -> void:
+	var w := c.size.x
+	if news.is_empty():
+		Ui.text(c, Vector2(34, 12), "NEWS", 30, Ui.GOLD, {"title": true})
+		Ui.text(c, Vector2(34, 50), _quiet(), 25, Ui.DIM, {"w": w - 80.0})
+		return
+	UiCorp.news_box(c, w - 74.0, news)
+
+func _quiet() -> String:
+	var a := ["No news today. Prices are only normally unfair.", "Nothing happened. Three agencies are investigating.", "Quiet day. The newsreader has been let go."]
+	return a[int(Game.p.day) % a.size()]
 
 func at(id: String) -> Vector2:
 	var l := DB.item("locations", id)
@@ -184,6 +214,7 @@ func _go(id: String) -> void:
 	for n in nodes.values(): n.focus_mode = Control.FOCUS_NONE
 	prompts([])
 	var amb := {}
+	var met := ""
 	for i in range(1, p.size()):
 		var a := at(p[i - 1])
 		var b := at(p[i])
@@ -198,8 +229,23 @@ func _go(id: String) -> void:
 		await tw.finished
 		amb = Game.travel(p[i])
 		if not amb.is_empty(): break
-	if amb.is_empty(): leave("base")
+		met = Encounters.pick()
+		if met != "": break
+	if met != "": _meet(met, id)
+	elif amb.is_empty(): leave("base")
 	else: _ambush(amb)
+
+func _meet(id: String, dest: String) -> void:
+	Sfx.play("text_blip")
+	Sfx.play("combo_up", -4.0)
+	var s := UiPanel.make(stage, Rect2(ship_pos - Vector2(170, 210), Vector2(340, 160)), Ui.GOLD, func(c):
+		Ui.balloon(c, Rect2(6, 6, 328, 110), Vector2(170, 156))
+		Ui.text(c, Vector2(0, 22), "NOW WHAT?", 58, Ui.INK, {"title": true, "w": 340.0, "al": 1}), {"frame": false})
+	s.position.x = clampf(s.position.x, 0.0, W - 340.0)
+	s.z_index = 40
+	Ui.pop(s)
+	await get_tree().create_timer(0.75).timeout
+	leave("encounter", {"id": id, "to": dest})
 
 func _ambush(m: Dictionary) -> void:
 	leaving = true
@@ -223,7 +269,7 @@ func _ambush(m: Dictionary) -> void:
 	var tw := create_tween()
 	tw.tween_property(s, "modulate:a", 1.0, 0.08)
 	tw.parallel().tween_property(s, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_callback(func(): Ui.shake(s, 26.0, 0.5))
+	tw.tween_callback(func(): if is_instance_valid(s): Ui.shake(s, 26.0, 0.5))
 	tw.tween_interval(1.7)
 	tw.tween_callback(func(): Game.start_mission(m))
 
@@ -243,7 +289,15 @@ func _draw_info(c: Control) -> void:
 	Ui.text(c, Vector2(36, y), "KEEPER", 25, Ui.DIM, {"title": true}); Ui.text(c, Vector2(170, y), str(l.keeper.name).capitalize(), 26); y += 36.0
 	Ui.text(c, Vector2(36, y), "TECH", 25, Ui.DIM, {"title": true})
 	for i in 4: Ui.icon(c, "special", Vector2(182 + i * 34, y + 16), 12, Ui.CYAN if i < int(l.tech) else Color("3a3464"))
-	y += 48.0
+	y += 38.0
+	var own := Corps.owner(sel)
+	Ui.text(c, Vector2(36, y), "OWNER", 25, Ui.DIM, {"title": true})
+	UiCorp.logo(c, own, Vector2(182, y + 16), 14)
+	Ui.text(c, Vector2(206, y), str(DB.item("corps", own).name).capitalize(), 26, Ui.TEXT, {"w": w - 330.0})
+	Ui.text(c, Vector2(w - 124, y - 2), UiCorp.signed(Corps.rep(own)), 30, UiCorp.tone(Corps.rep(own)), {"title": true, "w": 80.0, "al": 2})
+	y += 34.0
+	Ui.text(c, Vector2(170, y), UiCorp.terms(own), 24, Ui.RED if Corps.rep(own) <= Corps.ANGRY else Ui.DIM, {"w": w - 214.0})
+	y += 42.0
 	c.draw_line(Vector2(36, y), Vector2(w - 44, y), Color(c.edge, 0.3), 2.0)
 	y += 12.0
 	var mem: Dictionary = UiEcon.memory().get(sel, {})
@@ -262,7 +316,9 @@ func _draw_info(c: Control) -> void:
 			if not mem.has(g.id): continue
 			var pr := int(mem[g.id][0])
 			var n := int(Game.p.cargo.get(g.id, 0))
-			Ui.text(c, Vector2(36, y), ("%d x " % n if n > 0 else "") + g.name, 24, Ui.GOLD if n > 0 else Ui.TEXT, {"w": 270.0})
+			var gw := Ui.text(c, Vector2(36, y), ("%d x " % n if n > 0 else "") + g.name, 24, Ui.GOLD if n > 0 else Ui.TEXT, {"w": 250.0})
+			var ev := Trade.event(g.id, sel)
+			if not ev.is_empty(): Ui.icon(c, "up" if float(ev.mul) > 1.0 else "down", Vector2(54 + gw, y + 15), 10, Ui.ORANGE if float(ev.mul) > 1.0 else Ui.GREEN)
 			Ui.text(c, Vector2(w - 206, y - 3), str(pr), 28, Ui.TEXT, {"title": true, "w": 80.0, "al": 2})
 			if not here and g.prices.has(Game.p.loc):
 				var d := 100.0 * (float(pr) / Game.price(g.id) - 1.0)
@@ -271,6 +327,8 @@ func _draw_info(c: Control) -> void:
 	var bad := false
 	for g in Game.p.cargo: bad = bad or DB.item("goods", g).get("illegal", false)
 	var yy := c.size.y - 92.0
+	var pas := Encounters.passenger()
+	if pas != "": Ui.text(c, Vector2(36, yy - 36), "Aboard: %s" % str(DB.item("passengers", pas).name).capitalize(), 25, Ui.GOLD, {"w": w - 80.0})
 	var risk := "Hold is empty: pirates will yawn." if Game.cargo_used() == 0 else ("Contraband aboard. Expect company." if bad else "Cargo aboard: some risk of ambush.")
 	Ui.icon(c, "skull", Vector2(54, yy + 18), 15, Ui.RED if bad else Ui.DIM)
 	Ui.text(c, Vector2(80, yy + 1), risk if not here else "You are parked here.", 25, Ui.RED if bad and not here else Ui.DIM, {"w": w - 124.0})
@@ -280,6 +338,7 @@ func _draw_info(c: Control) -> void:
 
 class MapNode extends UiBtn:
 	var loc := {}
+	var mark := 0          ## news: prices up or down here
 	func _draw() -> void:
 		var c := Vector2(size.x * 0.5, 46)
 		var here: bool = Game.p.loc == loc.id
@@ -292,6 +351,8 @@ class MapNode extends UiBtn:
 		draw_circle(c, r, Color.WHITE.lerp(Ui.CYAN, heat) if here else col.lerp(Color.WHITE, heat * 0.4), true, -1.0, true)
 		if here: Ui.icon(self, "ship", c, r * 0.62, Ui.INK)
 		else: draw_circle(c, r * 0.45, Ui.INK, true, -1.0, true)
+		if mark != 0: Ui.icon(self, "up" if mark > 0 else "down", c + Vector2(r + 18, -r - 2), 13, Ui.ORANGE if mark > 0 else Ui.GREEN)
+		if Corps.rep(Corps.owner(loc.id)) <= Corps.ANGRY and not here: Ui.icon(self, "skull", c + Vector2(-r - 18, -r - 2), 13, Ui.RED)
 		var s: String = loc.name
 		var fs := 27
 		var tw := minf(size.x - 40.0, Ui.title_font().get_string_size(s, 0, -1, fs).x)

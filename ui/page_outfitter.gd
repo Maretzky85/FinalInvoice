@@ -128,19 +128,19 @@ func _fill() -> void:
 			var s: Dictionary = Game.p.stash[i]
 			var p := DB.part(s.id)
 			opt.call("st%s%d%s" % [s.id, int(s.lvl), s.get("clause", "")], Arms.title(s), _fit.bind(i), {"icon": slot, "accent": UiEcon.part_color(s), "pips": Vector2i(int(s.lvl), Game.max_level(s.id)), "right": "FIT", "right_sub": UiEcon.sale_text(s), "h": 84.0, "snd": "", "on_alt": _sell_stash.bind(i)}, s, "From your stash", "Fit", ("Sell, %s" % Ui.cr(Game.value(s), true)) if Game.value(s) > 0 else "Throw it away")
-	list.heading("ON SALE", Ui.GOLD, "100% refund on anything bought. Our lawyer quit.")
+	list.heading("ON SALE", Ui.GOLD, Corps.discount_note() if Corps.discount_note() != "" else "100% refund on anything bought. Our lawyer quit.")
 	var had := false
 	for w in Game.stock(slot):
 		had = true
-		var dear := int(w.price) > int(Game.p.credits)
-		var b_o := {"icon": slot, "accent": Ui.col_of(w), "right": Ui.cr(int(w.price)), "right_col": Ui.GOLD if not dear else Ui.DIM, "dull": dear, "h": 84.0, "snd": "", "sub": UiEcon.traits({"id": w.id, "lvl": 1}) if w.has("kind") else _gear_line(w), "badge": ""}
+		var dear := Game.part_price(w.id) > int(Game.p.credits)
+		var b_o := {"icon": slot, "accent": Ui.col_of(w), "right": Ui.cr(Game.part_price(w.id)), "right_col": Ui.GOLD if not dear else Ui.DIM, "dull": dear, "h": 84.0, "snd": "", "sub": UiEcon.traits({"id": w.id, "lvl": 1}) if w.has("kind") else _gear_line(w), "badge": ""}
 		var x := ""
 		if it != null and it.id != w.id and not UiEcon.irreplaceable(it):
-			var net := int(w.price) - Game.value(it)
+			var net := Game.part_price(w.id) - Game.value(it)
 			b_o.on_alt = _trade.bind(str(w.id))
 			x = "Trade in the old one, %s" % (Ui.cr(-net, true))
 			if dear and net <= int(Game.p.credits): b_o.right_sub = "trade-in: %s" % Ui.num(net)
-		if dear and not b_o.has("right_sub"): b_o.right_sub = "%s short" % Ui.num(int(w.price) - int(Game.p.credits))
+		if dear and not b_o.has("right_sub"): b_o.right_sub = "%s short" % Ui.num(Game.part_price(w.id) - int(Game.p.credits))
 		if it != null and it.id == w.id: b_o.right_sub = "same as fitted"
 		opt.call("buy" + str(w.id), w.name, _buy.bind(str(w.id)), b_o, {"id": w.id, "lvl": 1}, "New, level 1", "Buy and fit", x)
 	if not had: list.heading("Nothing for this slot here.", Ui.DIM)
@@ -207,7 +207,7 @@ func _sell_fitted() -> void:
 ## Sells the fitted part and buys the new one in one move.
 func _trade(id: String) -> void:
 	var old = Game.p.loadout[slot]
-	if int(DB.part(id).price) - Game.value(old) > int(Game.p.credits):
+	if Game.part_price(id) - Game.value(old) > int(Game.p.credits):
 		_did(false, "", [])
 		return
 	Game.p.credits = int(Game.p.credits) + Game.value(old)

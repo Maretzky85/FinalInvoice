@@ -108,7 +108,7 @@ func tour() -> void:
 		check(Game.cargo_used() == had + 0 or Game.cargo_used() < 8, n + ": market sells")
 		await hits("no")
 		check(Game.screen.tab == 0, n + ": cancel goes to the dock")
-		await hits("u ok")                                            # last button = star map
+		await hits("u u ok")                                          # above the owner card: wraps to the last button = star map
 		await wait(0.8)
 		check(at() == "starmap", n + ": star map opens, is " + at())
 		await hits("u")

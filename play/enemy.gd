@@ -33,6 +33,9 @@ var seed_t := randf() * 10.0
 var counted := true
 var stun := 0.0
 var elite := false          ## golden aura, three times the hp, carries a briefcase
+var gilded := false         ## golden aura only (contract riders)
+var tempo := 1.0            ## own speed of time
+var prey := false           ## goes for the convoy ship instead of the player
 static var white: StandardMaterial3D
 static var soft: StandardMaterial3D      ## hit flash of big things: keeps their detail visible
 
@@ -70,6 +73,9 @@ func make_elite() -> void:
 	hp = hp_max
 	scale *= 1.15
 
+## What it aims at.
+func mark() -> Vector2: return m.duty.vip_pos if prey and m.duty and m.duty.vip and m.duty.vip.visible else m.player.pos
+
 func set_guns(g: Array) -> void:
 	guns = g
 	gt.clear(); gb.clear(); gphase.clear()
@@ -96,7 +102,7 @@ func step(dt: float) -> void:
 		if randf() < dt * 12.0: m.arc(pos + Vector2(randf_range(-r, r), randf_range(-r, r)), pos, Color("9fd8ff"))
 	if stun <= 0.0 or ground: _move(dt)
 	if dt > 0.0: vel = (pos - old) / dt
-	off = pos.y < -14.5 or absf(pos.x) > 19.0
+	off = pos.y < -16.0 or absf(pos.x) > 19.0
 	_looks(dt)
 	if stun <= 0.0 and not off and pos.y < 6.5 and m.shooting_allowed: _guns(dt)
 	if (pos.y > 13.0 + reach or absf(pos.x) > 25.0) and t > 1.0: leave()
@@ -122,9 +128,9 @@ func _looks(dt: float) -> void:
 		body.rotation.z = bank
 		if mv.type in ["chase", "kamikaze", "path", "swoop"] and vel.length() > 1.0:
 			body.rotation.y = lerp_angle(body.rotation.y, PI / 2.0 - vel.angle(), minf(1.0, dt * 8.0))
-	if elite and randf() < dt * 14.0:
+	if (elite or gilded) and randf() < dt * 14.0:
 		m.fx.p(Fx.VOXEL, position + Vector3(randf_range(-r, r), 0.5, randf_range(-r, r)), Vector3(0, 2, -3), 0.16, 0.05, 0.6, Color("ffd23a"), 0.0, 1.0, 0.0, 4.0)
-		if randf() < 0.15: m.fx.p(Fx.RING, position, Vector3(vel.x, 0, vel.y), r * 0.8, r * 1.7, 0.5, Color("ffd23a"))
+		if elite and randf() < 0.15: m.fx.p(Fx.RING, position, Vector3(vel.x, 0, vel.y), r * 0.8, r * 1.7, 0.5, Color("ffd23a"))
 	if flash > -0.1:
 		if flash > 0.0 and flash <= dt: _tint(null)
 		flash -= dt
@@ -149,7 +155,7 @@ func _move(dt: float) -> void:
 		"dive":
 			if pos.y < -4.0 or home == Vector2.INF:
 				pos.y += sp * dt
-				if home != Vector2.INF: pos.x = move_toward(pos.x, m.player.pos.x, float(mv.get("turn", 2.0)) * dt)
+				if home != Vector2.INF: pos.x = move_toward(pos.x, mark().x, float(mv.get("turn", 2.0)) * dt)
 			else: pos.y += sp * 1.7 * dt
 		"swoop":
 			if pos.y < -3.0 and home != Vector2.INF: pos += Vector2(side * sp * 0.25, sp) * dt
@@ -171,9 +177,10 @@ func _move(dt: float) -> void:
 						pos.x += (1.0 if pos.x > e.pos.x or (pos.x == e.pos.x and seed_t > e.seed_t) else -1.0) * 3.0 * dt
 			else: pos.y += sp * dt
 		"chase", "kamikaze":
-			var want := (m.player.pos - pos).angle()
+			var foe := mark()
+			var want := (foe - pos).angle()
 			if t < 0.1: bank = PI / 2.0
-			if pos.y < m.player.pos.y - 1.0: at.x = rotate_toward(at.x if t > 0.1 else PI / 2.0, want, float(mv.get("turn", 1.2)) * dt)
+			if pos.y < foe.y - 1.0: at.x = rotate_toward(at.x if t > 0.1 else PI / 2.0, want, float(mv.get("turn", 1.2)) * dt)
 			pos += Vector2.from_angle(at.x) * sp * (1.0 + (t * 0.35 if mv.type == "kamikaze" else 0.0)) * dt
 		"strafe":
 			var y2 := float(mv.get("y", -6.0))
@@ -221,7 +228,7 @@ func _guns(dt: float) -> void:
 func _fire(g: Dictionary, i: int, _b: Array) -> void:
 	var o := Vector2(g.get("at", [0, r * 0.7])[0], g.get("at", [0, r * 0.7])[1])
 	var p := pos + o
-	var aim := (m.player.pos - p).angle()
+	var aim := (mark() - p).angle()
 	var n := int(g.get("count", 1))
 	var sp := float(g.get("speed", 9.0))
 	var dmg := float(g.get("dmg", 8.0)) * float(m.diff.dmg)

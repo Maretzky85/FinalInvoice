@@ -44,7 +44,7 @@ func _amount(i: int, j: int) -> int:
 	var pr := _here(g)
 	if pr <= 0: return 0
 	if COLS[j][0] == "sell": return mini(COLS[j][1], int(Game.p.cargo.get(g.id, 0)))
-	return mini(COLS[j][1], mini(Game.cargo_max() - Game.cargo_used(), int(Game.p.credits) / pr))
+	return Trade.affordable(g.id, mini(COLS[j][1], Game.cargo_max() - Game.cargo_used()))
 
 func refresh() -> void:
 	for i in cells.size():
@@ -63,17 +63,19 @@ func _focus(i: int, j: int) -> void:
 func _do(i: int, j: int) -> void:
 	var g: Dictionary = goods[i]
 	if COLS[j][0] == "buy":
+		var money := int(Game.p.credits)
 		var n := Game.buy_good(g.id, COLS[j][1])
 		Sfx.play("ui_buy" if n > 0 else "ui_deny")
 		if n > 0:
-			_paid(g.id, n)
+			_paid(g.id, n, money - int(Game.p.credits))
 			if g.get("illegal", false): base.say("You didn't get that from me. I don't know what that is. I don't know what anything is.")
 	else:
 		var paid := int(round(_cost(g.id)))
+		var money := int(Game.p.credits)
 		var n := Game.sell_good(g.id, COLS[j][1])
 		Sfx.play("ui_sell" if n > 0 else "ui_deny")
 		if n > 0:
-			var gain := (_here(g) - paid) * n
+			var gain := int(Game.p.credits) - money - paid * n
 			if paid > 0 and gain != 0:
 				base.toast("%s PROFIT" % Ui.cr(gain, true) if gain > 0 else "%s LOSS" % Ui.cr(gain), Ui.GREEN if gain > 0 else Ui.RED)
 				if gain > 0: Sfx.play("coin")
@@ -87,11 +89,11 @@ func _costs() -> Dictionary:
 
 func _cost(id: String) -> float: return float(_costs().get(id, 0.0)) if Game.p.cargo.has(id) else 0.0
 
-func _paid(id: String, n: int) -> void:
+func _paid(id: String, n: int, total: int) -> void:
 	var have := int(Game.p.cargo.get(id, 0))
 	var before := have - n
 	var old := float(_costs().get(id, 0.0)) if before > 0 else 0.0
-	_costs()[id] = (old * before + float(Game.price(id)) * n) / maxf(1.0, have)
+	_costs()[id] = (old * before + float(total)) / maxf(1.0, have)
 
 func _draw_rows(c: Control) -> void:
 	for h in [["GOODS", 40.0], ["HOLD", 372.0], ["PRICE", 452.0], ["ELSEWHERE", 548.0], ["BUY", 664.0 + 90.0], ["SELL", 936.0 + 90.0]]:
@@ -122,7 +124,7 @@ func _draw_rows(c: Control) -> void:
 	Ui.text(c, Vector2(40, y), "HOLD", 28, Ui.GOLD, {"title": true})
 	Ui.bar(c, Rect2(130, y + 8, 420, 20), float(Game.cargo_used()) / maxf(1.0, Game.cargo_max()), Ui.GREEN)
 	Ui.text(c, Vector2(574, y), "%d / %d" % [Game.cargo_used(), Game.cargo_max()], 28, Ui.TEXT)
-	Ui.text(c, Vector2(720, y + 1), "Buy where it is green, sell where it is orange.", 25, Ui.DIM, {"w": 440.0})
+	Ui.text(c, Vector2(720, y + 1), ("%s keeps %d%% of your sales." % [str(DB.item("corps", Corps.owner()).name).capitalize(), int(round(Trade.cut() * 100.0))]) if Trade.cut() > 0.004 else "%s waives its cut for you." % str(DB.item("corps", Corps.owner()).name).capitalize(), 25, Ui.DIM, {"w": 440.0})
 
 func _draw_info(c: Control) -> void:
 	if goods.is_empty(): return
@@ -133,6 +135,11 @@ func _draw_info(c: Control) -> void:
 	if g.get("illegal", false):
 		Ui.text(c, Vector2(36, y + 2), "ILLEGAL. Pirates and patrols can smell it.", 25, Ui.RED, {"w": w - 80.0})
 		y += 34.0
+	for e in Trade.news():
+		if not g.id in e.goods: continue
+		var k := Ui.ORANGE if float(e.mul) > 1.0 else Ui.GREEN
+		Ui.icon(c, "up" if float(e.mul) > 1.0 else "down", Vector2(48, y + 20), 12, k)
+		y += Ui.para(c, Vector2(72, y + 4), "%s: %s%d%% %s, %d more day%s." % [str(e.head).capitalize(), "+" if float(e.mul) > 1.0 else "", int(round((float(e.mul) - 1.0) * 100.0)), "on " + str(DB.item("regions", e.region).name).capitalize() if e.has("region") else "everywhere", e.left, "" if e.left == 1 else "s"], w - 116.0, 25, k) + 8.0
 	y += 14.0
 	Ui.text(c, Vector2(36, y), "BOOK PRICE", 27, Ui.GOLD, {"title": true})
 	Ui.text(c, Vector2(330, y - 2), str(int(g.base)), 29, Ui.TEXT, {"title": true, "w": 80.0, "al": 2})
@@ -155,11 +162,14 @@ func _draw_info(c: Control) -> void:
 	c.draw_line(Vector2(34, yy - 10), Vector2(w - 44, yy - 10), Color(Ui.GREEN, 0.3), 2.0)
 	if here <= 0: Ui.text(c, Vector2(36, yy), "Nobody here wants this.", 27, Ui.DIM)
 	elif COLS[col][0] == "buy":
-		if n > 0: Ui.text(c, Vector2(36, yy), "BUY %d FOR %s" % [n, Ui.cr(n * here)], 36, Ui.CYAN, {"title": true, "w": w - 80.0})
+		if n > 0: Ui.text(c, Vector2(36, yy), "BUY %d FOR %s" % [n, Ui.cr(Trade.buy_cost(g.id, n))], 36, Ui.CYAN, {"title": true, "w": w - 80.0})
 		else: Ui.text(c, Vector2(36, yy), "The hold is full." if Game.cargo_used() >= Game.cargo_max() else "You cannot afford one.", 28, Ui.RED)
-		if n > 0 and not mem.is_empty() and mem[0][1] > here: Ui.text(c, Vector2(36, yy + 48), "Would sell for %s more elsewhere" % Ui.cr((mem[0][1] - here) * n), 25, Ui.GREEN, {"w": w - 80.0})
+		if n > 0 and not mem.is_empty() and mem[0][1] > here:
+			var more := int(mem[0][1] * n * (1.0 - Trade.STEP * n * 0.5) * (1.0 - Trade.cut(mem[0][0]))) - Trade.buy_cost(g.id, n)
+			if more > 0: Ui.text(c, Vector2(36, yy + 48), "About %s profit at %s" % [Ui.cr(more), str(DB.item("locations", mem[0][0]).name).capitalize()], 25, Ui.GREEN, {"w": w - 80.0})
+			else: Ui.text(c, Vector2(36, yy + 48), "Big orders move the price. Buy less.", 25, Ui.ORANGE, {"w": w - 80.0})
 	elif n > 0:
-		Ui.text(c, Vector2(36, yy), "SELL %d FOR %s" % [n, Ui.cr(n * here)], 36, Ui.GOLD, {"title": true, "w": w - 80.0})
+		Ui.text(c, Vector2(36, yy), "SELL %d FOR %s" % [n, Ui.cr(Trade.sell_value(g.id, n))], 36, Ui.GOLD, {"title": true, "w": w - 80.0})
 		var paid := _cost(g.id)
-		if paid > 0.0: Ui.text(c, Vector2(36, yy + 48), "Paid %d each: %s" % [int(paid), Ui.cr(int((here - paid) * n), true)], 25, Ui.GREEN if here > paid else Ui.RED, {"w": w - 80.0})
+		if paid > 0.0: Ui.text(c, Vector2(36, yy + 48), "Paid %d each: %s" % [int(paid), Ui.cr(int(Trade.sell_value(g.id, n) - paid * n), true)], 25, Ui.GREEN if Trade.sell_value(g.id, n) > paid * n else Ui.RED, {"w": w - 80.0})
 	else: Ui.text(c, Vector2(36, yy), "You have none of it.", 27, Ui.DIM)

@@ -26,6 +26,7 @@ class B:
 	var spd := 0.0
 	var side := 1.0
 	var bounces := 0
+	var did_split := false
 	var hp := 0.0           ## > 0: can be shot down (enemy missiles)
 	var home := Vector2.ZERO
 class Laser:
@@ -153,19 +154,21 @@ func _mine(dt: float) -> void:
 			else: b.vel.y = absf(b.vel.y)
 			b.ang = b.vel.angle()
 			b.hits.clear()
-		if b.pos.y < -16.0 or b.pos.y > 13.0 or absf(b.pos.x) > 21.0: alive = false
+		if b.pos.y < -16.0 or b.pos.y > 13.0 or absf(b.pos.x) > 21.0:
+			alive = false
+			if m.duty and b.pos.y < -16.0 and b.hits.is_empty(): m.duty.missed(b)
 		if alive:
 			for en in m.enemies:
 				if en.dead or en.off: continue
 				var d: Vector2 = en.pos - b.pos
 				if d.y > en.reach + b.r or d.y < -en.reach - b.r: continue
-				if b.hits.has(en) and (b.shape != 6 or m.t - b.hits[en] < 0.2): continue
+				if b.hits.has(en) and (b.shape != 6 or m.clock - b.hits[en] < 0.2): continue
 				if not en.touches(b.pos, b.r): continue
-				b.hits[en] = m.t
+				b.hits[en] = m.clock
 				if b.splash > 0.0: m.blast(b.pos, b.splash, b.dmg * (1.0 if b.shape == 4 else 0.5), en, b.col)
 				en.hurt(b.dmg, b.pos, b.knock)
 				m.fx.sparks(m.v3(b.pos, 0.6), 2, 9.0, b.col, Vector3(0, 0.3, 0.5))
-				if b.w.has("split") and int(b.w.split) > 0: _split(b)
+				if int(b.w.get("split", 0)) > 0 and not b.did_split: _split(b)
 				if b.pierce <= 0:
 					alive = false
 					break
@@ -175,11 +178,13 @@ func _mine(dt: float) -> void:
 	mine = keep
 
 func _split(b: B) -> void:
+	b.did_split = true
 	var n := int(b.w.split)
 	for k in n:
 		var c := B.new()
 		c.w = b.w.duplicate()
 		c.w.split = 0
+		c.w.erase("return")
 		c.ang = b.ang + deg_to_rad((k - (n - 1) / 2.0) * 100.0 / maxf(1, n - 1))
 		c.spd = b.spd * 0.8
 		c.vel = Vector2.from_angle(c.ang) * c.spd

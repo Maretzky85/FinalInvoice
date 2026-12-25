@@ -1,38 +1,44 @@
 [
-{"id":"mars_holy", "name":"Our Vendor of Perpetual Stock", "title":"Last working vending machine on Mars. Has opinions now.", "model":"mars/holy", "who":"discount", "hp":3900, "r":2.5, "hits":[[0, -2, 2.4], [0, 1.6, 2.4]], "enter":[0, -6.8], "pay":1500, "color":"9c2f2c", "shielded_by":["relic"],
- "parts":[
-  {"id":"relic", "name":"The Free Can", "model":"mars/holy_relic", "at":[0, 4.4], "hp":1000, "r":1.4, "pay":120, "height":0.4, "guns":[{"type":"ring", "every":2.21, "count":10, "speed":6.5, "dmg":13, "color":"ffc63a"}]},
-  {"id":"choir_l", "name":"Candle Choir", "model":"mars/holy_choir_l", "at":[-4.3, -0.4], "hp":850, "r":1.4, "pay":90, "height":0.3, "guns":[{"type":"aimed", "every":1.87, "count":3, "spread":20, "speed":9, "dmg":13}]},
-  {"id":"choir_r", "name":"Candle Choir", "model":"mars/holy_choir_r", "at":[4.3, -0.4], "hp":850, "r":1.4, "pay":90, "height":0.3, "guns":[{"type":"aimed", "every":1.87, "delay":1.6, "count":3, "spread":20, "speed":9, "dmg":13}]},
-  {"id":"slot", "name":"Coin Slot", "model":"mars/holy_slot", "at":[1.65, -0.6], "hp":500, "r":0.9, "pay":100, "height":1.0, "guns":[{"type":"homing", "every":3.91, "delay":3, "count":2, "speed":7, "turn":1.1, "dmg":20, "hp":20}]}],
- "phases":[
-  {"until":0.55, "move":{"type":"sway", "amp":6, "speed":0.6}, "guns":[{"type":"fan", "every":2.38, "count":7, "spread":90, "speed":7.5, "dmg":13, "color":"ff8a2a"}], "say":"INSERT COIN. INSERT FAITH. BOTH ARE NON-REFUNDABLE."},
-  {"until":0.2, "move":{"type":"figure8", "ax":7, "ay":1.8, "speed":0.7}, "guns":[{"type":"spiral", "every":0.2, "count":2, "spin":85, "speed":7, "dmg":13, "color":"ffc63a"}, {"type":"aimed", "every":2.72, "speed":7, "dmg":28, "size":0.75, "color":"ff8a2a"}], "say":"ITEM STUCK. SHAKING THE MACHINE IS A SIN."},
-  {"until":0, "move":{"type":"sway", "amp":8, "speed":1.0}, "guns":[{"type":"rain", "every":0.16, "count":1, "width":5, "spread":50, "speed":9, "dmg":13, "color":"ff8a2a"}, {"type":"ring", "every":2.55, "count":14, "speed":6.5, "dmg":13}], "say":"OUT OF STOCK. OUT OF MERCY. PLEASE USE OTHER GOD."}]},
-{"id":"mars_severance", "name":"The Severance Package", "title":"Two saws, one press, no notice period", "model":"mars/sev", "who":"quota", "hp":4700, "r":1.9, "hits":[[0, -2, 1.8]], "enter":[0, -6.8], "pay":1900, "color":"d6a02a",
- "parts":[
-  {"id":"saw_l", "name":"Left Cut", "model":"mars/sev_saw", "at":[-4.7, 1.4], "hp":1150, "r":2.0, "pay":140, "height":0.4, "guns":[{"type":"fan", "every":2.04, "count":3, "spread":36, "speed":9, "dmg":13}]},
-  {"id":"saw_r", "name":"Right Cut", "model":"mars/sev_saw", "at":[4.7, 1.4], "hp":1150, "r":2.0, "pay":140, "height":0.4, "guns":[{"type":"fan", "every":2.04, "delay":2, "count":3, "spread":36, "speed":9, "dmg":13}]},
-  {"id":"press", "name":"Folding Press", "model":"mars/sev_press", "at":[0, 2.7], "hp":950, "r":1.4, "pay":130, "height":0.1, "guns":[{"type":"aimed", "every":2.55, "delay":2, "speed":7, "dmg":28, "size":0.8, "color":"ff8a2a"}]},
-  {"id":"gun", "name":"Exit Interviewer", "model":"mars/sev_gun", "at":[0, 0.4], "hp":800, "r":0.9, "pay":100, "height":1.1, "turret":true, "guns":[{"type":"aimed", "every":1.7, "burst":4, "gap":0.13, "speed":11, "dmg":13}]}],
- "phases":[
-  {"until":0.62, "move":{"type":"sway", "amp":7, "speed":0.7}, "guns":[], "say":"Your position has been made redundant. So has your altitude."},
-  {"until":0.28, "move":{"type":"charge", "every":6, "amp":6, "speed":0.8}, "guns":[{"type":"ring", "every":2.04, "count":14, "speed":7, "dmg":13}], "say":"Clean desk policy. Hold still, I will clean it."},
-  {"until":0, "move":{"type":"figure8", "ax":7.5, "ay":2, "speed":0.9}, "guns":[{"type":"spiral", "every":0.17, "count":3, "spin":-70, "speed":7.5, "dmg":13, "color":"ff8a2a"}, {"type":"laser", "every":5, "warn":1.0, "dur":1.2, "width":1.2, "dmg":45, "at":[0, 1.5]}], "say":"Final offer: half a pension, or half of you."}]},
-{"id":"mars_steward", "name":"The Shop Steward", "title":"Local 404. Also the foreman. Negotiating with himself, and losing.", "model":"mars/steward", "who":"quota", "loot":"loot_mars", "hp":9800, "r":2.0, "hits":[[0, 1.5, 1.9], [0, -1.8, 1.9]], "enter":[0, -6.2], "pay":2600, "color":"a4522c", "shielded_by":["sign_l", "sign_r"],
- "parts":[
-  {"id":"sign_l", "name":"Picket Sign", "model":"mars/st_sign_l", "at":[-6.9, 2.6], "hp":1700, "r":1.5, "hits":[[-1.6, -1.0, 1.3], [1.6, -1.0, 1.3]], "pay":250, "height":1.7, "guns":[{"type":"fan", "every":2.21, "count":5, "spread":50, "speed":8, "dmg":13}]},
-  {"id":"sign_r", "name":"Picket Sign", "model":"mars/st_sign_r", "at":[6.9, 2.6], "hp":1700, "r":1.5, "hits":[[-1.6, -1.0, 1.3], [1.6, -1.0, 1.3]], "pay":250, "height":1.7, "guns":[{"type":"fan", "every":2.21, "delay":2.2, "count":5, "spread":50, "speed":8, "dmg":13}]},
-  {"id":"horn_l", "name":"Megaphone of Grievance", "model":"mars/st_horn", "at":[-2.6, 3.7], "hp":950, "r":1.1, "pay":200, "height":0.4, "turret":true, "guns":[{"type":"aimed", "every":2.89, "count":7, "spread":44, "speed":7.5, "dmg":13, "color":"ff4f7b"}]},
-  {"id":"horn_r", "name":"Megaphone of Solidarity", "model":"mars/st_horn", "at":[2.6, 3.7], "hp":950, "r":1.1, "pay":200, "height":0.4, "turret":true, "guns":[{"type":"aimed", "every":2.89, "delay":2.6, "count":7, "spread":44, "speed":7.5, "dmg":13, "color":"ff4f7b"}]},
-  {"id":"fist_l", "name":"Left Gavel", "model":"mars/st_fist", "at":[-5.3, 0.5], "hp":1300, "r":1.3, "pay":240, "height":0.6, "turret":true, "guns":[{"type":"aimed", "every":3.23, "delay":3, "speed":8, "dmg":28, "size":0.8, "color":"ff8a2a"}]},
-  {"id":"fist_r", "name":"Right Gavel", "model":"mars/st_fist", "at":[5.3, 0.5], "hp":1300, "r":1.3, "pay":240, "height":0.6, "turret":true, "guns":[{"type":"aimed", "every":3.23, "delay":1.2, "speed":8, "dmg":28, "size":0.8, "color":"ff8a2a"}]},
-  {"id":"stack_l", "name":"Smoke Break A", "model":"mars/st_stack", "at":[-3.3, -2.9], "hp":750, "r":1.1, "pay":180, "height":1.0, "guns":[{"type":"rain", "every":0.8, "count":1, "width":3, "spread":60, "speed":6, "dmg":13, "size":0.5, "color":"ff8a2a"}]},
-  {"id":"stack_r", "name":"Smoke Break B", "model":"mars/st_stack", "at":[3.3, -2.9], "hp":750, "r":1.1, "pay":180, "height":1.0, "guns":[{"type":"rain", "every":0.8, "count":1, "width":3, "spread":60, "speed":6, "dmg":13, "size":0.5, "color":"ff8a2a"}]},
-  {"id":"urn", "name":"The Tea Urn", "model":"mars/st_urn", "at":[3.6, -0.3], "hp":700, "r":1.1, "pay":300, "height":1.1, "blast":{"r":7, "dmg":1300}}],
- "phases":[
-  {"until":0.74, "move":{"type":"sway", "amp":4, "speed":0.45}, "guns":[{"type":"wall", "every":5.5, "delay":4, "count":15, "width":29, "speed":5.5, "dmg":13, "color":"ffc63a"}], "say":"This is a picket line. Crossing it is a disciplinary matter."},
-  {"until":0.48, "move":{"type":"sway", "amp":5, "speed":0.6}, "guns":[{"type":"fan", "every":2.04, "count":11, "spread":130, "speed":7, "dmg":13, "color":"ff8a2a"}], "adds":{"enemy":"mars_picket", "n":4, "every":9, "form":"sides"}, "say":"Work to rule! Everybody shoot slowly, and only with form 12-B!"},
-  {"until":0.2, "move":{"type":"charge", "every":7, "amp":5, "speed":0.6}, "guns":[{"type":"ring", "every":1.7, "count":18, "speed":7, "dmg":13}, {"type":"homing", "every":4.25, "count":3, "speed":7, "turn":1.0, "dmg":20, "hp":20}], "say":"WILDCAT STRIKE! As foreman I forbid it! As steward I insist!"},
-  {"until":0, "move":{"type":"sway", "amp":6, "speed":0.9}, "guns":[{"type":"spiral", "every":0.2, "count":4, "spin":55, "speed":7, "dmg":13, "color":"ff8a2a"}, {"type":"laser", "every":5.5, "warn":1.1, "dur":1.6, "width":1.6, "angle":-28, "sweep":34, "flip":false, "dmg":45, "at":[0, 1.5]}], "say":"You broke the tea urn. There is no agreement after the tea urn."}]}
+ {"id": "mars_holy", "name": "Our Vendor of Perpetual Stock", "title": "Last working vending machine on Mars. Has opinions now.", "model": "mars/holy", "who": "discount", "hp": 3900, "r": 2.5, "hits": [[0, -2, 2.4], [0, 1.6, 2.4]], "enter": [0, -6.8], "pay": 1500, "color": "9c2f2c", "shielded_by": ["relic"],
+  "parts": [
+   {"id": "relic", "name": "The Free Can", "model": "mars/holy_relic", "at": [0, 4.4], "hp": 1000, "r": 1.4, "pay": 120, "height": 0.4, "guns": [{"type": "ring", "every": 2.21, "count": 10, "speed": 6.5, "dmg": 13, "color": "ff4a08"}]},
+   {"id": "choir_l", "name": "Candle Choir", "model": "mars/holy_choir_l", "at": [-4.3, -0.4], "hp": 850, "r": 1.4, "pay": 90, "height": 0.3, "guns": [{"type": "aimed", "every": 1.87, "count": 3, "spread": 20, "speed": 9, "dmg": 13}]},
+   {"id": "choir_r", "name": "Candle Choir", "model": "mars/holy_choir_r", "at": [4.3, -0.4], "hp": 850, "r": 1.4, "pay": 90, "height": 0.3, "guns": [{"type": "aimed", "every": 1.87, "delay": 1.6, "count": 3, "spread": 20, "speed": 9, "dmg": 13}]},
+   {"id": "slot", "name": "Coin Slot", "model": "mars/holy_slot", "at": [1.65, -0.6], "hp": 500, "r": 0.9, "pay": 100, "height": 1.0, "guns": [{"type": "homing", "every": 3.91, "delay": 3, "count": 2, "speed": 7, "turn": 1.1, "dmg": 20, "hp": 20}]}
+  ],
+  "phases": [
+   {"until": 0.55, "move": {"type": "sway", "amp": 6, "speed": 0.6}, "guns": [{"type": "fan", "every": 2.38, "count": 7, "spread": 90, "speed": 7.5, "dmg": 13, "color": "ff4a08"}], "say": "INSERT COIN. INSERT FAITH. BOTH ARE NON-REFUNDABLE."},
+   {"until": 0.2, "move": {"type": "figure8", "ax": 7, "ay": 1.8, "speed": 0.7}, "guns": [{"type": "spiral", "every": 0.2, "count": 2, "spin": 85, "speed": 7, "dmg": 13, "color": "ff4a08"}, {"type": "aimed", "every": 2.72, "speed": 7, "dmg": 28, "size": 0.75, "color": "ff4a08"}], "say": "ITEM STUCK. SHAKING THE MACHINE IS A SIN."},
+   {"until": 0, "move": {"type": "sway", "amp": 8, "speed": 1.0}, "guns": [{"type": "rain", "every": 0.16, "count": 1, "width": 5, "spread": 50, "speed": 9, "dmg": 13, "color": "ff4a08"}, {"type": "ring", "every": 2.55, "count": 14, "speed": 6.5, "dmg": 13}], "say": "OUT OF STOCK. OUT OF MERCY. PLEASE USE OTHER GOD."}
+  ]},
+ {"id": "mars_severance", "name": "The Golden Handshake", "title": "Two hands. Both of them are saws.", "model": "mars/sev", "who": "quota", "hp": 4700, "r": 1.9, "hits": [[0, -2, 1.8]], "enter": [0, -6.8], "pay": 1900, "color": "d6a02a",
+  "parts": [
+   {"id": "saw_l", "name": "Left Cut", "model": "mars/sev_saw", "at": [-4.7, 1.4], "hp": 1150, "r": 2.0, "pay": 140, "height": 0.4, "guns": [{"type": "fan", "every": 2.04, "count": 3, "spread": 36, "speed": 9, "dmg": 13}]},
+   {"id": "saw_r", "name": "Right Cut", "model": "mars/sev_saw", "at": [4.7, 1.4], "hp": 1150, "r": 2.0, "pay": 140, "height": 0.4, "guns": [{"type": "fan", "every": 2.04, "delay": 2, "count": 3, "spread": 36, "speed": 9, "dmg": 13}]},
+   {"id": "press", "name": "Folding Press", "model": "mars/sev_press", "at": [0, 2.7], "hp": 950, "r": 1.4, "pay": 130, "height": 0.1, "guns": [{"type": "aimed", "every": 2.55, "delay": 2, "speed": 7, "dmg": 28, "size": 0.8, "color": "ff4a08"}]},
+   {"id": "gun", "name": "Exit Interviewer", "model": "mars/sev_gun", "at": [0, 0.4], "hp": 800, "r": 0.9, "pay": 100, "height": 1.1, "turret": true, "guns": [{"type": "aimed", "every": 1.7, "burst": 4, "gap": 0.13, "speed": 11, "dmg": 13}]}
+  ],
+  "phases": [
+   {"until": 0.62, "move": {"type": "sway", "amp": 7, "speed": 0.7}, "guns": [], "say": "Your position has been made redundant. So has your altitude."},
+   {"until": 0.28, "move": {"type": "charge", "every": 6, "amp": 6, "speed": 0.8}, "guns": [{"type": "ring", "every": 2.04, "count": 14, "speed": 7, "dmg": 13}], "say": "Clean desk policy. Hold still, I will clean it."},
+   {"until": 0, "move": {"type": "figure8", "ax": 7.5, "ay": 2, "speed": 0.9}, "guns": [{"type": "spiral", "every": 0.17, "count": 3, "spin": -70, "speed": 7.5, "dmg": 13, "color": "ff4a08"}, {"type": "laser", "every": 5, "warn": 1.0, "dur": 1.2, "width": 1.2, "dmg": 45, "at": [0, 1.5]}], "say": "Final offer: half a pension, or half of you."}
+  ]},
+ {"id": "mars_steward", "name": "The Shop Steward", "title": "Local 404. Also the foreman. Negotiating with himself, and losing.", "model": "mars/steward", "who": "quota", "loot": "loot_mars", "hp": 9800, "r": 2.0, "hits": [[0, 1.5, 1.9], [0, -1.8, 1.9]], "enter": [0, -6.2], "pay": 2600, "color": "a4522c", "shielded_by": ["sign_l", "sign_r"],
+  "parts": [
+   {"id": "sign_l", "name": "Picket Sign", "model": "mars/st_sign_l", "at": [-6.9, 2.6], "hp": 1700, "r": 1.5, "hits": [[-1.6, -1.0, 1.3], [1.6, -1.0, 1.3]], "pay": 250, "height": 1.7, "guns": [{"type": "fan", "every": 2.21, "count": 5, "spread": 50, "speed": 8, "dmg": 13}]},
+   {"id": "sign_r", "name": "Picket Sign", "model": "mars/st_sign_r", "at": [6.9, 2.6], "hp": 1700, "r": 1.5, "hits": [[-1.6, -1.0, 1.3], [1.6, -1.0, 1.3]], "pay": 250, "height": 1.7, "guns": [{"type": "fan", "every": 2.21, "delay": 2.2, "count": 5, "spread": 50, "speed": 8, "dmg": 13}]},
+   {"id": "horn_l", "name": "Megaphone of Grievance", "model": "mars/st_horn", "at": [-2.6, 3.7], "hp": 950, "r": 1.1, "pay": 200, "height": 0.4, "turret": true, "guns": [{"type": "aimed", "every": 2.89, "count": 7, "spread": 44, "speed": 7.5, "dmg": 13, "color": "ff4f7b"}]},
+   {"id": "horn_r", "name": "Megaphone of Solidarity", "model": "mars/st_horn", "at": [2.6, 3.7], "hp": 950, "r": 1.1, "pay": 200, "height": 0.4, "turret": true, "guns": [{"type": "aimed", "every": 2.89, "delay": 2.6, "count": 7, "spread": 44, "speed": 7.5, "dmg": 13, "color": "ff4f7b"}]},
+   {"id": "fist_l", "name": "Left Gavel", "model": "mars/st_fist", "at": [-5.3, 0.5], "hp": 1300, "r": 1.3, "pay": 240, "height": 0.6, "turret": true, "guns": [{"type": "aimed", "every": 3.23, "delay": 3, "speed": 8, "dmg": 28, "size": 0.8, "color": "ff4a08"}]},
+   {"id": "fist_r", "name": "Right Gavel", "model": "mars/st_fist", "at": [5.3, 0.5], "hp": 1300, "r": 1.3, "pay": 240, "height": 0.6, "turret": true, "guns": [{"type": "aimed", "every": 3.23, "delay": 1.2, "speed": 8, "dmg": 28, "size": 0.8, "color": "ff4a08"}]},
+   {"id": "stack_l", "name": "Smoke Break A", "model": "mars/st_stack", "at": [-3.3, -2.9], "hp": 750, "r": 1.1, "pay": 180, "height": 1.0, "guns": [{"type": "rain", "every": 0.8, "count": 1, "width": 3, "spread": 60, "speed": 6, "dmg": 13, "size": 0.5, "color": "ff4a08"}]},
+   {"id": "stack_r", "name": "Smoke Break B", "model": "mars/st_stack", "at": [3.3, -2.9], "hp": 750, "r": 1.1, "pay": 180, "height": 1.0, "guns": [{"type": "rain", "every": 0.8, "count": 1, "width": 3, "spread": 60, "speed": 6, "dmg": 13, "size": 0.5, "color": "ff4a08"}]},
+   {"id": "urn", "name": "The Tea Urn", "model": "mars/st_urn", "at": [3.6, -0.3], "hp": 700, "r": 1.1, "pay": 300, "height": 1.1, "blast": {"r": 7, "dmg": 1300}}
+  ],
+  "phases": [
+   {"until": 0.74, "move": {"type": "sway", "amp": 4, "speed": 0.45}, "guns": [{"type": "wall", "every": 5.5, "delay": 4, "count": 15, "width": 29, "speed": 5.5, "dmg": 13, "color": "ff4a08"}], "say": "This is a picket line. Crossing it is a disciplinary matter."},
+   {"until": 0.48, "move": {"type": "sway", "amp": 5, "speed": 0.6}, "guns": [{"type": "fan", "every": 2.04, "count": 11, "spread": 130, "speed": 7, "dmg": 13, "color": "ff4a08"}], "adds": {"enemy": "mars_picket", "n": 4, "every": 9, "form": "sides"}, "say": "Work to rule! Everybody shoot slowly, and only with form 12-B!"},
+   {"until": 0.2, "move": {"type": "charge", "every": 7, "amp": 5, "speed": 0.6}, "guns": [{"type": "ring", "every": 1.7, "count": 18, "speed": 7, "dmg": 13}, {"type": "homing", "every": 4.25, "count": 3, "speed": 7, "turn": 1.0, "dmg": 20, "hp": 20}], "say": "WILDCAT STRIKE! As foreman I forbid it! As steward I insist!"},
+   {"until": 0, "move": {"type": "sway", "amp": 6, "speed": 0.9}, "guns": [{"type": "spiral", "every": 0.2, "count": 4, "spin": 55, "speed": 7, "dmg": 13, "color": "ff4a08"}, {"type": "laser", "every": 5.5, "warn": 1.1, "dur": 1.6, "width": 1.6, "angle": -28, "sweep": 34, "flip": false, "dmg": 45, "at": [0, 1.5]}], "say": "You broke the tea urn. There is no agreement after the tea urn."}
+  ]}
 ]

@@ -1,0 +1,22 @@
+[
+ {"id":"parcel","order":1,"name":"PARCEL & PERIL","short":"PARCEL","color":"#ff9a2e","rival":"legal","who":"courier","logo":"crate","motto":"Your parcel is somewhere.",
+  "desc":"Deliveries, some of them on purpose.",
+  "perk":"INSURED FREIGHT","perk_desc":"Your cargo survives when you do not.",
+  "tip":"Prompt delivery tip",
+  "gift":["We left your gift with a neighbour. The neighbour is grateful.","Received. Signed for. Lost. But we remember the gesture."]},
+ {"id":"grave","order":2,"name":"GRAVE & SONS","short":"GRAVE","color":"#a8d84a","rival":"wellness","who":"widow","logo":"skull","motto":"You will use us once.",
+  "desc":"Funerals, recycling and, lately, both at once.",
+  "perk":"LOYALTY COFFIN","perk_desc":"No repair bill when you crash. They tow you for free, hopefully.",
+  "tip":"Grave & Sons sends flowers, cash",
+  "gift":["How thoughtful. We have moved you up the list. Not that list.","A gift from the living. We get so few of those."]},
+ {"id":"wellness","order":3,"name":"MANDATORY WELLNESS","short":"WELLNESS","color":"#ff5fa8","rival":"grave","who":"joy","logo":"heart","motto":"Smile. It is in your contract.",
+  "desc":"Healthcare for people who cannot leave.",
+  "perk":"MORALE INJECTION","perk_desc":"Every mission starts with the FURY gauge half full.",
+  "tip":"Positive attitude allowance",
+  "gift":["Your generosity has been logged as a symptom.","Thank you! We feel thanked at a level of eight out of ten."]},
+ {"id":"legal","order":4,"name":"THE FINE PRINT","short":"FINE PRINT","color":"#6fb0ff","rival":"parcel","who":"lawyer","logo":"scales","motto":"We already sued you.",
+  "desc":"Lawyers. The guns are for discovery.",
+  "perk":"DIPLOMATIC PLATES","perk_desc":"Half as many ambushes. Pirates can read, it turns out.",
+  "tip":"Billable goodwill",
+  "gift":["We cannot accept bribes. We can accept this envelope, which we have not seen.","Noted without prejudice. And with great affection."]}
+]

@@ -1,0 +1,290 @@
+[
+{"id":"toll","name":"UNSCHEDULED TOLL","art":{"model":"mars/booth","sign":"TOLL"},"rest":16,
+ "text":"A toll booth stands in open space. There is nothing to its left. There is nothing to its right. The barrier is down.",
+ "who":"inspector","say":"This is the premium lane. The other lanes are rumours.",
+ "choices":[
+  {"t":"PAY THE TOLL","hint":"Legal, dull, certain","cost":{"cr":1},"out":[{"text":"The barrier rises. The booth closes for good behind you. You were the whole business plan.","fx":{"rep":{"legal":5}}}]},
+  {"t":"FLY AROUND IT","hint":"It is space. How wide can it be?","out":[
+   {"w":3,"text":"Space turns out to be quite wide. A sternly worded letter overtakes you.","fx":{"rep":{"legal":-3}}},
+   {"w":2,"text":"The booth has guns. In hindsight, the booth was mostly guns.","fx":{"rep":{"legal":-4},"fight":{"pay":1.5,"name":"TOLL DISPUTE","text":"He wants exact change. In blood, if you have it."}}}]},
+  {"t":"PAY IN GROCERIES","hint":"He looks hungry","cost":{"any":2},"out":[{"text":"He eats the lot, packaging included, and welds an old barrier to your hull as a receipt.","fx":{"buff":["plating"]}}]}]},
+
+{"id":"snax","name":"SNACK MACHINE ADRIFT","art":{"model":"mars/vendor","sign":"OPEN"},"once":true,
+ "text":"A vending machine tumbles past, still lit, still plugged into nothing.",
+ "who":"snax","say":"WELCOME. YOU ARE CUSTOMER NUMBER ONE. THIS YEAR. PLEASE DO NOT GO.",
+ "choices":[
+  {"t":"BUY THE MYSTERY ITEM","hint":"Slot B7. Nobody remembers B7.","cost":{"cr":1},"out":[
+   {"w":3,"text":"A gun falls out. SNAX-9 is as surprised as you are.","fx":{"part":0}},
+   {"w":3,"text":"A repair kit, best before yesterday. Yesterday was the good one.","fx":{"buff":["kit"]}},
+   {"w":2,"text":"Your item is stuck. SNAX-9 says it is stuck too, emotionally.","fx":{"flag":["snax_friend"]}}]},
+  {"t":"SHAKE IT","hint":"Traditional","out":[
+   {"text":"Free noodles. And a small, disappointed beep you will hear at night.","fx":{"goods":{"noodles":4}}},
+   {"text":"It shakes back. It has been working out.","fx":{"buff":["dented"]}}]},
+  {"t":"ASK HOW ITS DAY WAS","hint":"Takes a day. It had a long one.","out":[{"text":"It had never been asked. It tells you everything, in alphabetical order.","fx":{"days":1,"flag":["snax_friend"]}}]}]},
+
+{"id":"snax_again","name":"THE MACHINE REMEMBERS","art":{"model":"mars/vendor","sign":"SNAX HQ"},"once":true,"weight":7,"if":{"flag":"snax_friend"},
+ "text":"The vending machine has done well. It has a cape, two escorts and a parking space.",
+ "who":"snax","say":"YOU WERE KIND TO ME. KINDNESS IS NOW A SUBSCRIPTION.",
+ "choices":[
+  {"t":"SUBSCRIBE","hint":"Coffee today. The rest is in the terms.","cost":{"cr":1.5},"out":[{"text":"You receive real coffee, a loyalty mug and a repair kit. Cancelling requires a duel.","fx":{"buff":["coffee","kit"],"unflag":["snax_friend"]}}]},
+  {"t":"REMIND IT WHO SHOOK IT FIRST","hint":"Leverage, or suicide","out":[
+   {"text":"It pays for your silence. In coins. All of them in coins.","fx":{"cr":2,"unflag":["snax_friend"]}},
+   {"text":"It has no regrets. It has escorts.","fx":{"unflag":["snax_friend"],"fight":{"pay":2,"name":"PRODUCT RECALL","text":"The snacks are now hostile."}}}]},
+  {"t":"JUST TAKE THE HUG","hint":"It has two arms and one forklift","out":[{"text":"Warm. Humming. Slightly crushing. Your generator has never felt so understood.","fx":{"buff":["overcharge","dented"],"unflag":["snax_friend"]}}]}]},
+
+{"id":"goose","name":"A GOOSE","art":{"figure":"goose","sign":"HONK"},"once":true,"if":{"passenger":""},
+ "text":"There is a goose outside. It wears a small helmet. It is knocking.",
+ "who":"goose","say":"Honk.",
+ "choices":[
+  {"t":"LET IT IN","hint":"One spare seat, no spare dignity","out":[{"text":"It takes your seat. You take the other one. This is how it will be now.","fx":{"passenger":"goose"}}]},
+  {"t":"OFFER IT NOODLES","hint":"Diplomacy","cost":{"goods":{"noodles":1}},"out":[{"text":"It eats, bows, and produces a gun from under a wing. A trade, then. You do not ask about the previous owner.","fx":{"part":0}}]},
+  {"t":"PRETEND NOBODY IS HOME","hint":"It can see you","out":[
+   {"w":3,"text":"It stares through the canopy for forty minutes. Then it nods, as if it had expected no better."},
+   {"w":2,"text":"It pecks something. You do not know what. Your ship does.","fx":{"buff":["leak"]}}]}]},
+
+{"id":"goose_end","name":"HONK, ESQUIRE","art":{"figure":"goose","sign":"HONK LLP"},"once":true,"weight":9,"if":{"passenger":"goose","pass_hops":3},
+ "text":"The goose stands up, straightens its helmet and hands you a business card. It is a senior partner at The Fine Print.",
+ "who":"lawyer","say":"There you are, sir. Has this pilot been treating you well? Honk once for the lawsuit.",
+ "choices":[
+  {"t":"BOW","hint":"The goose respects protocol","out":[{"text":"One long silence. No honk. Your legal record is now as white as a goose.","fx":{"rep":{"legal":18},"passenger":""}}]},
+  {"t":"PRESENT THE BILL","hint":"Three flights, one eaten manual","out":[{"text":"It pays. It hisses at every single line of the invoice, but it pays.","fx":{"cr":3,"rep":{"legal":-3},"passenger":""}}]},
+  {"t":"OFFER IT A JOB","hint":"You have grown used to the smell","out":[{"text":"It declines, but leaves you a letter of recommendation. Your enemies will find it unsettling.","fx":{"buff":["tonic","bonus"],"passenger":""}}]}]},
+
+{"id":"gran","name":"HITCHHIKER, 84","art":{"model":"earth/public","sign":"BUS STOP"},"once":true,"if":{"passenger":""},
+ "text":"An old lady waits at a bus stop on an asteroid. The bus line was cancelled in the previous century.",
+ "who":"gran","say":"You are not the number 12. Never mind. I am not fussy, I was married twice.",
+ "choices":[
+  {"t":"OFFER HER A SEAT","hint":"Free of charge","out":[{"text":"She brings nine bags. One of them is ticking. \"That is my clock, dear.\" You choose to believe her.","fx":{"passenger":"gran"}}]},
+  {"t":"CHARGE HER FULL FARE","hint":"Business is business","out":[{"text":"She counts it out in small coins, looking you in the eyes the whole time.","fx":{"cr":1,"passenger":"gran","flag":["gran_paid"]}}]},
+  {"t":"CALL WELLNESS TO COLLECT HER","hint":"They love the elderly. Professionally.","out":[{"text":"Two smiling people arrive with a net. She winks at you. You hear the first scream as you leave. It is not hers.","fx":{"rep":{"wellness":8,"grave":-3},"flag":["gran_net"]}}]}]},
+
+{"id":"gran_end","name":"HER STOP","art":{"model":"moon/condo","sign":"BINGO"},"once":true,"weight":9,"if":{"passenger":"gran","pass_hops":2},
+ "text":"Grandma Vortex wants to get off here. \"Here\" is a fortress with a bingo hall.",
+ "who":"gran","say":"Thank you, dear. I was not going to tell you, but you drive like my second husband. He exploded.",
+ "choices":[
+  {"t":"CARRY HER BAGS","hint":"All nine","out":[{"text":"She knitted your ship a cover on the way. It is bulletproof. It has a reindeer on it.","fx":{"buff":["plating","overcharge"],"passenger":"","flag":["gran_happy"]}}]},
+  {"t":"ACCEPT HER TIP","hint":"She insists. She has insisted before.","out":[{"text":"A purse full of cursed chips. \"I never lose, dear. That is why they moved me here.\"","fx":{"cr":2,"passenger":"","flag":["gran_happy"]}}]},
+  {"t":"ASK ABOUT THE TICKING","hint":"You had to know","out":[
+   {"text":"It really was a clock. She is hurt, but she gives you a gun so that you learn to trust people.","fx":{"part":0,"passenger":""}},
+   {"text":"\"Oh, that one.\" She takes the bag and hurries off. The fortress is smaller now. The bingo hall won.","fx":{"rep":{"grave":10},"goods":{"scrap":5},"passenger":""}}]}]},
+
+{"id":"grandson","name":"THE GRANDSON","art":{"model":"ledger/lancer","sign":"SURRENDER"},"once":true,"weight":7,"if":{"flag":"gran_happy"},
+ "text":"Pirates surround you. Their leader squints at the knitting on your wing and goes pale.",
+ "who":"pirate","say":"That is Nana's stitch. Nobody shoots. NOBODY SHOOTS. Did she mention me? Be honest.",
+ "choices":[
+  {"t":"\"SHE IS PROUD OF YOU\"","hint":"A kind lie","out":[{"text":"He weeps into his radio on an open channel. The crew chips in for your trouble.","fx":{"cr":2,"unflag":["gran_happy"]}}]},
+  {"t":"\"SHE SAYS TO WEAR A SCARF\"","hint":"The truth","out":[{"text":"He puts it on. He gives you the gun he was going to rob you with. \"Tell her I eat well.\"","fx":{"part":1,"unflag":["gran_happy"]}}]},
+  {"t":"\"SHE SAYS YOU OWE HER RENT\"","hint":"Family is leverage","out":[
+   {"text":"He pays. All of it, with interest. You have robbed a pirate using a grandmother.","fx":{"cr":4,"unflag":["gran_happy"]}},
+   {"text":"\"She lives rent-free in my HEAD!\" Well. You tried.","fx":{"unflag":["gran_happy"],"fight":{"pay":2,"name":"FAMILY MATTERS","text":"He is not angry with you. He is angry near you."}}}]}]},
+
+{"id":"parcel","name":"FOR THE OCCUPANT","art":{"model":"earth/truck","sign":"PARCEL & PERIL"},"rest":18,"if":{"no_flag":"parcel_job"},
+ "text":"A Parcel & Peril courier matches your speed. His hands are shaking. So is the parcel.",
+ "who":"courier","say":"It is for somebody called \"Occupant\". Are you occupied? Please be occupied.",
+ "choices":[
+  {"t":"SIGN FOR IT","hint":"Finders, keepers, defendants","out":[
+   {"w":3,"text":"Unlicensed Fun. Two boxes. They giggle when you look away.","fx":{"goods":{"fun":2}}},
+   {"w":3,"text":"A gun, wrapped as a gift. The card says \"Sorry, Kevin\".","fx":{"part":0}},
+   {"w":2,"text":"Bees. Somebody mailed bees.","fx":{"buff":["dented"]}}]},
+  {"t":"DELIVER IT FOR HIM","hint":"He will owe you. You will owe the parcel.","out":[{"text":"He cries, hands it over and quits. Now it is your parcel. It is warm.","fx":{"flag":["parcel_job"],"rep":{"parcel":4}}}]},
+  {"t":"\"NOT AT THIS ADDRESS\"","hint":"You are moving at Mach 9","out":[{"text":"He leaves a card: SORRY WE MISSED YOU. He then misses you, twice, with a rocket.","fx":{"rep":{"parcel":-3}}}]}]},
+
+{"id":"occupant","name":"THE OCCUPANT","art":{"model":"moon/dome","sign":"NO VISITORS"},"once":true,"weight":8,"if":{"flag":"parcel_job"},
+ "text":"The address is a shed on a rock. A man opens the door, sees the parcel and sits down on nothing.",
+ "who":"doc","say":"I ordered that nine years ago. I was a different man. I was a taller man.",
+ "choices":[
+  {"t":"HAND IT OVER","hint":"The honest thing. Rare. Untested.","out":[{"text":"It is a self-help book: \"Letting Go\". He will not let go of your hand. Parcel & Peril frames the receipt.","fx":{"rep":{"parcel":14},"cr":1,"unflag":["parcel_job"]}}]},
+  {"t":"CHARGE NINE YEARS OF STORAGE","hint":"There is a fee schedule somewhere","out":[{"text":"He pays in rocks. Certified ones. He has had a lot of time to certify them.","fx":{"goods":{"moonrock":4},"cr":1,"rep":{"parcel":-2},"unflag":["parcel_job"]}}]},
+  {"t":"OPEN IT FIRST","hint":"You have been wondering for days","out":[
+   {"text":"It is a weapon. He says he would have used it on the courier company. You see his point.","fx":{"part":1,"rep":{"parcel":-6},"unflag":["parcel_job"]}},
+   {"text":"It is a smaller parcel, addressed to you. Inside is an invoice.","fx":{"cr":-1,"unflag":["parcel_job"]}}]}]},
+
+{"id":"roadworks","name":"ROADWORKS","art":{"model":"moon/buggy","sign":"DELAYS"},"rest":16,
+ "text":"Orange cones, in a vacuum, as far as the eye can see. A queue of ships has formed. Somebody has opened a school.",
+ "who":"inspector","say":"We are resurfacing the void. Expect delays until the heat death of everything, or Thursday.",
+ "choices":[
+  {"t":"WAIT AND GOSSIP","hint":"Costs a day. People talk.","out":[{"text":"You learn the price of everything next door, and who is sleeping with whose accountant.","fx":{"days":1,"intel":true}}]},
+  {"t":"STEAL THE CONES","hint":"They are just standing there","out":[{"text":"Chaos behind you, cones in front of you. Somebody will call it scrap. You already do.","fx":{"goods":{"scrap":5},"rep":{"legal":-5}}}]},
+  {"t":"SELL LUNCH TO THE QUEUE","hint":"A captive market","cost":{"any":2},"out":[{"text":"You name a price. They laugh. You start to leave. They stop laughing.","fx":{"cr":1.6}}]}]},
+
+{"id":"billboard","name":"YOUR AD HERE","art":{"model":"earth/blimp","sign":"YOUR AD HERE"},"once":true,
+ "text":"An advertising blimp the size of a village, blank on both sides. A brush floats next to it on a string.",
+ "choices":[
+  {"t":"PAINT YOUR OWN AD","hint":"Marketing. What could it attract?","cost":{"cr":1},"out":[{"text":"\"WAR, BUT CHEAPER\". Your phone number is almost correct. People will talk.","fx":{"flag":["famous"],"buff":["bonus"]}}]},
+  {"t":"PAINT SOMETHING RUDE","hint":"Anonymous art","out":[{"text":"It is anatomically ambitious. The Fine Print would like a word. The other three would like a print.","fx":{"rep":{"legal":-7,"parcel":3,"grave":3,"wellness":3}}}]},
+  {"t":"STEAL THE BRUSH","hint":"Petty. Safe.","out":[{"text":"The string was attached to a wallet. The wallet was attached to nobody.","fx":{"cr":0.6}}]}]},
+
+{"id":"fan","name":"YOUR BIGGEST FAN","art":{"model":"player","sign":"NO. 1 FAN"},"once":true,"weight":6,"if":{"flag":"famous"},
+ "text":"A ship exactly like yours pulls up. It is made of cardboard. The man inside is dressed as you and is crying.",
+ "who":"you","say":"I am you! I even have your debts! I got them on purpose!",
+ "choices":[
+  {"t":"SIGN HIS HULL","hint":"The pen goes through","out":[{"text":"He sells it before you have left. You get a cut. You both know what you are.","fx":{"cr":1.5,"unflag":["famous"]}}]},
+  {"t":"SUE HIM FOR YOUR FACE","hint":"The Fine Print takes these on Fridays","out":[{"text":"You win. You now own his face as well. Nobody has explained what that means.","fx":{"rep":{"legal":7},"cr":0.5,"unflag":["famous"]}}]},
+  {"t":"GIVE HIM A FLYING LESSON","hint":"Costs a day and some paint","out":[{"text":"He flies better than you do. You leave quietly, and very motivated.","fx":{"days":1,"buff":["tonic","coffee"],"unflag":["famous"]}}]}]},
+
+{"id":"pod","name":"POD, SLIGHTLY USED","art":{"model":"pickups/crate","sign":"HELP"},"rest":20,
+ "text":"An escape pod drifts by. From inside comes knocking. It has a rhythm. It is not a bad rhythm.",
+ "choices":[
+  {"t":"OPEN IT","hint":"A life saved, or a life sentence","out":[
+   {"w":3,"who":"doc","text":"An engineer. \"I escaped from your competitors. Let me fix that. And that. Dear God, and that.\"","fx":{"buff":["kit","plating"]}},
+   {"w":2,"who":"accounts","text":"A banker. He pays for the rescue and then charges you for the consultation. You come out ahead, he says.","fx":{"cr":1.2}},
+   {"w":2,"who":"inspector","text":"A debt collector. He had been hiding from the cold. He has not been hiding from you.","fx":{"cr":-0.8}}]},
+  {"t":"SELL IT TO GRAVE & SONS","hint":"Unopened, like new","out":[{"text":"They pay by weight. They thank you for the freshness. You turn the music up.","fx":{"cr":1.2,"rep":{"grave":6,"wellness":-6}}}]},
+  {"t":"KNOCK BACK","hint":"Polite","out":[{"text":"You jam for an hour. It is the best conversation you have had this month. Next door's prices were in the second verse.","fx":{"intel":true}}]}]},
+
+{"id":"doc","name":"STATISTICALLY EXPENDABLE","art":{"model":"moon/sat","sign":"SCIENCE"},"once":true,"if":{"passenger":"","missions_min":2},
+ "text":"A laboratory with one wall missing requests your assistance. The other three walls are thinking about it.",
+ "who":"doc","say":"I need a pilot nobody would miss. I asked around. You came highly recommended.",
+ "choices":[
+  {"t":"VOLUNTEER","hint":"For science, and for the waiver","out":[
+   {"w":3,"text":"Your shield is now half again as thick. Also you can hear Tuesday.","fx":{"buff":["overcharge"]}},
+   {"w":2,"text":"The experiment fails upwards. You keep the prototype, she keeps the eyebrows. Yours.","fx":{"part":1}},
+   {"w":2,"text":"\"Interesting,\" she says, from behind a very thick window.","fx":{"buff":["leak","tonic"]}}]},
+  {"t":"DONATE A CONTROL GROUP","hint":"Any cargo will do","cost":{"any":3},"out":[{"text":"The cargo performed better than you in every test. She pays its fee to its agent. That is you.","fx":{"cr":2}}]},
+  {"t":"OFFER HER A LIFT","hint":"The third wall just left","out":[{"text":"She brings a jar. She asks you not to look at the jar.","fx":{"passenger":"doc"}}]}]},
+
+{"id":"doc_end","name":"THE JAR","art":{"model":"moon/sat","sign":"DO NOT LOOK"},"once":true,"weight":9,"if":{"passenger":"doc","pass_hops":2},
+ "text":"This is Dr. Probably's stop. She packs slowly. The jar has been humming your name since yesterday.",
+ "who":"doc","say":"You looked at it, didn't you? It says you looked at it.",
+ "choices":[
+  {"t":"\"IT LOOKED AT ME\"","hint":"Accurate","out":[{"text":"\"Peer review!\" She is delighted. She bolts a prototype to your ship and runs before it warms up.","fx":{"part":1,"passenger":""}}]},
+  {"t":"KEEP THE JAR","hint":"You two have something","out":[{"text":"Every gun you own is suddenly in a terrible mood. The jar purrs. She pretends not to notice, professionally.","fx":{"buff":["tonic","overcharge"],"rep":{"wellness":-4},"passenger":""}}]},
+  {"t":"SEND AN INVOICE","hint":"Transport of humming goods","out":[{"text":"She pays \"on average\". Today is above average.","fx":{"cr":2,"passenger":""}}]}]},
+
+{"id":"ghost","name":"CREW OF NONE","art":{"model":"moon/hauler","sign":"NO REPLY"},"rest":22,"if":{"missions_min":2},
+ "text":"A freighter drifts with its lights on. Dinner is warm. Every inbox aboard is at zero. Whatever happened here was not human.",
+ "choices":[
+  {"t":"LOOT IT","hint":"Finders, weepers","out":[
+   {"w":3,"text":"A gun in the captain's bed, tucked in. You take the blanket too.","fx":{"part":0}},
+   {"w":3,"text":"The hold is full of decaf. That explains the crew.","fx":{"goods":{"decaf":5}}},
+   {"w":3,"text":"The repossession bots were just parking.","fx":{"fight":{"pay":2,"name":"ALREADY REPOSSESSED","text":"They have a form for the ship. They have another form for you.","win":{"part":0}}}}]},
+  {"t":"DRINK THE COFFEE","hint":"It is still hot. It is always still hot.","out":[{"text":"It is excellent. You have not blinked since. You see no reason to.","fx":{"buff":["coffee"]}}]},
+  {"t":"REPORT IT TO GRAVE & SONS","hint":"There is a finder's fee for quiet ships","out":[{"text":"\"No bodies? How disappointing.\" They pay you anyway and lower a wreath out of habit.","fx":{"rep":{"grave":7},"cr":0.6}}]}]},
+
+{"id":"auction","name":"BLIND AUCTION","art":{"model":"pickups/crate","sign":"LOT 1"},"rest":18,"if":{"credits_min":2},
+ "text":"One crate, one auctioneer, no other bidders. The auctioneer is also blindfolded.",
+ "who":"pirate","say":"Do I hear one? I hear breathing. Breathing is a bid, friend.",
+ "choices":[
+  {"t":"BID LOW","hint":"You get what you pay for","cost":{"cr":1},"out":[
+   {"w":2,"text":"Oxygen! Real, branded oxygen. You breathe a sigh of relief and are billed for it.","fx":{"goods":{"oxygen":2},"cr":0.3}},
+   {"w":2,"text":"Shrapnel. Pre-owned. By you, last week.","fx":{"goods":{"scrap":4}}},
+   {"w":1,"text":"A gun! He takes the blindfold off, sees it, and puts it back on.","fx":{"part":0}}]},
+  {"t":"BID HIGH","hint":"Confidence is expensive","cost":{"cr":3},"out":[
+   {"w":3,"text":"The good crate was behind the crate. One gun, one repair kit, one firm handshake.","fx":{"part":1,"buff":["kit"]}},
+   {"w":1,"text":"It is full of bees. The bees come with a gun. Do not ask who armed them.","fx":{"part":1,"buff":["dented"]}}]},
+  {"t":"HOLD YOUR BREATH","hint":"No bid, no crate","out":[{"text":"You turn blue and leave. He sells the silence to someone else."}]}]},
+
+{"id":"inspection","name":"RANDOM INSPECTION","art":{"model":"earth/jet","sign":"CUSTOMS"},"weight":4,"rest":8,"if":{"illegal":true},
+ "text":"Customs. The random selection computer has picked you eleven times in a row and denies having a type.",
+ "who":"inspector","say":"Anything to declare? Your box is giggling, Captain.",
+ "choices":[
+  {"t":"BRIBE HIM","hint":"He has a slot for it. In the uniform.","cost":{"cr":1.5},"out":[{"text":"\"What box?\" He closes his eyes, both nostrils and the file."}]},
+  {"t":"DECLARE EVERYTHING","hint":"You lose the contraband, gain a halo","out":[{"text":"He confiscates it all with tears of joy. Someone finally filled in the form.","fx":{"lose_illegal":true,"rep":{"legal":12}}}]},
+  {"t":"\"THAT IS MY COUSIN\"","hint":"A coin toss with guns","out":[
+   {"text":"He shakes the box's hand and wishes it a pleasant journey."},
+   {"text":"He has met your cousin. They were engaged.","fx":{"rep":{"legal":-5},"fight":{"pay":1,"name":"CUSTOMS AND EXCISE","text":"Resisting inspection is a crime. So is the giggling."}}}]}]},
+
+{"id":"refund_card","name":"LOYALTY PROGRAMME","art":{"model":"earth/heli","sign":"10% OFF"},"once":true,"if":{"missions_min":2},
+ "text":"A pirate ship pulls alongside. It has a gift shop.",
+ "who":"pirate","say":"Your money or your life! Or join our programme: every tenth robbery is free.",
+ "choices":[
+  {"t":"JOIN","hint":"Being robbed now, for benefits later","cost":{"cr":1},"out":[{"text":"You get a card with nine stamps already on it. He is new at this.","fx":{"flag":["pirate_card"]}}]},
+  {"t":"PAY WITH CARGO","hint":"He takes returns","cost":{"any":3},"out":[{"text":"He gives you a receipt, a card and a free pen. It is the best service you have had all year.","fx":{"flag":["pirate_card"],"buff":["bonus"]}}]},
+  {"t":"DECLINE, WITH GUNS","hint":"A fight that pays","out":[{"text":"\"May I ask why you are leaving us today?\" You may. It is on fire.","fx":{"fight":{"pay":2.5,"name":"CUSTOMER RETENTION","text":"Pirates. They value your feedback."}}}]}]},
+
+{"id":"refund_free","name":"THE TENTH ROBBERY","art":{"model":"earth/heli","sign":"JACKPOT"},"once":true,"weight":6,"if":{"flag":"pirate_card"},
+ "text":"Confetti cannon. A small band. Captain Refund kicks your door in, then holds it open for you.",
+ "who":"pirate","say":"Congratulations! Your tenth robbery is FREE. Terms apply. I am the terms.",
+ "choices":[
+  {"t":"ROB HIM INSTEAD","hint":"It says \"free robbery\". It does not say whose.","out":[{"text":"He reads the card twice. \"Curse this wording.\" He hands you his watch, his wallet and a sad look.","fx":{"cr":3,"unflag":["pirate_card"]}}]},
+  {"t":"ASK FOR A TIP","hint":"Pirates start most rumours","out":[{"text":"\"Decaf. I have been telling everyone it is coffee. You have five days.\"","fx":{"news":"tip_decaf","unflag":["pirate_card"]}}]},
+  {"t":"ASK FOR HIS SPARE GUN","hint":"He has eleven","out":[{"text":"He picks the one that has never been fired. He is oddly proud of it, like a father.","fx":{"part":1,"unflag":["pirate_card"]}}]}]},
+
+{"id":"twin","name":"YOU, ALLEGEDLY","art":{"model":"player","sign":"YOU"},"once":true,"if":{"missions_min":4},
+ "text":"A pilot with your name, your licence and your haircut blocks the lane. His ship is cleaner.",
+ "who":"you","say":"I filed first. Legally, you are the typo.",
+ "choices":[
+  {"t":"FIGHT FOR THE NAME","hint":"Winner keeps the credit rating","out":[{"text":"\"May the better me win.\" Statistically, this ends well for you.","fx":{"fight":{"pay":3,"hp":1.15,"name":"IDENTITY DISPUTE","text":"He has your moves. He also has friends, which is how you know he is fake.","win":{"rep":{"legal":6}}}}}]},
+  {"t":"SHARE THE NAME","hint":"And the invoices","out":[
+   {"text":"He takes your debts by mistake. You wave until he is out of range.","fx":{"cr":2}},
+   {"text":"You take his debts by mistake. He waves until he is out of range.","fx":{"cr":-1}}]},
+  {"t":"SWAP LIVES FOR A DAY","hint":"He has a garden","out":[{"text":"His life is quiet. There is soup. You give it back at once, fully rested and slightly afraid.","fx":{"days":1,"buff":["kit","coffee"]}}]}]},
+
+{"id":"overpaid","name":"AN OVERPAYMENT","art":{"model":"ledger/gate","sign":"REFUND"},"once":true,"if":{"missions_min":3},
+ "text":"A cheque arrives by drone. It is large, valid and clearly somebody's mistake.",
+ "who":"accounts","say":"Dear Contractor. We have paid you too much. Please confirm that you noticed.",
+ "choices":[
+  {"t":"KEEP IT","hint":"You noticed nothing","out":[{"text":"The money is yours. Somewhere a small light turns on and starts to blink.","fx":{"cr":3,"flag":["overpaid"]}}]},
+  {"t":"RETURN HALF","hint":"Half honest is a kind of honest","out":[{"text":"They thank you for half of your honesty, and invoice you for postage. You are still up.","fx":{"cr":1.2,"rep":{"legal":3}}}]},
+  {"t":"RETURN IT ALL","hint":"They will not know what to do","out":[{"text":"Nobody has ever done this. An alarm goes off. Then a parade. The generator is a gift from a confused department.","fx":{"buff":["overcharge","kit"],"rep":{"legal":6}}}]}]},
+
+{"id":"interest","name":"INTEREST","art":{"model":"ledger/gate","sign":"OVERDUE"},"once":true,"weight":8,"if":{"flag":"overpaid"},
+ "text":"The small blinking light has found you. It has brought a larger blinking light.",
+ "who":"accounts","say":"Dear Contractor. You kept three. You owe one and a half. Or an explanation, in triplicate.",
+ "choices":[
+  {"t":"PAY IT BACK","hint":"You are still ahead. Slightly.","cost":{"cr":1.5},"out":[{"text":"The light turns green. It waits for a moment, as if it wanted to say something. Then it bills you for the moment.","fx":{"unflag":["overpaid"]}}]},
+  {"t":"EXPLAIN, IN TRIPLICATE","hint":"Needs blank forms","cost":{"goods":{"forms":1}},"out":[{"text":"Three pages of nonsense, correctly stamped. Accounts approves it and asks if you want a career.","fx":{"unflag":["overpaid"],"cr":0.5}}]},
+  {"t":"SHOOT THE LIGHT","hint":"It has a payment plan. You have guns.","out":[{"text":"It breaks with a small sigh. The large light says: \"Noted.\"","fx":{"unflag":["overpaid"],"fight":{"pay":1,"hp":1.1,"name":"COLLECTIONS","text":"They only want what is theirs. They think everything is theirs."}}}]}]},
+
+{"id":"lawsuit","name":"YOU HAVE BEEN SERVED","art":{"model":"earth/paper","sign":"SUMMONS"},"rest":20,"if":{"missions_min":2},
+ "text":"An envelope hits your canopy at orbital speed. A second one follows, to complain about the damage to the first.",
+ "who":"lawyer","say":"You are being sued by somebody who has not met you yet. We like to be early.",
+ "choices":[
+  {"t":"SETTLE","hint":"Admits nothing, costs something","cost":{"cr":1.5},"out":[{"text":"You are declared \"broadly innocent\". It comes with a ribbon, and one favour from the firm.","fx":{"rep":{"legal":9}}}]},
+  {"t":"COUNTERSUE","hint":"Heads you win, tails they do","out":[
+   {"text":"You win on a technicality: you had a gun. The future plaintiff apologises in advance.","fx":{"cr":1.5}},
+   {"text":"You lose. The judge was also the plaintiff. And the stenographer's mother.","fx":{"cr":-1.5}}]},
+  {"t":"EAT THE EVIDENCE","hint":"Fibre","out":[{"text":"It is good paper. The Fine Print starts a new file, laminated this time.","fx":{"rep":{"legal":-6,"parcel":4},"buff":["tonic"]}}]}]},
+
+{"id":"coffin","name":"PRE-NEED CONSULTATION","art":{"model":"moon/care_coffin","sign":"MEASURED"},"rest":20,
+ "text":"A hearse with racing stripes matches your speed. The lady at the wheel is measuring you with her thumb.",
+ "who":"widow","say":"You look like a customer, dear. Not today. But do keep flying like that.",
+ "choices":[
+  {"t":"BUY A PLAN","hint":"They protect their investments","cost":{"cr":1},"out":[{"text":"They reinforce your cockpit. \"We want you in one piece. Open casket sells the next one.\"","fx":{"rep":{"grave":9},"buff":["plating"]}}]},
+  {"t":"SELL YOUR MEASUREMENTS","hint":"She already guessed most of them","out":[{"text":"She pays in cash and writes \"narrow\" on a form. You feel narrower.","fx":{"cr":0.7,"rep":{"grave":4,"wellness":-3}}}]},
+  {"t":"ANNOUNCE THAT YOU PLAN TO LIVE","hint":"Bold. Somebody will be pleased.","out":[{"text":"She laughs until she has to pull over. Mandatory Wellness hears of it and sends you a sticker.","fx":{"rep":{"wellness":8,"grave":-4}}}]}]},
+
+{"id":"smile","name":"YOUR MANDATORY SMILE","art":{"model":"moon/care_core","sign":"BE HAPPY"},"rest":20,
+ "text":"A clinic ship blocks the lane. Everyone at the windows is smiling. Nobody at the windows is moving.",
+ "who":"joy","say":"Hi! You have been flying with a neutral expression for six days! Let's fix your face!",
+ "choices":[
+  {"t":"TAKE THE FULL SURVEY","hint":"Costs a day. The needle is optional, but quick.","out":[{"text":"Four hundred questions, one injection. You are now furious on a cellular level. They mark it as \"energised\".","fx":{"days":1,"rep":{"wellness":9},"buff":["tonic"]}}]},
+  {"t":"FAKE IT","hint":"Show teeth. Hope.","out":[
+   {"text":"\"Lovely! So many teeth!\" You get a lollipop with a small fee attached to it. In your favour.","fx":{"cr":0.6,"rep":{"wellness":4}}},
+   {"text":"She sees the eyes. They always check the eyes. A corrective smile is fitted to your hull.","fx":{"rep":{"wellness":-5},"buff":["dented"]}}]},
+  {"t":"REPORT THEM","hint":"The Fine Print pays for happy witnesses","out":[{"text":"The clinic is served with nine lawsuits, and goes on smiling, but tighter.","fx":{"rep":{"legal":7,"wellness":-8},"cr":0.5}}]}]},
+
+{"id":"charity","name":"THE COLLECTION","art":{"model":"mars/zealot","sign":"GIVE"},"rest":18,
+ "text":"A chapel shaped like a cash register sings at you on all frequencies.",
+ "who":"sister","say":"Give, child, to the people who ask people to give. It is the purest cause. It has no overhead but me.",
+ "choices":[
+  {"t":"DONATE","hint":"She blesses in proportion","cost":{"cr":1},"out":[{"text":"She blesses your ship with a bucket. The bucket was full of armour paint.","fx":{"buff":["plating"]}}]},
+  {"t":"BUY AN INDULGENCE","hint":"For things you will do on Thursday","cost":{"cr":2},"out":[{"text":"You are forgiven until Friday. You feel light, dangerous and slightly overcharged.","fx":{"buff":["tonic","overcharge"]}}]},
+  {"t":"PASS THE HAT BACK","hint":"You also ask people to give","out":[
+   {"text":"She looks at you for a long time, and pays. \"Professional courtesy.\"","fx":{"cr":0.8}},
+   {"text":"She keeps the hat. It was your hat.","fx":{"cr":-0.4}}]}]},
+
+{"id":"yesterday","name":"YESTERDAY","art":{"model":"player","sign":"LAST WEEK"},"once":true,"if":{"missions_min":5},
+ "text":"A small wormhole opens. Out of it flies you, from next week, missing one eyebrow.",
+ "who":"you","say":"No time! Noodles! Bolts! Buy them! And do NOT eat the... never mind. You will.",
+ "choices":[
+  {"t":"BELIEVE YOURSELF","hint":"A tip from a reliable idiot","out":[{"text":"He leaves before you can ask about the eyebrow. The noodle rumour, it turns out, starts with you.","fx":{"news":"tip_noodles"}}]},
+  {"t":"ROB YOURSELF","hint":"It is your money anyway","out":[{"text":"You are up. In a week you will be down by exactly this much, and furious.","fx":{"cr":2,"flag":["robbed_self"]}}]},
+  {"t":"ASK HOW YOU DIE","hint":"Knowledge is armour","out":[{"text":"\"Left side. Always the left side.\" You weld something onto the left side.","fx":{"buff":["plating"]}}]}]},
+
+{"id":"next_week","name":"NEXT WEEK","art":{"model":"player","sign":"TODAY"},"once":true,"weight":7,"if":{"flag":"robbed_self"},
+ "text":"It is next week. The wormhole opens. On the other side sits you, one week younger, looking greedy. You remember this.",
+ "who":"you","say":"Hand it over, old man.",
+ "choices":[
+  {"t":"PAY UP","hint":"It already happened","cost":{"cr":2},"out":[{"text":"The books balance. Time thanks you with a coffee that you will not order until March.","fx":{"unflag":["robbed_self"],"buff":["coffee","kit"]}}]},
+  {"t":"REFUSE","hint":"Causes a paradox. Small one.","out":[{"text":"Something in the universe goes \"clunk\". You lose a day and some of your ship. It is still cheaper.","fx":{"unflag":["robbed_self"],"days":1,"buff":["leak"]}}]},
+  {"t":"TELL YOURSELF THE TRUTH","hint":"About the eyebrow","out":[{"text":"You both sit in silence for a while. It is nice to be understood. Bad moods all round.","fx":{"unflag":["robbed_self"],"buff":["tonic"]}}]}]},
+
+{"id":"insurance","name":"YOUR DEATH, A REVIEW","art":{"model":"moon/care_coffin","sign":"3 STARS"},"once":true,"if":{"deaths_min":1},
+ "text":"Mrs. Remainder has read the report of your last crash. She has notes.",
+ "who":"widow","say":"Good flames, weak ending. You left the scenery almost untouched. May I film the next one?",
+ "choices":[
+  {"t":"SELL THE FILM RIGHTS","hint":"Fame, posthumous","out":[{"text":"The trailer is already out. You are played by someone taller.","fx":{"cr":1.5,"rep":{"grave":5}}}]},
+  {"t":"ASK FOR SAFETY ADVICE","hint":"She has seen every mistake","out":[{"text":"\"Do not be where the bullets are.\" She adds plating while she says it. Decades of wisdom, both parts.","fx":{"buff":["plating"],"rep":{"grave":2}}}]},
+  {"t":"DEMAND A FIFTH STAR","hint":"Artistic pride","out":[{"text":"She raises an eyebrow and an ambush. \"Impress me.\" The camera is rolling.","fx":{"rep":{"grave":4},"fight":{"pay":3,"name":"DIRECTOR'S CUT","text":"Do it again, but with feeling."}}}]}]}
+]

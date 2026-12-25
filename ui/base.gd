@@ -97,6 +97,7 @@ func _process(dt: float) -> void:
 
 func _changed() -> void:
 	if leaving or not is_inside_tree(): return
+	Game.save.call_deferred()
 	tempt = UiEcon.temptation()
 	header.queue_redraw()
 	strip.queue_redraw()

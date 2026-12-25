@@ -1,6 +1,6 @@
 extends Node
 ## Bot plays missions. Arguments after --:
-##  mission=ID | contract=KIND:REGION:DANGER | all=REGION     kit=0..5 (loadout strength)  speed=N (steps per frame; headless)  skill=0.8
+##  mission=ID | contract=KIND:REGION:DANGER[:RIDER+RIDER] (n=how many) | contract=founder[::again] | contract=overtime:LAST_REGION | all=REGION     kit=0..5 (loadout strength)  speed=N (steps per frame; headless)  skill=0.8
 ##  shots=DIR every=SECS (needs a display, e.g. xvfb-run)  god=1  diff=easy|normal|hard  from=SECS (skip the timeline ahead)  max=SECS  ship=ID
 ##  or an explicit loadout: front=ID:LVL rear=ID:LVL left=.. right=.. special=.. shield=.. generator=..
 var a := {"kit": "0", "speed": "1", "skill": "0.8", "every": "5", "max": "420", "diff": "normal"}
@@ -36,7 +36,13 @@ func _ready() -> void:
 		Game.p.loadout[sl] = {"id": it[0], "lvl": it[1]} if it != null and Game.has_slot(sl) else null
 	if a.has("contract"):
 		var c: PackedStringArray = a.contract.split(":")
-		queue.append(Contracts.make(c[0], c[1], randi() % 9999, Game.power(), int(c[2]) if c.size() > 2 else 2))
+		match c[0]:
+			"overtime":      # contract=overtime:<last unlocked region>
+				Game.p.regions = ["earth", "moon", "mars", "ledger"].slice(0, 1 + ["earth", "moon", "mars", "ledger"].find(c[1]))
+				queue.append(Contracts.overtime())
+			"founder": queue.append(Contracts.founder(c.size() > 2 and c[2] == "again"))
+			_:
+				for i in int(a.get("n", 1)): queue.append(Contracts.make(c[0], c[1], randi() % 9999, Game.power(), int(c[2]) if c.size() > 2 else 2, Array(c[3].split("+")) if c.size() > 3 else []))
 	elif a.has("all"):
 		for x in DB.all("missions"):
 			if x.region == a.all and x.get("story", true): queue.append(x)
@@ -84,5 +90,6 @@ func _process(_dt: float) -> void:
 	if m and (m.state == "done" or m.clock > float(a.max)):
 		var r: Dictionary = m.get_meta("result", {"win": "TIMEOUT", "money": m.money, "kills": m.kills, "total": m.total})
 		var pay := int(r.money) + (int(m.def.get("reward", 0)) if r.win is bool and r.win else 0)
+		if r.has("job"): print("  job: %s fee=%s cuts=%s" % [r.job, r.get("fee"), r.get("cuts")])
 		print("MISSION %s win=%s t=%.0f kills=%s/%s money=%d (with fee %d) combo=%d hits=%d hull=%d%% dps=%.0f bullets_peak=%d step_peak=%.1fms wall=%.1fs" % [m.def.id, r.win, m.clock, r.kills, r.total, r.money, pay, m.best_combo, m.hits, int(100 * m.player.hull / m.player.hull_max), m.dealt / maxf(1.0, m.clock), n, peak, (Time.get_ticks_msec() - wall) / 1000.0])
 		next()

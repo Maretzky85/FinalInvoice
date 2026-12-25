@@ -42,6 +42,8 @@ var stats_fury := 0
 var dealt := 0.0
 var loot := []             ## parts {id, lvl, clause, found}
 var elites := 0
+var duty: Duty              ## contract kinds and riders; null in story missions
+var wage := 1.0             ## pay per wreck multiplier
 var crates := {}
 var blades := []            ## drawn this frame: [pos, size, colour, age]
 # feel
@@ -55,7 +57,10 @@ var pause_ui: Control
 
 func _ready() -> void:
 	if def.is_empty(): def = Game.args.get("mission", {})
-	diff = Game.diff() if not Game.p.is_empty() else Game.DIFF.normal
+	diff = (Game.diff() if not Game.p.is_empty() else Game.DIFF.normal).duplicate()
+	if Duty.wanted(def) and not preview:
+		duty = Duty.new()
+		duty.start(self)
 	_scene()
 	bullets = Bullets.new()
 	fx = Fx.new()
@@ -64,7 +69,9 @@ func _ready() -> void:
 	for n in [bullets, pickups]: n.m = self
 	for n in [fx, bullets, pickups, player]: add_child(n)
 	if preview: return
-	player.setup(self, Game.p.ship, Game.p.loadout)
+	Input.joy_connection_changed.connect(_pad_changed)
+	player.setup(self, Game.p.ship, duty.loadout(Game.p.loadout) if duty else Game.p.loadout)
+	if duty: duty.begin()
 	_preload()
 	total = 0
 	for e in def.get("events", []):
@@ -74,6 +81,7 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	layer.add_child(hud)
+	if duty: layer.add_child(duty)
 	var reg: Dictionary = DB.item("regions", def.get("region", "earth"))
 	Sfx.play_music(def.get("music", reg.get("music", "earth")))
 	Sfx.play("go")
@@ -103,6 +111,7 @@ func _preload() -> void:
 
 func _scene() -> void:
 	var reg: String = def.get("region", "earth")
+	if def.has("terrain"): reg = def.terrain
 	var path := "res://terrain/%s.gd" % (DB.item("regions", reg).get("terrain", reg) if DB.has("regions", reg) else reg)
 	terrain = load(path).new() if ResourceLoader.exists(path) and not preview else Terrain.new()
 	add_child(terrain)
@@ -155,7 +164,9 @@ func _look(sc: String) -> void:
 		env.fog_depth_end = float(l.get("fog_far", 75.0))
 
 func _exit_tree() -> void:
-	for k in lands: lands[k].free()
+	for k in lands:
+		for c in lands[k].library: c.free()      # its _exit_tree never runs: it was never in the tree
+		lands[k].free()
 	lands.clear()
 
 func _camera(dt: float) -> void:
@@ -198,7 +209,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("pause") and pause_ui == null and state in ["play", "intro"]: pause()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not preview and not manual and state == "play" and pause_ui == null and is_inside_tree(): pause()
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not preview and not manual and state in ["play", "intro"] and pause_ui == null and is_inside_tree(): pause()
 
 func pause() -> void:
 	get_tree().paused = true
@@ -242,10 +253,11 @@ func step(dt: float) -> void:
 	for q in pending.filter(func(q): return q[0] <= 0.0): q[1].call()
 	pending = pending.filter(func(q): return q[0] > 0.0)
 	player.step(dt)
+	if duty: duty.step(dt)
 	for e in enemies:
-		if not e.dead and e.boss == null: e.step(dt)
+		if not e.dead and e.boss == null: e.step(dt * e.tempo)
 	bullets.step(dt)
-	_ram()
+	_ram(dt)
 	enemies = enemies.filter(func(e): return not e.dead)
 	while not graves.is_empty() and graves[0][0] < clock: graves.pop_front()[1].queue_free()
 	pickups.step(dt)
@@ -262,16 +274,25 @@ func _timeline() -> void:
 		idx += 1
 		for k in ["spawn", "boss", "say", "warn", "drop", "speed", "scene", "music"]:
 			if e.has(k): call("ev_" + k, e)
+		if duty and e.has("duty"): duty.event(e)
 		if e.has("boss"): break
-	if idx >= ev.size() and bosses.is_empty() and pending.is_empty():
+	if state == "play" and idx >= ev.size() and bosses.is_empty() and pending.is_empty():
+		if duty and duty.hold(): return
 		var busy := enemies.any(func(e): return not e.dead)
 		if not busy or t > float(ev[-1].t if ev.size() else 0) + 14.0:
-			state = "outro"
-			st = 0.0
-			shooting_allowed = false
-			bullets.clear_foe(true)
-			Sfx.play_music("win")
-			hud.banner("CONTRACT FULFILLED", 2.4, Color("7dffb0"))
+			wrap_up()
+
+## Ends the flight: no more shooting, collect everything, fly off.
+func wrap_up(text := "CONTRACT FULFILLED", col := Color("7dffb0"), music := "win") -> void:
+	if state != "play": return
+	idx = def.get("events", []).size()
+	pending.clear()
+	state = "outro"
+	st = 0.0
+	shooting_allowed = false
+	bullets.clear_foe(true)
+	Sfx.play_music(music)
+	hud.banner(text, 2.4, col)
 
 # ---------- events ----------
 func ev_spawn(e: Dictionary) -> void: spawn(e)
@@ -305,11 +326,12 @@ func ev_boss(e: Dictionary) -> void:
 	Sfx.play_music(d.get("music", "boss_mini" if mini else reg.get("boss_music", "boss_earth")))
 	bosses.append(null)
 	pending.append([2.2, func():
-		var b := Boss.new()
+		var b: Boss = Rival.new() if d.get("rival", false) else Boss.new()
 		add_child(b)
 		b.start(self, d, mini, float(e.get("hp", 1.0)))
 		bosses[-1] = b
 		enemies.append(b)
+		if duty: duty.spawned_boss(b)
 		Sfx.play("boss_enter")])
 
 ## {"spawn": id, n, form, x, gap, y, side, move{}, guns[], hp}
@@ -331,7 +353,7 @@ func spawn(e: Dictionary) -> void:
 	var side: String = e.get("side", "")
 	for i in n:
 		var u := i - (n - 1) / 2.0
-		var p := Vector2(cx + u * w, -17.0)
+		var p := Vector2(cx + u * w, -20.0)
 		var delay := i * gap
 		match e.get("form", "line"):
 			"v": p.y -= absf(u) * w * 0.7
@@ -339,9 +361,9 @@ func spawn(e: Dictionary) -> void:
 			"col":
 				p.x = cx
 				delay = i * (gap if gap > 0.0 else 0.45)
-			"rand": p = Vector2(randf_range(-12.5, 12.5), -17.0 - randf() * (8.0 if gap == 0.0 else 0.0))
-			"pair": p = Vector2((-1.0 if i % 2 else 1.0) * maxf(3.0, absf(cx) if cx != 0.0 else 8.0), -17.0 - (i / 2) * w)
-			"sides": p = Vector2((-1.0 if i % 2 else 1.0) * (12.5 - (i / 2) * w), -17.0 - (i / 2) * 1.5)
+			"rand": p = Vector2(randf_range(-12.5, 12.5), -20.0 - randf() * (8.0 if gap == 0.0 else 0.0))
+			"pair": p = Vector2((-1.0 if i % 2 else 1.0) * maxf(3.0, absf(cx) if cx != 0.0 else 8.0), -20.0 - (i / 2) * w)
+			"sides": p = Vector2((-1.0 if i % 2 else 1.0) * (12.5 - (i / 2) * w), -20.0 - (i / 2) * 1.5)
 			"wall": p.x = lerpf(-13.0, 13.0, 0.5 if n == 1 else float(i) / (n - 1))
 		if d.get("move", {}).get("type", "") == "strafe" and side == "": side = "left" if cx <= 0.0 else "right"
 		if side in ["left", "right"]:
@@ -353,6 +375,7 @@ func spawn(e: Dictionary) -> void:
 			add_child(en)
 			en.setup(self, d, p, float(e.get("hp", 1.0)))
 			enemies.append(en)
+			if duty: duty.spawned(en, e)
 			if e.get("elite", false) or (elites < 2 and clock > 20.0 and not d.get("ground", false) and d.get("size", "s") == "m" and randf() < 0.05): en.make_elite()
 		if delay <= 0.0: make.call()
 		else: pending.append([delay, make])
@@ -368,7 +391,8 @@ func killed(e: Enemy) -> void:
 	if combo % 25 == 0:
 		Sfx.play("combo_up")
 		comic(["PROFITABLE!", "BILLABLE!", "ITEMISED!", "TAX DEDUCTIBLE!", "HOSTILE!"][mini(combo / 25 - 1, 4)], player.pos + Vector2(0, -4), 1.1 + minf(0.6, combo * 0.004), Color("ffd23a"))
-	var pay := float(e.def.get("pay", 10))
+	if duty: duty.killed(e)
+	var pay := float(e.def.get("pay", 10)) * wage
 	earn(pay * multiplier())
 	player.add_fury(1.2 + e.size_n() * 1.1)
 	var s := e.size_n()
@@ -405,12 +429,16 @@ func chain(src: Enemy, p: Vector2, rad: float, dmg: float) -> void:
 		for e in enemies:
 			if not e.dead and not e.off and e.pos.distance_to(p) < rad + e.r: e.hurt(dmg, p)])
 
-func _ram() -> void:
+## An unplugged controller pauses the flight.
+func _pad_changed(_device: int, on: bool) -> void:
+	if not on and Pad.using_pad and state in ["play", "intro"] and pause_ui == null and not manual and is_inside_tree(): pause()
+
+func _ram(dt: float) -> void:
 	if player.dead or not player.control: return
 	for e in enemies:
-		if e.dead or e.off or e.ground or not e.touches(player.pos, player.r + 0.15): continue
+		if e.dead or e.off or e.ground or (e is Boss and e.dying > 0.0) or not e.touches(player.pos, player.r + 0.15): continue
 		if player.perk == "ram":
-			e.hurt(90.0 * get_process_delta_time() * 6.0 if e is Boss or e.boss else 60.0 + player.hull_max * 0.3, player.pos)
+			e.hurt((540.0 if e is Boss or e.boss else (60.0 + player.hull_max * 0.3) * 60.0) * dt, player.pos)
 			if player.iframe <= 0.0:
 				player.iframe = 0.15
 				shake(0.3)
@@ -430,7 +458,8 @@ func boss_dead(b: Boss) -> void:
 	slow(0.35, 0.5)
 	white(0.9, Color.WHITE)
 	comic("PAID IN FULL!" if not b.mini else "SETTLED!", b.pos, 2.4, Color("ffd23a"))
-	var pay := float(b.def.get("pay", 500))
+	if duty: duty.boss_dead(b)
+	var pay := float(b.def.get("pay", 500)) * wage
 	for i in (14 if b.mini else 34): pickups.add("coin", b.pos + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * b.reach, int(pay / (18.0 if b.mini else 40.0)))
 	pickups.add("repair", b.pos)
 	if b.def.has("loot") and not Game.p.is_empty():
@@ -452,6 +481,7 @@ func finish(win: bool) -> void:
 	state = "done"
 	var r := {"win": win, "money": int(money), "kills": kills, "total": total, "best_combo": best_combo, "time": clock,
 		"loot": loot, "crates": crates, "bosses": boss_kills, "hits": hits}
+	if duty: duty.close(r)
 	if manual:
 		set_meta("result", r)
 		return

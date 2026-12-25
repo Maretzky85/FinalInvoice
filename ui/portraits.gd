@@ -37,7 +37,7 @@ static func draw(ci: CanvasItem, who: String, rect: Rect2, t: float, talking: bo
 		"quota": _quota(ci, t, mo, blink)
 		"depreciator": _depreciator(ci, t, mo, blink)
 		"auditor": _auditor(ci, t, mo, blink)
-		_: _unknown(ci, t, mo)
+		_: if not Strangers.draw(ci, who, t, mo, blink) and not Rogues.draw(ci, who, t, mo, blink): _unknown(ci, t, mo)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 # ---------- pens ----------

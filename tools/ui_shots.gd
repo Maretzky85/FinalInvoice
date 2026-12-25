@@ -58,6 +58,14 @@ func sample() -> void:
 		Game.p.loadout.front = {"id": "plasma", "lvl": 5}
 		Game.p.loadout.generator = {"id": "gen_3", "lvl": 3}
 
+func worldly() -> void:
+	Game.p.cargo = {"noodles": 3, "fun": 1}
+	Game.p.flags.rep = {"parcel": 34, "grave": 58, "wellness": -41, "legal": -6}
+	Game.p.flags.news_day = int(Game.p.day)
+	Game.p.flags.news = [{"id": "noodle_craze", "until": int(Game.p.day) + 3}, {"id": "bolts_recall", "until": int(Game.p.day) + 2}]
+	Game.p.flags.passenger = "goose"
+	Game.p.flags.buffs = ["plating", "leak"]
+
 func want(n: String) -> bool:
 	if only.is_empty(): return true
 	for o in only:
@@ -125,6 +133,29 @@ func run() -> void:
 		await shot("map", 1.2)
 		await press("ui_right")
 		await shot("map_2", 0.5)
+	if want("base_news"):                                # news, a passenger, buffs, moods and the client list
+		sample()
+		worldly()
+		Game.goto("base")
+		await shot("base_news", 1.4)
+		await press("ui_up")
+		await press("ui_accept")
+		await shot("base_news_clients", 0.6)
+		Game.goto("base", {"tab": 4})
+		await shot("base_news_market", 1.2)
+		Game.goto("map")
+		await shot("base_news_map", 1.2)
+	if want("enc"):
+		for id in (["toll", "ghost", "goose", "inspection"] if not "every" in OS.get_cmdline_user_args() else DB.all("encounters").map(func(e): return e.id)):
+			sample()
+			worldly()
+			var rs: Array = DB.item("encounters", id).get("if", {}).get("regions", [])
+			if not rs.is_empty(): Game.p.loc = DB.all("locations").filter(func(l): return l.region == rs[0])[0].id
+			Game.goto("encounter", {"id": id, "to": Game.p.loc})
+			await shot("enc_" + id, 3.2)
+			if id in ["toll", "ghost", "goose"]:
+				Game.screen._pick({"toll": 1, "ghost": 0, "goose": 1}[id])
+				await shot("enc_" + id + "_2", 3.0)
 	if want("ambush"):
 		sample()
 		Game.goto("map")

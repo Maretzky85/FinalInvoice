@@ -63,7 +63,7 @@ static func temptation() -> Dictionary:
 		if it != null and int(it.lvl) < Game.max_level(it.id):
 			cands.append([Game.upgrade_cost(it.id, int(it.lvl)), "%s level %d" % [DB.part(it.id).name, int(it.lvl) + 1], sl, true])
 		for w in Game.stock(sl):
-			if (it == null or int(w.price) > int(DB.part(it.id).price)) and not (sl == "right" and Game.p.loadout.left == null): cands.append([int(w.price), w.name, sl, false])
+			if (it == null or int(w.price) > int(DB.part(it.id).price)) and not (sl == "right" and Game.p.loadout.left == null): cands.append([Game.part_price(w.id), w.name, sl, false])
 	for s in Game.ship_stock():
 		if not s.id in Game.p.ships: cands.append([int(s.price), s.name, "ship", false])
 	for c in cands:

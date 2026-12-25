@@ -7,7 +7,7 @@ Levels accumulate: a level only lists what changes.
 | bullet | each shot = one projectile. `life` s (default: until off screen), `pierce` extra targets, `splash` radius: full damage to the target, half to others |
 | homing | bullet that steers to the nearest enemy; keeps flying straight without one |
 | wave | bullet that widens while it flies: half-width = `size` × (1 + 1.5 × age in s); hits each enemy once |
-| lightning | each shot hits the nearest enemy within ±35° of its angle (range about 14), then jumps `pierce` times to the nearest enemy not yet hit within 5 units, 80% damage per jump |
+| lightning | each shot hits the nearest enemy within ±35° of its angle (range about 14), then jumps `pierce` times to the nearest enemy not yet hit within 6 units, 80% damage per jump |
 | beam | one line per shot from the ship to the edge; `rate` = damage ticks/s, `dmg` per tick to everything in it, `size` = half-width. Special beams last `life` s |
 | mine | flies at `speed` in its angle, slows to a stop within 1 s (reach = speed / 2), then stays there; explodes (`splash`, full damage to all) on contact or after `life` |
 | orbit | each shot is a blade: [orbit radius, start phase deg, mult]. `speed` = deg/s (negative = other way), `size` = blade radius. An enemy touched by a blade takes `dmg` at most `rate` times/s per blade. Always on while firing or not; upkeep = energy × rate per s. Special orbits last `life` s |

@@ -5,6 +5,7 @@ var last := {}
 var pool: Array[AudioStreamPlayer] = []
 var music: Array[AudioStreamPlayer] = []
 var cur := 0
+var fades := []
 var cur_name := ""
 var muted := false
 var hush := false      ## weapon previews are silent
@@ -62,13 +63,17 @@ func play_music(n: String, fade := 0.8) -> void:
 	cur_name = n
 	var old := music[cur]
 	cur = 1 - cur
-	var tw := create_tween().set_parallel()
+	for f in fades: f.kill()             # an old fade-out would stop the player that is reused now
+	var tw := create_tween()
+	fades = [tw]
 	tw.tween_property(old, "volume_db", -50.0, fade)
-	tw.chain().tween_callback(old.stop)
+	tw.tween_callback(old.stop)
 	if s:
 		s.set("loop", true)
 		var p := music[cur]
 		p.stream = s
 		p.volume_db = -30.0
 		p.play()
-		create_tween().tween_property(p, "volume_db", 0.0, fade * 0.6)
+		var up := create_tween()
+		fades.append(up)
+		up.tween_property(p, "volume_db", 0.0, fade * 0.6)
