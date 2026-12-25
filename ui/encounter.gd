@@ -60,7 +60,7 @@ func _scene(r: Rect2) -> void:
 			Strangers.draw(c, art.figure, c.t, 0.0, fmod(c.t, 3.1) < 0.12)
 			c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE), {"frame": false, "live": true})
 		id = ""
-	var big := minf(r.size.y + 30.0, 600.0)
+	var big := minf(r.size.y + 30.0, 600.0) * (0.62 if id.begins_with("pickups/") else 1.0)
 	var other := UiModel.make(box, Rect2(r.size.x * 0.60 - big * 0.42, r.size.y * 0.5 - big * 0.5 + 34, big * 1.15, big))
 	other.fly = true
 	other.tilt = 34.0
@@ -95,6 +95,9 @@ func _draw_space(c: UiPanel, rc: Color) -> void:
 		var x := fposmod(rng.randf() * s.x * 2.0 - c.t * 420.0, s.x * 2.0) - s.x * 0.3
 		c.draw_line(Vector2(x, y), Vector2(x + 170, y), Color(col, 0.22), 3.0, true)
 	Ui.halftone(c, PackedVector2Array([Vector2.ZERO, Vector2(s.x, 0), s, Vector2(0, s.y)]), Color(col, 0.20), 0.65)
+
+func _draw_sign(c: UiPanel) -> void:
+	var s := c.size
 	var sign: String = e.get("art", {}).get("sign", "")
 	if sign == "": return
 	var fs := 60                                                                                # neon sign on two posts
@@ -108,6 +111,7 @@ func _draw_space(c: UiPanel, rc: Color) -> void:
 	Ui.text(c, o + Vector2(0, 8), sign, fs, col.lerp(Color.WHITE, 0.45) * Color(1, 1, 1, on), {"title": true, "w": w, "al": 1})
 
 func _draw_caption(c: UiPanel) -> void:
+	_draw_sign(c)
 	var w := minf(700.0, c.size.x - 60.0)
 	var fs := 31
 	var th := Ui.para_h(e.text, w - 48.0, fs)
@@ -144,7 +148,7 @@ func _build_choices(y: float) -> void:
 	Ui.chain(btns)
 	if _who() != "":
 		UiPanel.make(stage, Rect2(60, y, 480, 3 * 112 - 8), Color(DB.item("characters", e.who).color), func(c):
-			Ui.balloon(c, Rect2(6, 6, c.size.x - 14, c.size.y - 14), Vector2(250, -74))
+			Ui.balloon(c, Rect2(6, 6, c.size.x - 14, c.size.y - 14), Vector2(400, -74))
 			var fs := 33
 			while Ui.para_h(e.say, 380.0, fs) > c.size.y - 80.0 and fs > 26: fs -= 1
 			Ui.para(c, Vector2(50, (c.size.y - Ui.para_h(e.say, 380.0, fs)) * 0.5), e.say, 380.0, fs, Ui.INK, {"al": 1, "chars": int((age - 0.6) * 60.0) if age < 6.0 else -1}), {"frame": false, "live": true})

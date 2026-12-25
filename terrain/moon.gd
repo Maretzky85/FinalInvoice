@@ -225,7 +225,7 @@ func build_chunk(sc: String, r: RandomNumberGenerator, i: int) -> Node3D:
 	mi.mesh = k.mesh()
 	root.add_child(mi)
 	l.done(root, _line_material())
-	return root
+	return preload("res://models/thrift.gd").lean(root)
 
 ## A place away from everything in `used` ([x, z, radius]); the new one is added.
 func _spot(r: RandomNumberGenerator, used: Array, rad: float, x0 := 0.0, x1 := 25.0) -> Vector2:

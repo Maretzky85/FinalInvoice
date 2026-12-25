@@ -191,12 +191,12 @@ static func founder_needs() -> Array:
 ## Scaled to the pilot, so that it is a fight whenever it is found.
 static func founder(again := false) -> Dictionary:
 	var s := strength()
-	var hp := clampf(s.dps / DPS.moon, 0.75, 7.0) * (1.5 if again else 1.0)
+	var hp := clampf(s.dps / DPS.moon, 0.75, 7.0) * (1.25 if again else 1.0)
 	var top := 0
 	for r in Game.p.regions: top = maxi(top, int(PAY[r]))
 	var m := {"id": "c_founder2" if again else "c_founder", "kind": "founder", "client": "", "region": "moon", "terrain": "secret", "scene": "gala" if again else "offshore", "story": false, "danger": 5,
-		"name": "Extraordinary General Meeting" if again else "The Founder's Regatta", "speed": 9.0, "music": "mars", "reward": top * (3 if again else 2), "riders": ["gilded", "quarter"] if again else [],
-		"goal": "Board the golden yacht. Not literally.", "tune": {"dmg": clampf(s.tough / TOUGH.moon, 0.85, 3.0) * (1.25 if again else 1.0), "pay": top / float(PAY.moon)}, "hp": hp,
+		"name": "Extraordinary General Meeting" if again else "The Founder's Regatta", "speed": 9.0, "music": "mars", "reward": top * (3 if again else 2), "riders": ["gilded", "deposit"] if again else [],
+		"goal": "Board the golden yacht. Not literally.", "tune": {"dmg": clampf(s.tough / TOUGH.moon, 0.85, 3.0), "pay": top / float(PAY.moon)}, "hp": hp,
 		"text": "He is back, with a bigger boat and worse lawyers. The shareholders demand a second dividend, and they will be watching." if again else "The envelope holds a gold-edged invitation. THE FOUNDER, the man who sold everybody the first war, is retiring to sea in a golden yacht. He never paid his invoices. Any of them.",
 		"events": []}
 	var e: Array = m.events
@@ -243,7 +243,7 @@ static func shift(n: int, rng: RandomNumberGenerator, st: Dictionary) -> Diction
 	var regs: Array = DB.all("regions").filter(func(r): return r.id in Game.p.regions).map(func(r): return r.id)
 	var reg: String = regs[n % regs.size()]
 	var pool: Dictionary = DB.item("pools", reg)
-	var hp: float = clampf(st.dps / DPS[reg], 0.5, 11.0) * 0.8 * pow(1.24, n)
+	var hp: float = clampf(st.dps / DPS[reg], 0.5, 11.0) * 0.85 * pow(1.36, n)
 	var s := Score.new(rng, pool, clampi(1 + n, 1, 5), hp)
 	s.t = 2.0
 	s.radio = OVERTIME_RADIO.duplicate()
@@ -254,7 +254,7 @@ static func shift(n: int, rng: RandomNumberGenerator, st: Dictionary) -> Diction
 	s.ev.sort_custom(func(a, b): return float(a.t) < float(b.t))
 	var top: float = WAGE[regs[-1]]
 	return {"region": reg, "scene": pool.scenes[rng.randi() % pool.scenes.size()], "events": s.ev, "fire": pow(1.07, n), "pay": pow(top / WAGE[reg], 0.8) * 0.6,
-		"dmg": clampf(st.tough / TOUGH[reg], 0.6, 4.0) * 0.85 * pow(1.17, n)}
+		"dmg": clampf(st.tough / TOUGH[reg], 0.6, 4.0) * 0.95 * pow(1.27, n)}
 const OVERTIME_RADIO := [["handler", "You can go home any time. That is a joke. You cannot."], ["accounts", "Your shift has been extended. Your life expectancy has not."], ["handler", "Coffee is on the left. The left is on fire."],
 	["accounts", "Statistically you should be dead. Statistics is looking into it."], ["handler", "I have started taking bets. I have bet against you, for morale."], ["accounts", "Breaks are permitted after death."]]
 
@@ -422,7 +422,7 @@ class Score:
 		var n := 0
 		for e in ev: if e.has("mark"): n += int(e.n)
 		m.limit = ceilf(t + 9.0)
-		m.quota = int(n * 0.62)
+		m.quota = int(n * (0.5 if d <= 2 else 0.58))
 
 	## Hulks full of crates, junk to hide behind, magpies that steal.
 	func _salvage(end: float, m: Dictionary) -> void:
@@ -445,7 +445,7 @@ class Score:
 					talk()
 					sp(0, big if d > 2 else med2, 1, "line", 4); sp(1.5, "secret_magpie", 2, "sides"); sp(3.0, a, 4, "pair", 9); go(6.4)
 			i += 1
-		m.quota = int(crates * 0.55)
+		m.quota = int(crates * 0.68)
 
 	## Three passes of the bullion train with outriders in between; the last one has the engine.
 	func _chase(end: float, m: Dictionary) -> void:

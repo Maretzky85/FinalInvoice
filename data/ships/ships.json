@@ -102,6 +102,6 @@
   "perk": "combo_keep",
   "energy": 1.4,
   "fire": 1.2,
-  "trait": "COMBO KEEP: a hit only halves your combo. +20% fire rate, +40% generator output."
+  "trait": "COMBO KEEP: hits never cost you a streak level. +20% fire rate, +40% generator output."
  }
 ]

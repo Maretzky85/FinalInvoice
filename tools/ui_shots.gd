@@ -106,6 +106,14 @@ func run() -> void:
 		await press("ui_cancel")
 		Game.screen.show_options()
 		await shot("title_options", 0.6)
+	if want("scheme"):
+		sample()
+		Game.p.stats.best_combo = 72
+		Streak.cycle(2, 1)
+		Game.goto("base", {"tab": 3})
+		await shot("scheme_hangar", 1.2)
+		UiScheme.open(Game.screen.stage)
+		await shot("scheme", 0.8)
 	for i in ["dock", "jobs", "outfitter", "hangar", "market"].size():
 		var n: String = ["dock", "jobs", "outfitter", "hangar", "market"][i]
 		if not want("base_" + n): continue
@@ -162,6 +170,7 @@ func run() -> void:
 		await get_tree().create_timer(0.6).timeout
 		Game.screen._ambush(Contracts.make("ambush", "earth", 5, 0.2))
 		await shot("ambush", 0.9)
+	if want("contract"): await contracts()
 	if want("brief"):
 		sample()
 		Game.goto("brief", {"mission": demo_mission()})
@@ -208,3 +217,37 @@ func demo_mission() -> Dictionary:
 			{"who": "overhead", "text": "I have nine hundred consultants and a tank. Between them they own one idea: you, on fire."},
 			{"who": "you", "text": "Do I get paid per idea?"}],
 		"outro": "General Overhead has been restructured across four counties. Accounts sends its regards, and a map of the Moon."}
+
+## The job board at the casino with riders, a part as payment, the gold envelope, Overtime; and the time sheet.
+func contracts() -> void:
+	sample()
+	for m in Game.story("earth"): if not m.id in Game.p.done: Game.p.done.append(m.id)
+	Game.p.regions = ["earth", "moon"]
+	Game.p.loc = "moon_casino"
+	Game.p.flags.landed = "moon_casino"
+	Game.p.stats.contracts = 3
+	Game.p.stats.best_combo = 64
+	for d in 40:                    # a day with two riders and a part on the board
+		Game.p.day = 10 + d
+		var b := Game.contracts()
+		if b.any(func(m): return m.riders.size() == 2) and b.any(func(m): return m.has("part")): break
+	Game.goto("base", {"tab": 1})
+	await shot("contract_1", 1.4)
+	for i in 7:
+		await press("ui_down", 0.4)
+		await shot("contract_%d" % (i + 2), 0.2)
+	Game.p.stats.contracts = 5
+	Game.p.stats.best_combo = 120
+	Game.goto("base", {"tab": 1})
+	await get_tree().create_timer(1.0).timeout
+	await press("ui_down")
+	await shot("contract_founder", 0.5)
+	for t in [312.0, 545.0, 198.0, 401.0]:
+		var o := Contracts.overtime()
+		var r := Game.finish_mission(o, {"win": false, "money": int(t * 21), "kills": int(t * 1.3), "total": 900, "best_combo": 88, "time": t, "shift": 1 + int(t / 120), "job": ["Shifts started", str(1 + int(t / 120))], "loot": [{"id": "rear_flak", "lvl": 2, "clause": "viral", "found": true}]})
+		if t == 401.0:
+			Game.goto("results", {"mission": o, "result": r})
+			await shot("contract_overtime", 6.0)
+	var e := Contracts.make("escort", "moon", 7, 0.4, 4, ["deposit", "blackout"])
+	Game.goto("results", {"mission": e, "result": Game.finish_mission(e, {"win": true, "money": 900, "kills": 80, "total": 120, "best_combo": 31, "time": 130.0, "hits": 4, "fee": 0.0, "cuts": [["Deposit withheld (4 hits)", -0.32]], "job": ["Convoy ship delivered", "0% of it"], "loot": [], "crates": {}})})
+	await shot("contract_disputed", 6.0)

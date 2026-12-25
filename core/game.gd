@@ -51,6 +51,7 @@ func new_profile(difficulty := "normal") -> Dictionary:
 		"cargo": {},         # good id -> quantity
 		"done": [],          # finished story mission ids
 		"regions": ["earth"],# unlocked regions
+		"streak": {},        # streak level -> chosen bonus id (core/streak.gd)
 		"flags": {},         # free for new systems (factions, reputation...)
 		"stats": {"kills": 0, "missions": 0, "deaths": 0, "earned": 0, "best_combo": 0, "bosses": 0},
 	}

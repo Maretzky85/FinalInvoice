@@ -264,7 +264,7 @@
    {"text":"She looks at you for a long time, and pays. \"Professional courtesy.\"","fx":{"cr":0.8}},
    {"text":"She keeps the hat. It was your hat.","fx":{"cr":-0.4}}]}]},
 
-{"id":"yesterday","name":"YESTERDAY","art":{"model":"player","sign":"LAST WEEK"},"once":true,"if":{"missions_min":5},
+{"id":"yesterday","name":"YESTERDAY","art":{"model":"player","sign":"NEXT WEEK"},"once":true,"if":{"missions_min":5},
  "text":"A small wormhole opens. Out of it flies you, from next week, missing one eyebrow.",
  "who":"you","say":"No time! Noodles! Bolts! Buy them! And do NOT eat the... never mind. You will.",
  "choices":[

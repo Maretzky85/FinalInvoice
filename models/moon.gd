@@ -55,7 +55,7 @@ static func build(name: String) -> Node3D:
 		"rig_drill": _rig_drill(k)
 		"rig_tank": _rig_tank(k)
 		_: return null
-	return k.build()
+	return preload("res://models/thrift.gd").lean(k.build(), 1.3)
 
 # ---------- helpers ----------
 ## Beam between two points, w wide and h thick.

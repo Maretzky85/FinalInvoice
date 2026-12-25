@@ -3,9 +3,9 @@ extends Hud
 ## The fine print of a contract: riders (data/riders), the goal of each kind of job, the endless shift, and their display.
 ## The mission calls the hooks below; anything a story mission needs does not depend on this. New rider effect: add a key to "fx" and use fx() here.
 const SMALL := {"earth": 6.0, "moon": 9.0, "mars": 13.0, "ledger": 17.0}      # damage of a small bullet
-const HP := {"earth": 1.0, "moon": 3.7, "mars": 9.0, "ledger": 17.0}           # for enemies marked "scaled" (data/enemies/secret.json)
+const HP := {"earth": 1.0, "moon": 3.7, "mars": 6.0, "ledger": 14.0}           # for enemies marked "scaled" (data/enemies/secret.json)
 const LOAN := {"earth": ["side_drone", 3], "moon": ["side_missile", 3], "mars": ["side_gatling", 4], "ledger": ["side_rocket", 5]}
-const VIP_HP := 62.0            ## the convoy ship, in small bullets
+const VIP_HP := 125.0            ## the convoy ship, in small bullets
 var kind := ""
 var riders := []
 var effects := {}
@@ -27,6 +27,7 @@ var vip_hp := 1.0
 var vip_max := 1.0
 var vip_t := 0.0
 var vip_flash := 0.0
+var vip_last := -1.0
 var vip_said := 0
 var rams := {}
 var got := 0                    ## crates, marked targets, wagons
@@ -103,7 +104,7 @@ func begin() -> void:
 	if kind == "escort":
 		vip = Kit.model("secret/convoy")
 		m.add_child(vip)
-		vip_max = VIP_HP * small()
+		vip_max = VIP_HP * small() * (1.6 if region == "mars" else 1.0) * float({4: 1.3, 5: 1.5}.get(int(m.def.get("danger", 2)), 1.0))
 		vip_hp = vip_max
 		vip.position = Vector3(0, 0, 18)
 	if kind == "salvage": Kit.model("secret/salvage").free()
@@ -190,9 +191,9 @@ func spawned(e: Enemy, ev: Dictionary) -> void:
 	if ev.get("mark", false):
 		e.set_meta("mark", true)
 		seen += 1
-	if kind == "escort" and not e.ground: e.prey = randf() < 0.62
+	if kind == "escort" and not e.ground: e.prey = randf() < 0.45
 	if e.def.get("thief", false): thieves[e] = 0
-	if has("gild"): e.gilded = true
+	if has("gild") and not (e.def.get("scaled", false) and e.guns.is_empty()): e.gilded = true      # not the scenery
 	if has("tempo") and not e.ground: e.tempo = float(fx("tempo"))
 	if has("big"):
 		var k := float(fx("big"))
@@ -287,7 +288,7 @@ func close(r: Dictionary) -> void:
 		"salvage":
 			r.fee = clampf(float(got) / maxf(1.0, quota), 0.0, 1.0)
 			r.job = ["Crates recovered", "%d of %d" % [got, quota]]
-			if got > quota: r.cuts.append(["%d surplus crates" % (got - quota), 0.05 * (got - quota)])
+			if got > quota: r.cuts.append(["%d surplus crates" % (got - quota), minf(0.4, 0.025 * (got - quota))])
 		"raze":
 			r.fee = clampf(float(got) / maxf(1.0, quota), 0.0, 1.0)
 			r.job = ["Property devalued", "%d of %d" % [got, quota]]
@@ -337,8 +338,9 @@ func _on_vip(p: Vector2, r: float) -> bool:
 	return false
 
 func _vip_hurt(d: float, at: Vector2) -> void:
-	if vip_hp <= 0.0: return
-	vip_hp -= d
+	if vip_hp <= 0.0 or vip_t - vip_last < 0.2: return       # a short grace, so dense regions are not worse
+	vip_last = vip_t
+	vip_hp -= minf(d, small() * 2.0)
 	m.fx.sparks(m.v3(at, 0.8), 5, 9.0, Color("7dffb0"))
 	Sfx.play("hit_metal", -9.0)
 	if vip_flash < -0.4:

@@ -1,0 +1,184 @@
+[
+ {
+  "id": "hourly",
+  "level": 1,
+  "order": 0,
+  "at": 10,
+  "best": 0,
+  "name": "HOURLY RATE",
+  "desc": "All your weapons do 12% more damage.",
+  "fx": {
+   "dmg": 0.12
+  }
+ },
+ {
+  "id": "fingers",
+  "level": 1,
+  "order": 1,
+  "at": 10,
+  "best": 10,
+  "name": "STICKY FINGERS",
+  "desc": "Coins and crates come to you from twice as far, and the ship flies 12% faster.",
+  "fx": {
+   "magnet": 1.0,
+   "speed": 0.12
+  }
+ },
+ {
+  "id": "nap",
+  "level": 1,
+  "order": 2,
+  "at": 10,
+  "best": 15,
+  "name": "POWER NAP",
+  "desc": "The generator gives 35% more energy.",
+  "fx": {
+   "energy": 0.35
+  }
+ },
+ {
+  "id": "rush",
+  "level": 2,
+  "order": 0,
+  "at": 30,
+  "best": 0,
+  "name": "RUSH ORDER",
+  "desc": "All your weapons fire 15% faster.",
+  "fx": {
+   "rate": 0.15
+  }
+ },
+ {
+  "id": "skin",
+  "level": 2,
+  "order": 1,
+  "at": 30,
+  "best": 30,
+  "name": "THICK SKIN",
+  "desc": "You take 25% less damage.",
+  "fx": {
+   "armor": 0.25
+  }
+ },
+ {
+  "id": "achiever",
+  "level": 2,
+  "order": 2,
+  "at": 30,
+  "best": 45,
+  "name": "OVERACHIEVER",
+  "desc": "Overtime charges 60% faster.",
+  "fx": {
+   "fury": 0.6
+  }
+ },
+ {
+  "id": "paper",
+  "level": 3,
+  "order": 0,
+  "at": 60,
+  "best": 0,
+  "name": "PAPERWORK",
+  "desc": "A stack of forms stops the next hit that would reach your hull. 20 more wrecks refill it.",
+  "fx": {
+   "guard": 20
+  }
+ },
+ {
+  "id": "stamps",
+  "level": 3,
+  "order": 1,
+  "at": 60,
+  "best": 60,
+  "name": "LOYALTY STAMPS",
+  "desc": "Every 15th wreck drops a shield, energy or overtime pickup.",
+  "fx": {
+   "gift": 15
+  }
+ },
+ {
+  "id": "notice",
+  "level": 3,
+  "order": 2,
+  "at": 60,
+  "best": 90,
+  "name": "SHORT NOTICE",
+  "desc": "Wrecks explode and hurt whoever stands next to them.",
+  "fx": {
+   "burst": 0.4
+  }
+ },
+ {
+  "id": "health",
+  "level": 4,
+  "order": 0,
+  "at": 100,
+  "best": 0,
+  "name": "HEALTH PLAN",
+  "desc": "Every wreck repairs 1% of your hull. The plan covers nothing else.",
+  "fx": {
+   "leech": 0.01
+  }
+ },
+ {
+  "id": "takeover",
+  "level": 4,
+  "order": 1,
+  "at": 100,
+  "best": 100,
+  "name": "HOSTILE TAKEOVER",
+  "desc": "All your weapons do another 20% damage.",
+  "fx": {
+   "dmg": 0.2
+  }
+ },
+ {
+  "id": "shredder",
+  "level": 4,
+  "order": 2,
+  "at": 100,
+  "best": 150,
+  "name": "THE SHREDDER",
+  "desc": "Every 20th wreck shreds all enemy bullets on screen.",
+  "fx": {
+   "shred": 20
+  }
+ },
+ {
+  "id": "golden",
+  "level": 5,
+  "order": 0,
+  "at": 150,
+  "best": 0,
+  "name": "GOLDEN HOUR",
+  "desc": "15% more damage and 15% faster fire, on top of everything else.",
+  "fx": {
+   "dmg": 0.15,
+   "rate": 0.15
+  }
+ },
+ {
+  "id": "double",
+  "level": 5,
+  "order": 1,
+  "at": 150,
+  "best": 150,
+  "name": "DOUBLE SHIFT",
+  "desc": "Overtime lasts twice as long.",
+  "fx": {
+   "fury_time": 1.0
+  }
+ },
+ {
+  "id": "tenure",
+  "level": 5,
+  "order": 2,
+  "at": 150,
+  "best": 225,
+  "name": "TENURE",
+  "desc": "Hits no longer cost you a streak level. You cannot be fired, only shot.",
+  "fx": {
+   "tenure": 1
+  }
+ }
+]

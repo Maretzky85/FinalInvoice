@@ -104,7 +104,7 @@ func setup(mission: Mission, ship_id: String, lo: Dictionary) -> void:
 # ---------- update ----------
 func step(dt: float) -> void:
 	if dead: return
-	var sp := float(ship.speed)
+	var sp := float(ship.speed) * (1.0 + m.streak.v("speed"))
 	if control:
 		var want: Vector2 = input.move.limit_length(1.0) * sp
 		vel = vel.lerp(want, 1.0 - exp(-14.0 * dt))
@@ -155,15 +155,15 @@ func _regen(dt: float) -> void:
 		var add := minf(float(sh.regen) * dt, float(sh.cap) - shield)
 		shield += add
 		energy -= add * 0.5
-	energy = minf(store, energy + power * dt * (3.0 if fury_t > 0.0 else 1.0))
+	energy = minf(store, energy + power * dt * (3.0 if fury_t > 0.0 else 1.0) * (1.0 + m.streak.v("energy")))
 	starved += dt
 
 func _rate(g: Dictionary) -> float:
-	var k := float(ship.get("fire", 1.0)) * (1.8 if fury_t > 0.0 else 1.0)
+	var k := float(ship.get("fire", 1.0)) * (1.8 if fury_t > 0.0 else 1.0) * (1.0 + m.streak.v("rate"))
 	if perk == "drone_boost" and g.sl in ["left", "right"]: k *= 1.4
 	return k
 
-func dmg_mul() -> float: return 1.35 if fury_t > 0.0 else 1.0
+func dmg_mul() -> float: return (1.35 if fury_t > 0.0 else 1.0) * (1.0 + m.streak.v("dmg"))
 
 func _gun(g: Dictionary, dt: float) -> void:
 	var w: Dictionary = g.w
@@ -374,7 +374,7 @@ func use_special() -> void:
 func use_fury() -> void:
 	if fury < 100.0 or fury_t > 0.0: return
 	fury = 0.0
-	fury_t = fury_max
+	fury_t = fury_max * (1.0 + m.streak.v("fury_time"))
 	m.stats_fury += 1
 	m.bullets.clear_foe(true)
 	m.white(0.4, Color("ffd23a"))
@@ -387,7 +387,7 @@ func use_fury() -> void:
 func add_fury(n: float) -> void:
 	if fury_t > 0.0: return
 	var was := fury
-	fury = minf(100.0, fury + n)
+	fury = minf(100.0, fury + n * (1.0 + m.streak.v("fury")))
 	if fury >= 100.0 and was < 100.0: Sfx.play("fury_ready")
 
 func _holes(dt: float) -> void:
@@ -426,6 +426,10 @@ func hurt(d: float, from: Vector2, steady := false) -> void:
 	m.hits += 0 if steady else 1
 	if m.duty and not steady: m.duty.hit()
 	if fury_t > 0.0: d *= 0.5
+	d *= 1.0 - m.streak.v("armor")
+	if not steady and d > shield and m.streak.block():
+		iframe = 0.5
+		return
 	sh_wait = float(sh.get("delay", 2.0))
 	if shield > 0.0:
 		var a := minf(shield, d)

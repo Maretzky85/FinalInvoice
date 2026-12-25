@@ -30,6 +30,9 @@ func _fill() -> void:
 		list.row(s.id, b)
 	var hidden := DB.all("ships").size() - Game.ship_stock().size()
 	if hidden > 0: list.heading("+%d MORE" % hidden, Ui.DIM, "in places with better technology")
+	list.heading("PILOT", Ui.GOLD, "Rewards for wrecks in a row.")
+	var sb := UiBtn.make("BONUS SCHEME", func(): UiScheme.open(base.stage), {"icon": "star", "h": 92.0, "accent": Ui.GOLD, "font_size": 36, "sub": "Choose what a combo gives you"})
+	list.row("scheme", sb)
 	list.done()
 
 func grab() -> void: list.grab(Game.p.ship)

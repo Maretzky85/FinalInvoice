@@ -14,7 +14,7 @@ func add(kind: String, p: Vector2, val := 0) -> void:
 
 func step(dt: float) -> void:
 	var pl := m.player
-	var reach := 4.2 * (2.5 if pl.perk == "magnet" else 1.0)
+	var reach := 4.2 * (2.5 if pl.perk == "magnet" else 1.0) * (1.0 + m.streak.v("magnet"))
 	var keep := []
 	for c in list:
 		c.t += dt

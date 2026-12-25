@@ -7,7 +7,7 @@ const LOOKS := {
 	"dunes": {"sky": Color("2a1c26"), "ambient": Color("a08aa8"), "ambient_energy": 0.5, "sun": Color("ffd9b8"), "sun_energy": 1.25, "sun_dir": Vector3(-0.75, -1.0, -0.3), "fog": Color("3a2830"), "fog_near": 40.0, "fog_far": 90.0},
 	"shrine": {"sky": Color("1b1428"), "ambient": Color("8a84c8"), "ambient_energy": 0.55, "sun": Color("e8b8c8"), "sun_energy": 0.95, "sun_dir": Vector3(0.8, -1.0, -0.2), "fog": Color("241a34"), "fog_near": 40.0, "fog_far": 85.0},
 	"canyon": {"sky": Color("150f1c"), "ambient": Color("7c86b8"), "ambient_energy": 0.5, "sun": Color("ffe0c0"), "sun_energy": 1.12, "sun_dir": Vector3(-0.9, -1.0, 0.25), "fog": Color("1c1526"), "fog_near": 39.0, "fog_far": 70.0},
-	"storm": {"sky": Color("221d24"), "ambient": Color("8c8794"), "ambient_energy": 0.6, "sun": Color("c8b4a4"), "sun_energy": 0.6, "sun_dir": Vector3(-0.4, -1.0, -0.3), "fog": Color("352c33"), "fog_near": 32.0, "fog_far": 58.0},
+	"storm": {"sky": Color("221d24"), "ambient": Color("8c8794"), "ambient_energy": 0.6, "sun": Color("e0ccbc"), "sun_energy": 0.8, "sun_dir": Vector3(-0.4, -1.0, -0.3), "fog": Color("2a222b"), "fog_near": 35.0, "fog_far": 62.0},
 	"foundry": {"sky": Color("0e0b14"), "ambient": Color("7a78a8"), "ambient_energy": 0.5, "sun": Color("ffd0b0"), "sun_energy": 0.95, "sun_dir": Vector3(-0.6, -1.0, -0.5), "fog": Color("1a121c"), "fog_near": 40.0, "fog_far": 85.0},
 	"payroll": {"sky": Color("08060f"), "ambient": Color("7078b8"), "ambient_energy": 0.5, "sun": Color("c8c0ff"), "sun_energy": 0.8, "sun_dir": Vector3(-0.5, -1.0, -0.4), "fog": Color("0c0a18"), "fog_near": 42.0, "fog_far": 85.0},
 }
@@ -16,7 +16,7 @@ const PAL := {
 	"dunes": [Color("36252d"), Color("523839"), Color("211721"), Color("5a3f3f"), Color("402c36")],
 	"shrine": [Color("3a2b3c"), Color("4a3745"), Color("281d30"), Color("5a4350"), Color("453346")],
 	"canyon": [Color("2c202c"), Color("4b363f"), Color("1d1522"), Color("5c4245"), Color("3e2c38")],
-	"storm": [Color("3d3338"), Color("4c4143"), Color("2a2329"), Color("574a4b"), Color("443a3f")],
+	"storm": [Color("2f272e"), Color("3c3237"), Color("201a21"), Color("453a3f"), Color("362d34")],
 	"foundry": [Color("292430"), Color("37303c"), Color("1c1822"), Color("453a45"), Color("352d3a")],
 	"payroll": [Color("191628"), Color("231e36"), Color("110f1e"), Color("2b2544"), Color("1f1a33")],
 }
@@ -50,7 +50,7 @@ func change_scene(sc: String) -> void:
 		"shrine": _dust(16, Vector3(-3, 0, 1), Vector2(1.0, 4.0), Vector2(6, 1.2), Color(0.5, 0.42, 0.6, 0.12))
 		"canyon": _dust(16, Vector3(1.5, 0, 9), Vector2(0.5, 4.0), Vector2(1.0, 8), Color(0.5, 0.42, 0.5, 0.13))
 		"storm":
-			_dust(80, Vector3(34, 0, 12), Vector2(1.0, 6.4), Vector2(17, 1.4), Color(0.56, 0.47, 0.45, 0.27))
+			_dust(80, Vector3(34, 0, 12), Vector2(1.0, 6.4), Vector2(17, 1.4), Color(0.50, 0.42, 0.42, 0.17))
 			_lightning()
 		"foundry": _dust(20, Vector3(2, 0, -2), Vector2(3.0, 6.0), Vector2(5, 3.5), Color(0.2, 0.17, 0.24, 0.3))
 
@@ -263,7 +263,7 @@ func build_chunk(sc: String, r: RandomNumberGenerator, i: int) -> Node3D:
 			for q in n.find_children("*", "GeometryInstance3D", true, false): q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # overcast
 		"foundry": _foundry(n, r, i, false)
 		_: _foundry(n, r, i, true)
-	return n
+	return preload("res://models/thrift.gd").lean(n)
 
 func _ground(n: Node3D, sc: String, r: RandomNumberGenerator, h: Callable, cell := 2.0) -> void:
 	var p: Array = PAL[sc]

@@ -15,7 +15,7 @@ func look(sc: String) -> Dictionary:
 		"coast": return {"sky": Color("2c6478"), "ambient": Color("8fb4d0"), "ambient_energy": .55, "sun": Color("fff2d8"), "sun_energy": 1.2, "sun_dir": Vector3(-.55, -1, -.3), "fog": Color("2c6478"), "fog_near": 34.0, "fog_far": 72.0, "fog_density": .55}
 		"farms": return {"sky": Color("6a3a3c"), "ambient": Color("8a7aa0"), "ambient_energy": .48, "sun": Color("ffbe88"), "sun_energy": .95, "sun_dir": Vector3(-1.0, -.85, .1), "fog": Color("6a3a3c"), "fog_near": 34.0, "fog_far": 74.0, "fog_density": .55}
 		"city": return {"sky": Color("140f26"), "ambient": Color("6a66b0"), "ambient_energy": .6, "sun": Color("a8b4ff"), "sun_energy": .75, "sun_dir": Vector3(.5, -1, -.3), "fog": Color("1c1438"), "fog_near": 35.0, "fog_far": 70.0, "fog_density": .6}
-		"blackout": return {"sky": Color("05070e"), "ambient": Color("405878"), "ambient_energy": .55, "sun": Color("80a0d0"), "sun_energy": .45, "sun_dir": Vector3(.5, -1, -.3), "fog": Color("060c16"), "fog_near": 35.0, "fog_far": 66.0, "fog_density": .7}
+		"blackout": return {"sky": Color("05070e"), "ambient": Color("6a80a8"), "ambient_energy": .8, "sun": Color("a0b8e0"), "sun_energy": .85, "sun_dir": Vector3(.5, -1, -.3), "fog": Color("060c16"), "fog_near": 35.0, "fog_far": 66.0, "fog_density": .7}
 		"outskirts": return {"sky": Color("4a5866"), "ambient": Color("8898b0"), "ambient_energy": .5, "sun": Color("dce4f0"), "sun_energy": .75, "sun_dir": Vector3(.4, -1, -.45), "fog": Color("4a5866"), "fog_near": 34.0, "fog_far": 72.0, "fog_density": .6}
 		"storm": return {"sky": Color("171430"), "ambient": Color("7a78b8"), "ambient_energy": .55, "sun": Color("c0b8ff"), "sun_energy": .9, "sun_dir": Vector3(.45, -1, -.35), "fog": Color("1c1838"), "fog_near": 35.0, "fog_far": 70.0, "fog_density": .6}
 	return {"sky": Color("3a3c4a"), "ambient": Color("8a90b0"), "ambient_energy": .55, "sun": Color("ffd8b0"), "sun_energy": 1.0, "sun_dir": Vector3(.8, -1, -.25), "fog": Color("444252"), "fog_near": 34.0, "fog_far": 72.0, "fog_density": .55}
@@ -40,7 +40,7 @@ func build_chunk(sc: String, r: RandomNumberGenerator, i: int) -> Node3D:
 		"outskirts": _city(n, r, i, false, true)
 		"storm": _storm(n, r, i)
 		_: _base(n, r, i)
-	return n
+	return preload("res://models/thrift.gd").lean(n)
 
 func tick(dt: float) -> void:
 	travelled += speed * dt
@@ -101,6 +101,7 @@ static func put(n: Node3D, k: Kit) -> void:
 		var mi := MeshInstance3D.new()
 		mi.mesh = k.mesh_of(d)
 		mi.position = d.pos
+		if k.outline == 0.0: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # flat things
 		n.add_child(mi)
 
 func spin(n: Node3D, k: Kit, p: Vector3, v: Vector3, rot := Vector3.ZERO) -> void:
@@ -238,6 +239,29 @@ func _coast(n: Node3D, r: RandomNumberGenerator, i: int) -> void:
 			flat(g, blob(c, 1.5, 1.2, r, 9, .1), -.05, Color("5f9aa0"))
 			k.rock(Vector3(c.x, 0, c.y), Vector3(1.0, .7, .8), Color("5a5a5c"), i + 3)
 			k.rock(Vector3(c.x + 1.1, 0, c.y + .5), Vector3(.5, .4, .5), Color("4e4e52"), i + 13)
+	match i:                 # one landmark per stretch, so that no two miles look alike
+		2:                   # a sandbar with a wreck that nobody has invoiced yet
+			var bar := blob(Vector2(-4, -17), 9.0, 3.4, r, 12, .16)
+			flat(g, grown(bar, 1.25), -.1, Color("1f5a68"))
+			flat(g, grown(bar, 1.08), -.07, Color("5f9aa0"))
+			k.plate(bar, -.3, .14, Color("8a7854"), .95)
+			k.plate([[-7.6, -15.6], [-3.4, -17.6], [-2.2, -18.9], [-4.0, -19.4], [-7.4, -17.8]], -.1, .75, Color("4a3438"), 1.06)
+			for q in 4: k.box(Vector3(-6.6 + q * 1.1, .95, -17.0 - q * .5), Vector3(.12, .9 - q * .1, 1.9), Color("5c4640"), Vector3(0, 25, 14))
+		3:                   # an atoll
+			var o := blob(Vector2(5, -15), 7.6, 7.0, r, 14, .08)
+			flat(g, grown(o, 1.18), -.1, Color("1f5a68"))
+			flat(g, o, -.07, Color("5f9aa0"))
+			flat(g, grown(o, .9), -.05, Color("8a7854"))
+			flat(g, grown(o, .62), -.03, Color("2a7a80"))
+			flat(g, grown(o, .4), -.01, Color("22606e"))
+			for q in 9:
+				var u := TAU * q / 9.0 + .3
+				trees.append(at(5 + cos(u) * 5.7, -.05, -15 + sin(u) * 5.3, r.randf_range(.45, .7), r.randf() * TAU))
+		5:                   # the sea has been converted to cells here
+			for q in 5:
+				var x := -12.0 + q * 4.0 + (q % 2) * 1.0
+				grid(g, x, x + 6.0, -26.0 + q * 3.0, -20.0 + q * 3.0, -.1 + q * .004, 1.5, TEAL)
+			for q in 6: k.tube(Vector3(-13 + q * 5.2, .1, -11.0 - (q % 2) * 7.0), .45, .2, .9, Color("7a3a30") if q % 2 else Color("8a8478"), "y", 6)
 	# sails
 	for j in 2:
 		var x := r.randf_range(9, 14) * (1 if j else -1)
@@ -368,12 +392,27 @@ func _farms(n: Node3D, r: RandomNumberGenerator, i: int) -> void:
 				while z < z1 - .3:
 					rect(g, x0 + .3, x1 - .3, z, z + .35, .08, d)
 					z += .95
-			if r.randf() < .4 and a != 2:
-				for j in 6: bales.append(at(r.randf_range(x0 + 1, x1 - 1), .08, r.randf_range(z0 + 1, z1 - 1), 1.0, r.randf_range(-.4, .4)))
+			if r.randf() < .2 and a != 2:
+				for j in 4: bales.append(at(r.randf_range(x0 + 1, x1 - 1), .08, r.randf_range(z0 + 1, z1 - 1), 1.0, r.randf_range(-.4, .4)))
 			var hx := x0
 			while hx < x1:
 				if r.randf() < .75: hedge.append(at(hx, .05, z0 - .3, r.randf_range(.6, 1.0), r.randf() * TAU))
 				hx += .85
+	match i:                 # landmarks: things farmers do when they are insured
+		0:                   # crop circle, signed
+			for q in 4: flat(g, blob(Vector2(-10.2, -15.5), 5.2 - q * 1.3, 5.2 - q * 1.3, r, 18, 0.0), .1 + q * .012, [Color("5e5838"), Color("33382a")][q % 2])
+			for q in 5: flat(g, blob(Vector2(-10.2 + cos(q * 1.257) * 4.0, -15.5 + sin(q * 1.257) * 4.0), .9, .9, r, 10, 0.0), .15, Color("6a6040"))
+		2:                   # duck pond, strategic
+			var o := blob(Vector2(10.4, -14.0), 4.2, 5.6, r, 12, .14)
+			flat(g, grown(o, 1.18), .1, Color("5a5444"))
+			flat(g, o, .12, Color("234058"))
+			flat(g, grown(o, .6), .135, Color("2c4e68"))
+			for q in 6: k.ball(Vector3(8.6 + (q % 3) * 1.5, .25, -12.5 - (q / 3) * 2.4), Vector3(.24, .2, .34), Color("8a8478"), 6, 4)
+		4:                   # this field is for rent
+			rect(g, -14.6, -5.9, -21.0, -9.0, .1, Color("38402c"))
+			var M := preload("res://models/earth.gd")
+			M.text(g, "AD", Vector3(-10.2, .12, -17.4), .62, Color("6e6444"), false)
+			M.text(g, "SPACE", Vector3(-10.2, .12, -12.6), .42, Color("6e6444"), false)
 	# road, its line, and a crossing track
 	rect(g, 2.6, 5.4, -LEN, 0, .06, Color("3a3436"))
 	for j in 8: rect(g, 3.92, 4.08, -j * 4.0 - 2.6, -j * 4.0 - .6, .09, Color("7a6a50"))
@@ -424,7 +463,7 @@ func _farms(n: Node3D, r: RandomNumberGenerator, i: int) -> void:
 	scatter(n, hk.mesh(), hedge, [Color.WHITE, Color(1.25, 1.1, .9), Color(.8, .85, .8)])
 	if not bales.is_empty():
 		var bk := kit(.04)
-		bk.tube(Vector3(0, .38, 0), .4, .4, .7, Color("7a6844"), "x", 8)
+		bk.tube(Vector3(0, .38, 0), .4, .4, .7, Color("5c5040"), "x", 8)
 		scatter(n, bk.mesh(), bales)
 	scatter(n, tree_mesh(Color("4a5230"), Color("7a5a34")), trees, [Color.WHITE, Color(1.1, .9, .8), Color(.8, .95, .9)])
 
@@ -446,7 +485,7 @@ func _city(n: Node3D, r: RandomNumberGenerator, i: int, lit: bool, low: bool) ->
 		for q in 2:
 			var x0: float = cols[c][0]; var x1: float = cols[c][1]; var z0: float = rows[q][0]; var z1: float = rows[q][1]
 			rect(g, x0, x1, z0, z1, .08, walk)
-			if c == 3 or c == 4: _square(g, k, r, x0, x1, z0, z1, (i * 2 + q + c * 3) % 6, lit, low)
+			if c == 3 or c == 4: _square(g, k, r, x0, x1, z0, z1, (1 if (i * 2 + q + c * 3) % 6 == 4 and (i + q) % 2 else (i * 2 + q + c * 3) % 6), lit, low)
 			elif low:
 				rect(g, x0 + .5, x1 - .5, z0 + .5, z1 - .5, .1, Color("4a5a40"))
 				for a in 2:
@@ -522,10 +561,9 @@ func _square(g: Kit, k: Kit, r: RandomNumberGenerator, x0: float, x1: float, z0:
 			k.box(Vector3(cx, .2, cz), Vector3(7, .3, 12), roof)
 			if low: grid(g, x0 + .8, x1 - .8, z0 + 1, z1 - 1, .4, 1.6)
 			else:
-				var dim := .25 if lit else .8
-				M.text(g, "WAR+", Vector3(cx, .4, cz - 3.4), .42, Color("6a2048").darkened(dim))
-				M.text(g, "KILL", Vector3(cx, .4, cz + .2), .42, Color("6a4a18").darkened(dim))
-				M.text(g, "SAVE", Vector3(cx, .4, cz + 3.6), .42, Color("6a4a18").darkened(dim))
+				var dim := .5 if lit else .8
+				var ad: Array = [["LIVE", "LAUGH", "LOAN"], ["WAR+", "KILL", "SAVE"], ["BUY", "NOW", "CRY"], ["FEAR", "IS", "TAX"], ["NEW", "OLD", "BOMB"], ["OBEY", "AND", "SAVE"]][r.randi() % 6]
+				for q in 3: M.text(g, ad[q], Vector3(cx, .4, cz + (q - 1) * 3.5), .36, (Color("6a2048") if q == 0 else Color("6a4a18")).darkened(dim))
 
 static func _pane(k: Kit, p: Vector3, h: Vector3, c: Color) -> void:
 	var u := Vector3(0, .15, 0)

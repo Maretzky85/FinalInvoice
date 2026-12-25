@@ -52,7 +52,7 @@ static func build(name: String) -> Node3D:
 		"gp_hangar": _gp_hangar(k)
 		"gp_cigar": _gp_cigar(k)
 		_: return null
-	return k.build()
+	return preload("res://models/thrift.gd").lean(k.build(), 1.3)
 
 # ---------- shared pieces ----------
 static func ln(k: Kit, a: Vector3, b: Vector3, w := 0.06, col := NO) -> void:
@@ -153,10 +153,13 @@ static func _drone(k: Kit) -> void:
 	k.ball(Vector3(0, .06, .5), Vector3(.17, .15, .15), NR, 6, 4)
 	k.glow = false
 	dot(k, Vector3(0, .26, -.06), .08)
-	var i := 0
-	for q in [[-.62, -.62], [.62, -.62], [-.62, .62], [.62, .62]]:
-		rotor(k, "r%d" % i, Vector3(q[0], .16, q[1]), .42, 1, 19.0 if i % 2 else -19.0, NO, .12)
-		i += 1
+	k.mirror = true
+	for z in [-.62, .62]:          # rotors as a blur: four spinning parts per drone were four draw calls
+		ring(k, Vector3(.62, .16, z), .4, .07, Color("8a2c06"), 8)
+		k.glow = true
+		k.box(Vector3(.62, .17, z), Vector3(.74, .03, .1), Color("a83406"), Vector3(0, 35.0 if z > 0 else -20.0, 0))
+		k.glow = false
+	k.mirror = false
 
 static func _dart(k: Kit) -> void:
 	k.plate([[0, 1.25], [.2, .4], [.24, -.85], [-.24, -.85], [-.2, .4]], -.13, .14, CREAM, .7)

@@ -65,14 +65,14 @@ static func _push(good: String, loc: String) -> float:
 
 static func _set_push(good: String, loc: String, v: float) -> void:
 	if not Game.p.flags.has("depth"): Game.p.flags.depth = {}
-	if absf(v) < 0.3: Game.p.flags.depth.erase(loc + "|" + good)
+	if absf(v) < 0.02: Game.p.flags.depth.erase(loc + "|" + good)
 	else: Game.p.flags.depth[loc + "|" + good] = [v, int(Game.p.day)]
 
 ## Called by Game.price: base price with the news, then the pressure of your own orders (extra = units on top of them).
 static func adjust(v: float, good: String, loc: String, extra := 0.0) -> int:
 	var e := event(good, loc)
 	if not e.is_empty(): v *= float(e.mul)
-	return maxi(1, int(v * exp(STEP * (_push(good, loc) + extra))))
+	return maxi(1, int(v * exp(STEP * (_push(good, loc) + extra)) + 0.0001))
 
 ## The station's share of a sale: 0 for friends, 12% for enemies.
 static func cut(loc := "") -> float:

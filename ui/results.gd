@@ -5,6 +5,8 @@ const COMMENT := {
 	"A": ["Very thorough. The landscape has filed a complaint.", "Excellent work. The widows' newsletter mentions you by name."],
 	"B": ["Satisfactory. A few survivors have left reviews.", "Good enough for government work. It was government work."],
 	"C": ["Contract fulfilled, technically. Like a tax return.", "Some of them got away. They seemed nice."],
+	"D": ["We are not angry. We are itemising.", "The client uses the word \"arrangement\". We use the word \"refund\"."],
+	"O": ["Your shift is over. So are you. Same time tomorrow?", "Human Resources has marked you as \"used\".", "You worked until you dropped. Literally, from the sky. Well done."],
 	"F": ["You have been scraped, billed and reassembled. Not necessarily in that order.", "We regret your loss. We regret ours more."]}
 const PX := 700.0
 var m := {}
@@ -20,14 +22,17 @@ var count := 0.0
 var phase := 0             ## 0 typing, 1 done, 2 outro page
 var comment := ""
 var last_line := -1
+var keeps := true          ## loot was kept (always, unless it ended in a crash)
 
 func _init() -> void:
 	m = Game.args.mission
 	r = Game.args.result
-	music = "win" if r.win else "lose"
+	keeps = r.win or r.get("grade", "") == "O"
+	music = "win" if keeps else "lose"
 	comment = UiEcon.outro(m)[0].text if r.win and r.get("first", false) and r.get("unlocked", "") == "" and not m.get("finale", false) and not UiEcon.outro(m).is_empty() else COMMENT[r.get("grade", "C")].pick_random()
 	lines.append(["For: %s" % str(m.get("name", "Services rendered")), "", "h"])
 	lines.append(["Wrecks delivered", "%d of %d" % [int(r.get("kills", 0)), int(r.get("total", 0))], "s"])
+	if r.has("job"): lines.append([r.job[0], str(r.job[1]), "s"])
 	lines.append(["Best combo", "x%d" % int(r.get("best_combo", 0)), "s"])
 	lines.append(["Time billed", "%d:%02d" % [int(r.get("time", 0)) / 60, int(r.get("time", 0)) % 60], "s"])
 	for l in r.lines: lines.append([l[0], int(l[1]), "m"])
@@ -63,16 +68,20 @@ func _build_side() -> void:
 		Ui.para(c, Vector2(45, (ch - Ui.para_h(comment, 380.0, 28)) * 0.5), comment, 380.0, 28, Ui.INK, {"al": 1}), {"frame": false})
 	var y := maxf(290.0, ch + 40.0)
 	var cards := []
-	for q in (r.get("loot", []) if r.win else []):
+	if r.get("grade", "") == "O":
+		_records(y)
+		y += 372.0
+	if r.has("note"): cards.append(["star", "ONE MORE THING", r.note, Ui.GOLD])
+	for q in (r.get("loot", []) if keeps else []):
 		if not (DB.has("weapons", q.id) or DB.has("gear", q.id)): continue
 		var cl := UiEcon.clause(q)
 		var line2: String = cl.desc if not cl.is_empty() else ("One of a kind. Pried from something large." if DB.part(q.id).get("unique", false) else "Salvaged part.")
 		cards.append([DB.part(q.id).slot, Arms.title(q).to_upper(), line2, UiEcon.part_color(q), q])
 	for g in (r.get("crates", {}) if r.win else {}):
 		if int(r.crates[g]) > 0 and DB.has("goods", g): cards.append(["crate", "%d x %s" % [int(r.crates[g]), str(DB.item("goods", g).name).to_upper()], "Loaded into the hold, as far as it fits.", Color(DB.item("goods", g).color)])
-	if not r.win and int(r.get("total_pay", 0)) < 0: cards.append(["skull", "LESSON LEARNED", "Better guns are cheaper than funerals.", Ui.RED])
-	if not cards.is_empty() and r.win: UiPanel.make(side, Rect2(0, y, 500, 50), Ui.GOLD, func(c): Ui.caption(c, Vector2(0, 0), "FELL OFF THE BACK OF A WRECK", 28), {"frame": false})
-	y += 64.0
+	if not keeps and int(r.get("total_pay", 0)) < 0: cards.append(["skull", "LESSON LEARNED", "Better guns are cheaper than funerals.", Ui.RED])
+	if not cards.is_empty() and keeps: UiPanel.make(side, Rect2(0, y, 500, 50), Ui.GOLD, func(c): Ui.caption(c, Vector2(0, 0), "FELL OFF THE BACK OF A WRECK" if cards.any(func(k): return k.size() > 4 or k[0] == "crate") else "ALSO", 28), {"frame": false})
+	if not cards.is_empty(): y += 64.0
 	for i in cards.size():
 		var k: Array = cards[i]
 		var ch2 := 148.0 if k.size() > 4 else 104.0
@@ -101,6 +110,32 @@ func _build_side() -> void:
 			Ui.text(c, Vector2(34, 12), "ONLY %s FROM" % Ui.cr(t.next.short), 26, Ui.DIM, {"title": true})
 			Ui.text(c, Vector2(34, 42), str(t.next.name).to_upper(), 38, Ui.GOLD, {"title": true, "w": 660.0})
 			Ui.bar(c, Rect2(36, 94, 660, 16), float(Game.p.credits) / t.next.cost, Ui.GOLD))
+
+## Time sheet of the endless job: the five best shifts, this one marked.
+func _records(y: float) -> void:
+	var tab: Array = Game.p.flags.get("overtime", [])
+	var rank := int(r.get("rank", -1))
+	var won := PackedStringArray()
+	for k in [["time", "TIME"], ["kills", "WRECKS"], ["money", "MONEY"]]:
+		if r.get("best", {}).get(k[0], false): won.append(k[1])
+	UiPanel.make(side, Rect2(0, y, 750, 360), Ui.CYAN, func(c):
+		Ui.text(c, Vector2(34, 14), "TIME SHEET", 40, Ui.CYAN, {"title": true})
+		if not won.is_empty(): Ui.caption(c, Vector2(270, 16), "RECORD: " + ", ".join(won), 26, Ui.GOLD)
+		for i in 4: Ui.text(c, Vector2([80, 230, 390, 540][i], 66), ["TIME", "SHIFT", "WRECKS", "MONEY"][i], 24, Ui.DIM, {"title": true, "w": 160.0, "al": 2 if i == 3 else 0})
+		for i in 5:
+			var ty := 98.0 + i * 48.0
+			var me := i == rank
+			if me: c.draw_rect(Rect2(20, ty - 1, 706, 42), Color(Ui.GOLD, 0.22))
+			var k := Ui.GOLD if me else (Ui.TEXT if i < tab.size() else Ui.DIM)
+			Ui.text(c, Vector2(34, ty), str(i + 1), 32, k, {"title": true})
+			if i >= tab.size():
+				Ui.text(c, Vector2(80, ty + 4), "vacant", 26, Ui.DIM)
+				continue
+			var q: Dictionary = tab[i]
+			Ui.text(c, Vector2(80, ty), "%d:%02d" % [int(q.time) / 60, int(q.time) % 60], 32, k, {"title": true})
+			Ui.text(c, Vector2(230, ty), str(int(q.shift)), 32, k, {"title": true})
+			Ui.text(c, Vector2(390, ty), Ui.num(int(q.kills)), 32, k, {"title": true})
+			Ui.text(c, Vector2(540, ty), Ui.cr(int(q.money)), 32, k, {"title": true, "w": 160.0, "al": 2}))
 
 func _draw_paper(c: Control) -> void:
 	var w := c.size.x
@@ -147,14 +182,14 @@ func _draw_paper(c: Control) -> void:
 	if stamped:
 		var k := lerpf(2.6, 1.0, ease(clampf(stamp_t / 0.13, 0.0, 1.0), 2.0))
 		var g: String = r.get("grade", "C")
-		var col := Color("c4122e") if g == "F" else (Color("0f7a48") if g in ["S", "A"] else Color("2a3aa8"))
+		var col := Color("7a2aa8") if g == "O" else Color("c4122e") if g in ["F", "D"] else (Color("0f7a48") if g in ["S", "A"] else Color("2a3aa8"))
 		col.a = 0.88 * clampf(stamp_t / 0.1, 0.0, 1.0)
 		c.draw_set_transform(Vector2(w * 0.60, h - 330.0), -0.22, Vector2(k, k))
 		c.draw_arc(Vector2.ZERO, 118, 0, TAU, 60, col, 9.0, true)
 		c.draw_arc(Vector2.ZERO, 100, 0, TAU, 60, col, 3.0, true)
 		Ui.text(c, Vector2(-100, -98), g, 160, col, {"title": true, "w": 200.0, "al": 1})
 		Ui.panel_bar(c, Rect2(-166, 34, 332, 58), col)
-		Ui.text(c, Vector2(-166, 38), "DECEASED" if g == "F" else {"S": "IMMACULATE", "A": "APPROVED", "B": "ACCEPTED", "C": "TOLERATED"}[g], 42, Ui.PAPER, {"title": true, "w": 332.0, "al": 1})
+		Ui.text(c, Vector2(-166, 38), {"O": "CLOCKED OUT", "D": "DISPUTED", "F": "DECEASED", "S": "IMMACULATE", "A": "APPROVED", "B": "ACCEPTED", "C": "TOLERATED"}[g], 42, Ui.PAPER, {"title": true, "w": 332.0, "al": 1})
 		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _process(dt: float) -> void:

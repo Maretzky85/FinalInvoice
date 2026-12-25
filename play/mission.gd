@@ -35,6 +35,7 @@ var kills := 0
 var total := 0
 var combo := 0
 var combo_t := 0.0
+var streak := Streak.new()    ## bonuses for combo levels
 var best_combo := 0
 var hits := 0
 var boss_kills := 0
@@ -68,6 +69,7 @@ func _ready() -> void:
 	player = Player.new()
 	for n in [bullets, pickups]: n.m = self
 	for n in [fx, bullets, pickups, player]: add_child(n)
+	streak.m = self
 	if preview: return
 	Input.joy_connection_changed.connect(_pad_changed)
 	player.setup(self, Game.p.ship, duty.loadout(Game.p.loadout) if duty else Game.p.loadout)
@@ -85,7 +87,7 @@ func _ready() -> void:
 	var reg: Dictionary = DB.item("regions", def.get("region", "earth"))
 	Sfx.play_music(def.get("music", reg.get("music", "earth")))
 	Sfx.play("go")
-	if not manual and int(Game.p.stats.missions) == 0: hud.hints = ["MOVE: " + ("STICK" if Pad.using_pad else "ARROWS OR WASD") + "      FIRE: HOLD " + Pad.glyph("fire"), "GRAB COINS. KEEP THE COMBO ALIVE: IT RAISES YOUR PAY", "SHOOT THE FUEL. THE NEIGHBOURS WILL UNDERSTAND"]
+	if not manual and int(Game.p.stats.missions) == 0: hud.hints = ["MOVE: " + ("STICK" if Pad.using_pad else "ARROWS OR WASD") + "      FIRE: HOLD " + Pad.glyph("fire"), "GRAB COINS. KEEP THE COMBO ALIVE: MORE PAY, AND A BONUS AT 10, 30, 60, 100 AND 150 WRECKS", "SHOOT THE FUEL. THE NEIGHBOURS WILL UNDERSTAND"]
 	hud.banner(str(def.get("name", "")).to_upper(), 2.4, Color("28e6ff"))
 
 ## Builds every model and landscape of this mission now, so nothing stutters in flight.
@@ -389,9 +391,7 @@ func killed(e: Enemy) -> void:
 	combo += 1
 	combo_t = 3.6
 	best_combo = maxi(best_combo, combo)
-	if combo % 25 == 0:
-		Sfx.play("combo_up")
-		comic(["PROFITABLE!", "BILLABLE!", "ITEMISED!", "TAX DEDUCTIBLE!", "HOSTILE!"][mini(combo / 25 - 1, 4)], player.pos + Vector2(0, -4), 1.1 + minf(0.6, combo * 0.004), Color("ffd23a"))
+	streak.wreck(e)
 	if duty: duty.killed(e)
 	var pay := 0.0 if e.unpaid else float(e.def.get("pay", 10)) * wage
 	earn(pay * multiplier())
@@ -407,14 +407,15 @@ func killed(e: Enemy) -> void:
 		var need: String = "repair" if player.hull < player.hull_max * 0.5 else ["shield", "energy", "fury"].pick_random()
 		pickups.add(need, e.pos)
 
-func multiplier() -> float: return 1.0 + minf(2.0, combo / 50.0)
+func multiplier() -> float: return 1.0 + minf(2.0, combo / 75.0)
 func earn(n: float) -> void: money += n
 
 func break_combo(timeout := false) -> void:
+	if not timeout and (player.perk == "combo_keep" or streak.v("tenure") > 0.0): return
 	if combo >= 15:
 		Sfx.play("combo_lost", -4.0)
-		if not timeout: comic("COMBO LOST", player.pos + Vector2(0, 3), 0.8, Color("ff5a6a"))
-	combo = combo / 2 if player.perk == "combo_keep" and not timeout else 0
+		if not timeout: comic("STREAK CUT", player.pos + Vector2(0, 3), 0.8, Color("ff5a6a"))
+	combo = streak.fall(combo)
 	combo_t = 3.6
 
 ## Splash damage around a point.

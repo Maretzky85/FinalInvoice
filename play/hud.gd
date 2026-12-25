@@ -169,6 +169,16 @@ func _draw() -> void:
 		txt(Vector2(4, 40), "WRECKS", 38, Color.WHITE, F, HORIZONTAL_ALIGNMENT_LEFT, -1, 14)
 		draw_set_transform(Vector2.ZERO)
 		bar(Rect2(44, 236, 170, 8), m.combo_t / 3.6, hot)
+	var lv := m.streak.level
+	if lv > 0:
+		for i in 5:
+			var pc := PackedVector2Array([Vector2(50 + i * 36, 256), Vector2(80 + i * 36, 256), Vector2(74 + i * 36, 272), Vector2(44 + i * 36, 272)])
+			draw_colored_polygon(pc, Streak.color(i + 1) if i < lv else Color(INK, 0.7))
+		for i in lv:
+			var o := Streak.chosen(i + 1)
+			var nm: String = o.name
+			if o.fx.has("guard"): nm += ": READY" if m.streak.guard else ": %d TO GO" % maxi(1, int(o.fx.guard) - m.streak.since)
+			txt(Vector2(44, 308 + i * 34), nm, 28, Streak.color(i + 1), F, HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
 	if not hints.is_empty() and m.state == "play":
 		var ha := clampf(minf(hint_t * 4.0, (6.5 - hint_t) * 3.0), 0.0, 1.0)
 		var hw := T.get_string_size(hints[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x

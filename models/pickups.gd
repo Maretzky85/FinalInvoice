@@ -4,10 +4,14 @@ static func build(name: String) -> Node3D:
 	k.outline = 0.07
 	var gold := Color("ffc21a")
 	match name:
-		"coin":
-			k.tube(Vector3.ZERO, 0.36, 0.36, 0.14, gold, "y", 8)
+		"coin":      # a gold bar with a green stripe: bullets are round and never green. One draw call, there can be ninety
+			k.outline = 0.0
 			k.glow = true
-			k.box(Vector3(0, 0.09, 0), Vector3(0.12, 0.04, 0.36), Color("fff0a0"))
+			k.box(Vector3.ZERO, Vector3(0.52, 0.1, 0.92), Color("2a1a04"))
+			k.box(Vector3(0, 0.05, 0), Vector3(0.38, 0.12, 0.78), Color("a87808"))
+			k.box(Vector3(0, 0.12, 0), Vector3(0.4, 0.05, 0.2), Color("189a48"))
+			k.box(Vector3(0, -0.05, 0), Vector3(0.38, 0.12, 0.78), Color("a87808"))
+			k.box(Vector3(0, -0.12, 0), Vector3(0.4, 0.05, 0.2), Color("189a48"))
 		"case":
 			k.box(Vector3.ZERO, Vector3(1.5, 0.45, 1.1), Color("3a2a22"))
 			k.box(Vector3(0, 0, -0.68), Vector3(0.5, 0.2, 0.2), Color("1a1412"))
@@ -35,4 +39,4 @@ static func build(name: String) -> Node3D:
 					k.plate([[0.12, -0.42], [-0.25, 0.05], [0.05, 0.05]], 0.17, 0.25, c)
 					k.plate([[-0.12, 0.42], [0.25, -0.05], [-0.05, -0.05]], 0.17, 0.25, c)
 				_: k.plate([[0, -0.45], [0.3, 0.0], [0.2, 0.35], [-0.2, 0.35], [-0.3, 0.0]], 0.17, 0.25, c)
-	return k.build()
+	return preload("res://models/thrift.gd").lean(k.build(), 1.3)

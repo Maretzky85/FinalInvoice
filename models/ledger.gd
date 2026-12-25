@@ -52,7 +52,7 @@ static func build(name: String) -> Node3D:
 		"pen": _pen(k)
 		"calculator": _calculator(k)
 		_: return null
-	var n := k.build()
+	var n: Node3D = preload("res://models/thrift.gd").lean(k.build(), 1.3)
 	if rig != "":
 		n.set_meta("rig", rig)
 		n.set_script(Rig)

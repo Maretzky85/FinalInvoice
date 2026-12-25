@@ -18,7 +18,9 @@ func _ready() -> void:
 	clauses()
 	content()
 	campaign()
+	jobs()
 	privateer()
+	streaks()
 	DirAccess.remove_absolute(Game.save_path(97))
 	print("TEST OK" if bad == 0 else "TEST FAILED: %d" % bad)
 	get_tree().quit(0 if bad == 0 else 1)
@@ -252,6 +254,12 @@ func privateer() -> void:
 	Encounters.apply({"buff": ["kit", "plating"], "passenger": "gran"}, [])
 	var d := Encounters.prepare(def)
 	ok(d.events.size() == def.events.size() + 4 and d.buffs.size() == 2 and Encounters.buffs().is_empty() and not def.has("buffs"), "buffs and passenger enter the mission")
+	var m := Mission.new()                                            # flies with them
+	m.def = d
+	m.manual = true
+	add_child(m)
+	ok(is_equal_approx(m.player.hull, float(DB.item("ships", Game.p.ship).hull) * 1.35), "plating reaches the ship")
+	m.free()
 	# corporations
 	var c := {"id": "c_x", "kind": "patrol", "client": "grave", "danger": 3, "reward": 1000, "region": "earth"}
 	Game.finish_mission(c, {"win": true, "money": 0, "kills": 1, "total": 1, "best_combo": 1})
@@ -268,7 +276,49 @@ func privateer() -> void:
 	Game.p.stash.append(Game.p.loadout.front)
 	Game.sell_stash(Game.p.stash.size() - 1)
 	ok(int(Game.p.credits) == 100000, "discounted part refunds what was paid")
+	loops()
 	trade_rates()
+
+## No money out of nothing: buying and selling at one station on one day never pays, whatever the mood, the news and the order of clicks.
+func loops() -> void:
+	var worst := -1e9
+	for mood in [-100, -40, 0, 45, 100]:
+		for l in DB.all("locations"):
+			for news in ["", "up", "down"]:
+				_sample(l.region)
+				Game.p.loc = l.id
+				Game.p.cargo = {}
+				Game.p.flags.buffs = DB.all("buffs").map(func(b): return b.id)
+				for q in DB.all("corps"): Corps.add(q.id, mood)
+				for g in Game.goods_here():
+					Game.p.flags.news_day = int(Game.p.day)
+					Game.p.flags.news = []
+					for n in DB.all("news"):
+						if news != "" and Trade.hits(n, g.id, l.id) and (float(n.mul) > 1.0) == (news == "up"): Trade.start(n.id)
+					Game.p.flags.depth = {l.id + "|" + g.id: [randf_range(-30.0, 30.0), int(Game.p.day)]}
+					Game.p.credits = 1000000
+					for i in 12:
+						if randf() < 0.55: Game.buy_good(g.id, [1, 5, 999].pick_random())
+						else: Game.sell_good(g.id, [1, 5, 999].pick_random())
+					Game.sell_good(g.id, 999)
+					var gain := int(Game.p.credits) - 1000000
+					worst = maxf(worst, gain)
+					ok(gain <= 0, "money loop: %s at %s, mood %d, news '%s': +%d" % [g.id, l.id, mood, news, gain])
+	# parts: bought from friends, sold to enemies
+	_sample("earth")
+	Game.p.credits = 100000
+	Game.p.loc = "earth_yard"
+	Corps.add("grave", 100)
+	Corps.add("parcel", -100)
+	for i in 4:
+		Game.p.loc = "earth_yard"
+		Game.buy_part("spread", "front")
+		Game.upgrade("front")
+		Game.p.loc = "earth_port"
+		Game.p.stash.append(Game.p.loadout.front)
+		Game.p.loadout.front = null
+		Game.sell_stash(Game.p.stash.size() - 1)
+	ok(int(Game.p.credits) <= 100000, "part loop between stations: %d" % Game.p.credits)
 
 ## A perfect trader (knows every neighbour's prices) against a fighter's pay per minute. Fighter pay: contracts and story from tools/career.gd.
 func trade_rates() -> void:
@@ -329,3 +379,76 @@ func trade_rates() -> void:
 		var fighter: float = FIGHT[reg][0] / (FIGHT[reg][1] + 45.0) * 60.0
 		print("trade %-7s trader %6.0f/min  fighter %6.0f/min  ratio %.2f" % [reg, trader, fighter, trader / fighter])
 		ok(trader < fighter * 1.3, "a trader out-earns a fighter in %s" % reg)
+
+## Contracts: every kind, region, danger; riders; fees; the endless job; the Founder.
+func jobs() -> void:
+	Game.p = Game.new_profile()
+	var kinds := Contracts.KINDS.keys()
+	for r in DB.all("riders"):
+		for k in ["name", "desc", "pay", "fx", "color"]: ok(r.has(k), "rider %s lacks %s" % [r.id, k])
+		for n in r.get("not", []): ok(DB.has("riders", n), "rider %s excludes unknown %s" % [r.id, n])
+	for reg in DB.all("regions"):
+		for k in kinds:
+			for d in range(1, 6):
+				var m := Contracts.make(k, reg.id, d * 77, 0.5, d, 2, d == 3)
+				ok(JSON.stringify(m) == JSON.stringify(Contracts.make(k, reg.id, d * 77, 0.5, d, 2, d == 3)), "%s is not repeatable" % m.id)
+				ok(m.riders.size() == 2 and m.events.size() > 8, "%s: riders or events" % m.id)
+				var last := -1.0
+				for e in m.events:
+					ok(float(e.t) >= last, "%s: events out of order" % m.id)
+					last = float(e.t)
+					if e.has("spawn"): ok(DB.has("enemies", e.spawn) and e.form in FORMS, "%s: spawn %s" % [m.id, e.spawn])
+					if e.has("boss"): ok(DB.has("bosses", e.boss), "%s: boss %s" % [m.id, e.boss])
+					if e.has("say"): ok(DB.has("characters", e.who), "%s: speaker %s" % [m.id, e.who])
+				if d == 3: ok(DB.has("weapons", m.part.id) or DB.has("gear", m.part.id), "%s: part" % m.id)
+				if k in ["raze", "salvage"]: ok(int(m.quota) > 5, "%s: quota %s" % [m.id, m.quota])
+	# fees: riders pay on top, cuts are taken off, a lost convoy pays nothing
+	Game.p.credits = 0
+	var job := {"id": "c_t", "kind": "escort", "region": "earth", "reward": 1000, "client": "", "riders": ["uninsured"]}
+	var res := {"win": true, "money": 0, "kills": 5, "total": 10, "best_combo": 1, "time": 9.0, "hits": 1, "fee": 1.0, "cuts": [["x", -0.1]]}
+	ok(int(Game.finish_mission(job, res.duplicate(true)).total_pay) == 1500, "rider pay and cuts")
+	var lost := res.duplicate(true)
+	lost.fee = 0.0
+	lost = Game.finish_mission(job, lost)
+	ok(int(lost.total_pay) == 0 and lost.grade == "D", "a lost convoy pays nothing, got %s %s" % [lost.total_pay, lost.grade])
+	# the endless job: nothing is lost, best shifts first
+	ok(not Contracts.overtime_open(), "overtime opens after the first region")
+	for m in Game.story("earth"): Game.p.done.append(m.id)
+	ok(Contracts.specials(DB.item("locations", "earth_port")).size() == 1, "overtime on the board")
+	Game.p.cargo = {"noodles": 2}
+	for secs in [100.0, 300.0, 200.0]:
+		var c := int(Game.p.credits)
+		var o := Game.finish_mission(Contracts.overtime(), {"win": false, "money": 500, "kills": 50, "total": 80, "best_combo": 9, "time": secs, "shift": 2})
+		ok(int(Game.p.credits) == c + 500 and Game.p.cargo.has("noodles") and o.grade == "O", "overtime keeps everything")
+	ok(Game.p.flags.overtime.map(func(q): return int(q.time)) == [300, 200, 100] and int(Game.p.flags.overtime_best.runs) == 3, "overtime table")
+	Game.p.regions = ["earth", "moon", "mars", "ledger"]
+	var rng := RandomNumberGenerator.new()
+	for n in 8:
+		var s := Contracts.shift(n, rng, Contracts.strength())
+		ok(s.events.size() > 15 and s.events.any(func(e): return e.has("boss")) and float(s.dmg) > 0.0, "shift %d" % n)
+	# the Founder
+	ok(Contracts.founder_state() == "hint", "founder is hinted at")
+	Game.p.stats.contracts = 5
+	Game.p.stats.best_combo = 100
+	ok(Contracts.founder_state() == "open" and Contracts.specials(DB.item("locations", "moon_casino"))[0].kind == "founder", "founder opens")
+	Game.finish_mission(Contracts.founder(), {"win": true, "money": 1, "kills": 5, "total": 5, "best_combo": 1, "time": 9.0, "hits": 1, "fee": 1.0, "cuts": []})
+	ok(Contracts.founder_state() == "done", "founder beaten")
+	for m in Game.story("ledger"): Game.p.done.append(m.id)
+	ok(Contracts.founder_state() == "again", "bonus round after the finale")
+
+## Combo levels: data complete, choices unlock, a hit costs one level.
+func streaks() -> void:
+	Game.p = Game.new_profile()
+	for lv in range(1, 6):
+		var o := Streak.options(lv)
+		ok(o.size() == 3, "streak level %d has three choices" % lv)
+		for s in o: ok(int(s.at) == Streak.AT[lv - 1] and not s.fx.is_empty(), "streak %s fits its level" % s.id)
+		ok(not Streak.cycle(lv, 1), "streak level %d starts with one choice" % lv)
+	Game.p.stats.best_combo = 999
+	ok(Streak.cycle(1, 1) and Streak.chosen(1).id == Streak.options(1)[1].id, "streak choice changes")
+	var s := Streak.new()
+	for c in [[9, 0], [10, 0], [30, 10], [59, 10], [100, 60], [400, 100]]:
+		s._apply(Streak.level_of(c[0]))
+		ok(s.fall(c[0]) == c[1] and s.level == Streak.level_of(c[1]), "a hit at combo %d leaves %d" % c)
+	Game.p.streak = {"1": "nonsense"}
+	ok(Streak.chosen(1).id == Streak.options(1)[0].id, "unknown streak choice falls back")

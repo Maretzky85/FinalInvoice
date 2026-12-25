@@ -53,7 +53,7 @@ static func on_mission(def: Dictionary, r: Dictionary) -> void:
 	r.rep = {}
 	var s := stakes(def)
 	if not s.is_empty():
-		if r.win:
+		if r.win and float(r.get("fee", 1.0)) >= 0.5:      # a job done badly is no favour
 			var tip := int(float(def.get("reward", 0)) * float(Game.diff().pay) * tip_share(s.client))
 			if tip > 0: lines.append([DB.item("corps", s.client).tip, tip])
 			r.rep[s.client] = add(s.client, s.gain)

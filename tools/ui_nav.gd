@@ -132,6 +132,29 @@ func tour() -> void:
 		await wait(0.8)
 		if at() == "results": await hits("ok"); await wait(0.8)
 		check(at() == "base", n + ": results lead to base, is " + at())
+		await hits("u ok")                                            # the client list: opens, sends a gift, closes
+		check(Game.screen.find_children("*", "UiCorpList", true, false).size() == 1, n + ": client list opens")
+		var rep := Corps.rep("parcel")
+		Game.p.credits = int(Game.p.credits) + 5000
+		await hits("ok no")
+		check(Corps.rep("parcel") == mini(100, rep + 8) and at() == "base" and focus() != null, n + ": gift and back")
+		Game.goto("encounter", {"id": "snax", "to": "moon_base"})
+		await wait(0.7)
+		await hits("d ok")
+		check(not Game.screen.res.is_empty() and Game.p.cargo.size() + Encounters.buffs().size() > 0, n + ": a choice has consequences")
+		await hits("ok")
+		await wait(0.8)
+		check(at() in ["starmap", "base"], n + ": the flight goes on, is " + at())
+		Game.goto("encounter", {"id": "toll", "to": str(Game.p.loc)})
+		await wait(0.7)
+		Game.screen.res = Encounters.choose(Game.screen.e, 1, 1)
+		Game.screen._rebuild()
+		await wait(0.1)
+		await hits("ok")
+		await wait(0.8)
+		check(at() == "mission", n + ": a fight starts, is " + at())
+		Game.goto("base")
+		await wait(0.5)
 		var ps: Control = load("res://ui/pause.gd").new()
 		add_child(ps)
 		var got := [0, 0]
@@ -167,7 +190,7 @@ func monkey() -> void:
 		if not Game.p.is_empty():
 			check(int(Game.p.credits) >= 0, "negative credits")
 			check(Game.cargo_used() <= Game.cargo_max(), "hold overfull")
-		if at() in ["title", "base"] and not Game.screen.leaving and focus() == null:
+		if at() in ["title", "base", "encounter"] and not Game.screen.leaving and focus() == null:
 			await get_tree().process_frame
 			await get_tree().process_frame
-			if at() in ["title", "base"] and focus() == null: check(false, "no focus on %s, step %d" % [at(), i]); Game.goto("title")
+			if at() in ["title", "base", "encounter"] and focus() == null: check(false, "no focus on %s, step %d" % [at(), i]); Game.goto("title")

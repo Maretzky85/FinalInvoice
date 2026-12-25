@@ -78,7 +78,7 @@ static func build(name: String) -> Node3D:
 		"st_stack": _stack(k)
 		"st_urn": _urn(k)
 		_: return null
-	var n := k.build()
+	var n: Node3D = preload("res://models/thrift.gd").lean(k.build(), 1.3)
 	if not wob.is_empty():
 		for id in wob:
 			if n.has_node(id): n.get_node(id).set_meta("wob", wob[id])
