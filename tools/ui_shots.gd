@@ -147,6 +147,16 @@ func run() -> void:
 			await press("ui_accept")
 			await press("ui_accept", 1.8)
 			await shot("bar_" + q[0] + "_2", 0.4)
+	if want("bar_tender"):                                # charts for sale, a drink, a result
+		sample()
+		Game.p.loc = "earth_port"
+		Game.goto("base", {"tab": 5})
+		await get_tree().create_timer(0.8).timeout
+		await press("ui_left")
+		await shot("bar_tender", 1.5)
+		await press("ui_accept")
+		await press("ui_accept")
+		await shot("bar_tender_2", 1.5)
 	if want("faces"):                                     # everybody who may sit in a bar
 		if Game.screen: Game.screen.queue_free()
 		Game.screen = null
