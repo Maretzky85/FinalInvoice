@@ -155,6 +155,7 @@ func _regen(dt: float) -> void:
 		var add := minf(float(sh.regen) * dt, float(sh.cap) - shield)
 		shield += add
 		energy -= add * 0.5
+	if ship.has("mend") and sh_wait <= 0.0 and hull < hull_max * 0.8: hull += float(ship.mend) * dt       # ships without a shield patch their hull, up to 80%
 	energy = minf(store, energy + power * dt * (3.0 if fury_t > 0.0 else 1.0) * (1.0 + m.streak.v("energy")))
 	starved += dt
 
