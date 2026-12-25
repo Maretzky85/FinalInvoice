@@ -10,19 +10,19 @@ static func budget(swap := {}, ship_id := "") -> Dictionary:
 		var it = swap[sl] if swap.has(sl) else Game.p.loadout[sl]
 		if it == null or sl in ship.get("no_slots", []): continue
 		if sl == "generator":
-			var g := Arms.stats(it.id, int(it.lvl))
+			var g := Arms.of(it)
 			out.power = float(g.get("power", 0)) * float(ship.get("energy", 1.0))
 			out.store = float(g.get("store", 0))
 		elif sl in ["front", "rear", "left", "right"]:
 			var k := float(ship.get("fire", 1.0))
 			if ship.get("perk", "") == "drone_boost" and sl in ["left", "right"]: k *= 1.4
-			out.dps += Arms.dps(it.id, int(it.lvl)) * k
-			out.draw += Arms.drain(it.id, int(it.lvl)) * k
+			out.dps += Arms.dps_of(it) * k
+			out.draw += Arms.drain_of(it) * k
 	return out
 
 ## Stats worth comparing: [label, value, better_up]
-static func stats(id: String, lvl: int) -> Array:
-	var s := Arms.stats(id, lvl)
+static func stats(part: Dictionary) -> Array:
+	var s := Arms.of(part)
 	match str(s.slot):
 		"shield": return [["CAPACITY", float(s.cap), true], ["RECHARGE", float(s.regen), true], ["WAIT AFTER HIT", float(s.delay), false]]
 		"generator": return [["POWER", float(s.power), true], ["BATTERY", float(s.store), true]]
@@ -32,11 +32,11 @@ static func stats(id: String, lvl: int) -> Array:
 			var hit := float(s.dmg) * m
 			if s.kind in ["beam", "orbit"] or s.has("gravity"): hit = float(s.dmg) * float(s.rate) * float(s.get("life", 1.0))
 			return [["DAMAGE PER USE", hit, true], ["USES PER JOB", float(s.get("ammo", 1)), true], ["COOLDOWN", float(s.get("cooldown", 3)), false]]
-	return [["DAMAGE / S", Arms.dps(id, lvl), true], ["ENERGY / S", Arms.drain(id, lvl), false], ["SHOTS / S", float(s.rate), true]]
+	return [["DAMAGE / S", Arms.dps_of(part), true], ["ENERGY / S", Arms.drain_of(part), false], ["SHOTS / S", float(s.rate), true]]
 
 ## Short traits of a weapon, for the detail panel.
-static func traits(id: String, lvl: int) -> String:
-	var s := Arms.stats(id, lvl)
+static func traits(part: Dictionary) -> String:
+	var s := Arms.of(part)
 	var a := PackedStringArray()
 	if s.has("kind"): a.append({"bullet": "Projectile", "homing": "Homing", "beam": "Beam", "lightning": "Chain lightning", "wave": "Wave", "mine": "Mines", "orbit": "Orbiting blade", "bomb": "Bomb"}.get(s.kind, str(s.kind).capitalize()))
 	if int(s.get("pierce", 0)) > 0 and s.kind != "lightning": a.append("pierces %d" % int(s.pierce) if int(s.pierce) < 20 else "pierces everything")
@@ -70,6 +70,31 @@ static func temptation() -> Dictionary:
 		if c[0] <= money: can += 1 if c[3] else 0
 		elif best.is_empty() or c[0] < best.cost: best = {"cost": c[0], "name": c[1], "slot": c[2], "short": c[0] - money}
 	return {"next": best, "can": can}
+
+## The rider on a found part, or {}.
+static func clause(part) -> Dictionary:
+	if part == null or part.get("clause", "") == "" or not DB.has("clauses", part.clause): return {}
+	return DB.item("clauses", part.clause)
+
+## Clause colour, else the part's own.
+static func part_color(part) -> Color:
+	var c := clause(part)
+	return Ui.col_of(c) if not c.is_empty() else Ui.col_of(DB.part(part.id))
+
+## Found and boss parts cannot be bought back at any price.
+static func irreplaceable(part) -> bool:
+	return part != null and (part.get("found", false) or DB.part(part.id).get("unique", false))
+
+static func sale_text(part) -> String:
+	var v := Game.value(part)
+	if v <= 0: return "sentimental value"
+	return "%s %s" % ["found, scrap value" if irreplaceable(part) else "sells for", Ui.num(v)]
+
+## A mission's outro as comic panels; it may be a plain text or a list of {who, text}.
+static func outro(m: Dictionary) -> Array:
+	var o = m.get("outro", "")
+	if o is Array: return o.map(func(x): return x if x is Dictionary else {"who": "accounts", "text": str(x)})
+	return [] if str(o) == "" else [{"who": "accounts", "text": str(o)}]
 
 # ---------- price memory: Game.p.flags.prices[loc][good] = [price, day] ----------
 static func memory() -> Dictionary:

@@ -25,7 +25,7 @@ func _init() -> void:
 	m = Game.args.mission
 	r = Game.args.result
 	music = "win" if r.win else "lose"
-	comment = m.outro if r.win and r.get("first", false) and r.get("unlocked", "") == "" and str(m.get("outro", "")) != "" else COMMENT[r.get("grade", "C")].pick_random()
+	comment = UiEcon.outro(m)[0].text if r.win and r.get("first", false) and r.get("unlocked", "") == "" and not m.get("finale", false) and not UiEcon.outro(m).is_empty() else COMMENT[r.get("grade", "C")].pick_random()
 	lines.append(["For: %s" % str(m.get("name", "Services rendered")), "", "h"])
 	lines.append(["Wrecks delivered", "%d of %d" % [int(r.get("kills", 0)), int(r.get("total", 0))], "s"])
 	lines.append(["Best combo", "x%d" % int(r.get("best_combo", 0)), "s"])
@@ -63,24 +63,37 @@ func _build_side() -> void:
 		Ui.para(c, Vector2(45, (ch - Ui.para_h(comment, 380.0, 28)) * 0.5), comment, 380.0, 28, Ui.INK, {"al": 1}), {"frame": false})
 	var y := maxf(290.0, ch + 40.0)
 	var cards := []
-	for id in r.get("loot", []):
-		if not (DB.has("weapons", id) or DB.has("gear", id)): continue
-		var p := DB.part(id)
-		cards.append([p.get("slot", "special"), str(p.name).to_upper(), "Salvaged part. It is in your stash.", Ui.col_of(p)])
-	for g in r.get("crates", {}):
-		if int(r.crates[g]) > 0 and DB.has("goods", g): cards.append(["crate", "%d x %s" % [int(r.crates[g]), str(DB.item("goods", g).name).to_upper()], "Cargo picked up, if the hold had room.", Color(DB.item("goods", g).color)])
+	for q in (r.get("loot", []) if r.win else []):
+		if not (DB.has("weapons", q.id) or DB.has("gear", q.id)): continue
+		var cl := UiEcon.clause(q)
+		var line2: String = cl.desc if not cl.is_empty() else ("One of a kind. Pried from something large." if DB.part(q.id).get("unique", false) else "Salvaged part.")
+		cards.append([DB.part(q.id).slot, Arms.title(q).to_upper(), line2, UiEcon.part_color(q), q])
+	for g in (r.get("crates", {}) if r.win else {}):
+		if int(r.crates[g]) > 0 and DB.has("goods", g): cards.append(["crate", "%d x %s" % [int(r.crates[g]), str(DB.item("goods", g).name).to_upper()], "Loaded into the hold, as far as it fits.", Color(DB.item("goods", g).color)])
 	if not r.win and int(r.get("total_pay", 0)) < 0: cards.append(["skull", "LESSON LEARNED", "Better guns are cheaper than funerals.", Ui.RED])
 	if not cards.is_empty() and r.win: UiPanel.make(side, Rect2(0, y, 500, 50), Ui.GOLD, func(c): Ui.caption(c, Vector2(0, 0), "FELL OFF THE BACK OF A WRECK", 28), {"frame": false})
 	y += 64.0
-	var ch2 := 104.0
 	for i in cards.size():
-		if y + ch2 > side.size.y: break
 		var k: Array = cards[i]
+		var ch2 := 148.0 if k.size() > 4 else 104.0
+		if y + ch2 > side.size.y: break
 		var q := UiPanel.make(side, Rect2(0, y, 750, ch2 - 10), k[3], func(c):
+			if k.size() > 4:
+				Ui.ink_poly(c, Ui.burst(Vector2(72, 68), 56, 52, 12, 0.72, i), Ui.INK.lerp(k[3], 0.35), 3.0, k[3])
+				Ui.icon(c, k[0], Vector2(72, 66), 28, k[3])
+				Ui.text(c, Vector2(148, 8), k[1], 46, k[3], {"title": true, "w": 570.0})
+				Ui.text(c, Vector2(148, 62), k[2], 26, Ui.TEXT, {"w": 570.0})
+				Ui.level_pips(c, Vector2(150, 102), int(k[4].lvl), Game.max_level(k[4].id), k[3])
+				Ui.text(c, Vector2(300, 97), "Waiting in your stash.", 24, Ui.DIM)
+				return
 			Ui.icon(c, k[0], Vector2(62, 44), 27, k[3])
 			Ui.text(c, Vector2(116, 8), k[1], 36, k[3], {"title": true, "w": 600.0})
 			Ui.text(c, Vector2(116, 52), k[2], 25, Ui.TEXT, {"w": 600.0}))
-		if phase == 1: Ui.pop(q, 0.25 + 0.18 * i, Vector2(120, 0))
+		if phase == 1 and stamped:
+			Ui.pop(q, 0.3 + 0.28 * i, Vector2(160, 0))
+			var tw := create_tween()
+			tw.tween_interval(0.3 + 0.28 * i)
+			tw.tween_callback(Sfx.play.bind("crate" if k.size() > 4 else "coin"))
 		y += ch2
 	var t := UiEcon.temptation()
 	if y + 170 < side.size.y and not t.next.is_empty():
@@ -191,7 +204,8 @@ func on_action(a: String) -> void:
 	if phase == 0: _finish()
 	elif phase == 1:
 		if stamp_t < 0.15: return
-		if r.get("unlocked", "") != "" or (r.get("first", false) and UiEcon.story_target().is_empty()):
+		if r.win and m.get("finale", false): leave_by(func(): load("res://ui/ending.gd").start(m))
+		elif r.get("unlocked", "") != "":
 			phase = 2
 			_rebuild()
 			wipe.open()
@@ -211,8 +225,7 @@ func _ready() -> void:
 ## Splash page: a region opened, or the whole campaign is over.
 func _build_outro() -> void:
 	var id: String = r.get("unlocked", "")
-	var fin := id == ""
-	var g: Dictionary = DB.item("regions", id) if not fin else {"name": "PAID IN FULL", "tagline": "The war is over. The paperwork is not. Contracts stay open.", "color": "#ffd23d"}
+	var g: Dictionary = DB.item("regions", id)
 	var col := Ui.col_of(g)
 	var p := UiPanel.make(stage, Rect2(60, 50, W - 120, H - 160), col, func(c):
 		var mid := Vector2(c.size.x * 0.5, c.size.y * 0.40)
@@ -225,18 +238,19 @@ func _build_outro() -> void:
 		Ui.ink_poly(c, Ui.shift(b, Vector2(14, 18)), Ui.INK, 8.0)
 		Ui.ink_poly(c, b, col, 12.0)
 		Ui.ink_poly(c, Ui.burst(mid, 720, 254, 20, 0.79, 6), Ui.INK, 2.0)
-		Ui.text(c, Vector2(0, mid.y - 160), "ALL ACCOUNTS SETTLED" if fin else "NEW TERRITORY", 50, Ui.TEXT, {"title": true, "w": c.size.x, "al": 1})
+		Ui.text(c, Vector2(0, mid.y - 160), "NEW TERRITORY", 50, Ui.TEXT, {"title": true, "w": c.size.x, "al": 1})
 		Ui.text(c, Vector2(0, mid.y - 110), g.name, 170, col, {"title": true, "w": c.size.x, "al": 1, "ink": 22})
 		Ui.text(c, Vector2(0, mid.y + 92), g.get("tagline", ""), 32, Ui.TEXT, {"w": c.size.x, "al": 1})
 		var e := PackedVector2Array([Vector2.ZERO, Vector2(c.size.x, 0), c.size, Vector2(0, c.size.y), Vector2.ZERO, Vector2(c.size.x, 0)])
 		c.draw_polyline(e, Ui.INK, 20.0)
 		Ui.neon(c, e, col, 5.0), {"frame": false, "live": true})
 	p.clip_contents = true
-	var s: String = m.get("outro", "Accounts thanks you for your continued violence.")
-	var f := UiPortrait.make(p, Rect2(50, p.size.y - 300, 250, 250), "accounts")
+	var o := UiEcon.outro(m)
+	var s: String = o[0].text if not o.is_empty() else "Accounts thanks you for your continued violence."
+	var f := UiPortrait.make(p, Rect2(50, p.size.y - 300, 250, 250), o[0].get("who", "accounts") if not o.is_empty() else "accounts")
 	f.talk(s.length() * 0.05)
 	UiPanel.make(p, Rect2(340, p.size.y - 270, 1330, 190), col, func(c):
 		Ui.balloon(c, Rect2(6, 6, 1318, 178), Vector2(-44, 110))
 		var th := Ui.para_h(s, 1200.0, 34)
 		Ui.para(c, Vector2(65, 95 - th * 0.5), s, 1200.0, 34, Ui.INK, {"al": 1}), {"frame": false})
-	prompts([["ui_accept", "Back to work" if not fin else "Frame the invoice"]])
+	prompts([["ui_accept", "Back to work"]])

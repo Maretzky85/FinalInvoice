@@ -35,22 +35,28 @@ func open() -> void:
 
 func grab() -> void: Ui.grab(slots[slot])
 
+func _at_level(it: Dictionary, l: int) -> Dictionary:
+	var q := it.duplicate()
+	q.lvl = l
+	return q
+
 # ---------- left ----------
 func _draw_slot(c: UiBtn, heat: float, ink: Color, sl: String) -> void:
 	var hot := heat > 0.5
 	var it = Game.p.loadout[sl]
 	var cur: bool = in_list and sl == slot
-	var ac := Ui.col_of(DB.part(it.id)) if it != null else Color("6a6a95")
+	var ac := UiEcon.part_color(it) if it != null else Color("6a6a95")
 	var cy := c.size.y * 0.5 - 2.0
 	Ui.icon(c, sl, Vector2(46, cy), 21, ac if not hot else Ui.TEXT)
 	Ui.text(c, Vector2(86, cy - 42), NAMES[sl], 24, ink if hot else Ui.DIM)
 	if not Game.has_slot(sl): Ui.text(c, Vector2(86, cy - 12), "WELDED SHUT", 30, ink if hot else Color("6a6a95"), {"title": true})
 	elif it == null: Ui.text(c, Vector2(86, cy - 12), "EMPTY", 30, ink if hot else Color("8a8ab0"), {"title": true})
 	else:
-		Ui.text(c, Vector2(86, cy - 13), DB.part(it.id).name, 32, ink if hot else Ui.TEXT, {"title": true, "w": 320.0})
+		Ui.text(c, Vector2(86, cy - 13), Arms.title(it), 32, ink if hot else Ui.TEXT, {"title": true, "w": 320.0})
 		Ui.level_pips(c, Vector2(88, cy + 24), int(it.lvl), Game.max_level(it.id), ac if not hot else Ui.TEXT, 11.0)
 		if int(it.lvl) < Game.max_level(it.id) and Game.upgrade_cost(it.id, int(it.lvl)) <= int(Game.p.credits):
 			Ui.icon(c, "up", Vector2(c.size.x - 44, cy + 26), 13, Ui.GREEN if not hot else Ui.INK)
+		if UiEcon.irreplaceable(it): Ui.icon(c, "star", Vector2(104 + Game.max_level(it.id) * 17, cy + 31), 10, Ui.GOLD if not hot else Ui.INK)
 	if cur: Ui.icon(c, "arrow", Vector2(c.size.x - 36, cy - 8), 16, Ui.GOLD)
 
 func _slot_focus(sl: String) -> void:
@@ -104,12 +110,14 @@ func _fill() -> void:
 	if it != null:
 		var p := DB.part(it.id)
 		var lv := int(it.lvl)
-		list.heading("FITTED: " + str(p.name).to_upper(), Ui.col_of(p))
+		list.heading("FITTED: " + Arms.title(it).to_upper(), UiEcon.part_color(it))
 		if lv < Game.max_level(it.id):
 			var c := Game.upgrade_cost(it.id, lv)
-			opt.call("up", "UPGRADE TO LEVEL %d" % (lv + 1), _upgrade, {"icon": "up", "accent": Ui.GREEN, "right": Ui.cr(-c), "dull": c > int(Game.p.credits), "snd": "", "h": 70.0}, {"id": it.id, "lvl": lv + 1}, "Level %d" % (lv + 1), "Upgrade")
-		if lv > 1: opt.call("down", "DOWNGRADE TO LEVEL %d" % (lv - 1), _downgrade, {"icon": "down", "accent": Ui.ORANGE, "right": Ui.cr(Game.upgrade_cost(it.id, lv - 1), true), "right_col": Ui.GREEN, "snd": "", "h": 70.0}, {"id": it.id, "lvl": lv - 1}, "Level %d" % (lv - 1), "Downgrade")
-		if not slot in ["front", "shield", "generator"]:
+			opt.call("up", "UPGRADE TO LEVEL %d" % (lv + 1), _upgrade, {"icon": "up", "accent": Ui.GREEN, "right": Ui.cr(-c), "dull": c > int(Game.p.credits), "snd": "", "h": 70.0}, _at_level(it, lv + 1), "Level %d" % (lv + 1), "Upgrade")
+		if lv > int(it.get("lvl0", 1)): opt.call("down", "DOWNGRADE TO LEVEL %d" % (lv - 1), _downgrade, {"icon": "down", "accent": Ui.ORANGE, "right": Ui.cr(Game.upgrade_cost(it.id, lv - 1), true), "right_col": Ui.GREEN, "snd": "", "h": 70.0}, _at_level(it, lv - 1), "Level %d" % (lv - 1), "Downgrade")
+		if not slot in ["front", "shield", "generator"] and UiEcon.irreplaceable(it):
+			opt.call("off", "PUT IT IN THE STASH", _stow, {"icon": "cross", "accent": Ui.RED, "snd": "", "h": 70.0}, null, "It stays yours. Nobody else would understand it.", "Take off")
+		elif not slot in ["front", "shield", "generator"]:
 			opt.call("off", "TAKE IT OFF", _sell_fitted, {"icon": "cross", "accent": Ui.RED, "right": Ui.cr(Game.value(it), true), "right_col": Ui.GREEN, "snd": "", "h": 70.0, "on_alt": _stow}, null, "Sold for everything you paid.", "Sell", "Put in stash")
 	var stash := []
 	for i in Game.p.stash.size():
@@ -119,15 +127,15 @@ func _fill() -> void:
 		for i in stash:
 			var s: Dictionary = Game.p.stash[i]
 			var p := DB.part(s.id)
-			opt.call("st%s%d" % [s.id, int(s.lvl)], p.name, _fit.bind(i), {"icon": slot, "accent": Ui.col_of(p), "pips": Vector2i(int(s.lvl), Game.max_level(s.id)), "right": "FIT", "right_sub": "sells for %s" % Ui.num(Game.value(s)), "h": 84.0, "snd": "", "on_alt": _sell_stash.bind(i)}, s, "From your stash", "Fit", "Sell, %s" % Ui.cr(Game.value(s), true))
-	list.heading("ON SALE", Ui.GOLD, "100% refund. Our lawyer quit.")
+			opt.call("st%s%d%s" % [s.id, int(s.lvl), s.get("clause", "")], Arms.title(s), _fit.bind(i), {"icon": slot, "accent": UiEcon.part_color(s), "pips": Vector2i(int(s.lvl), Game.max_level(s.id)), "right": "FIT", "right_sub": UiEcon.sale_text(s), "h": 84.0, "snd": "", "on_alt": _sell_stash.bind(i)}, s, "From your stash", "Fit", ("Sell, %s" % Ui.cr(Game.value(s), true)) if Game.value(s) > 0 else "Throw it away")
+	list.heading("ON SALE", Ui.GOLD, "100% refund on anything bought. Our lawyer quit.")
 	var had := false
 	for w in Game.stock(slot):
 		had = true
 		var dear := int(w.price) > int(Game.p.credits)
-		var b_o := {"icon": slot, "accent": Ui.col_of(w), "right": Ui.cr(int(w.price)), "right_col": Ui.GOLD if not dear else Ui.DIM, "dull": dear, "h": 84.0, "snd": "", "sub": UiEcon.traits(w.id, 1) if w.has("kind") else _gear_line(w), "badge": ""}
+		var b_o := {"icon": slot, "accent": Ui.col_of(w), "right": Ui.cr(int(w.price)), "right_col": Ui.GOLD if not dear else Ui.DIM, "dull": dear, "h": 84.0, "snd": "", "sub": UiEcon.traits({"id": w.id, "lvl": 1}) if w.has("kind") else _gear_line(w), "badge": ""}
 		var x := ""
-		if it != null and it.id != w.id:
+		if it != null and it.id != w.id and not UiEcon.irreplaceable(it):
 			var net := int(w.price) - Game.value(it)
 			b_o.on_alt = _trade.bind(str(w.id))
 			x = "Trade in the old one, %s" % (Ui.cr(-net, true))
@@ -181,8 +189,17 @@ func _buy(id: String) -> void: _did(Game.buy_part(id, slot), "ui_buy", SWEET)
 func _fit(i: int) -> void: _did(Game.equip_from_stash(i, slot), "ui_equip", [])
 func _stow() -> void: _did(Game.unequip(slot), "ui_equip", [])
 func _sell_stash(i: int) -> void:
-	Game.sell_stash(i)
-	_did(true, "ui_sell", REFUND)
+	var s: Dictionary = Game.p.stash[i]
+	if not UiEcon.irreplaceable(s):
+		Game.sell_stash(i)
+		_did(true, "ui_sell", REFUND)
+		return
+	var v := Game.value(s)
+	UiModal.ask(base.stage, "PART WITH IT?", "%s was found, not bought. No shop sells another one. %s" % [Arms.title(s), "They offer %s for scrap." % Ui.cr(v) if v > 0 else "They offer nothing. It has sentimental value."],
+		[["KEEP IT", Callable()], ["SELL FOR SCRAP" if v > 0 else "THROW IT AWAY", func():
+			var k: int = Game.p.stash.find(s)
+			if k >= 0: Game.sell_stash(k)
+			_did(k >= 0, "ui_sell", ["I'll put it with the other things people regret selling."]), {"accent": Ui.RED, "right": Ui.cr(v, true) if v > 0 else ""}]], Ui.GOLD)
 
 func _sell_fitted() -> void:
 	if Game.unequip(slot): _sell_stash(Game.p.stash.size() - 1)
@@ -203,8 +220,8 @@ func _show(c, n: String) -> void:
 	note = n
 	if preview:
 		preview.visible = c != null and DB.part(c.id).has("kind")
-		if preview.visible: preview.show_part(c.id, int(c.lvl))
-	info.edge = Ui.col_of(DB.part(c.id)) if c != null else Ui.DIM
+		if preview.visible: preview.show_part(c.id, int(c.lvl), c.get("clause", ""))
+	info.edge = UiEcon.part_color(c) if c != null else Ui.DIM
 	info.queue_redraw()
 
 func _draw_info(c: Control) -> void:
@@ -215,9 +232,16 @@ func _draw_info(c: Control) -> void:
 		Ui.para(c, Vector2(36, 92), "An empty slot. Aerodynamic, cheap, and useless." if note == "Nothing fitted." else note, w - 80.0, 28)
 	else:
 		var p := DB.part(cand.id)
-		Ui.text(c, Vector2(34, 18), str(p.name).to_upper(), 50, c.edge, {"title": true, "w": w - 230.0})
+		Ui.text(c, Vector2(34, 18), Arms.title(cand).to_upper(), 50, c.edge, {"title": true, "w": w - 230.0})
 		Ui.level_pips(c, Vector2(w - 170, 42), int(cand.lvl), Game.max_level(cand.id), c.edge, 14.0)
-		Ui.para(c, Vector2(36, 84), p.desc, w - 76.0, 26, Ui.TEXT)
+		var cl := UiEcon.clause(cand)
+		if cl.is_empty(): Ui.para(c, Vector2(36, 84), p.desc, w - 76.0, 26, Ui.TEXT)
+		else:
+			var cw := Ui.caption(c, Vector2(34, 82), "CLAUSE: " + str(cl.name).to_upper(), 24, Ui.col_of(cl))
+			Ui.text(c, Vector2(52 + cw, 86), cl.desc, 26, Ui.col_of(cl), {"w": w - cw - 90.0})
+			var d: String = p.desc
+			while Ui.wrap_text(d, w - 76.0, 24).size() > 2 and d.trim_suffix(".").rfind(". ") > 0: d = d.left(d.trim_suffix(".").rfind(". ") + 1)
+			Ui.para(c, Vector2(36, 128), d, w - 76.0, 24, Ui.DIM)
 		var weapon: bool = p.has("kind")
 		var x := 340.0 if weapon else 40.0
 		var y := 200.0
@@ -225,11 +249,11 @@ func _draw_info(c: Control) -> void:
 			if preview == null:
 				Ui.panel(c, Rect2(28, 200, 286, c.size.y - 370), Ui.DIM, {"fill": Ui.INK, "shadow": false})
 				Ui.icon(c, slot, Vector2(170, 200 + (c.size.y - 370) * 0.5), 60, c.edge)
-			Ui.para(c, Vector2(x, y - 6), UiEcon.traits(cand.id, int(cand.lvl)), w - x - 36.0, 25, c.edge)
+			Ui.para(c, Vector2(x, y - 6), UiEcon.traits(cand), w - x - 36.0, 25, c.edge)
 			y += 58.0
-		var now := UiEcon.stats(cand.id, int(cand.lvl))
-		var old := UiEcon.stats(it.id, int(it.lvl)) if it != null else []
-		var same: bool = it != null and it.id == cand.id and int(it.lvl) == int(cand.lvl)
+		var now := UiEcon.stats(cand)
+		var old := UiEcon.stats(it) if it != null else []
+		var same: bool = it != null and it.id == cand.id and int(it.lvl) == int(cand.lvl) and it.get("clause", "") == cand.get("clause", "")
 		for i in now.size():
 			var v: float = now[i][1]
 			var o: float = old[i][1] if i < old.size() else 0.0

@@ -12,8 +12,8 @@ dest_files=["res://.godot/imported/lose.ogg-cdcb0dfad4d346166920c6ce0d060f6b.ogg
 
 [params]
 
-loop=false
-loop_offset=0
+loop=true
+loop_offset=19.285714
 bpm=0
 beat_count=0
 bar_beats=4

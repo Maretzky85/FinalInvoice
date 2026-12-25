@@ -11,12 +11,13 @@ func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	if a.size() > 0: steps = int(a[0])
 	load("res://ui/title.gd").first_slot = 7
+	load("res://ui/title.gd").can_quit = false
 	for i in [7, 8, 9]: wipe_slot(i)
 	Shots.fill_missing()
 	Game.host = self
 	var keep := Game.settings.duplicate()
 	Game.settings.fullscreen = false
-	seed(77)
+	seed(int(a[1]) if a.size() > 1 else 77)
 	await tour()
 	await monkey()
 	Game.settings = keep
@@ -57,7 +58,7 @@ func hit(a: String) -> void:
 	await get_tree().process_frame
 
 func hits(s: String) -> void:
-	for a in s.split(" "):
+	for a in s.split(" ", false):
 		await hit({"l": "ui_left", "r": "ui_right", "u": "ui_up", "d": "ui_down", "ok": "ui_accept", "no": "ui_cancel", "<": "tab_prev", ">": "tab_next", "x": "alt"}.get(a, a))
 
 func focus() -> Control: return get_viewport().gui_get_focus_owner()
@@ -66,6 +67,7 @@ func tour() -> void:
 	for p in [true, false]:
 		pad = p
 		var n := "pad" if p else "keys"
+		load("res://ui/page_outfitter.gd").slot = "front"
 		Game.goto("title")
 		await wait(0.6)
 		check(focus() != null, n + ": title has focus")
@@ -145,10 +147,12 @@ func tour() -> void:
 		ps.free()
 
 func result(m: Dictionary, win: bool) -> void:
-	var r := Game.finish_mission(m, {"win": win, "money": randi_range(200, 9000), "kills": 90, "total": 100, "best_combo": 40, "time": 190.0, "hits": 2, "bosses": 0, "loot": ["loot_earth"] if win and randf() < 0.3 else [], "crates": {"scrap": 1} if win else {}})
+	var r := Game.finish_mission(m, {"win": win, "money": randi_range(200, 9000), "kills": 90, "total": 100, "best_combo": 40, "time": 190.0, "hits": 2, "bosses": 0, "loot": [{"id": "loot_earth", "lvl": 1}, Arms.roll(2.0)] if win and randf() < 0.3 else [], "crates": {"scrap": 1} if win else {}})
 	Game.goto("results", {"mission": m, "result": r})
 
 func monkey() -> void:
+	Game.goto("title")
+	await wait(0.5)
 	var acts := ["ui_left", "ui_right", "ui_up", "ui_down", "ui_down", "ui_right", "ui_accept", "ui_accept", "ui_accept", "ui_cancel", "tab_next", "tab_next", "alt", "pause"]
 	for i in steps:
 		var s := at()

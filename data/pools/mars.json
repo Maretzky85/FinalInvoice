@@ -1,0 +1,40 @@
+{
+ "id": "mars",
+ "small": [
+  "mars_scrapper",
+  "mars_saw",
+  "mars_zealot",
+  "mars_valve",
+  "mars_picket"
+ ],
+ "medium": [
+  "mars_furnace",
+  "mars_crucible",
+  "mars_kite",
+  "mars_vendor"
+ ],
+ "large": [
+  "mars_foundry",
+  "mars_arbitrator"
+ ],
+ "ground": [
+  "mars_worm",
+  "mars_truck",
+  "mars_tanker",
+  "mars_drums",
+  "mars_booth",
+  "mars_walker"
+ ],
+ "mini": [
+  "mars_holy",
+  "mars_severance"
+ ],
+ "scenes": [
+  "dunes",
+  "shrine",
+  "canyon",
+  "storm",
+  "foundry",
+  "payroll"
+ ]
+}

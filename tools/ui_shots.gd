@@ -45,7 +45,7 @@ func sample() -> void:
 	Game.p.loadout.front = {"id": "spread", "lvl": 3}
 	Game.p.loadout.left = {"id": "side_drone", "lvl": 2}
 	Game.p.loadout.special = {"id": "sp_bomb", "lvl": 1}
-	Game.p.stash = [{"id": "pulse", "lvl": 2}, {"id": "loot_earth", "lvl": 1}]
+	Game.p.stash = [{"id": "pulse", "lvl": 2}, {"id": "loot_earth", "lvl": 1}, {"id": "vulcan", "lvl": 3, "clause": "punitive", "found": true, "lvl0": 3}]
 	for m in Game.story("earth").slice(0, 2): Game.p.done.append(m.id)
 	Game.p.flags = {"landed": "earth_port", "prices": {"earth_yard": {"scrap": [16, 4], "noodles": [40, 4], "bolts": [77, 4], "decaf": [141, 4], "oxygen": [255, 4], "apology": [330, 4]}}}
 	if late:
@@ -109,6 +109,11 @@ func run() -> void:
 			await press("ui_down")
 			await press("ui_down")
 			await shot("base_" + n + "_2", 0.5)
+			if n == "outfitter":
+				await press("ui_down")
+				await shot("base_outfitter_3", 1.2)
+				await press("alt")
+				await shot("base_outfitter_4", 0.4)
 	if want("base_arrive"):
 		sample()
 		Game.p.flags.landed = ""
@@ -120,6 +125,12 @@ func run() -> void:
 		await shot("map", 1.2)
 		await press("ui_right")
 		await shot("map_2", 0.5)
+	if want("ambush"):
+		sample()
+		Game.goto("map")
+		await get_tree().create_timer(0.6).timeout
+		Game.screen._ambush(Contracts.make("ambush", "earth", 5, 0.2))
+		await shot("ambush", 0.9)
 	if want("brief"):
 		sample()
 		Game.goto("brief", {"mission": demo_mission()})
@@ -133,7 +144,7 @@ func run() -> void:
 	if want("results"):
 		sample()
 		var m := demo_mission()
-		var r: Dictionary = Game.finish_mission(m, {"win": true, "money": 1830, "kills": 141, "total": 150, "best_combo": 88, "time": 203.0, "loot": ["rear_flak"], "crates": {"scrap": 2, "decaf": 1}, "bosses": 1, "hits": 4})
+		var r: Dictionary = Game.finish_mission(m, {"win": true, "money": 1830, "kills": 141, "total": 150, "best_combo": 88, "time": 203.0, "loot": [{"id": "rear_flak", "lvl": 2, "clause": "viral", "found": true}, {"id": "loot_earth", "lvl": 1}], "crates": {"scrap": 2, "decaf": 1}, "bosses": 1, "hits": 4})
 		Game.goto("results", {"mission": m, "result": r})
 		await shot("results_1", 1.4)
 		await shot("results_2", 5.0)
@@ -144,6 +155,13 @@ func run() -> void:
 		r = Game.finish_mission({"id": "zz", "name": "Routine Patrol", "region": "earth"}, {"win": false, "money": 310, "kills": 20, "total": 150, "best_combo": 9, "time": 40.0, "hits": 9})
 		Game.goto("results", {"mission": {"id": "zz", "name": "Routine Patrol", "region": "earth"}, "result": r})
 		await shot("results_fail", 5.0)
+	if want("ending"):
+		sample()
+		var e: Script = load("res://ui/ending.gd")
+		e.start({"id": "z", "region": "ledger", "name": "Closing Balance", "finale": true, "outro": [{"who": "auditor", "text": "Recount. I demand a recount. You are a rounding error with a spaceship."}, {"who": "accounts", "text": "Balance: zero. For the first time since the beginning, nobody owes anybody anything. Please advise."}, {"who": "handler", "text": "So. Ten percent of zero. Fantastic."}]})
+		await shot("ending_1", 1.5)
+		for i in 5: await press("ui_accept", 0.3)
+		await shot("ending_2", 2.5)
 	if want("pause"):
 		if Game.screen: Game.screen.queue_free()
 		Game.screen = null

@@ -438,7 +438,7 @@ static func _depreciator(ci: CanvasItem, t: float, mo: float, b: bool) -> void:
 
 static func _auditor(ci: CanvasItem, t: float, mo: float, b: bool) -> void:
 	var c := Color("ff2e4d")
-	for i in 3: ci.draw_arc(Vector2(0, -24), 84 + i * 9, t * (0.3 + i * 0.2), t * (0.3 + i * 0.2) + 4.4, 44, Color(c, 0.7 - i * 0.2), 4.0, true)
+	for i in 3: ci.draw_arc(Vector2(0, -9), 74 + i * 7, t * (0.3 + i * 0.2), t * (0.3 + i * 0.2) + 4.4, 44, Color(c, 0.7 - i * 0.2), 4.0, true)
 	P(ci, [[-96, 104], [-70, 56], [-20, 44], [20, 44], [70, 56], [96, 104]], Color("0c0a14"))
 	P(ci, [[-16, 46], [16, 46], [0, 104]], Color("eceaf6"), 4.0); P(ci, [[-5, 52], [5, 52], [8, 92], [0, 104], [-8, 92]], c, 3.0)
 	P(ci, [[-52, -18], [-44, -66], [-18, -90], [18, -90], [44, -66], [52, -18], [36, 34], [12, 56], [-12, 56], [-36, 34]], Color("eceaf6"))               # porcelain mask

@@ -1,0 +1,36 @@
+{
+ "id": "earth",
+ "small": [
+  "earth_drone",
+  "earth_dart",
+  "earth_paper",
+  "earth_wasp",
+  "earth_cam"
+ ],
+ "medium": [
+  "earth_heli",
+  "earth_jet",
+  "earth_desk"
+ ],
+ "large": [
+  "earth_bomber",
+  "earth_blimp"
+ ],
+ "ground": [
+  "earth_tank",
+  "earth_aa",
+  "earth_fuel",
+  "earth_truck",
+  "earth_fuel",
+  "earth_silo"
+ ],
+ "mini": [
+  "earth_harvester",
+  "earth_severance"
+ ],
+ "scenes": [
+  "farms",
+  "base",
+  "outskirts"
+ ]
+}

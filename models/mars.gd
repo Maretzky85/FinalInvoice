@@ -671,7 +671,7 @@ static func _steward(k: Kit) -> void:
 	# flanks: neon, rivets, shoulder mounts
 	k.box(Vector3(3.5, .75, -.4), Vector3(1.3, .5, 1.6), IRON)
 	k.tube(Vector3(4.7, .1, .6), .45, .45, 1.8, IRON, "x", 8)
-	k.tube(Vector3(2.2, .85, -2.6), .85, .85, .4, IRON2, "y", 9)
+	k.tube(Vector3(3.3, .75, -2.7), .85, .85, .4, IRON2, "y", 9)
 	trace(k, [[2.0, 2.3], [3.3, 1.1], [3.5, .6]], .76, .13)
 	trace(k, [[1.5, -2.9], [2.9, -2.9], [3.6, -1.4]], .76, .13, NER)
 	for q in [[3.6, .1], [2.8, 1.5], [1.6, 2.4], [3.2, -2.3]]: k.tube(Vector3(q[0], .72, q[1]), .13, .1, .1, CREAM, "y", 6)

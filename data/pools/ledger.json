@@ -1,0 +1,3 @@
+[
+ {"id": "ledger", "small": ["ledger_cursor", "ledger_lancer", "ledger_bit", "ledger_popup"], "medium": ["ledger_cube", "ledger_copy", "ledger_balance", "ledger_spinner"], "large": ["ledger_gate", "ledger_shredder"], "ground": ["ledger_tank", "ledger_firewall", "ledger_printer", "ledger_tank"], "mini": ["ledger_twins", "ledger_compound"], "scenes": ["grid", "vault", "core", "corrupted"]}
+]

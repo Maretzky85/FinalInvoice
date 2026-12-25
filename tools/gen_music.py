@@ -479,7 +479,7 @@ class Song:
     def render(s):
         assert s.pos == s.bars, (s.name, s.pos, s.bars)
         beat = 4 * s.step * SR
-        want = dict(kick=-17.5, snare=-21, hats=-31, perc=-27, fx=-27, bass=-18.5, lead=-19, lead2=-22, harm=-25, arp0=-25, arp1=-28, arp2=-29, stab=-25, chip=-25, pad=-27, gtr=-23)
+        want = dict(kick=-17.5, snare=-19.5, hats=-28.5, perc=-27, fx=-27, bass=-18.5, lead=-19, lead2=-22, harm=-25, arp0=-25, arp1=-28, arp2=-29, stab=-25, chip=-25, pad=-27, gtr=-23)
         want.update(s.cfg.get("want", {}))
         lowcut = dict(lead=180, lead2=150, harm=180, arp0=190, arp1=250, arp2=250, stab=170, chip=220, pad=170, fx=30, hats=4000, perc=60, snare=90, gtr=90)
         for at, size, reps in s.stutters:  # repeat a slice of the machine
@@ -634,7 +634,7 @@ def earth():
     s.sec(8, "Am7 D G Cmaj7 Am7 B7 Em Em", "kick:X.....x...X..... rim:....X..x....X..x hat:X.xgX.xgX.xgX.xg shaker:..x...x...x...x.", "0--.5-o-0--.5-o-", "slap", chip=("X---....X---....", 55, 1), seq=[("0.1.2.3.4.3.2.1.", "glass", 64, 1, .5)], pad=("air", 55, 1),
           mel=[("11:6 10:2 8:4 6:4|9:6 8:2 7:8|10:6 9:2 7:4 5:4|8:2 10:2 13:4 12:8|11:3 13:3 15:2 13:4 11:4|12:6 11:2 9:4 7+:4|8:3 9:3 10:2 12^:8|12:2 10:2 8:4 5v:8", "flute", 0, 1)], fill="")
     s.sec(8, "Em Em D D C C B B", RISE, "0000000000000000", "acid", seq=[ar, ("0214320143210421", "pluck", 76, .8, .6)], chip=("xxxxxxxxxxxxxxxx", 55, .8), br=(.35, 1.4), fill="snr2", riser=4, crash=False, stop=2, mel=[("r:16|r:16|r:16|r:16|1:3 5:3 8^:10|1:3 5:3 8^:10|5:3 9:3 12^:10|5:3 9:3 12*:10", "brass", 0, .8)])
-    s.sec(8, A, BRK2, ROLL, "synth", tr=3, chip=c1, seq=[ar], gtr="0--.x..x0--.x.x.", mel=[(EARTH_SOLO, "lead8", 0, 1)], impact=True, fill="retrig")
+    s.sec(8, A, BRK2, ROLL, "synth", tr=3, chip=c1, seq=[ar], gtr="0--.x..x0--.x.x.", mel=[(EARTH_SOLO, "lead8", -1, 1)], impact=True, fill="retrig")
     s.sec(8, A, EURO, GAL, "synth", tr=2, chip=c1, seq=[ar], stab=("X..X....X..X..X.", "brass", 55, 1), mel=[(EARTH_A, "saw", 0, 1, "h"), (EARTH_A, "brass", -1, .9)], impact=True, fill="bigtom")
     s.sec(8, B, EURO + " crack:.......g.g.....g", GAL, "synth", tr=2, chip=c1, seq=[(WAVE, "neon", 64, 1, .4)], pad=("choir", 55, 1), mel=[(EARTH_B, "brass", -1, 1, "h"), (EARTH_B, "saw", -1, .9)], impact=True, fill="retrig")
     return s
@@ -656,12 +656,12 @@ def moon():
     s.sec(8, A, brk, ba, "dark", seq=[gl], pad=("air", 57, 1), chip=cp, mel=[("9*:6 r:10|r:16|12*:6 r:10|r:16|10*:6 r:10|r:16|11*:6 r:10|r:8 9:4 7:4", "bell", 0, .8)], fill="", impact=True)
     s.sec(8, A, brk, ba, "dark", seq=[gl, sp], pad=("air", 57, 1), mel=[(MOON_A, "flute", 0, 1)], fill="retrig")
     s.sec(8, A, br2, "0.o0..o0..0o..5o", "reese", seq=[gl, sp], chip=cp, mel=[(MOON_A, "lead8", 0, 1), ("r:8 12:2 9:2 8:4|r:16|r:8 12:2 10:2 8:4|r:16|r:8 14:2 12:2 10:4|r:16|r:8 14:2 11:2 9:4|r:16", "bell", 0, .7)])
-    s.sec(8, B, br2 + " clap:....x.......x...", GAL, seq=[(ZIG, "neon", 66, 1, .4)], pad=("pad", 54, 1), chip=("..x...x...x...x.", 54, 1), mel=[(MOON_B, "saw", 0, .9)], impact=True)
+    s.sec(8, B, br2 + " clap:....x.......x...", GAL, seq=[(ZIG, "neon", 66, 1, .4)], pad=("pad", 54, 1), chip=("..x...x...x...x.", 54, 1), mel=[(MOON_B, "saw", -1, .9), (MOON_B, "lead8", 0, .5)], impact=True)
     s.sec(8, "Bm7 E Amaj7 Dmaj7 Bm7 C#7 F#m F#m", "kick:X.X............. rim:............X... hat:x...x...x...x...", "0---------------", "dark", seq=[("0-..1-..2-..3-..4-..3-..2-..1-..", "glass", 66, 1, .6)], pad=("choir", 54, 1),
           mel=[("11:6 10:2 8:8|9:6 8:2 7:8|10:6 9:2 7:8|8:2 10:2 12^:12|11:3 13:3 15^:10|14+:6 12:2 9:8|8:3 9:3 10:2 12:8|9:16", "whistle", 0, 1)], fill="", impact=True)
     s.sec(8, "D D E E F#m F#m C# C#", RISE, "0000000000000000", "acid", seq=[gl, ("0213241302132413", "neon", 78, .7, .6)], chip=("x.xxx.xxx.xxx.xx", 54, .8), br=(.3, 1.2), fill="snr", riser=4, crash=False, stop=2)
-    s.sec(8, B, EURO, GAL, seq=[(ZIG, "neon", 66, 1, .4), sp], pad=("pad", 54, 1), chip=cp, mel=[(MOON_B, "saw", 0, 1, "h"), (MOON_B, "lead8", 0, .6)], impact=True, fill="retrig")
-    s.sec(8, A, br2, "0.o0..o0..0o..5o", "reese", tr=3, seq=[gl, sp], chip=cp, mel=[("8:1 9:1 10:1 12:1 9^:4 8:2 5:2 9:4|r:4 12:2 9:2 8:2 5:2 3:4|10:1 12:1 13:1 12:1 10^:4 8:2 6:2 10:4|r:4 13:2 12:2 10:2 8:2 6:4|12:1 14:1 12:1 10:1 7^:4 10:2 12:2 14:4|r:4 17:2 14:2 12:2 10:2 7:4|11*:4 9:4 11:4 14:4|16:2 14:2 11:2 9:2 7v:8", "lead8", 0, 1)], impact=True)
+    s.sec(8, B, EURO, GAL, seq=[(ZIG, "neon", 66, 1, .4), sp], pad=("pad", 54, 1), chip=cp, mel=[(MOON_B, "saw", -1, 1, "h"), (MOON_B, "lead8", 0, .6)], impact=True, fill="retrig")
+    s.sec(8, A, br2, "0.o0..o0..0o..5o", "reese", tr=3, seq=[gl, sp], chip=cp, mel=[("8:1 9:1 10:1 12:1 9^:4 8:2 5:2 9:4|r:4 12:2 9:2 8:2 5:2 3:4|10:1 12:1 13:1 12:1 10^:4 8:2 6:2 10:4|r:4 13:2 12:2 10:2 8:2 6:4|12:1 14:1 12:1 10:1 7^:4 10:2 12:2 14:4|r:4 17:2 14:2 12:2 10:2 7:4|11*:4 9:4 11:4 14:4|16:2 14:2 11:2 9:2 7v:8", "lead8", -1, 1)], impact=True)
     s.sec(8, A, brk, ba, "dark", seq=[gl, sp], pad=("air", 57, 1), chip=cp, mel=[(MOON_A, "flute", 0, 1), (MOON_A, "bell", 0, .6)], fill="retrig")
     return s
 
@@ -761,7 +761,7 @@ def boss_earth():
     s.sec(8, "Em Em F F Em Em D# B", GALLOP + " anvil:..x..x....x..x..", "0..0..0.2.0.0.0.", "growl", gtr="x..x..x.2-0-x.x.", stab=("X..X..X.........", "brass", 55, 1), mel=[("8:1 r:2 8:1 r:2 8:2 r:8|r:8 12:1 13:1 12:1 11:1 10:2 8:2|9-:1 r:2 9-:1 r:2 9-:2 r:8|r:8 13:1 15:1 13:1 11:1 9-:4|8:1 r:2 8:1 r:2 8:2 r:8|r:8 12:1 13:1 15:1 13:1 12:4|10:4 7+:4 10:4 12:4|9*:4 7+:4 5:8", "sync", 0, 1)], fill="bigtom")
     s.sec(8, "Em Em C C Am Am B B", "kick:X..x......X..... indsn:........X....... hat:x.x.x.x.x.x.x.x.", "0-----0---0-----", "reese", gtr="0---------------", seq=[("0.1.2.3.4.3.2.1.", "glass", 64, 1, .5)], pad=("choir", 55, 1), chip=("X---....X-......", 55, .8), mel=[("1:6 5:2 8^:8|7:8 5:8|6:6 8:2 10^:8|10:4 9:4 8:8|11:6 10:2 8:8|6:8 8:8|12:16|11:8 9:8", "choir", 0, 1)], fill="", impact=True)
     s.sec(8, "Em Em F F F# F# B B", RISE, "0000000000000000", "acid", gtr="x.xxx.xxx.xxx.xx", chip=("xxxxxxxxxxxxxxxx", 55, .8), seq=[(WAVE, "neon", 64, 1, .4)], br=(.35, 1.4), fill="snr2", riser=4, crash=False, stop=2)
-    s.sec(8, A, THRASH, ROLL, "growl", gtr=rf, tr=3, chip=cp, mel=[(EARTH_SOLO.replace("16:3 14:3 11:2 9*:4 11:4", "14:3 11:3 9:2 11*:4 9:4").replace("13:2 12:1 10:1 8:2 10:2 13:4 10:4", "13:2 11:1 9-:1 6:2 9-:2 13:4 11:4").replace("17:2 15:2 13:2 12:2 10:4 8:4", "18:2 16-:2 15:2 13:2 11:4 9-:4").replace("11:1 13:1 15:1 13:1 11:2 13:2 18^:4 15:4", "10:1 13:1 15:1 13:1 10:2 13:2 17^:4 15:4"), "lead8", 0, 1)], fill="retrig", impact=True)
+    s.sec(8, A, THRASH, ROLL, "growl", gtr=rf, tr=3, chip=cp, mel=[(EARTH_SOLO.replace("16:3 14:3 11:2 9*:4 11:4", "14:3 11:3 9:2 11*:4 9:4").replace("13:2 12:1 10:1 8:2 10:2 13:4 10:4", "13:2 11:1 9-:1 6:2 9-:2 13:4 11:4").replace("17:2 15:2 13:2 12:2 10:4 8:4", "18:2 16-:2 15:2 13:2 11:4 9-:4").replace("11:1 13:1 15:1 13:1 11:2 13:2 18^:4 15:4", "10:1 13:1 15:1 13:1 10:2 13:2 17^:4 15:4"), "lead8", -1, 1)], fill="retrig", impact=True)
     s.sec(8, A, THRASH, ROLL, "growl", gtr=rf, tr=1, chip=cp, seq=[ar], stab=("X-......x-......", "brass", 55, 1), mel=[(BE_A, "sync", 0, 1, "h"), (BE_A, "saw", 0, .8)], fill="bigtom", impact=True)
     s.sec(8, B, EURO + " crack:.......g.g.....g", GAL, "synth", gtr="0-------0-------", chip=("..X-..X-..X-..X-", 55, 1), seq=[(WAVE, "neon", 64, 1, .4)], pad=("choir", 55, 1), mel=[(BE_B, "brass", -1, 1, "h"), (BE_B, "sync", -1, .9)], impact=True, fill="retrig")
     return s
@@ -809,7 +809,7 @@ def boss_mars():
     s.sec(8, "E5 E5 F5 F5 E5 E5 G F", "ind:X..X..X.X..X..X. indsn:....X.......X... anvil:X..X..X.X..X..X. hat:x.x.x.x.x.x.x.x.", "0..0..0.2..2..0.", "growl", gtr="x..x..x.2--3--0-", stab=("X..X..X.........", "brass", 52, 1), mel=[("r:8 8:1 9:1 8:1 7:1 6:2 5:2|8*:8 r:8|r:8 9:1 11:1 9:1 8:1 6:2 4:2|9*:8 r:8|r:8 12:1 13:1 12:1 11:1 10:2 8:2|12*:8 r:8|7:3 9:3 12:10|9:4 11:4 13v:8", "sync", 0, 1)], fill="bigtom")
     s.sec(8, "E5 E5 F5 E5 E5 F5 Dm E5", "dum:X.......X....... tek:..X...X.....X..x ka:....x....xx...x. ind:X.........x..... indsn:........x....... shaker:x.xxx.xxx.xxx.xx", "0-----0-2---0---", "slap", gtr="0---------------", mel=[(MARS_FREE, "reed", 0, 1)], fill="", impact=True)
     s.sec(8, "E5 E5 F5 F5 G G E5 E5", "ind:X...X...X...X... anvil:..x...x...x...x. tek:X.xxX.xxX.xxX.xx hat:x.x.x.x.x.x.x.x.", "0000000000000000", "acid", gtr="x.xxx.xxx.xxx.xx", chip=("xxxxxxxxxxxxxxxx", 52, .8), seq=[(UP, "neon", 64, 1, .4)], br=(.35, 1.4), fill="snr2", riser=4, crash=False, stop=2)
-    s.sec(8, A, thr, ba, "growl", gtr=rf, tr=3, chip=cp, mel=[("8:1 9:1 10:1 12:1 10:1 9:1 8:2 12^:4 8:4|15:1 13:1 12:1 10:1 12:1 10:1 8:2 5*:8|9:1 11:1 13:1 11:1 9:1 8:1 6:2 13^:4 9:4|11:1 9:1 6:1 4:1 6:1 9:1 11:2 13*:8|12:1 13:1 12:1 10:1 12:1 13:1 15:2 12^:4 10:4|8:1 10:1 12:1 15:1 12:1 10:1 8:2 12*:8|9:2 11:2 14:2 16^:6 14:4|15:2 13:1 12:1 10:2 9:2 8v:8", "sync", 0, 1)], fill="retrig", impact=True)
+    s.sec(8, A, thr, ba, "growl", gtr=rf, tr=3, chip=cp, mel=[("8:1 9:1 10:1 12:1 10:1 9:1 8:2 12^:4 8:4|15:1 13:1 12:1 10:1 12:1 10:1 8:2 5*:8|9:1 11:1 13:1 11:1 9:1 8:1 6:2 13^:4 9:4|11:1 9:1 6:1 4:1 6:1 9:1 11:2 13*:8|12:1 13:1 12:1 10:1 12:1 13:1 15:2 12^:4 10:4|8:1 10:1 12:1 15:1 12:1 10:1 8:2 12*:8|9:2 11:2 14:2 16^:6 14:4|15:2 13:1 12:1 10:2 9:2 8v:8", "sync", -1, 1)], fill="retrig", impact=True)
     s.sec(8, A, thr + " ohat:..x...x...x...x.", ba, "growl", gtr=rf, tr=1, chip=cp, seq=[sr], stab=("X-......x-......", "brass", 52, 1), mel=[(BR_A, "saw", 0, 1, "h"), (BR_A, "reed", 0, .9)], fill="bigtom", impact=True)
     s.sec(8, B, thr + " clap:....x.......x... ohat:..x...x...x...x.", OCT, "synth", gtr="0-----xx0-----xx", chip=("..X-..X-..X-..X-", 52, 1), seq=[("0121012101210121", "neon", 64, 1, .4)], pad=("choir", 52, 1), mel=[(MARS_B, "brass", -1, 1, "h"), (MARS_B, "reed", 0, 1)], impact=True, fill="retrig")
     return s

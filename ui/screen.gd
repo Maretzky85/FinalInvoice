@@ -26,7 +26,9 @@ func _rebuild() -> void:
 	_shape = get_viewport_rect().size
 	H = _shape.y
 	for c in get_children():
-		if c != wipe: c.free()
+		if c != wipe:            # deferred: a button inside may be the caller
+			c.hide()
+			c.queue_free()
 	stage = Control.new()
 	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stage.size = Vector2(W, H)
@@ -42,6 +44,7 @@ func _rebuild() -> void:
 
 func backdrop() -> void: pass
 func build() -> void: pass
+func refocus() -> void: pass          ## a direction was pressed while nothing has the focus
 func on_cancel() -> void: pass
 func on_action(_a: String) -> void: pass
 
@@ -61,7 +64,11 @@ func _input(_e: InputEvent) -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if leaving or e.is_echo(): return
-	if e is InputEventMouseMotion or e is InputEventJoypadMotion: return
+	if e is InputEventMouseMotion: return
+	if get_viewport().gui_get_focus_owner() == null:
+		for a in ["ui_left", "ui_right", "ui_up", "ui_down", "ui_accept"]:
+			if e.is_action_pressed(a): refocus()
+	if e is InputEventJoypadMotion: return
 	for a in ["ui_cancel", "tab_prev", "tab_next", "alt", "pause", "ui_accept"]:
 		if e.is_action_pressed(a):
 			get_viewport().set_input_as_handled()

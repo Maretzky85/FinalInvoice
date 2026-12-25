@@ -270,6 +270,7 @@ static func _desk(k: Kit) -> void:
 	k.glow = true
 	k.box(Vector3(0, .53, .54), Vector3(.72, .42, .03), NM, Vector3(-28, 0, 0))
 	k.glow = false
+	dot(k, Vector3(0, .66, .74), .12, NO, .1)
 	k.box(Vector3(0, .23, .16), Vector3(.7, .06, .24), CREAM)
 	k.box(Vector3(-1.0, .24, .2), Vector3(.45, .14, .6), Color("ddd4c4"), Vector3(0, 8, 0))
 	k.box(Vector3(-1.02, .33, .22), Vector3(.45, .05, .6), Color("ece6da"), Vector3(0, -9, 0))
@@ -304,8 +305,8 @@ static func _bomber(k: Kit) -> void:
 	# hazard stripes over the bomb bay
 	for i in 4: k.box(Vector3(.22, .57, .8 - i * .62), Vector3(.34, .04, .16), NY.darkened(.1), Vector3(0, 28, 0))
 	k.mirror = false
-	text(k, "BULK", Vector3(-2.0, .2, -.12), .1, CREAM, false)
-	text(k, "-50%", Vector3(2.0, .2, -.12), .1, CREAM, false)
+	text(k, "BULK", Vector3(-2.0, .2, -.12), .1, Color("6a5638"))
+	text(k, "-50%", Vector3(2.0, .2, -.12), .1, Color("6a5638"))
 	k.ball(Vector3(0, .5, -1.7), Vector3(.3, .25, .3), GUN, 7, 4)
 	barrel(k, Vector3(0, -.3, 2.2), .5, .1)
 
@@ -453,7 +454,7 @@ static func _harvester(k: Kit) -> void:
 	path(k, [[2.35, 1.6], [2.42, -.5], [1.9, -2.9], [.4, -2.9]], .32, .1, NO)
 	k.box(Vector3(1.4, .5, 1.0), Vector3(.5, .3, 1.1), g2)
 	k.mirror = false
-	text(k, "SUBSIDISED", Vector3(0, .34, -2.75), .085, CREAM, false)
+	text(k, "SUBSIDISED", Vector3(0, .34, -2.75), .085, Color("6a5638"))
 
 static func _hv_reel(k: Kit) -> void:
 	k.outline = 0.06
@@ -500,7 +501,7 @@ static func _severance(k: Kit) -> void:
 	for x in [2.2, 2.6]: k.tube(Vector3(x, -.4, 1.62), .13, .13, .06, NR, "z", 7)
 	k.glow = false
 	k.mirror = false
-	text(k, "HR", Vector3(0, .84, -2.6), .16, CREAM, false)
+	text(k, "HR", Vector3(0, .84, -2.6), .16, Color("6a5638"))
 
 static func _sv_rotor(k: Kit) -> void:
 	k.outline = 0.07
@@ -531,6 +532,10 @@ static func _sv_box(k: Kit) -> void:
 	k.box(Vector3(.35, 1.02, .6), Vector3(.24, .06, .8), bow, Vector3(0, 25, 0))
 	k.mirror = false
 	k.ball(Vector3(0, 1.15, 0), Vector3(.24, .2, .24), NM, 7, 4)
+	k.mirror = true      # straps up to the nose of the aircraft
+	k.box(Vector3(.75, .3, -1.6), Vector3(.14, .14, 1.3), STEEL, Vector3(0, -12, 0))
+	ln(k, Vector3(.75, .42, -2.1), Vector3(.85, .42, -1.1), .08, NM)
+	k.mirror = false
 
 # ---------- chapter boss: THE GENERAL PUBLIC ----------
 ## A flying carrier whose bridge is an enormous general's cap. With moustache. The cigar is a separate budget item.
@@ -562,10 +567,10 @@ static func _public(k: Kit) -> void:
 	for i in 3: dot(k, Vector3(3.9, .4, -1.6 + i * .42), .12, NY)
 	jet(k, Vector3(1.4, -.7, -5.4), .75, 1.0, HULL2)
 	jet(k, Vector3(5.8, -.7, -4.8), .6, .9, HULL2)
-	path(k, [[1.0, -4.8], [1.0, -3.0], [3.2, -2.2], [4.5, -2.2]], -.07, .1, NM)
+	path(k, [[2.6, -2.2], [4.5, -2.2]], -.07, .1, NM)
 	path(k, [[2.7, 3.7], [4.3, 1.3]], -.07, .1, NM)
 	k.mirror = false
-	text(k, "SMILE", Vector3(0, -.05, -4.3), .16, CREAM, false)
+	text(k, "SMILE", Vector3(0, -.05, -4.3), .16, Color("6a5638"))
 	# medals along the bow
 	for i in 5:
 		k.box(Vector3(-1.9 + i * .95, -.02, 4.2), Vector3(.5, .08, .34), [RED, NY, Color("4a5a8a"), RED, NY][i])

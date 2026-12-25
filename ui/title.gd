@@ -1,6 +1,7 @@
 extends UiScreen
 ## Title: logo, three save slots, options, quit.
 static var first_slot := 0       ## tests use other files than the player's
+static var can_quit := true
 const DIFF_TEXT := {"easy": "Fewer bullets, thinner walls, slightly less pay. Coffee is your job.", "normal": "The intended amount of being shot at.", "hard": "They have more of everything. So does your tombstone."}
 var cards := []
 var ship: UiModel
@@ -125,6 +126,8 @@ func _ask_delete(i: int) -> void:
 func show_options() -> void: UiOptions.open(stage)
 
 func _quit() -> void:
-	UiModal.ask(stage, "RESIGN?", "Your two weeks' notice has been declined.", [["STAY EMPLOYED", Callable()], ["QUIT TO DESKTOP", func(): get_tree().quit(), {"accent": Ui.RED}]], Ui.RED)
+	UiModal.ask(stage, "RESIGN?", "Your two weeks' notice has been declined.", [["STAY EMPLOYED", Callable()], ["QUIT TO DESKTOP", func(): if can_quit: get_tree().quit(), {"accent": Ui.RED}]], Ui.RED)
 
 func on_cancel() -> void: _quit()
+
+func refocus() -> void: Ui.grab(cards[0])

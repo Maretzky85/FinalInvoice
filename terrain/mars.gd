@@ -13,9 +13,9 @@ const LOOKS := {
 }
 ## base, crest, low, strata a, strata b
 const PAL := {
-	"dunes": [Color("4a333a"), Color("5f4442"), Color("33232d"), Color("6b4a45"), Color("533840")],
+	"dunes": [Color("36252d"), Color("523839"), Color("211721"), Color("5a3f3f"), Color("402c36")],
 	"shrine": [Color("3a2b3c"), Color("4a3745"), Color("281d30"), Color("5a4350"), Color("453346")],
-	"canyon": [Color("352733"), Color("5a4048"), Color("241a28"), Color("6a4b4c"), Color("4a3440")],
+	"canyon": [Color("2c202c"), Color("4b363f"), Color("1d1522"), Color("5c4245"), Color("3e2c38")],
 	"storm": [Color("3d3338"), Color("4c4143"), Color("2a2329"), Color("574a4b"), Color("443a3f")],
 	"foundry": [Color("292430"), Color("37303c"), Color("1c1822"), Color("453a45"), Color("352d3a")],
 	"payroll": [Color("191628"), Color("231e36"), Color("110f1e"), Color("2b2544"), Color("1f1a33")],
@@ -46,11 +46,11 @@ func change_scene(sc: String) -> void:
 	glare = null
 	super(sc)
 	match sc:
-		"dunes": _dust(34, Vector3(9, 0, 5), Vector2(0.4, 2.5), Vector2(9, 0.5), Color(0.62, 0.45, 0.42, 0.16))
+		"dunes": _dust(34, Vector3(9, 0, 5), Vector2(0.4, 2.5), Vector2(9, 0.5), Color(0.62, 0.45, 0.42, 0.26))
 		"shrine": _dust(16, Vector3(-3, 0, 1), Vector2(1.0, 4.0), Vector2(6, 1.2), Color(0.5, 0.42, 0.6, 0.12))
 		"canyon": _dust(16, Vector3(1.5, 0, 9), Vector2(0.5, 4.0), Vector2(1.0, 8), Color(0.5, 0.42, 0.5, 0.13))
 		"storm":
-			_dust(80, Vector3(34, 0, 12), Vector2(1.0, 6.4), Vector2(17, 1.4), Color(0.56, 0.47, 0.45, 0.17))
+			_dust(80, Vector3(34, 0, 12), Vector2(1.0, 6.4), Vector2(17, 1.4), Color(0.56, 0.47, 0.45, 0.27))
 			_lightning()
 		"foundry": _dust(20, Vector3(2, 0, -2), Vector2(3.0, 6.0), Vector2(5, 3.5), Color(0.2, 0.17, 0.24, 0.3))
 
@@ -97,7 +97,8 @@ static func inner(z: float) -> float: return smoothstep(0.0, EDGE, minf(-z, LEN 
 ## Low-poly height field. h(x, z) -> height, c(x, z, height, up) -> colour.
 func field(h: Callable, c: Callable, cell := 2.0) -> MeshInstance3D:
 	var nx := int(68.0 / cell)
-	var nz := int(LEN / cell)
+	var nz := roundi(LEN / cell)
+	cell = LEN / nz
 	var pts := PackedVector3Array()
 	for j in nz + 1:
 		for i in nx + 1:
@@ -173,12 +174,10 @@ static func _make(name: String) -> Mesh:
 		"rock": k.rock(Vector3(0, 0.2, 0), Vector3(1, 0.8, 0.85), Color.WHITE, 3, 6, 3)
 		"slab": k.box(Vector3(0, 0.25, 0), Vector3(1, 0.5, 1), Color.WHITE)
 		"mesa":
-			k.outline = 0.08
-			var y := 0.0
+			k.outline = 0.018
 			for i in 5:
-				var w := 1.0 - i * 0.09 - (0.12 if i % 2 else 0.0)
-				k.tube(Vector3(0, y + 0.1, 0), w, w * 0.93, 0.2, [Color(1, 1, 1), Color(0.72, 0.7, 0.75)][i % 2], "y", 7, Vector3(0, i * 23.0, 0))
-				y += 0.2
+				var w := 1.0 - i * 0.135
+				k.tube(Vector3(sin(i * 2.0) * 0.05, i * 0.2 + 0.1, cos(i * 3.0) * 0.05), w, w * 0.94, 0.2, [Color(1, 1, 1), Color(0.68, 0.66, 0.74), Color(1.12, 1.05, 1.0), Color(0.74, 0.7, 0.78), Color(1.2, 1.12, 1.06)][i], "y", 7, Vector3(0, i * 17.0, 0))
 		"panel":
 			k.box(Vector3(0, 0.45, 0), Vector3(1.9, 0.08, 1.2), Color("2c3450"), Vector3(-22, 0, 0))
 			for i in 3: k.box(Vector3(-0.6 + i * 0.6, 0.5, 0), Vector3(0.05, 0.08, 1.2), Color("5a5264"), Vector3(-22, 0, 0))
@@ -197,7 +196,7 @@ static func _make(name: String) -> Mesh:
 		"candle":
 			k.tube(Vector3(0, 0.25, 0), 0.16, 0.12, 0.5, Color("6a5c60"), "y", 6)
 			k.glow = true
-			k.ball(Vector3(0, 0.6, 0), Vector3(0.09, 0.16, 0.09), Color("6a4a20"), 5, 3)
+			k.ball(Vector3(0, 0.6, 0), Vector3(0.13, 0.2, 0.13), Color("9a6420"), 5, 3)
 		"can":
 			k.tube(Vector3(0, 0.5, 0), 0.4, 0.4, 0.9, Color.WHITE, "y", 8)
 			k.tube(Vector3(0, 0.98, 0), 0.34, 0.3, 0.08, Color(0.8, 0.8, 0.85), "y", 8)
@@ -263,15 +262,15 @@ func build_chunk(sc: String, r: RandomNumberGenerator, i: int) -> Node3D:
 		_: _foundry(n, r, i, true)
 	return n
 
-func _ground(n: Node3D, sc: String, r: RandomNumberGenerator, h: Callable) -> void:
+func _ground(n: Node3D, sc: String, r: RandomNumberGenerator, h: Callable, cell := 2.0) -> void:
 	var p: Array = PAL[sc]
 	var sd := r.randi() % 1000
 	var c := func(x: float, z: float, y: float, up: float) -> Color:
-		var col: Color = (p[2] as Color).lerp(p[0], smoothstep(-0.7, 0.0, y)).lerp(p[1], smoothstep(0.0, 1.6, y))
+		var col: Color = (p[2] as Color).lerp(p[0], smoothstep(-0.8, -0.2, y)).lerp(p[1], smoothstep(-0.1, 1.2, y))
 		if up < 0.72: col = p[3] if int(floor(y * 1.6)) % 2 == 0 else p[4]
 		var j := 0.94 + 0.12 * float(hash(Vector3(x, z, sd)) % 100) / 100.0
 		return Color(col.r * j, col.g * j, col.b * j)
-	n.add_child(field(h, c))
+	n.add_child(field(h, c, cell))
 
 func _noise(r: RandomNumberGenerator, f := 0.09) -> FastNoiseLite:
 	var g := FastNoiseLite.new()
@@ -300,9 +299,9 @@ func _dunes(n: Node3D, r: RandomNumberGenerator, idx: int) -> void:
 	var g := _noise(r)
 	_ground(n, "dunes", r, func(x: float, z: float) -> float:
 		var side := smoothstep(14.0, 26.0, absf(x))
-		var rip := sin(x * 0.45 + z * TAU / LEN * 3.0 + g.get_noise_2d(x, z) * 3.0 * inner(z))
+		var rip := sin(x * 0.2 + sin(x * 0.17) * 0.8 + z * TAU / LEN * 2.0 + g.get_noise_2d(x * 0.6, z * 0.6) * 1.6 * inner(z))
 		var ridge := 1.0 - absf(rip)
-		return -0.35 + ridge * lerpf(0.4, 2.2, side) + g.get_noise_2d(x * 1.5, z * 1.5) * 1.2 * side * inner(z))
+		return -0.75 + pow(ridge, 1.6) * lerpf(1.3, 2.9, side) + g.get_noise_2d(x * 1.5, z * 1.5) * 1.2 * side * inner(z), 1.4)
 	_mesas(n, r, "dunes", 3)
 	_rocks(n, r, "dunes", 60)
 	var k := Kit.new()

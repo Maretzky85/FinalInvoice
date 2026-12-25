@@ -227,6 +227,9 @@ func _ambush(m: Dictionary) -> void:
 	tw.tween_interval(1.7)
 	tw.tween_callback(func(): Game.start_mission(m))
 
+func refocus() -> void:
+	if not flying: Ui.grab(nodes.get(sel))
+
 func on_cancel() -> void:
 	if not flying: leave("base")
 

@@ -86,7 +86,7 @@ func _draw_info(c: Control) -> void:
 	if y < c.size.y - 120.0:
 		Ui.text(c, Vector2(40, y), "YOU BRING", 28, Ui.DIM, {"title": true})
 		var mine := "%s, %s DPS" % [DB.item("ships", Game.p.ship).name, Ui.num(int(b.dps))]
-		if sh != null: mine += ", %s shield" % Ui.dec(float(Arms.stats(sh.id, int(sh.lvl)).cap))
+		if sh != null: mine += ", %s shield" % Ui.dec(float(Arms.of(sh).cap))
 		Ui.text(c, Vector2(290, y), mine, 30, Ui.CYAN, {"w": w - 330.0})
 		y += 54.0
 	if b.draw > b.power * 1.02 and y < c.size.y - 60.0:

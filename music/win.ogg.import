@@ -12,8 +12,8 @@ dest_files=["res://.godot/imported/win.ogg-841bb5c97bb9f1790e02f42cf9eec530.oggv
 
 [params]
 
-loop=false
-loop_offset=0
+loop=true
+loop_offset=17.600000
 bpm=0
 beat_count=0
 bar_beats=4

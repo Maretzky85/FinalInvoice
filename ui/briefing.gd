@@ -14,11 +14,16 @@ func _init() -> void:
 
 func backdrop() -> void: UiBackdrop.make(self, "paper", 0.55)
 
+func heading() -> String: return str(m.get("name", "JOB")).to_upper()
+
+func subheading() -> String:
+	return "%s. Fee: %s." % [str(DB.item("regions", m.region).name).capitalize(), Ui.cr(int(float(m.get("reward", 0)) * Game.diff().pay * (0.4 if m.get("id", "") in Game.p.done else 1.0)))]
+
 func build() -> void:
 	panels.clear()
 	UiPanel.make(stage, Rect2(0, 0, W, 120), Ui.GOLD, func(c):
-		var w := Ui.caption(c, Vector2(60, 26), str(m.get("name", "JOB")).to_upper(), 58)
-		Ui.text(c, Vector2(90 + w, 50), "%s. Fee: %s." % [str(DB.item("regions", m.region).name).capitalize(), Ui.cr(int(float(m.get("reward", 0)) * Game.diff().pay * (0.4 if m.get("id", "") in Game.p.done else 1.0)))], 30, Ui.DIM), {"frame": false})
+		var w := Ui.caption(c, Vector2(60, 26), heading(), 58)
+		Ui.text(c, Vector2(90 + w, 50), subheading(), 30, Ui.DIM), {"frame": false})
 	var a := Rect2(60, 126, W - 120, H - 126 - 86)
 	var g := 26.0
 	var n := brief.size()
@@ -46,7 +51,7 @@ func build() -> void:
 		p.chars = 9999 if i < shown else 0
 		stage.add_child(p)
 		panels.append(p)
-	prompts([["ui_accept", "Next"], ["ui_cancel", "Skip to the shooting"]])
+	prompts([["ui_accept", "Next"], ["ui_cancel", "Skip"]])
 	if shown < 0: _next()
 
 func _next() -> void:
@@ -60,7 +65,7 @@ func _next() -> void:
 	p.visible = true
 	Ui.pop(p, 0.0, Vector2(80 if shown % 2 else -80, 0))
 	Sfx.play("ui_page")
-	if shown == panels.size() - 1: prompts([["ui_accept", "To work"], ["ui_cancel", "Skip"]])
+	if shown == panels.size() - 1: prompts([["ui_accept", "Continue"], ["ui_cancel", "Skip"]])
 
 func _process(dt: float) -> void:
 	if shown < 0 or shown >= panels.size() or leaving: return

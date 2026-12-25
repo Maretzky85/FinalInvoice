@@ -13,19 +13,19 @@ var glass: StandardMaterial3D
 var beam: StandardMaterial3D
 
 const PAL := {   # low ground, high ground, lines
-	"craters": [Color("2a3247"), Color("515c78"), Color("4a3a8c")],
-	"colony": [Color("2e2a42"), Color("4c4666"), Color("6a3a86")],
-	"cemetery": [Color("1f3136"), Color("3f5652"), Color("2f7a66")],
-	"mine": [Color("33302f"), Color("5d5449"), Color("7a4a1c")],
-	"darkside": [Color("0c0f1e"), Color("1d2340"), Color("2a2f9c")]}
+	"craters": [Color("20242e"), Color("6b7180"), Color("4a3a8c")],
+	"colony": [Color("2c2938"), Color("514c60"), Color("6a3a86")],
+	"cemetery": [Color("222d2e"), Color("465450"), Color("2f7a66")],
+	"mine": [Color("2c2b2d"), Color("5b5753"), Color("7a4a1c")],
+	"darkside": [Color("0e101a"), Color("2f344a"), Color("2a2f9c")]}
 
 func look(sc: String) -> Dictionary:
 	match sc:
-		"colony": return {"sky": Color("0b0916"), "ambient": Color("8d86d8"), "ambient_energy": 0.5, "sun": Color("ffe6d6"), "sun_energy": 0.95, "sun_dir": Vector3(0.75, -1.0, -0.3)}
-		"cemetery": return {"sky": Color("050c0d"), "ambient": Color("62a49c"), "ambient_energy": 0.5, "sun": Color("d2ffe6"), "sun_energy": 0.8, "sun_dir": Vector3(-1.1, -0.9, 0.35), "fog": Color("16302f"), "fog_near": 34.0, "fog_far": 62.0, "fog_density": 0.45}
-		"mine": return {"sky": Color("0c0a08"), "ambient": Color("b09a90"), "ambient_energy": 0.42, "sun": Color("ffe2b4"), "sun_energy": 1.0, "sun_dir": Vector3(0.9, -0.9, -0.55)}
-		"darkside": return {"sky": Color("020308"), "ambient": Color("6a74d8"), "ambient_energy": 0.55, "sun": Color("8fa4ff"), "sun_energy": 0.5, "sun_dir": Vector3(-0.6, -1.0, -0.5)}
-	return {"sky": Color("060912"), "ambient": Color("6a8fe0"), "ambient_energy": 0.42, "sun": Color("f4f6ff"), "sun_energy": 1.1, "sun_dir": Vector3(-1.0, -0.8, -0.4)}
+		"colony": return {"sky": Color("0b0916"), "ambient": Color("948fc0"), "ambient_energy": 0.5, "sun": Color("ffe6d6"), "sun_energy": 0.95, "sun_dir": Vector3(0.75, -1.0, -0.3)}
+		"cemetery": return {"sky": Color("050c0d"), "ambient": Color("76a29c"), "ambient_energy": 0.5, "sun": Color("d2ffe6"), "sun_energy": 0.8, "sun_dir": Vector3(-1.1, -0.9, 0.35), "fog": Color("16302f"), "fog_near": 34.0, "fog_far": 62.0, "fog_density": 0.45}
+		"mine": return {"sky": Color("0c0a08"), "ambient": Color("9a96a0"), "ambient_energy": 0.42, "sun": Color("ffeed6"), "sun_energy": 1.0, "sun_dir": Vector3(0.9, -0.9, -0.55)}
+		"darkside": return {"sky": Color("020308"), "ambient": Color("8088c0"), "ambient_energy": 0.5, "sun": Color("a9b4f0"), "sun_energy": 0.75, "sun_dir": Vector3(-1.0, -0.6, -0.5)}
+	return {"sky": Color("060912"), "ambient": Color("7d8fb8"), "ambient_energy": 0.4, "sun": Color("fff8ea"), "sun_energy": 1.0, "sun_dir": Vector3(-1.0, -0.55, -0.35)}
 
 func change_scene(sc: String) -> void:
 	movers.clear()
@@ -33,10 +33,10 @@ func change_scene(sc: String) -> void:
 	trains.clear()
 	super(sc)
 	if sc in ["colony", "mine"]:
-		for q in [[-15.5, 15.0], [-15.5, 15.0], [15.5, -9.0]]:
+		for q in [[-19.0, 15.0], [-19.0, 15.0], [19.0, -9.0]]:
 			var n := _train(sc)
 			add_child(n)
-			n.position = Vector3(q[0], GROUND, -60.0 - trains.size() * 45.0 if q[1] > 0 else 30.0)
+			n.position = Vector3(q[0], GROUND + 2.6, -60.0 - trains.size() * 45.0 if q[1] > 0 else 30.0)
 			trains.append([n, q[0], q[1]])
 
 func tick(dt: float) -> void:
@@ -97,7 +97,11 @@ func _height(x: float, z: float, holes: Array, flats: Array, amp: float, ns: Fas
 	for f in flats:
 		var q := maxf(absf(x - f[0]) - float(f[2]), absf(z - f[1]) - float(f[3]))
 		if q < 1.6: h = lerpf(float(f[4]), h, smoothstep(0.0, 1.6, q))
-	return h
+	# the seam is the same for every chunk: only full-length flats (rails) touch it
+	var s := (sin(x * 0.55) * 0.25 + sin(x * 0.21 + 2.0) * 0.3 + smoothstep(17.0, 34.0, absf(x)) * 1.6) * amp
+	for f in flats:
+		if f[3] > 16.0: s = lerpf(float(f[4]), s, smoothstep(0.0, 1.6, absf(x - f[0]) - float(f[2])))
+	return lerpf(s, h, smoothstep(0.0, 2.5, edge))
 
 ## patch: neon grid rectangles [x, z, half w, half d].
 func _ground(root: Node3D, sc: String, r: RandomNumberGenerator, holes: Array, flats: Array, patches: Array, amp := 1.0) -> Callable:
@@ -120,9 +124,10 @@ func _ground(root: Node3D, sc: String, r: RandomNumberGenerator, holes: Array, f
 			var a := Vector3(x, H[o], z); var b := Vector3(x + STEP, H[o + 1], z)
 			var c := Vector3(x + STEP, H[o + NX + 2], z - dz); var d := Vector3(x, H[o + NX + 1], z - dz)
 			var m := (a.y + c.y) * 0.5
-			var col := lo.lerp(hi, clampf(0.45 + m * 0.35, 0.0, 1.0)) * (0.93 + 0.14 * float(hash(Vector2i(i * 7, j * 13)) % 100) / 100.0)
+			var col := lo.lerp(hi, clampf(0.45 + m * 0.35, 0.0, 1.0)) * (0.96 + 0.08 * float(hash(Vector2i(i * 7, j * 13)) % 100) / 100.0)
 			for q in patches:
-				if absf(x - q[0]) < q[2] and absf(z - q[1]) < q[3]: col = col.lerp(Color("0a0c1c"), 0.7)
+				var inn: float = minf(q[2] - absf(x - q[0]), q[3] - absf(z - q[1]))
+				if inn > 0.0 and (inn > 2.0 or hash(Vector2i(i / 2, j / 2)) % 100 < 45): col = col.lerp(Color("0a0c1c"), 0.7)
 			col.a = 1.0
 			for tri in ([[a, d, b], [b, d, c]] if (i + j) % 2 == 0 else [[a, d, c], [a, c, b]]):
 				var n: Vector3 = (tri[2] - tri[0]).cross(tri[1] - tri[0]).normalized()
@@ -244,11 +249,11 @@ func _c_craters(root: Node3D, k: Kit, l: Lines, r: RandomNumberGenerator, i: int
 	for q in 2:
 		var rad := r.randf_range(4.2, 6.8)
 		var p := _spot(r, used, rad * 1.1, 2.0, 20.0)
-		if p != Vector2.INF: holes.append([p.x, p.y, rad, rad * 0.32, rad * 0.2])
+		if p != Vector2.INF: holes.append([p.x, p.y, rad, rad * 0.42, rad * 0.26])
 	for q in 26:
 		var rad := 0.7 + pow(r.randf(), 2.0) * 2.4
 		var p := _spot(r, used, rad * 1.2, 0.0, 27.0)
-		if p != Vector2.INF: holes.append([p.x, p.y, rad, rad * 0.34, rad * 0.24])
+		if p != Vector2.INF: holes.append([p.x, p.y, rad, rad * 0.45, rad * 0.32])
 	var patches := [[r.randf_range(-12, 12), -16.0, 6.4, 6.4]] if i == 0 else []
 	var at := _ground(root, "craters", r, holes, [], patches)
 	for q in patches: _grid(l, at, q, PAL.craters[2], 1.6, r)
@@ -281,18 +286,23 @@ func _c_craters(root: Node3D, k: Kit, l: Lines, r: RandomNumberGenerator, i: int
 		var x: float = lm[1] * (1.0 if r.randf() < 0.5 else -1.0); var z := -8.0 - q * 13.0
 		stamp(k, lm[0], Vector3(x, at.call(x, z) - 0.1, z), r.randf_range(-0.4, 0.4), 1.25)
 
-func _rails(k: Kit, x: float, y := 0.35) -> void:
+func _rails(k: Kit, x: float, neon := Color("4a2468"), y := 0.35) -> void:
 	k.box(Vector3(x, y - 0.25, -LEN / 2), Vector3(2.6, 0.3, LEN), Color("26223a"))
 	for j in 16: k.box(Vector3(x, y - 0.04, -j * 2.0 - 1.0), Vector3(2.9, 0.16, 0.5), Color("3b3552"))
 	k.glow = true
-	for s in [-0.75, 0.75]: k.box(Vector3(x + s, y + 0.1, -LEN / 2), Vector3(0.1, 0.1, LEN), Color("4a2468"))
+	for s in [-0.75, 0.75]: k.box(Vector3(x + s, y + 0.1, -LEN / 2), Vector3(0.1, 0.1, LEN), neon)
 	k.glow = false
+
+## Elevated monorail for the scenery trains; the tracks on the ground belong to the enemy's.
+func _monorail(k: Kit, at: Callable, x: float, col: Color) -> void:
+	k.box(Vector3(x, 2.8, -LEN / 2), Vector3(0.7, 0.35, LEN), col)
+	for j in 4: k.box(Vector3(x, 1.0, -4.0 - j * 8.0), Vector3(0.5, 3.6, 0.7), col.darkened(0.25))
 
 func _c_colony(root: Node3D, k: Kit, l: Lines, r: RandomNumberGenerator, i: int) -> void:
 	var used := [[-15.5, -8, 2.6], [-15.5, -24, 2.6], [15.5, -8, 2.6], [15.5, -24, 2.6], [-15.5, -16, 2.6], [15.5, -16, 2.6]]
 	var flats := [[-15.5, -16.0, 1.6, 20.0, 0.0], [15.5, -16.0, 1.6, 20.0, 0.0]]
 	var spots := []
-	var plan := [[[-6.5, -9.0, 5.6], [6.8, -22.0, 5.6], [22.5, -9.0, 4.2]], [[5.5, -10.0, 6.4], [-7.5, -23.5, 4.6], [-22.5, -20.0, 4.2]], [[-22.8, -9.0, 4.6], [22.8, -22.0, 4.6]], [[0.0, -16.0, 6.8], [-22.5, -9.0, 4.2], [23.0, -23.0, 4.2]], [[-8.0, -22.0, 5.2], [7.5, -9.5, 5.2]], [[8.5, -21.0, 4.6], [-22.6, -22.0, 4.6]]][i]
+	var plan: Array = [[[-6.5, -9.0, 5.6], [6.8, -22.0, 5.6], [23.8, -9.0, 3.2]], [[5.5, -10.0, 6.4], [-7.5, -23.5, 4.6], [-24.0, -20.0, 3.2]], [[-24.6, -9.0, 4.4], [24.6, -22.0, 4.4]], [[0.0, -16.0, 6.8], [-24.0, -9.0, 3.2], [23.0, -23.0, 3.2]], [[-8.0, -22.0, 5.2], [7.5, -9.5, 5.2]], [[8.5, -21.0, 4.6], [-24.6, -22.0, 4.4]]][i]
 	for s in plan:
 		spots.append(s)
 		used.append([s[0], s[1], s[2] + 0.6])
@@ -307,6 +317,7 @@ func _c_colony(root: Node3D, k: Kit, l: Lines, r: RandomNumberGenerator, i: int)
 	for q in patches: _grid(l, at, q, PAL.colony[2], 1.6, r)
 	_rails(k, -15.5)
 	_rails(k, 15.5)
+	for q in [-19.0, 19.0]: _monorail(k, at, q, Color("4a4266"))
 	# a cross tunnel joins the blocks in every other chunk
 	if i % 2 == 1:
 		var z := -3.4
@@ -319,7 +330,7 @@ func _c_colony(root: Node3D, k: Kit, l: Lines, r: RandomNumberGenerator, i: int)
 		_circle(l, at, s[0], s[1], float(s[2]) + 0.9, Color("6a3f8e") * 0.8, 0.12, 24)
 		n += 1
 	for q in 7:
-		var p := _spot(r, used, 1.9, 0.0, 27.0)
+		var p := _spot(r, used, 1.9, 0.0, 13.0)
 		if p != Vector2.INF: stamp(k, ["hut", "tanks", "pad", "solar_s", "hut"][r.randi() % 5], Vector3(p.x, at.call(p.x, p.y), p.y), roundf(r.randf() * 4) * PI / 2, 1.0)
 	_rocks(k, at, r, 22, ["rock1", "rock2"], used, 0.8)
 	# lit paths between the lawns
@@ -373,7 +384,7 @@ func _dome(root: Node3D, k: Kit, p: Vector3, rad: float, kind: String, r: Random
 		var N: PackedVector3Array = d.n
 		for q in C.size():      # a comic highlight on one flank, a denser rim
 			var f := N[q].dot(Vector3(-0.55, 0.7, -0.45).normalized())
-			C[q].a = 0.4 if f > 0.965 else (0.09 + 0.22 * pow(1.0 - maxf(0.0, N[q].y), 2.0))
+			C[q].a = 0.5 if f > 0.955 else (0.12 + 0.3 * pow(1.0 - maxf(0.0, N[q].y), 2.0))
 		d.c = C
 		var m := ArrayMesh.new()
 		Kit._surface(m, d.v, d.n, d.c, d.s, glass)
@@ -425,9 +436,9 @@ func _c_cemetery(root: Node3D, k: Kit, l: Lines, r: RandomNumberGenerator, i: in
 		stamp(k, "grave2", Vector3(p[0], at.call(p[0], p[1] - 2.1), p[1] - 2.1))
 	# economy class: rows and rows
 	for z in range(-2, -32, -3):
-		for q in range(-14, 15):
+		for q in range(-13, 14):
 			var x := q * 1.95 + (0.5 if z % 2 else 0.0)
-			if absf(x) < 3.2 or r.randf() < 0.2: continue
+			if absf(x) < 3.2 or r.randf() < 0.3: continue
 			var zz := z + r.randf_range(-0.2, 0.2)
 			if used.any(func(u): return Vector2(x, zz).distance_to(Vector2(u[0], u[1])) < float(u[2])): continue
 			if patches.any(func(u): return absf(x - u[0]) < u[2] and absf(zz - u[1]) < u[3]) and r.randf() < 0.6: continue
@@ -463,8 +474,9 @@ func _c_mine(root: Node3D, k: Kit, l: Lines, r: RandomNumberGenerator, i: int) -
 	var patches := [[-pit.x, -16.0, 8.0, 8.0]] if i in [0, 3, 5] else []
 	var at := _ground(root, "mine", r, holes, flats, patches, 0.7)
 	for q in patches: _grid(l, at, q, PAL.mine[2], 1.6, r)
-	_rails(k, -15.5)
-	_rails(k, 15.5)
+	_rails(k, -15.5, Color("5a3414"))
+	_rails(k, 15.5, Color("5a3414"))
+	for q in [-19.0, 19.0]: _monorail(k, at, q, Color("6b5530"))
 	for q in terr:
 		var c := pit
 		_poly(l, at, [c + Vector2(-q[0], q[1]), c + Vector2(q[0], q[1]), c + Vector2(q[0], -q[1]), c + Vector2(-q[0], -q[1]), c + Vector2(-q[0], q[1])], Color("7a4c1e") * 0.7, 0.12, 0.2)
@@ -479,7 +491,7 @@ func _c_mine(root: Node3D, k: Kit, l: Lines, r: RandomNumberGenerator, i: int) -
 			used.append([x, -10, 3.0]); used.append([x, -16, 3.0]); used.append([x, -22, 3.0])
 		_conveyor(root, k, pit.x, at)
 	for q in 4:
-		var p := _spot(r, used, 3.0, 19.5, 25.0)
+		var p := _spot(r, used, 3.0, 22.5, 26.0)
 		if p != Vector2.INF: stamp(k, ["derrick", "silo", "heap", "crane"][(i + q) % 4], Vector3(p.x, at.call(p.x, p.y) - 0.1, p.y), roundf(r.randf() * 4) * PI / 2)
 	for q in 6:
 		var p := _spot(r, used, 1.7, 0.0, 13.0)
@@ -513,7 +525,7 @@ func _c_darkside(root: Node3D, k: Kit, l: Lines, r: RandomNumberGenerator, i: in
 	for q in 14:
 		var rad := r.randf_range(0.6, 1.9)
 		var p := _spot(r, used, rad * 1.25, 0.0, 28.0)
-		if p != Vector2.INF: holes.append([p.x, p.y, rad, rad * 0.34, rad * 0.24])
+		if p != Vector2.INF: holes.append([p.x, p.y, rad, rad * 0.45, rad * 0.32])
 	var at := _ground(root, "darkside", r, holes, flats, [g])
 	_grid(l, at, g, PAL.darkside[2], 1.6, r)
 	# columns of data growing out of the grid
@@ -526,8 +538,8 @@ func _c_darkside(root: Node3D, k: Kit, l: Lines, r: RandomNumberGenerator, i: in
 		k.glow = true
 		var y: float = at.call(p.x, p.y) + h
 		for s in [-1.0, 1.0]:
-			k.box(Vector3(p.x + s * w * 0.5, y, p.y), Vector3(0.08, 0.08, w), Color("2c36a8"))
-			k.box(Vector3(p.x, y, p.y + s * w * 0.5), Vector3(w, 0.08, 0.08), Color("2c36a8"))
+			k.box(Vector3(p.x + s * w * 0.5, y, p.y), Vector3(0.08, 0.08, w), Color("1c2470"))
+			k.box(Vector3(p.x, y, p.y + s * w * 0.5), Vector3(w, 0.08, 0.08), Color("1c2470"))
 		k.glow = false
 	for q in 7:
 		var p := _spot(r, used, 1.3, 3.0, 25.0)
@@ -568,15 +580,15 @@ func _beam_mesh() -> ArrayMesh:      # a flat fading fan towards -z, slightly do
 	return prefabs["mesh_beam"].m
 
 # ---------- prefabs ----------
-func _p_rock1(k: Kit) -> void: k.rock(Vector3(0, 0.25, 0), Vector3(1.0, 0.75, 0.85), Color("4a546e"), 3, 7, 4)
-func _p_rock2(k: Kit) -> void: k.rock(Vector3(0, 0.2, 0), Vector3(1.2, 0.6, 0.7), Color("414a63"), 8, 6, 4)
+func _p_rock1(k: Kit) -> void: k.rock(Vector3(0, 0.25, 0), Vector3(1.0, 0.75, 0.85), Color("5c6270"), 3, 7, 4)
+func _p_rock2(k: Kit) -> void: k.rock(Vector3(0, 0.2, 0), Vector3(1.2, 0.6, 0.7), Color("4e5462"), 8, 6, 4)
 func _p_rock3(k: Kit) -> void:
-	k.rock(Vector3(0, 0.4, 0), Vector3(0.8, 1.1, 0.8), Color("525d78"), 5, 6, 4)
-	k.rock(Vector3(0.9, 0.1, 0.4), Vector3(0.5, 0.4, 0.5), Color("454f68"), 6, 5, 3)
+	k.rock(Vector3(0, 0.4, 0), Vector3(0.8, 1.1, 0.8), Color("666c7a"), 5, 6, 4)
+	k.rock(Vector3(0.9, 0.1, 0.4), Vector3(0.5, 0.4, 0.5), Color("585e6c"), 6, 5, 3)
 func _p_rockb1(k: Kit) -> void: k.rock(Vector3(0, 0.25, 0), Vector3(1.0, 0.75, 0.85), Color("5d5347"), 3, 7, 4)
 func _p_rockb2(k: Kit) -> void: k.rock(Vector3(0, 0.2, 0), Vector3(1.2, 0.6, 0.7), Color("4c443d"), 8, 6, 4)
-func _p_rockd1(k: Kit) -> void: k.rock(Vector3(0, 0.3, 0), Vector3(1.0, 0.9, 0.85), Color("1c2240"), 3, 6, 4)
-func _p_rockd2(k: Kit) -> void: k.rock(Vector3(0, 0.2, 0), Vector3(1.2, 0.6, 0.7), Color("171c36"), 8, 6, 4)
+func _p_rockd1(k: Kit) -> void: k.rock(Vector3(0, 0.3, 0), Vector3(1.0, 0.9, 0.85), Color("2a2f46"), 3, 6, 4)
+func _p_rockd2(k: Kit) -> void: k.rock(Vector3(0, 0.2, 0), Vector3(1.2, 0.6, 0.7), Color("22263a"), 8, 6, 4)
 func _p_stake(k: Kit) -> void:
 	k.tube(Vector3(0, 0.45, 0), 0.07, 0.07, 1.0, Color("8a8296"), "y", 4)
 	k.glow = true
@@ -740,7 +752,7 @@ func _p_derrick(k: Kit) -> void:
 	for x in [-1.0, 1.0]:
 		for z in [-1.0, 1.0]: _bar(k, Vector3(x * 1.6, .5, z * 1.6), Vector3(x * .4, 5.0, z * .4), .2, Color("8a6a2c"))
 	for y in [1.8, 3.2]:
-		var w := 1.6 - y * .26
+		var w: float = 1.6 - y * .26
 		for s in [-1.0, 1.0]:
 			_bar(k, Vector3(-w, y, s * w), Vector3(w, y, s * w), .13, Color("6b5330"))
 			_bar(k, Vector3(s * w, y, -w), Vector3(s * w, y, w), .13, Color("6b5330"))

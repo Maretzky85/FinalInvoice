@@ -58,7 +58,9 @@ func show_tab(i: int, first := false) -> void:
 	if i == tab and not first: return
 	if not first: Sfx.play("ui_page")
 	tab = posmod(i, TABS.size())
-	if page: page.free()
+	if page:                     # never free() here: one of its buttons may be the one being pressed
+		page.hide()
+		page.queue_free()
 	page = load(TABS[tab][1]).new()
 	page.base = self
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -151,6 +153,8 @@ func on_action(a: String) -> void:
 		"tab_next": show_tab(posmod(tab + 1, TABS.size()))
 		"alt": page.alt()
 		"pause": menu()
+
+func refocus() -> void: page.grab()
 
 func on_cancel() -> void:
 	if page.back(): return
