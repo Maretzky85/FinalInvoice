@@ -1,0 +1,52 @@
+extends CanvasLayer
+## Graphics level (high / medium / low, or auto: starts high and steps down when a mission runs below 50 fps) and the FPS counter.
+const LEVELS := ["auto", "high", "medium", "low"]
+var auto_level := 0          ## 0 high, 1 medium, 2 low
+var slow := 0.0
+var seen := 0.0
+var label: Label
+
+func _ready() -> void:
+	layer = 100
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	label = Label.new()
+	label.position = Vector2(12, 6)
+	label.add_theme_font_size_override("font_size", 26)
+	label.add_theme_constant_override("outline_size", 8)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	add_child(label)
+	apply()
+
+func level() -> int:
+	return {"high": 0, "medium": 1, "low": 2}.get(Game.settings.get("quality", "auto"), auto_level)
+
+func apply() -> void:
+	var l := level()
+	var v := get_viewport()
+	v.msaa_3d = [Viewport.MSAA_4X, Viewport.MSAA_2X, Viewport.MSAA_DISABLED][l]
+	v.scaling_3d_scale = [1.0, 1.0, 0.75][l]
+	RenderingServer.directional_shadow_atlas_set_size([2048, 1024, 1024][l], true)
+	label.visible = Game.settings.get("fps", false)
+	var m = Game.screen
+	if m is Mission: mission(m)
+
+## Called by a mission when its scene is ready.
+func mission(m: Mission) -> void:
+	var l := level()
+	m.env.glow_enabled = l < 2
+	m.sun.shadow_enabled = l < 2 and not m.preview
+
+func _process(dt: float) -> void:
+	if label.visible: label.text = "%d fps  %s" % [Engine.get_frames_per_second(), ["high", "medium", "low"][level()]]
+	var m = Game.screen
+	if not m is Mission or m.manual or get_tree().paused or Game.settings.get("quality", "auto") != "auto" or auto_level >= 2:
+		seen = 0.0
+		return
+	seen += dt
+	if seen < 3.0: return
+	slow = maxf(0.0, slow + (dt if dt > 1.0 / 50.0 else -dt))
+	if slow > 2.5:
+		slow = 0.0
+		seen = 0.0
+		auto_level += 1
+		apply()

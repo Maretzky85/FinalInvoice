@@ -77,6 +77,7 @@ func _ready() -> void:
 	var reg: Dictionary = DB.item("regions", def.get("region", "earth"))
 	Sfx.play_music(def.get("music", reg.get("music", "earth")))
 	Sfx.play("go")
+	if not manual and int(Game.p.stats.missions) == 0: hud.hints = ["MOVE: " + ("STICK" if Pad.using_pad else "ARROWS OR WASD") + "      FIRE: HOLD " + Pad.glyph("fire"), "GRAB COINS. KEEP THE COMBO ALIVE: IT RAISES YOUR PAY", "SHOOT THE FUEL. THE NEIGHBOURS WILL UNDERSTAND"]
 	hud.banner(str(def.get("name", "")).to_upper(), 2.4, Color("28e6ff"))
 
 ## Builds every model and landscape of this mission now, so nothing stutters in flight.
@@ -133,6 +134,7 @@ func _scene() -> void:
 	sun.shadow_opacity = 0.75
 	add_child(sun)
 	_look(def.get("scene", "default"))
+	Gfx.mission(self)
 
 func _look(sc: String) -> void:
 	var l := terrain.look(sc)

@@ -23,7 +23,7 @@ var screen: Node
 var args := {}              ## arguments given to the current screen
 var p := {}                 ## the profile, see new_profile()
 var slot := 0
-var settings := {"music": 0.7, "sfx": 0.8, "shake": 1.0, "autofire": false, "rumble": true, "fullscreen": true}
+var settings := {"music": 0.7, "sfx": 0.8, "shake": 1.0, "autofire": false, "rumble": true, "fullscreen": true, "quality": "auto", "fps": false}
 
 func _enter_tree() -> void:
 	var s = _read("user://settings.json")

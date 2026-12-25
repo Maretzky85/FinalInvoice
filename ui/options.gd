@@ -2,7 +2,7 @@ class_name UiOptions
 extends Control
 ## Settings panel, used by the title and the pause menu. Emits closed.
 signal closed
-const ROWS := [["music", "MUSIC", "s"], ["sfx", "SOUND EFFECTS", "s"], ["shake", "SCREEN SHAKE", "s"], ["autofire", "AUTOFIRE", "b"], ["rumble", "RUMBLE", "b"], ["fullscreen", "FULLSCREEN", "b"]]
+const ROWS := [["music", "MUSIC", "s"], ["sfx", "SOUND EFFECTS", "s"], ["shake", "SCREEN SHAKE", "s"], ["autofire", "AUTOFIRE", "b"], ["rumble", "RUMBLE", "b"], ["fullscreen", "FULLSCREEN", "b"], ["quality", "GRAPHICS", "c"], ["fps", "SHOW FPS", "b"]]
 var back: Control
 var btns := []
 
@@ -16,7 +16,7 @@ static func open(parent: Control) -> UiOptions:
 
 func _ready() -> void:
 	var w := 900.0
-	var h := 150.0 + 7 * 78.0
+	var h := 150.0 + 9 * 78.0
 	var box := UiPanel.make(self, Rect2((size.x - w) * 0.5, (size.y - h) * 0.5, w, h), Ui.CYAN, func(c):
 		Ui.text(c, Vector2(50, 26), "OPTIONS", 60, Ui.CYAN, {"title": true})
 		Ui.text(c, Vector2(320, 48), "Complaints are not among them.", 26, Ui.DIM))
@@ -32,6 +32,8 @@ func _ready() -> void:
 				var v: float = Game.settings.get(key, 1.0)
 				Ui.bar(c, Rect2(x, 24, 230, 22), v, Ui.CYAN if heat < 0.5 else Ui.INK)
 				Ui.text(c, Vector2(x + 250, 17), "%d%%" % int(round(v * 100.0)), 28, ink)
+			elif r[2] == "c":
+				Ui.text(c, Vector2(x, 14), str(Game.settings.get(key, "auto")).to_upper(), 32, ink if heat > 0.5 else Ui.CYAN, {"title": true, "w": 230.0, "al": 1})
 			else:
 				var on: bool = Game.settings.get(key, false)
 				Ui.text(c, Vector2(x, 14), "ON" if on else "OFF", 32, ink if heat > 0.5 else (Ui.GREEN if on else Ui.DIM), {"title": true, "w": 230.0, "al": 1})
@@ -45,6 +47,7 @@ func _ready() -> void:
 func _change(key: String, d: int, wrap_it: bool) -> void:
 	var v = Game.settings.get(key)
 	if v is bool: v = not v
+	elif v is String: v = Gfx.LEVELS[posmod(Gfx.LEVELS.find(v) + d, Gfx.LEVELS.size())]
 	else:
 		v = snappedf(float(v) + 0.1 * d, 0.1)
 		if v > 1.001: v = 0.0 if wrap_it else 1.0
@@ -52,6 +55,7 @@ func _change(key: String, d: int, wrap_it: bool) -> void:
 	Game.settings[key] = v
 	Game.save_settings()
 	if key == "fullscreen": Ui.apply_window()
+	if key in ["quality", "fps"]: Gfx.apply()
 	if key == "rumble" and v: Pad.rumble(0.5, 0.5, 0.2)
 	Sfx.play("ui_move")
 	for b in btns: b.queue_redraw()

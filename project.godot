@@ -11,6 +11,7 @@ DB="*res://core/db.gd"
 Game="*res://core/game.gd"
 Sfx="*res://core/sfx.gd"
 Pad="*res://core/pad.gd"
+Gfx="*res://core/gfx.gd"
 
 [display]
 window/size/viewport_width=1920

@@ -284,6 +284,7 @@ func hurt(d: float, _p := Vector2.ZERO, knock := 0.0) -> void:
 	d = maxf(d * 0.4, d - armor)
 	hp -= d
 	m.dealt += d
+	if hp > 0.0: Sfx.play("hit_metal", -14.0)
 	if white == null:
 		white = StandardMaterial3D.new()
 		white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -311,6 +312,7 @@ func die() -> void:
 	m.fx.debris(q, s, Color(def.get("color", "6a5560")), c)
 	Sfx.play("boom_ground" if ground else ["boom_small", "boom_mid", "boom_big"][clampi(int(size_n()) - 1, 0, 2)], -4.0)
 	m.shake(0.08 * s * s)
+	if boss: Sfx.play("part_break", 1.0)
 	if s >= 2.0: m.pow_text(pos, s)
 	if s >= 3.5: m.slow(0.25, 0.12)
 	if def.has("blast"): m.chain(self, pos, float(def.blast.r), float(def.blast.dmg))

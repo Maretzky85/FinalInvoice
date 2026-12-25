@@ -2,6 +2,9 @@ class_name Hud
 extends Control
 ## In-flight display: bars and weapons on the right, combo and radio on the left, boss bar on top, comic words in the world.
 var m: Mission
+var hints := []         # first mission only
+var hint_t := 0.0
+var fury_hint := false
 var words := []         # {text, p, size, col, t, rot}
 var ban := {}
 var warn_t := 0.0
@@ -61,6 +64,15 @@ func _fade(dt: float) -> void:
 
 func step(dt: float) -> void:
 	_fade(dt)
+	if not hints.is_empty() and m.state == "play":
+		hint_t += dt
+		if hint_t > 6.5:
+			hint_t = 0.0
+			hints.pop_front()
+	if m.player.fury >= 100.0 and not fury_hint and not m.manual and int(Game.p.stats.missions) < 3:
+		fury_hint = true
+		hints = ["OVERTIME READY! PRESS %s: DOUBLE FIRE, FREE ENERGY, NO MERCY" % Pad.glyph("fury")]
+		hint_t = 0.0
 	for w in words: w.t += dt
 	words = words.filter(func(w): return w.t < 0.85)
 	fl = maxf(0.0, fl - dt * 2.8)
@@ -157,6 +169,13 @@ func _draw() -> void:
 		txt(Vector2(4, 40), "WRECKS", 38, Color.WHITE, F, HORIZONTAL_ALIGNMENT_LEFT, -1, 14)
 		draw_set_transform(Vector2.ZERO)
 		bar(Rect2(44, 236, 170, 8), m.combo_t / 3.6, hot)
+	if not hints.is_empty() and m.state == "play":
+		var ha := clampf(minf(hint_t * 4.0, (6.5 - hint_t) * 3.0), 0.0, 1.0)
+		var hw := T.get_string_size(hints[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+		modulate.a = 1.0
+		draw_rect(Rect2((W - hw) / 2 - 30, H - 96, hw + 60, 58), Color(INK, 0.8 * ha))
+		draw_rect(Rect2((W - hw) / 2 - 30, H - 96, hw + 60, 58), Color(CY, ha), false, 3.0)
+		draw_string(T, Vector2((W - hw) / 2, H - 56), hints[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color(1, 1, 1, ha))
 	# boss
 	if not m.bosses.is_empty() and m.bosses[0] != null:
 		var b: Boss = m.bosses[0]
