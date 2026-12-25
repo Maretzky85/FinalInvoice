@@ -12,3 +12,8 @@ Rules for contributors: docs/CONTRACT.md. Weapon semantics: data/weapons/README.
 ## State 14:10: version 1 complete, exported and committed (all 20 missions, 7 ships, 35 weapons, 4 worlds, UI, audio)
 Phase 2 (in progress): bug review | contracts 2.0, endless mode, secret boss | travel encounters and corporations (Privateer layer) | visual review of all missions | lead: performance options, onboarding, unused sounds
 Tests: `res://tools/test.tscn` (data, economy), `tools/campaign.sh` (bot flies all missions), `res://tools/career.tscn` (whole economy), `tools/ui_nav.sh` (menus), `./build.sh`.
+
+## State 14:45
+Done: bug review, contracts 2.0 + Overtime Shift + the Founder, encounters + corporations + news, streak levels (core/streak.gd, data/streaks).
+In progress: mission polish | black hole missions (core/rifts.gd, play/gravity.gd) | bases as places + jump systems (core/systems.gd, data/systems, data/people)
+After that: balance difficulty and pay together (career.tscn contracts=2: 0-1 deaths on normal, 365-445k earned: both too generous), full recheck, export.
