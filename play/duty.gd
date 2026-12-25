@@ -5,7 +5,7 @@ extends Hud
 const SMALL := {"earth": 6.0, "moon": 9.0, "mars": 13.0, "ledger": 17.0}      # damage of a small bullet
 const HP := {"earth": 1.0, "moon": 3.7, "mars": 6.0, "ledger": 14.0}           # for enemies marked "scaled" (data/enemies/secret.json)
 const LOAN := {"earth": ["side_drone", 3], "moon": ["side_missile", 3], "mars": ["side_gatling", 4], "ledger": ["side_rocket", 5]}
-const VIP_HP := 125.0            ## the convoy ship, in small bullets
+const VIP_HP := 190.0            ## the convoy ship, in small bullets
 var kind := ""
 var riders := []
 var effects := {}
@@ -527,7 +527,7 @@ func _draw_duty(p: Player, W: float, H: float, blink: bool) -> void:
 		var w := minf(980.0, W - 720.0)
 		if b.sh_max > 0.0: bar(Rect2((W - w) / 2, 94, w, 10), b.sh / b.sh_max, CY)
 	# goal panel, left
-	var y := 276.0
+	var y := 456.0                  # below the streak levels of the normal HUD
 	var g := _goal()
 	if not g.is_empty():
 		var col: Color = g[2]

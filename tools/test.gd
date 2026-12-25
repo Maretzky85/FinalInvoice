@@ -418,9 +418,10 @@ func jobs() -> void:
 	Game.p.cargo = {"noodles": 2}
 	for secs in [100.0, 300.0, 200.0]:
 		var c := int(Game.p.credits)
-		var o := Game.finish_mission(Contracts.overtime(), {"win": false, "money": 500, "kills": 50, "total": 80, "best_combo": 9, "time": secs, "shift": 2})
+		var o := Game.finish_mission(Contracts.overtime(), {"win": false, "money": 500, "kills": 50, "total": 80, "best_combo": 9, "time": secs, "shift": 2, "crates": {"noodles": 1}})
 		ok(int(Game.p.credits) == c + 500 and Game.p.cargo.has("noodles") and o.grade == "O", "overtime keeps everything")
 	ok(Game.p.flags.overtime.map(func(q): return int(q.time)) == [300, 200, 100] and int(Game.p.flags.overtime_best.runs) == 3, "overtime table")
+	ok(int(Game.p.cargo.noodles) == 5, "overtime keeps crates")
 	Game.p.regions = ["earth", "moon", "mars", "ledger"]
 	var rng := RandomNumberGenerator.new()
 	for n in 8:

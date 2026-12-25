@@ -366,6 +366,10 @@ func finish_mission(def: Dictionary, r: Dictionary) -> Dictionary:
 	elif def.get("kind", "") == "overtime":      # ends in death by design: everything earned and found is kept
 		r.grade = "O"
 		for q in r.get("loot", []): give_part(q)
+		for g in r.get("crates", {}):
+			var room := cargo_max() - cargo_used()
+			var n := mini(int(r.crates[g]), room)
+			if n > 0: p.cargo[g] = int(p.cargo.get(g, 0)) + n
 		Contracts.clock_out(r)
 	else:
 		st.deaths = int(st.deaths) + 1
