@@ -1,5 +1,5 @@
 extends UiPage
-## Story mission, contracts of the day with their riders, and the special jobs (Overtime Shift, the gold envelope).
+## Story mission, contracts of the day with their riders, and the special jobs (the Endless Shift, the gold envelope).
 var list: UiList
 var info: UiPanel
 var jobs := []

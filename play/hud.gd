@@ -97,10 +97,11 @@ func step(dt: float) -> void:
 		if hint_t > 8.0:
 			hint_t = 0.0
 			hints.pop_front()
-	if m.player.fury >= 100.0 and not fury_hint and not m.manual and int(Game.p.stats.missions) < 3:
+	if m.player.fury >= 100.0 and not fury_hint and not m.manual and not Game.p.flags.get("used_fury", false):
 		fury_hint = true
-		hints = ["OVERTIME READY! PRESS %s: DOUBLE FIRE, FREE ENERGY, NO MERCY" % Pad.glyph("fury")]
+		hints = ["OVERTIME IS FULL. PRESS %s: ALL BULLETS VANISH, SIX SECONDS OF MUCH STRONGER FIRE" % Pad.glyph("fury")]
 		hint_t = 0.0
+	if m.player.fury_t > 0.0 and fury_hint and not hints.is_empty(): hints = []
 	for w in words: w.t += dt
 	words = words.filter(func(w): return w.t < 0.85)
 	fl = maxf(0.0, fl - dt * 2.8)

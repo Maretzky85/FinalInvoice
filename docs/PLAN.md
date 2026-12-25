@@ -80,3 +80,9 @@ How it works:
 - 7 play/snap.gd: second camera, one frame; best burst of wrecks, a dying boss or your own crash.
 - 8 `bars` and `cuts` in data/tales; the same bar numbers are in `intro()` of gen_music.py.
 - 9 play/pow.gd: words lie under the ships and are drawn before enemy shots.
+
+## Version 9: story pass, clean code, nothing unexplained (2026-12-25/26; no balance changes)
+Feature list for Maro: docs/FEATURES.md. Structure: end of docs/CONTRACT.md.
+- Maro did not understand the companies, what Enter paid for, or overtime: receipts (`Game.receipt`, ui/receipt.gd), gifts ask first (ui/corp_list.gd), `Mission.LESSONS` for overtime, special and combo.
+- Next clean-ups if wanted: Enemy._move into movement classes, starmap split, Moon loading time (0.4-0.7 s per scene).
+- Left alone because it changes difficulty: "swoop" enemies turn differently depending on their side.

@@ -117,7 +117,7 @@
 },
 {
   "id": "gen_5",
-  "name": "Perpetual Overtime",
+  "name": "Perpetual Payroll",
   "desc": "Violates two laws of thermodynamics and most labour laws. The most power money can buy.",
   "slot": "generator", "price": 38000, "tier": 4,
   "levels": [

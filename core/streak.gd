@@ -60,6 +60,7 @@ func wreck(e) -> void:
 		if fx.has("guard") and not had: guard = true
 		var c := color(n)
 		Sfx.play("combo_up", 1.0)
+		if n == 1: m.teach("combo")
 		m.comic(chosen(n).name + "!", pl.pos + Vector2(0, -4), 1.25 + n * 0.1, c)
 		m.fx.p(Fx.RING, m.v3(pl.pos), Vector3.ZERO, 1.0, 6.0 + n * 2.0, 0.45, c)
 	elif m.tally.combo > 150 and m.tally.combo % 50 == 0:

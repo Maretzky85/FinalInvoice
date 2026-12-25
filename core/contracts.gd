@@ -1,7 +1,7 @@
 class_name Contracts
 ## Makes repeatable jobs from a region's enemy pool (data/pools/<region>.json: small, medium, large, ground, mini = enemy/boss ids).
 ## A job = kind (KINDS) + danger 1-5 + riders (data/riders) + sometimes a part as payment. Waves are composed from beats (class Score).
-## What happens in flight belongs to play/duty.gd. Special jobs: OVERTIME SHIFT (endless) and the Founder.
+## What happens in flight belongs to play/duty.gd. Special jobs: THE ENDLESS SHIFT (kind "overtime") and the Founder.
 const EXPECT := {"earth": 0.18, "moon": 0.42, "mars": 0.65, "ledger": 0.85}   # Game.power() a region is balanced for
 const PAY := {"earth": 1100, "moon": 2800, "mars": 5500, "ledger": 11000}
 const DPS := {"earth": 55.0, "moon": 140.0, "mars": 300.0, "ledger": 600.0}      # what a pilot of that region has, see strength()
@@ -179,7 +179,7 @@ static func overtime_open() -> bool: return Game.next_story("earth").is_empty()
 
 static func overtime() -> Dictionary:
 	var best: Dictionary = Game.p.flags.get("overtime_best", {})
-	return {"id": "c_overtime", "kind": "overtime", "client": "", "region": "earth", "story": false, "danger": 5, "name": "Overtime Shift", "reward": 0, "events": [], "speed": 8.0,
+	return {"id": "c_overtime", "kind": "overtime", "client": "", "region": "earth", "story": false, "danger": 5, "name": "The Endless Shift", "reward": 0, "events": [], "speed": 8.0,
 		"scene": "farms", "goal": "Survive as long as you can. It always ends the same way, and you keep every credit.", "records": best,
 		"text": "No end time, no fee, no repair bill. The waves get worse, the scenery changes, and somebody large drops in every two minutes. When you die, we call it a shift."}
 

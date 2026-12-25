@@ -158,6 +158,7 @@ func use_fury() -> void:
 	fury = 0.0
 	fury_t = fury_max * (1.0 + m.streak.v("fury_time"))
 	m.tally.fury += 1
+	if not m.preview: Game.p.flags["used_fury"] = true
 	m.bullets.clear_foe(true)
 	m.white(0.4, Color("ffd23a"))
 	m.shake(0.5)
@@ -170,7 +171,9 @@ func add_fury(n: float) -> void:
 	if fury_t > 0.0: return
 	var was := fury
 	fury = minf(100.0, fury + n * (1.0 + m.streak.v("fury")))
-	if fury >= 100.0 and was < 100.0: Sfx.play("fury_ready")
+	if fury >= 100.0 and was < 100.0:
+		Sfx.play("fury_ready")
+		m.teach("fury")
 
 # ---------- damage ----------
 ## leak: share of the damage that goes through the shield.
@@ -198,6 +201,7 @@ func hurt(d: float, from: Vector2, steady := false, leak := 0.0) -> void:
 			m.fx.p(Fx.RING, m.v3(pos), Vector3.ZERO, 1.0, 4.0, 0.35, Color("28e6ff"))
 	if d <= 0.0: return
 	hull -= d
+	if hull < hull_max * 0.5 and hull > 0.0 and not special.w.is_empty() and special.ammo > 0: m.teach("special")
 	m.hurt_flash(clampf(d / 20.0, 0.25, 1.0))
 	m.shake(clampf(d * 0.03, 0.05, 0.6))
 	m.tally.break_combo()

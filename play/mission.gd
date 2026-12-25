@@ -157,6 +157,7 @@ func _process(dt: float) -> void:
 
 func draw() -> void:
 	bullets.draw()
+	if player.trail: player.trail.draw()
 	_draw_blades()
 	if hud: hud.queue_redraw()
 
@@ -465,16 +466,16 @@ func white(a: float, c: Color) -> void:
 	if hud: hud.flash(a, c)
 func hurt_flash(a: float) -> void:
 	if hud: hud.hurt = maxf(hud.hurt, a)
-## Explains shields and armour once per career, the first time the wrong kind of gun hits them.
 var alerts := []           ## warning arrows at the edge: {side, at, t}
-const LESSONS := {"shield": "Shield gone. Keep away from bullets for a moment and it comes back. The hull does not.", "energy": "Your generator cannot keep up. Every gun you add drinks from it. The outfitter upgrades it.", "power": "Your generator is empty. Swap to the other gun, that one runs on bullets.", "back": "Somebody is coming up behind you. This is what rear guns are for.", "ward": "Blue bubble means a shield. Your slugs hate those. Energy weapons eat them for breakfast.", "plate": "Steel corners mean armour. Energy just warms it up. Bring something kinetic."}
+const LESSONS := {"fury": "Yellow bar full: that is overtime. Press {fury}. All bullets vanish, and your guns go wild for six seconds. Save it for something large.", "special": "That hurt. You have a special for days like this. Press {special}. You only get a few per flight.", "combo": "Ten wrecks in a row: a bonus, listed on the left. Next one at thirty. A hit on the hull takes one away.", "shield": "Shield gone. Keep away from bullets for a moment and it comes back. The hull does not.", "energy": "Your generator cannot keep up. Every gun you add drinks from it. The outfitter upgrades it.", "power": "Your generator is empty. Swap to the other gun, that one runs on bullets.", "back": "Somebody is coming up behind you. This is what rear guns are for.", "ward": "Blue bubble means a shield. Your slugs hate those. Energy weapons eat them for breakfast.", "plate": "Steel corners mean armour. Energy just warms it up. Bring something kinetic."}
 var taught := {}
+## Dolores explains a thing on the radio the first time it matters, once per career.
 func teach(what: String) -> void:
 	if taught.has(what): return
 	taught[what] = true
 	if preview or state != "play" or Game.p.get("flags", {}).get("taught_" + what, false): return
 	Game.p.flags["taught_" + what] = true
-	say(LESSONS[what])
+	say(UiHandbook.words(LESSONS[what]))
 
 func say(text: String, who := "handler", nm := "") -> void:
 	if hud: hud.radio.say(text, who, nm)

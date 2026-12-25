@@ -14,7 +14,7 @@
 {"id":"t_chase","kind":"tender","last":{"win":true,"kind":"chase"},"lines":["So it was you who stopped the train. Four of my regulars were on that train. They are not regular any more."]},
 {"id":"t_salvage","kind":"tender","last":{"win":true,"kind":"salvage"},"lines":["You smell of other people's belongings. That is not an insult here. That is the cologne."]},
 {"id":"t_raze","kind":"tender","last":{"win":true,"kind":"raze"},"lines":["There was a building there this morning. I liked it. I also like the light we get now."]},
-{"id":"t_overtime","kind":"tender","last":{"kind":"overtime"},"lines":["You did overtime until you died, and came here for a drink. Go home. No? Same as usual, then."]},
+{"id":"t_overtime","kind":"tender","last":{"kind":"overtime"},"lines":["You worked the endless shift until you died, and came here for a drink. Go home. No? Same as usual, then."]},
 {"id":"t_rift","kind":"tender","last":{"win":true,"kind":"rift"},"lines":["You went into a black hole on purpose and came out thirsty. Your watch is nine minutes behind. Your tab is not."]},
 {"id":"t_half","kind":"tender","tender":"halfcent","last":{},"lines":["Sit down. All of you. I mean that as a compliment, I only have the half.","Gerald does not work here. Gerald is a whole number. They do not let those in.","I pour half measures. It is not stinginess. It is who I am."]}
 ]

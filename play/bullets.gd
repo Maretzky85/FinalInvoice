@@ -125,7 +125,21 @@ func step(dt: float) -> void:
 	_foe(dt)
 	_lasers(dt)
 
+## Living enemies by column (4 units wide), so that a shot looks only at those near it. Same order as in m.enemies.
+const COLS := 14
+var _cols: Array[Array] = []
+func _sort_enemies() -> void:
+	var pad := 1.0                      # the widest shot, and a push from a hit
+	for b in mine: pad = maxf(pad, b.r + 1.0)
+	_cols.clear()
+	for i in COLS: _cols.append([])
+	for en in m.enemies:
+		if en.dead or en.off: continue
+		for i in range(_col(en.pos.x - en.reach - pad), _col(en.pos.x + en.reach + pad) + 1): _cols[i].append(en)
+static func _col(x: float) -> int: return clampi(int(x / 4.0 + 7.0), 0, COLS - 1)
+
 func _mine(dt: float) -> void:
+	if not mine.is_empty(): _sort_enemies()
 	var keep: Array[B] = []
 	for b in mine:
 		b.t += dt
@@ -174,7 +188,7 @@ func _mine(dt: float) -> void:
 			alive = false
 			if m.duty and b.pos.y < -16.0 and b.hits.is_empty(): m.duty.missed(b)
 		if alive:
-			for en in m.enemies:
+			for en in _cols[_col(b.pos.x)]:
 				if en.dead or en.off: continue
 				var d: Vector2 = en.pos - b.pos
 				if d.y > en.reach + b.r or d.y < -en.reach - b.r: continue

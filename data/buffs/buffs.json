@@ -2,7 +2,7 @@
  {"id":"kit","name":"REPAIR KIT","desc":"Two repairs dropped in mid-flight.","good":true,"icon":"check"},
  {"id":"plating","name":"EXTRA PLATING","desc":"+35% hull.","good":true,"icon":"shield"},
  {"id":"overcharge","name":"FAT SHIELD","desc":"+50% shield.","good":true,"icon":"shield"},
- {"id":"tonic","name":"BAD MOOD","desc":"Starts with 60% FURY.","good":true,"icon":"special"},
+ {"id":"tonic","name":"BAD MOOD","desc":"Starts with 60% of the OVERTIME bar.","good":true,"icon":"special"},
  {"id":"coffee","name":"REAL COFFEE","desc":"+15% fire rate.","good":true,"icon":"energy"},
  {"id":"bonus","name":"HAZARD PAY","desc":"+25% for every wreck.","good":true,"icon":"coin"},
  {"id":"dented","name":"DENTED","desc":"-20% hull.","good":false,"icon":"cross"},

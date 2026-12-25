@@ -2,6 +2,7 @@ class_name ShipTrail
 extends MeshInstance3D
 ## Two ribbons of light behind the ship.
 var pts := []
+var c := Color.WHITE
 
 func _init() -> void:
 	mesh = ImmediateMesh.new()
@@ -15,10 +16,14 @@ func _init() -> void:
 	tm.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material_override = tm
 
-func step(dt: float, pos: Vector2, c: Color) -> void:
+func step(dt: float, pos: Vector2, col: Color) -> void:
+	c = col
 	for q in pts: q.y += 26.0 * dt
 	pts.push_front(pos + Vector2(0, 1.2))
 	while pts.size() > 2 and (pts[-1].y > pos.y + 9.0 or pts.size() > 40): pts.pop_back()
+
+## Once per picture, however many steps were made.
+func draw() -> void:
 	var im: ImmediateMesh = mesh
 	im.clear_surfaces()
 	if pts.size() < 3: return

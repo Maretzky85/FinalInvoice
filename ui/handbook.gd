@@ -16,7 +16,7 @@ const PAGES := [
 		["front", "4dff9a", "TWO MAIN GUNS", "{swap} swaps them. The one you do not use reloads by itself. Best is one of each kind."],
 		["missile", "ff7a3c", "MISSILES", "{missile} fires. The tubes fill up again for free. Wait for the red brackets: a full lock hits harder."],
 		["special", "ff5fa8", "SPECIAL", "{special} fires. Few shots, big effect. Some also wipe away enemy bullets. Buy one at the outfitter."],
-		["star", "ffd23a", "OVERTIME", "Wrecks fill the yellow bar. When it is full, press {fury}: faster and harder fire that costs no energy."]]],
+		["star", "ffd23a", "OVERTIME", "Wrecks fill the yellow bar. When full, press {fury}: all bullets vanish, and for 6 seconds you fire faster and harder, for free, and take half damage."]]],
 	["THEIR SHOTS", "The picture tells you what it does.", [
 		[20, "ff4f7b", "SHELL, SKULL, DART", "A third of the damage goes through your shield."],
 		[21, "ff7a4a", "MOON, SWIRL", "Flies in a curve. Do not stand where it is going."],

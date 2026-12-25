@@ -65,3 +65,15 @@ Game: coin crate powerup combo_up combo_lost warn go win lose text_blip glitch
 Story: phone typewriter stamp_big rain(4 s loop) power_down tape
 ## Music names (music/<name>.ogg, loops)
 title base map earth moon mars ledger boss_mini boss_earth boss_moon boss_mars boss_ledger win lose intro(13 pictures of 4 bars, 140 BPM) tale ending lost nofix queue sunset haven beta
+
+## Who does what in flight (since version 9)
+`Mission` only runs the timeline and connects the parts. Reach them through the mission (`m`) or the player (`m.player`):
+- `m.stage` (Stage): camera, light, sky, weather, shaking. `m.stage.cam`, `m.stage.look(scene)`
+- `m.spawner` (Spawner): formations, elites. `m.tally` (Tally): money, kills, combo, hits, loot, the result
+- `m.band` music, `m.bullets`, `m.pickups`, `m.streak`, `m.hud`; `m.pending` = delayed calls the end of the mission waits for, `m.later` = the same, but it does not wait
+- `player.guns` (Guns), `player.rack` (Rack, null without missiles), `player.special` (Special), `player.trail`
+- `m.duty` (Duty, null in story missions): small print of a contract. `m.duty.job` (play/jobs/*.gd): what has to be done. A new kind of job is a class there, a line in `Job.make()` and its events in core/contracts.gd
+- Things drawn over the flight extend `HudPart` and implement `paint()`
+
+Money: always through `Game.pay(n, what)`, so that the receipt says what it was for.
+Seeded flights: `tools/same.sh OTHER_CHECKOUT` proves that a clean-up changed nothing.

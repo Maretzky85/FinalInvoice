@@ -1,0 +1,79 @@
+# Final Invoice: everything you asked for, and what became of it
+State: version 9, 2026-12-25. IN = done, CHANGED = done differently, OUT = dropped, OPEN = waiting.
+
+## 1. Your requests, in order
+| You asked for | Result |
+|---|---|
+| A game like Tyrian 2000 / Raptor, top down, maybe 2.5D | IN. 3D low-poly models seen from above, drawn like a comic |
+| Stages with mini-bosses, bosses at the end of chapters | IN. 20 story missions, a boss closes each chapter; 25 bosses and mini-bosses in the whole game |
+| 4 places with own graphics and enemies | IN. Earth, Moon, Mars, the Ledger. Later six small systems with their own enemies and scenery |
+| "Miodność" first | OPEN. Bots can say it is winnable, only you can say it is fun |
+| A few ships to buy | IN. 7 ships, each with a different trait |
+| Privateer buying and selling | IN. 15 goods, prices per station, market news, limited hold |
+| Godot or Love2D | Godot. Love2D OUT: it has no 3D |
+| Separate agents for graphics, sound, worlds | IN for the first versions |
+| Ready by 22:00 | OUT. You dropped the deadline |
+| Star map with bases | IN. 10 systems, 17 stations, jumps |
+| Juicy destruction, tinkering with the ship, big bosses | IN. 56 weapons with levels, 20 modifications, 11 clauses on found weapons |
+| Lose some, keep going | IN. You pay for repairs and carry on. Each lost attempt at a story mission makes it slightly easier |
+| 3 to 4 minutes per mission, about 5 per world | IN. Mostly 2.5 to 3.5 minutes, the last Mars boss up to 5 |
+| Dark humour, mercenary | IN. You are chased for invoices instead of glory |
+| Tron mood | IN. The world's grid shows through; strongest in the Ledger |
+| Tracker music like Lotus 3 / Tyrian | IN. Own music for each world and small system, the story and the menus |
+| Combo and bonuses like Fury Unleashed | IN. Combo at 10, 30, 60, 100, 150 wrecks gives a bonus; a hull hit costs one |
+| Privateer bases, jump systems | IN. Dock, bar, jobs, outfitter, ship dealer, exchange |
+| Black hole missions | IN. 5 of them, with gravity that bends shots |
+| Shots that do not all look the same; energy and kinetic | IN. Energy is good against shields, kinetic against armour; also explosive and ion |
+| Weapons with upgrades | IN |
+| Missiles | IN. 7 launchers with target lock |
+| Missiles without ammunition | CHANGED at your request: tubes refill by themselves |
+| Enemies with different shots | IN. Different looks and behaviour per world |
+| Enemies from the sides and from behind | IN, with warning arrows |
+| Story, characters, intro like UFO | IN. Drawn intro, scenes between worlds, ending, guests in bars |
+| Intro too fast | CHANGED. A third of the words; the later scenes wait for a button |
+| Remapping buttons, Steam Deck, 8BitDo | IN. OPEN: never tested on a real pad or Deck |
+| Dock too full at first | CHANGED. Lights come on one building at a time; everything is open anyway |
+| Weak at the start | OPEN. Untouched, you asked me not to change balance yet |
+| Tutorial, explanations | IN. Tips from Dolores, six-page handbook, lessons on the radio |
+| Readable HUD, shield as a whole-screen bar | IN. Shield = left edge, hull = right edge |
+| Sounds for shield down and hull hit, like Tyrian | IN. They are never drowned out |
+| Several parallax layers, like Trine | IN. Clouds, near shapes at the edges, a world below |
+| Destructible ground, like Raptor | IN. Buildings break, tanks explode in chains. Wrecked buildings pay nothing (OPEN: should they?) |
+| Improvements outside gameplay (all eight) | IN. Boss entrances, music that follows the fight, weather, visible damage, radio voices, invoice photo, calmer dock, new intro rhythm |
+| Oversized comic POWs | IN |
+| Story pass, code review, optimisation | IN, version 9, see below |
+| The "5 factions" | CHANGED. There are four companies; now they are explained |
+| Enter pays for something unknown | FIXED. See below |
+| What overtime is | FIXED. See below |
+
+## 2. New in version 9
+- **Receipts.** Every payment shows "PAID 400 CR" and what it was for, at the bottom right.
+- **Company gifts ask first.** Enter now opens an explanation; paying is a second, separate choice.
+- **Overtime is explained** the first time the bar is full, and a hint returns every flight until you have used it once.
+- The special and the first combo bonus are explained the first time they matter.
+- Four different things were called Overtime. Now only the yellow bar is (plus the rider that charges it). The endless job is The Endless Shift.
+- **Story:** the unpaid bridge now runs from the intro to the ending, with clues on the way.
+- **Fixed:** a second life left most bullets on the screen; closing the pause menu could also swap your gun; low graphics switched itself back after a change of scene; a boss that died after you did took away the sad music; shop buttons slowly drifted; missions could end late while you kept firing.
+- **Code:** the big classes are split into small ones with one task each, and every kind of job is its own class. 36 recorded flights are identical before and after the split.
+
+## 3. How things work
+**Overtime:** wrecks fill the yellow bar (bottom right). When it is full, press C (Y on a pad). All enemy bullets vanish. For 6 seconds you fire 1.8 times as fast with 35% more damage, use no energy and take half damage.
+
+**Companies:** four own ports and give out extra jobs: Parcel & Peril, Grave & Sons, Mandatory Wellness, The Fine Print. Each has an opinion of you from -100 to 100.
+- Jobs for a company raise it; its rival likes you a little less.
+- Friends sell cheaper. At 50 you get one extra: safe cargo, no repair bill after a crash, half an overtime bar at the start, or fewer ambushes.
+- At -30 and below: higher prices and ambushes.
+- A gift buys 8 points, up to 40. Nothing in the story depends on any of this.
+
+**Jobs:** story missions, and contracts: escort, salvage, demolition, train robbery, duel, bounty hunt, courier and patrol. 14 kinds of small print make them harder for more money.
+**After Earth:** The Endless Shift. **Secret:** a sealed envelope.
+**On the way:** 50 encounters between stations, passengers, ambushes.
+**Difficulty:** easy, normal, hard. **Graphics:** three levels, lowered automatically if the picture stutters.
+
+## 4. Never done, or waiting
+- Balance: weak start, first job board with a very hard job on it, all waiting for your verdict.
+- Real pad, Steam Deck, text size on the Deck, frame rate on a real graphics card.
+- Pay for destroyed buildings.
+- "Swoop" enemies fly slightly differently depending on the side they come from. Fixing it changes difficulty, so it stayed.
+- A scene on the Moon still takes about half a second to load.
+- The largest remaining classes in the code (enemy movement, star map) work but could be split further.
