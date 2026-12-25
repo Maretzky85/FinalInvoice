@@ -14,6 +14,8 @@ var library := []        # built chunk nodes
 var live := []           # chunk nodes on screen, bottom to top
 var head := 0            # index of the next chunk
 var t := 0.0
+var props: Props          ## things that break (play/props.gd); null until a scene is built
+var layers: Layers        ## clouds, front shapes, the world below (play/layers.gd)
 
 ## Override. Colours: sky (background), fog, fog_near/fog_far (distances from the camera, about 38 at the ground's centre), sun, sun_energy, sun_dir(Vector3), ambient, ambient_energy.
 func look(_scene: String) -> Dictionary:
@@ -46,6 +48,16 @@ func change_scene(sc: String) -> void:
 	live.clear()
 	library.clear()
 	for i in VARIANTS: library.append(build_chunk(sc, rng, i))
+	for n in [props, layers]: if n: n.queue_free()
+	var region: String = get_script().resource_path.get_file().get_basename()
+	props = Props.new()
+	add_child(props)
+	props.setup(region, sc, rng.randi())
+	if not props.land.get("kinds", []).is_empty():
+		for c in library: props._survey(c)      # now, not in flight
+	layers = Layers.new()
+	add_child(layers)
+	layers.setup(region, sc)
 	for i in SHOWN: _add(16.0 - i * LEN)
 
 func _add(z: float) -> void:
@@ -54,10 +66,17 @@ func _add(z: float) -> void:
 	c.position = Vector3(0, GROUND, z)
 	add_child(c)
 	live.append(c)
+	if props: props.dress(c)
+
+## The ground and everything on it.
+func move(d: float) -> void:
+	for c in live: c.position.z += d
+	if props: props.scroll(d)
+	if layers: layers.scroll(d)
 
 func scroll(dt: float) -> void:
 	t += dt
-	for c in live: c.position.z += speed * dt
+	move(speed * dt)
 	if not live.is_empty() and live[0].position.z - LEN > 14.0:
 		var c: Node3D = live.pop_front()
 		remove_child(c)

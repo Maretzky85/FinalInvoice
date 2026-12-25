@@ -457,6 +457,7 @@ func _beam(w: Dictionary, x: float, _dt: float, n: int) -> void:
 			continue
 		m.bullets.beams.append([p, p + d * 26.0, hw * 1.7, col])
 		if n <= 0: continue
+		if m.terrain.props: m.terrain.props.line(m, p, d, hw, float(w.dmg) * float(s[2]) * n)
 		for e in m.enemies:
 			if e.dead or e.off: continue
 			for c in [[0.0, 0.0, e.r]] + e.extra:      # big enemies have several hit circles
@@ -512,6 +513,7 @@ func use_special() -> void:
 				return
 			var c := Color(special.color)
 			m.bullets.clear_foe(true)
+			if m.terrain.props: m.terrain.props.shock(pos, 22.0)
 			m.white(0.55, c)
 			m.shake(1.0)
 			m.slow(0.35, 0.25)

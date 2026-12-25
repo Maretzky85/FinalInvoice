@@ -52,3 +52,8 @@ Untested by a person: all of it, especially button layout on a pad and whether s
 - Handbook: `ui/handbook.gd`, five pages, from the base menu and the pause menu; shots are drawn with the code of shot.gdshader.
 - Intro with a third of the words; the other story scenes wait for a button.
 - Maro said: very weak at the start (expected), "dont change balance yet". Known: a new pilot's first job board always has one job of danger 4.
+
+## Version 7: things that break, more depth (Maro's idea after Raptor and Trine; no balance changes)
+- `play/props.gd` (rules, table LAND per scene) and `models/props.gd` (27 models + rubble): buildings on the ground break under your shots. Shots fly on through them, no pay, no combo. Red tanks take their neighbours along, a dead boss and the bomb special flatten the area, ground units crush what is in their way. Scenery from `Terrain.scatter` breaks by itself if it is solid and of a sensible size; `set_meta("break", [radius, height, hp])` sets it by hand. Ledger blocks and single hand-built meshes do not break. Results show "Buildings you flattened".
+- `play/layers.gd` (table SKY per scene): clouds between ships and ground, blurred shapes at the screen edges above everything, and a world below (sunken city under water, data blocks under the Ledger's floor, by ray in the shader). Off on GRAPHICS low.
+- Checked: loop time close to v6, 10 to 27 more draw calls, win rate the same (12 flights of moon_5 and mars_5: 8 before, 7 after). Real GPU and Steam Deck frame rate not measured.

@@ -35,6 +35,7 @@ func _init() -> void:
 	lines.append(["Wrecks delivered", "%d of %d" % [int(r.get("kills", 0)), int(r.get("total", 0))], "s"])
 	if r.has("job"): lines.append([r.job[0], str(r.job[1]), "s"])
 	lines.append(["Best combo", "x%d" % int(r.get("best_combo", 0)), "s"])
+	if int(r.get("razed", 0)) > 0: lines.append(["Buildings you flattened", "%d, NOT INSURED" % int(r.razed), "s"])
 	lines.append(["Time billed", "%d:%02d" % [int(r.get("time", 0)) / 60, int(r.get("time", 0)) % 60], "s"])
 	for l in r.lines: lines.append([l[0], int(l[1]), "m"])
 	if r.has("mercy"): lines.append(["Sympathy discount, next try", "-%d%% DAMAGE" % (12 * int(r.mercy)), "s"])

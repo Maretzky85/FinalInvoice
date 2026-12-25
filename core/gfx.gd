@@ -35,6 +35,7 @@ func mission(m: Mission) -> void:
 	var l := level()
 	m.env.glow_enabled = l < 2
 	m.sun.shadow_enabled = l < 2 and not m.preview
+	if m.terrain and m.terrain.layers: m.terrain.layers.visible = l < 2
 
 func _process(dt: float) -> void:
 	if label.visible: label.text = "%d fps  %s" % [Engine.get_frames_per_second(), ["high", "medium", "low"][level()]]

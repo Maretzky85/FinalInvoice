@@ -38,6 +38,7 @@ var combo_t := 0.0
 var streak := Streak.new()    ## bonuses for combo levels
 var best_combo := 0
 var hits := 0
+var razed := 0              ## buildings, see Props
 var boss_kills := 0
 var stats_fury := 0
 var dealt := 0.0
@@ -285,6 +286,7 @@ func step(dt: float) -> void:
 	for e in enemies:
 		if not e.dead and e.boss == null: e.step(dt * e.tempo)
 	bullets.step(dt)
+	if terrain.props: terrain.props.step(self, dt)
 	_ram(dt)
 	enemies = enemies.filter(func(e): return not e.dead)
 	while not graves.is_empty() and graves[0][0] < clock: graves.pop_front()[1].queue_free()
@@ -431,6 +433,7 @@ func killed(e: Enemy) -> void:
 	best_combo = maxi(best_combo, combo)
 	streak.wreck(e)
 	if duty: duty.killed(e)
+	if terrain.props: terrain.props.blast(self, e.pos, 1.0 + e.size_n(), 9.0 * e.size_n() * terrain.props.tough)      # the wreck comes down on something
 	if grav: grav.killed(e)
 	var pay := 0.0 if e.unpaid else float(e.def.get("pay", 10)) * wage
 	earn(pay * multiplier())
@@ -463,6 +466,7 @@ func blast(p: Vector2, rad: float, dmg: float, skip: Enemy, col: Color, cls := "
 	fx.p(Fx.FIRE, v3(p, 0.3), Vector3.ZERO, rad * 0.4, rad * 0.75, 0.35, col)
 	for e in enemies:
 		if e != skip and not e.dead and not e.off and e.pos.distance_to(p) < rad + e.r: e.hurt(dmg, p, 0.0, cls)
+	if terrain and terrain.props: terrain.props.blast(self, p, rad, dmg)
 
 ## Chain reactions: neighbours explode a moment later.
 func chain(src: Enemy, p: Vector2, rad: float, dmg: float) -> void:
@@ -501,6 +505,7 @@ func boss_dead(b: Boss) -> void:
 	white(0.9, Color.WHITE)
 	comic("PAID IN FULL!" if not b.mini else "SETTLED!", b.pos, 2.4, Color("ffd23a"))
 	if duty: duty.boss_dead(b)
+	if terrain.props: terrain.props.shock(b.pos, 16.0 if b.mini else 40.0)
 	var pay := float(b.def.get("pay", 500)) * wage
 	for i in (14 if b.mini else 34): pickups.add("coin", b.pos + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * b.reach, int(pay / (18.0 if b.mini else 40.0)))
 	pickups.add("repair", b.pos)
@@ -522,7 +527,7 @@ func finish(win: bool) -> void:
 	if state == "done": return
 	state = "done"
 	var r := {"win": win, "money": int(money), "kills": kills, "total": maxi(total, kills), "best_combo": best_combo, "time": clock,
-		"loot": loot, "crates": crates, "bosses": boss_kills, "hits": hits}
+		"loot": loot, "crates": crates, "bosses": boss_kills, "hits": hits, "razed": razed}
 	if duty: duty.close(r)
 	if manual:
 		set_meta("result", r)

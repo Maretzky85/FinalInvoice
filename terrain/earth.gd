@@ -271,7 +271,7 @@ func _coast(n: Node3D, r: RandomNumberGenerator, i: int) -> void:
 	put(n, g)
 	put(n, k)
 	if not trees.is_empty(): scatter(n, tree_mesh(Color("35582f"), Color("48703a")), trees, [Color.WHITE, Color(.85, .95, .8), Color(1.1, 1.05, .85)])
-	if not houses.is_empty(): scatter(n, house_mesh(), houses, [Color.WHITE, Color(.85, .85, .95), Color(1, .92, .8)])
+	if not houses.is_empty(): scatter(n, house_mesh(), houses, [Color.WHITE, Color(.85, .85, .95), Color(1, .92, .8)]).set_meta("break", [1.0, 1.4, 12])
 
 static func house_mesh(roof := Color("84483a"), wall := Color("a09482")) -> ArrayMesh:
 	var k := kit(.05)
@@ -299,7 +299,7 @@ func _harbour(n: Node3D, g: Kit, k: Kit, r: RandomNumberGenerator, s: float) -> 
 			for h in r.randi_range(0, 3):
 				boxes.append(at(s * (26.0 + b * 1.25), .42 + h * 1.02, -4.5 - a * 3.9))
 				cols.append([Color("9a4a3c"), Color("3c6474"), Color("8a7a3e"), Color("56704a"), Color("74688a")][r.randi() % 5])
-	if not boxes.is_empty(): scatter(n, bk.mesh(), boxes, cols)
+	if not boxes.is_empty(): scatter(n, bk.mesh(), boxes, cols).set_meta("break", [0.9, 1.0, 10])
 	# gantry crane
 	for z: float in [-13.0, -15.6]:
 		for x: float in [18.2, 24.0]: k.box(Vector3(s * x, 2.2, z), Vector3(.35, 4.4, .35), Color("8a6430"))
@@ -485,7 +485,10 @@ func _city(n: Node3D, r: RandomNumberGenerator, i: int, lit: bool, low: bool) ->
 		for q in 2:
 			var x0: float = cols[c][0]; var x1: float = cols[c][1]; var z0: float = rows[q][0]; var z1: float = rows[q][1]
 			rect(g, x0, x1, z0, z1, .08, walk)
-			if c == 3 or c == 4: _square(g, k, r, x0, x1, z0, z1, (1 if (i * 2 + q + c * 3) % 6 == 4 and (i + q) % 2 else (i * 2 + q + c * 3) % 6), lit, low)
+			if c == 3 or c == 4:
+				var sort := 1 if (i * 2 + q + c * 3) % 6 == 4 and (i + q) % 2 else (i * 2 + q + c * 3) % 6
+				_square(g, k, r, x0, x1, z0, z1, sort, lit, low)
+				if sort in [2, 5]: n.set_meta("keep", n.get_meta("keep", []) + [Rect2(x0, minf(z0, z1), x1 - x0, absf(z1 - z0))])      # no kiosk in the pond
 			elif low:
 				rect(g, x0 + .5, x1 - .5, z0 + .5, z1 - .5, .1, Color("4a5a40"))
 				for a in 2:
@@ -516,13 +519,13 @@ func _city(n: Node3D, r: RandomNumberGenerator, i: int, lit: bool, low: bool) ->
 	put(n, g)
 	put(n, k)
 	if low:
-		scatter(n, house_mesh(Color("6a4a46"), Color("8a8680")), towers[0], tints[0])
+		scatter(n, house_mesh(Color("6a4a46"), Color("8a8680")), towers[0], tints[0]).set_meta("break", [1.0, 1.4, 12])
 		var tr := []
 		for j in 26: tr.append(at([-26.2, -17.1, 17.1, 26.2][r.randi() % 4], .08, -r.randf() * LEN, r.randf_range(.7, 1.1), r.randf() * TAU))
 		scatter(n, tree_mesh(Color("3e5038"), Color("506444")), tr)
 	else:
 		for q in 3:
-			if not towers[q].is_empty(): scatter(n, tower_mesh(q, lit, win), towers[q], tints[q])
+			if not towers[q].is_empty(): scatter(n, tower_mesh(q, lit, win), towers[q], tints[q]).set_meta("break", [2.0, 5.0, 60])
 	_traffic(n, lit, low)
 
 ## Low blocks between the avenues. Nothing above 0.5, so that tanks do not hide.

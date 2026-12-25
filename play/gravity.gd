@@ -318,7 +318,7 @@ func _coins(dt: float) -> void:
 func _frozen(dt: float) -> void:
 	m.t -= dt * (1.0 if m.bosses.is_empty() and m.state == "play" else 0.0)
 	for q in m.pending: q[0] += dt
-	for c in m.terrain.live: c.position.z -= m.terrain.speed * dt * 0.96
+	m.terrain.move(-m.terrain.speed * dt * 0.96)
 	var keep: Array[Bullets.B] = []
 	for b in m.bullets.foe:
 		if b.pos.distance_to(m.player.pos) > 2.7:
