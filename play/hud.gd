@@ -181,14 +181,15 @@ func _draw() -> void:
 			txt(Vector2(44, 308 + i * 34), nm, 28, Streak.color(i + 1), F, HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
 	if not hints.is_empty() and m.state == "play":
 		var ha := clampf(minf(hint_t * 4.0, (6.5 - hint_t) * 3.0), 0.0, 1.0)
-		var room := W - 2.0 * 322.0                     # stays clear of the ship panel
+		var x0 := 478.0                                  # between the radio and the ship panel
+		var room := W - 312.0 - x0
 		var fs := 32
 		while fs > 20 and T.get_string_size(hints[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room - 60.0: fs -= 1
 		var hw := T.get_string_size(hints[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		modulate.a = 1.0
-		draw_rect(Rect2((W - hw) / 2 - 30, H - 96, hw + 60, 58), Color(INK, 0.8 * ha))
-		draw_rect(Rect2((W - hw) / 2 - 30, H - 96, hw + 60, 58), Color(CY, ha), false, 3.0)
-		draw_string(T, Vector2((W - hw) / 2, H - 67 + fs * 0.35), hints[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, ha))
+		draw_rect(Rect2(x0 + (room - hw) / 2 - 30, H - 96, hw + 60, 58), Color(INK, 0.8 * ha))
+		draw_rect(Rect2(x0 + (room - hw) / 2 - 30, H - 96, hw + 60, 58), Color(CY, ha), false, 3.0)
+		draw_string(T, Vector2(x0 + (room - hw) / 2, H - 67 + fs * 0.35), hints[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, ha))
 	# boss
 	if not m.bosses.is_empty() and m.bosses[0] != null:
 		var b: Boss = m.bosses[0]

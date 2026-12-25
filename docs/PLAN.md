@@ -17,3 +17,9 @@ Tests: `res://tools/test.tscn` (data, economy), `tools/campaign.sh` (bot flies a
 Done: bug review, contracts 2.0 + Overtime Shift + the Founder, encounters + corporations + news, streak levels (core/streak.gd, data/streaks).
 In progress: mission polish | black hole missions (core/rifts.gd, play/gravity.gd) | bases as places + jump systems (core/systems.gd, data/systems, data/people)
 After that: balance difficulty and pay together (career.tscn contracts=2: 0-1 deaths on normal, 365-445k earned: both too generous), full recheck, export.
+
+## State 18:35: version 2 complete, exported, committed (tag v2)
+Added since v1: streak levels, encounters, corporations, news, contracts 2.0 with small print, Overtime Shift, the Founder, five black hole missions, ten systems with seventeen stations, bases as places, bars, sympathy discount, graphics levels.
+Checks at this point: test.tscn OK, campaign 20/20 won, ui_nav clean, careers seeds 1-3 finished with 6/4/4 deaths and 325-400k earned.
+Nobody has tested yet: a person playing, gamepad, mouse, Steam Deck, real-GPU frame rate (./bench.sh), sound and music by ear, reputation lines on the invoice.
+Possible later: own scenery for the independent systems, fewer HUD draw calls, coins as MultiMesh, distinct colour for enemy homing missiles, preloading a mission's second return to a scene.
