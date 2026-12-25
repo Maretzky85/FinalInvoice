@@ -26,18 +26,19 @@ func build() -> void:
 		b.painter = _card.bind(i, d)
 		cards.append(b)
 		Ui.pop(b, 0.1 + i * 0.07)
-	var low := [UiBtn.at(stage, Rect2(470, y + 292, 480, 84), "OPTIONS", show_options, {"center": true, "font_size": 40, "on_focus": func(): _prompt(-1)}),
-		UiBtn.at(stage, Rect2(970, y + 292, 480, 84), "RESIGN", _quit, {"center": true, "font_size": 40, "accent": Ui.RED, "on_focus": func(): _prompt(-1)})]
+	var low := []
+	for q in [["OPTIONS", show_options, Ui.CYAN], ["STORY", _story, Ui.GOLD], ["RESIGN", _quit, Ui.RED]]:
+		low.append(UiBtn.at(stage, Rect2(150 + low.size() * 600, y + 292, 420, 84), q[0], q[1], {"center": true, "font_size": 40, "accent": q[2], "on_focus": func(): _prompt(-1)}))
 	for i in 3:
 		cards[i].focus_neighbor_left = cards[i].get_path_to(cards[(i + 2) % 3])
 		cards[i].focus_neighbor_right = cards[i].get_path_to(cards[(i + 1) % 3])
-		var dn: Control = low[0] if i < 2 else low[1]
+		var dn: Control = low[i]
 		cards[i].focus_neighbor_bottom = cards[i].get_path_to(dn)
 		cards[i].focus_neighbor_top = cards[i].get_path_to(dn)
-	for i in 2:
-		low[i].focus_neighbor_left = low[i].get_path_to(low[1 - i])
-		low[i].focus_neighbor_right = low[i].get_path_to(low[1 - i])
-		var up: Control = cards[0] if i == 0 else cards[2]
+	for i in 3:
+		low[i].focus_neighbor_left = low[i].get_path_to(low[(i + 2) % 3])
+		low[i].focus_neighbor_right = low[i].get_path_to(low[(i + 1) % 3])
+		var up: Control = cards[i]
 		low[i].focus_neighbor_top = low[i].get_path_to(up)
 		low[i].focus_neighbor_bottom = low[i].get_path_to(up)
 	var newest := 0
@@ -48,6 +49,24 @@ func build() -> void:
 			when = FileAccess.get_modified_time(f)
 			newest = i
 	Ui.grab.call_deferred(cards[newest])
+
+## Scenes seen in any of the files; the intro always.
+func _story() -> void:
+	var ids := ["intro"]
+	for i in 3:
+		for id in load("res://ui/tale.gd").seen(Game.peek_slot(first_slot + i)):
+			if not id in ids: ids.append(id)
+	if ids.size() == 1: leave("tale", {"tale": "intro", "to": "title"})
+	else: UiModal.ask(stage, "WATCH AGAIN", "Memories are free. Copies are not.", DB.all("tales").filter(func(q): return q.id in ids).map(func(q): return [q.name, func(): leave("tale", {"tale": q.id, "to": "title"})]), Ui.GOLD)
+
+## Nobody at the controls: the intro runs by itself, like a demo in a shop window.
+func _process(dt: float) -> void:
+	t += dt
+	if t > 45.0 and not leaving and stage.get_children().all(func(c): return not c is UiModal and not c is UiOptions): leave("tale", {"tale": "intro", "to": "title"})
+
+func _input(e: InputEvent) -> void:
+	super(e)
+	if not e is InputEventJoypadMotion or absf(e.axis_value) > 0.4: t = 0.0
 
 func _best_ship() -> String:
 	var id := "sparrow"
@@ -114,7 +133,7 @@ func _pick(i: int) -> void:
 
 func _begin(i: int, k: String) -> void:
 	Game.start_new(first_slot + i, k)
-	leave("base")
+	leave("tale", {"tale": "intro", "to": "base"})
 
 func _ask_delete(i: int) -> void:
 	if Game.peek_slot(first_slot + i).is_empty(): return

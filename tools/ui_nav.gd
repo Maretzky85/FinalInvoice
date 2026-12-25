@@ -19,6 +19,7 @@ func _ready() -> void:
 	Game.settings.fullscreen = false
 	seed(int(a[1]) if a.size() > 1 else 77)
 	await tour()
+	await chapters()
 	await monkey()
 	Game.settings = keep
 	Game.save_settings()
@@ -63,6 +64,23 @@ func hits(s: String) -> void:
 
 func focus() -> Control: return get_viewport().gui_get_focus_owner()
 
+## Boss -> invoice -> story scene -> next screen, for every chapter.
+func chapters() -> void:
+	for id in ["earth_5", "moon_5", "mars_5", "ledger_5"]:
+		Game.p = Game.new_profile()
+		var m: Dictionary = DB.item("missions", id)
+		for q in Game.story(m.region): if q.id != id: Game.p.done.append(q.id)
+		var r: Dictionary = Game.finish_mission(m, {"win": true, "money": 1830, "kills": 141, "total": 150, "best_combo": 88, "time": 203.0, "loot": [], "crates": {}, "bosses": 1, "hits": 4})
+		Game.goto("results", {"mission": m, "result": r})
+		var seen := []
+		for i in 90:
+			if not at() in seen: seen.append(at())
+			if at() in ["base", "title"]: break
+			await hits("ok")
+			await wait(0.3)
+		var want := ["results", "tale", "ending", "title"] if id == "ledger_5" else ["results", "tale", "base"]
+		check(seen == want, id + ": the way home is " + str(seen))
+
 func tour() -> void:
 	for p in [true, false]:
 		pad = p
@@ -80,7 +98,10 @@ func tour() -> void:
 		await hits("u ok")                                            # new game in the first file
 		await hits("ok")
 		await wait(0.7)
-		check(at() == "base", n + ": new game lands in base, is " + at())
+		check(at() == "tale", n + ": a new game starts with the intro, is " + at())
+		await hits("ok ok no")
+		await wait(0.7)
+		check(at() == "base", n + ": the intro ends in base, is " + at())
 		await hits("> ")
 		check(Game.screen.tab == 1, n + ": tab_next goes to jobs")
 		await hits(">")

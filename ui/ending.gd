@@ -3,8 +3,8 @@ extends "res://ui/briefing.gd"
 var final_page := false
 
 ## Not in Game.SCREENS, so it swaps itself in the way Game.goto does.
-static func start(mission: Dictionary) -> void:
-	Game.args = {"mission": mission}
+static func start(mission: Dictionary, told := false) -> void:
+	Game.args = {"mission": mission, "told": told}
 	if Game.screen: Game.screen.queue_free()
 	Game.screen = load("res://ui/ending.gd").new()
 	Game.screen.name = "Screen"
@@ -13,7 +13,8 @@ static func start(mission: Dictionary) -> void:
 func _init() -> void:
 	m = Game.args.mission
 	brief = UiEcon.outro(m)
-	music = "win"
+	final_page = Game.args.get("told", false)      # ui/tale.gd has told the rest
+	music = "ending" if final_page else "win"
 
 func backdrop() -> void: UiBackdrop.make(self, "title" if final_page else "paper", 0.25 if final_page else 0.55)
 

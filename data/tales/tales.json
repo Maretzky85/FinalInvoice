@@ -1,0 +1,48 @@
+[
+ {"id": "intro", "name": "HOW IT STARTED", "music": "intro", "bpm": 140, "shots": [
+  {"art": "earth", "cam": [960, 540, 1.25, 960, 520, 1.0], "text": "People used to have wars about land, gods and honour. It was terrible, and nobody kept the receipts."},
+  {"art": "tender", "cam": [700, 520, 1.15, 1200, 520, 1.15], "text": "Then somebody put the wars out to tender."},
+  {"art": "battle", "cam": [960, 540, 1.0, 960, 540, 1.18], "shake": 1, "text": "Now a war starts on a Monday, ends on budget, and is flown by people who are paid per wreck."},
+  {"art": "parked", "cam": [1150, 560, 1.3, 960, 540, 1.0], "sfx": "rain", "text": "This is you. One ship, second-hand. One gun, third-hand. One leak, your own."},
+  {"art": "bridge", "cam": [960, 540, 1.0, 960, 520, 1.12], "shake": 2, "flash": true, "sfx": "boom_huge", "text": "Eleven years ago you did a job for a client called ACCOUNTS. One bridge, delivered in small pieces."},
+  {"art": "invoice", "cam": [960, 420, 1.0, 960, 470, 1.35], "sfx": "ui_stamp", "text": "You sent one invoice. Payment within thirty days."},
+  {"art": "years", "cam": [960, 540, 1.1, 960, 540, 1.0], "text": "You have been very patient."},
+  {"art": "phone", "cam": [800, 540, 1.0, 900, 520, 1.12], "sfx": "phone", "who": "handler", "text": "Dolores here, dear. Your agent. I have work for you. The client is ACCOUNTS."},
+  {"art": "cabin", "cam": [960, 540, 1.12, 960, 540, 1.0], "who": "you", "text": "They still owe me for the bridge."},
+  {"art": "cockpit", "cam": [960, 620, 1.3, 960, 500, 1.05], "sfx": "powerup", "who": "handler", "text": "Then go where the money is, and shoot everything between you and it. I take ten percent."},
+  {"art": "launch", "cam": [960, 620, 1.0, 960, 460, 1.0], "shake": 2, "sfx": "special_beam", "text": ""},
+  {"art": "eye", "cam": [960, 500, 1.0, 960, 500, 1.3], "who": "accounts", "text": "ALL WARS BALANCED. ONE LINE DOES NOT ADD UP. ONE BRIDGE. FIND THE CONTRACTOR."},
+  {"art": "logo", "cam": [960, 540, 1.08, 960, 540, 1.0], "shake": 2, "flash": true, "sfx": "stamp_big", "text": ""}
+ ]},
+ {"id": "to_moon", "name": "AFTER THE EARTH", "after": "earth_5", "music": "tale", "shots": [
+  {"art": "wreck", "cam": [800, 540, 1.1, 1100, 520, 1.1], "text": "The General's war ended on a Tuesday. By Wednesday the subscription had renewed itself."},
+  {"art": "bills", "cam": [960, 380, 1.0, 960, 520, 1.25], "sfx": "ui_page", "text": "In his safe were eleven bills from ACCOUNTS. Every year the same line: one bridge, demolished."},
+  {"art": "cabin", "who": "you", "text": "That is my bridge. I blew it up once. He paid for it eleven times."},
+  {"art": "phone", "who": "handler", "text": "And you were paid for it no times, dear. I find that hurtful. Ten percent of hurtful."},
+  {"art": "way_moon", "cam": [800, 540, 1.0, 1000, 540, 1.1], "text": "The bills were posted on the Moon. The sender's address is a crater."}
+ ]},
+ {"id": "to_mars", "name": "AFTER THE MOON", "after": "moon_5", "music": "tale", "shots": [
+  {"art": "rig", "cam": [1100, 540, 1.1, 800, 540, 1.1], "text": "Baron Escrow left the Moon the way his tenants always did: quickly, and without the deposit."},
+  {"art": "bills", "cam": [960, 520, 1.25, 960, 380, 1.0], "sfx": "ui_page", "text": "He had rented the battlefields to both sides. Both sides paid on time, from the same bank account."},
+  {"art": "cabin", "who": "you", "text": "So who was the enemy?"},
+  {"art": "phone", "who": "handler", "text": "Whoever is late with the paperwork, dear. Do keep up. And do not say that name on the phone."},
+  {"art": "way_mars", "cam": [800, 540, 1.0, 1000, 540, 1.1], "text": "The account was opened on Mars, where they write the books on red paper. It hides the stains."}
+ ]},
+ {"id": "to_ledger", "name": "AFTER MARS", "after": "mars_5", "music": "tale", "shots": [
+  {"art": "foundry", "cam": [960, 560, 1.0, 960, 480, 1.15], "text": "The Foundry went quiet. The tea urn survived. It always does."},
+  {"art": "books", "cam": [700, 520, 1.15, 1220, 520, 1.15], "sfx": "ui_page", "text": "Foreman Quota kept two sets of books, one for each side of his own strike. They matched, to the last credit."},
+  {"art": "dunes", "cam": [960, 460, 1.0, 960, 640, 1.15], "text": "Under the paint, Mars is made of graph paper. So is the Moon. You have not dared to look at the Earth."},
+  {"art": "phone", "who": "handler", "text": "All the lines run to one place. It is on no map, it has no windows, and it knows my shoe size. I would turn back. I would also like my ten percent."},
+  {"art": "eye", "cam": [960, 500, 1.3, 960, 500, 1.0], "sfx": "boss_warn", "who": "accounts", "text": "CONTRACTOR LOCATED. PLEASE BRING THE ORIGINAL INVOICE. AND YOURSELF."}
+ ]},
+ {"id": "ending", "name": "PAID", "after": "ledger_5", "music": "ending", "shots": [
+  {"art": "eye_off", "cam": [960, 500, 1.25, 960, 500, 1.0], "secs": 9, "text": "The Auditor's last act was to check its own work. All the wars, every side, every shell: they add up to exactly zero."},
+  {"art": "invoice", "cam": [960, 420, 1.0, 960, 470, 1.35], "secs": 8, "text": "Nobody won and nobody lost. One line was left over. One bridge, in small pieces. Yours."},
+  {"art": "paid", "cam": [960, 470, 1.35, 960, 470, 1.25], "shake": 2, "secs": 7, "sfx": "stamp_big", "text": "So the machine stamped it."},
+  {"art": "worlds", "cam": [960, 540, 1.1, 960, 540, 1.0], "secs": 10, "sfx": "power_down", "text": "Then, with nothing left to count, it switched itself off. On three worlds the shooting stopped, because nobody was approving the ammunition."},
+  {"art": "phone", "secs": 8, "who": "handler", "text": "Peace, dear. I have worked it out. Ten percent of peace is a long weekend."},
+  {"art": "cabin_paid", "secs": 6, "who": "you", "text": "Did the money arrive?"},
+  {"art": "phone", "secs": 8, "who": "handler", "text": "One bridge, eleven years ago, minus tax, fees and ten percent. You can afford a coffee. Not a large one."},
+  {"art": "sunset", "cam": [960, 540, 1.15, 960, 540, 1.0], "secs": 12, "text": "You kept the receipt."}
+ ]}
+]

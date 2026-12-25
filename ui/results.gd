@@ -28,6 +28,7 @@ func _init() -> void:
 	m = Game.args.mission
 	r = Game.args.result
 	keeps = r.win or r.get("grade", "") == "O"
+	phase = int(Game.args.get("phase", 0))       # 2 = back from the story scene
 	music = "win" if keeps else "lose"
 	comment = UiEcon.outro(m)[0].text if r.win and r.get("first", false) and r.get("unlocked", "") == "" and not m.get("finale", false) and not UiEcon.outro(m).is_empty() else COMMENT[r.get("grade", "C")].pick_random()
 	lines.append(["For: %s" % str(m.get("name", "Services rendered")), "", "h"])
@@ -242,12 +243,11 @@ func on_action(a: String) -> void:
 	if phase == 0: _finish()
 	elif phase == 1:
 		if stamp_t < 0.15: return
-		if r.win and m.get("finale", false): leave_by(func(): load("res://ui/ending.gd").start(m))
+		if r.win and m.get("finale", false): leave("tale", {"tale": "ending", "finale": m})
 		elif r.get("unlocked", "") != "":
-			phase = 2
-			_rebuild()
-			wipe.open()
-			Sfx.play("fury_on")
+			var back := {"mission": m, "result": r, "phase": 2}
+			if DB.has("tales", "to_" + str(r.unlocked)): leave("tale", {"tale": "to_" + str(r.unlocked), "to": "results", "args": back})
+			else: leave("results", back)
 		else: leave("base")
 	else: leave("base")
 

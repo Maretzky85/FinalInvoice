@@ -74,6 +74,10 @@ static func missing(c: Dictionary) -> String:
 					if Corps.rep(q) > int(v[q]): return "%s likes you too much" % str(DB.item("corps", q).short).capitalize()
 			"flag":
 				if not flag(v): return "Not yet"
+			"done":                    # a story mission is behind you
+				if not v in Game.p.done: return "Not yet"
+			"not_done":
+				if v in Game.p.done: return "Too late"
 			"no_flag":
 				if flag(v): return "Already done"
 			"passenger":

@@ -278,6 +278,17 @@ func run() -> void:
 		r = Game.finish_mission({"id": "zz", "name": "Routine Patrol", "region": "earth"}, {"win": false, "money": 310, "kills": 20, "total": 150, "best_combo": 9, "time": 40.0, "hits": 9})
 		Game.goto("results", {"mission": {"id": "zz", "name": "Routine Patrol", "region": "earth"}, "result": r})
 		await shot("results_fail", 5.0)
+	for d in DB.all("tales"):
+		if not want("tale_" + d.id): continue
+		Game.goto("tale", {"tale": d.id, "to": "title"})
+		await get_tree().create_timer(0.4).timeout
+		var scr: Control = Game.screen
+		for n in d.shots.size():
+			for at in ([0.1, 0.8] if d.shots.size() > 9 else [0.7]):
+				scr.st = maxf(scr.st, scr.dur() * at)
+				scr.typed = 999.0
+				await shot("tale_%s_%02d_%d" % [d.id, n, int(at * 100)], 0.15)
+			if n < d.shots.size() - 1: scr._next()
 	if want("ending"):
 		sample()
 		var e: Script = load("res://ui/ending.gd")

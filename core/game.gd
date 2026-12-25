@@ -9,6 +9,7 @@ const SCREENS := {
 	"mission": "res://play/mission.gd",
 	"results": "res://ui/results.gd",
 	"encounter": "res://ui/encounter.gd",
+	"tale": "res://ui/tale.gd",
 }
 const SLOTS := ["front", "front2", "rear", "left", "right", "missile", "special", "shield", "generator"]
 const MAX_LEVEL := 7
