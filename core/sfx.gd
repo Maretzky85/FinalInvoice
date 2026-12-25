@@ -1,5 +1,6 @@
 extends Node
 ## Sfx.play("boom_big"), Sfx.play_music("earth"). Files: audio/<name>.wav, music/<name>.ogg. Missing files are silently ignored.
+var dice := RandomNumberGenerator.new()      ## own dice: how often a sound may play depends on the clock, and must not change the flight
 var streams := {}
 var last := {}
 var pool: Array[AudioStreamPlayer] = []
@@ -67,7 +68,7 @@ func play(n: String, vol := 0.0, pitch := 1.0) -> void:
 		if not p.playing:
 			p.stream = s
 			p.volume_db = vol
-			p.pitch_scale = pitch * randf_range(0.95, 1.05)
+			p.pitch_scale = pitch * dice.randf_range(0.95, 1.05)
 			p.play()
 			return
 

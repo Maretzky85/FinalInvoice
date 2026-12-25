@@ -365,17 +365,19 @@ func ev_warn(e: Dictionary) -> void:
 	hud.warning(e.warn)
 	Sfx.play("warn")
 func ev_drop(e: Dictionary) -> void: pickups.add(e.drop, Vector2(float(e.get("x", 0)), -13), 20)
-func ev_speed(e: Dictionary) -> void: create_tween().tween_property(terrain, "speed", float(e.speed), 1.5)
+func ev_speed(e: Dictionary) -> void: terrain.ease_speed(float(e.speed), 1.5)
 func ev_music(e: Dictionary) -> void: Sfx.play_music(e.music)
 func ev_scene(e: Dictionary) -> void:
 	white(1.0, Color.WHITE)
 	Sfx.play("glitch")
 	if lands.has(e.scene):
 		var sp := terrain.speed
+		var change := terrain.speed_to
 		terrain.queue_free()
 		terrain = lands[e.scene]
 		lands.erase(e.scene)
 		terrain.speed = sp
+		terrain.speed_to = change
 		add_child(terrain)
 	else: terrain.change_scene(e.scene)
 	_look(e.scene)

@@ -56,7 +56,7 @@ func start(mission: Mission) -> void:
 	region = m.def.get("region", "earth")
 	riders = m.def.get("riders", []).map(func(id): return DB.item("riders", id)).filter(func(r): return not r.is_empty())
 	for r in riders: effects.merge(r.fx)
-	rng.randomize()
+	rng.seed = randi()
 	var tune: Dictionary = m.def.get("tune", {})
 	m.diff.dmg = float(m.diff.dmg) * float(tune.get("dmg", 1.0))
 	m.wage = float(tune.get("pay", 1.0))

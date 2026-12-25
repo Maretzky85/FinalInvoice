@@ -8,6 +8,7 @@ const WIDTH := 96.0
 const VARIANTS := 6      ## different chunks per scene, repeated in random order
 const SHOWN := 4
 var speed := 7.0
+var speed_to := {}          ## a change of speed under way: {to, by}; by = change per second
 var scene := ""
 var rng := RandomNumberGenerator.new()
 var library := []        # built chunk nodes
@@ -76,6 +77,9 @@ func move(d: float) -> void:
 
 func scroll(dt: float) -> void:
 	t += dt
+	if not speed_to.is_empty():
+		speed = move_toward(speed, speed_to.to, speed_to.by * dt)
+		if speed == speed_to.to: speed_to = {}
 	move(speed * dt)
 	if not live.is_empty() and live[0].position.z - LEN > 14.0:
 		var c: Node3D = live.pop_front()
@@ -101,3 +105,6 @@ static func scatter(parent: Node3D, mesh: Mesh, xf: Array, cols := []) -> MultiM
 	n.multimesh = mm
 	parent.add_child(n)
 	return n
+
+## Changes the speed over some seconds of game time.
+func ease_speed(to: float, secs: float) -> void: speed_to = {"to": to, "by": absf(to - speed) / secs}

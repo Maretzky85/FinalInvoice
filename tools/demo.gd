@@ -2,6 +2,7 @@ extends Node
 ## Bot plays missions. Arguments after --:
 ##  mission=ID | contract=KIND:REGION:DANGER[:RIDER+RIDER] (n=how many) | contract=founder[::again] | contract=overtime:LAST_REGION | all=REGION     kit=0..5 (loadout strength)  speed=N (steps per frame; headless)  skill=0.8
 ##  shots=DIR every=SECS (needs a display, e.g. xvfb-run)  god=1  diff=easy|normal|hard  from=SECS (skip the timeline ahead)  max=SECS  ship=ID
+##  seed=N  flies the same mission every time and prints a fingerprint of the flight (tools/same.sh compares two versions of the code with it)
 ##  or an explicit loadout: front=ID:LVL rear=ID:LVL left=.. right=.. special=.. shield=.. generator=..
 var a := {"kit": "0", "speed": "1", "skill": "0.8", "every": "5", "max": "420", "diff": "normal"}
 var m: Mission
@@ -10,6 +11,7 @@ var next_shot := 0.5
 var n := 0
 var wall := 0
 var peak := 0.0
+var trace := 0              ## fingerprint of everything that happened so far, with seed=N
 ## Typical purchases by region progress.
 const KITS := [
 	{"ship": "sparrow", "front": ["pulse", 1], "shield": ["shield_1", 1], "generator": ["gen_1", 1]},
@@ -23,6 +25,7 @@ func _ready() -> void:
 	for s in OS.get_cmdline_user_args():
 		var kv := s.split("=", true, 1)
 		if kv.size() == 2: a[kv[0]] = kv[1]
+	if a.has("seed"): seed(int(a.seed))
 	Game.slot = 99
 	Game.host = self
 	Game.p = Game.new_profile(a.diff)
@@ -61,6 +64,8 @@ func next() -> void:
 		print("DEMO DONE")
 		get_tree().quit()
 		return
+	if a.has("seed"): seed(int(a.seed))
+	trace = 0
 	m = Mission.new()
 	m.def = queue.pop_front()
 	if a.has("from"):
@@ -83,6 +88,7 @@ func _process(_dt: float) -> void:
 		var t0 := Time.get_ticks_usec()
 		m.bot.think(m)
 		m.step(1.0 / 60.0)
+		if a.has("seed"): trace = hash([trace, m.player.pos, m.player.hull, m.player.shield, m.player.energy, m.money, m.enemies.size(), m.bullets.foe.size(), m.bullets.mine.size(), m.hits, m.state])
 		peak = maxf(peak, (Time.get_ticks_usec() - t0) / 1000.0)
 		n = maxi(n, m.bullets.foe.size())
 		if m.state == "done" or m.clock > float(a.max): break
@@ -96,4 +102,5 @@ func _process(_dt: float) -> void:
 		var pay := int(r.money) + (int(m.def.get("reward", 0)) if r.win is bool and r.win else 0)
 		if r.has("job"): print("  job: %s fee=%s cuts=%s" % [r.job, r.get("fee"), r.get("cuts")])
 		print("MISSION %s win=%s t=%.0f kills=%s/%s money=%d (with fee %d) combo=%d hits=%d hull=%d%% dps=%.0f bullets_peak=%d step_peak=%.1fms wall=%.1fs" % [m.def.id, r.win, m.clock, r.kills, r.total, r.money, pay, m.best_combo, m.hits, int(100 * m.player.hull / m.player.hull_max), m.dealt / maxf(1.0, m.clock), n, peak, (Time.get_ticks_msec() - wall) / 1000.0])
+		if a.has("seed"): print("TRACE %s seed=%s %d" % [m.def.id, a.seed, trace])
 		next()
