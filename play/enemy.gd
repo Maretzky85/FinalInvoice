@@ -259,12 +259,12 @@ func _fire(g: Dictionary, i: int, _b: Array) -> void:
 				m.bullets.shoot(Vector2(p.x * 0.0 + (float(k) / (n - 1) - 0.5) * w, p.y), PI / 2.0, sp, dmg, sz, col, sh, ac)
 		"homing":
 			for k in n:
-				var b := m.bullets.shoot(p, PI / 2.0 + (k - (n - 1) / 2.0) * 0.6, sp, dmg, maxf(sz, 0.45), Color("ff8a2a"), 2, ac)
+				var b := m.bullets.shoot(p, PI / 2.0 + (k - (n - 1) / 2.0) * 0.6, sp, dmg, maxf(sz, 0.45), Color("ff2a4a"), 12, ac)
 				if b:
 					b.turn = float(g.get("turn", 1.5))
 					b.hp = float(g.get("hp", 6.0))
-					b.len = 1.7
-					b.wid = 0.9
+					b.len = 1.9
+					b.wid = 1.15
 			snd = "eshot_big"
 		"mine":
 			for k in n:

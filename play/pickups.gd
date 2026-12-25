@@ -8,8 +8,10 @@ func add(kind: String, p: Vector2, val := 0) -> void:
 	if list.size() > 90 and kind == "coin":
 		m.earn(val)
 		return
-	var n := Kit.model(kind if "/" in kind else "pickups/" + kind)
-	add_child(n)
+	var n: Node3D = null
+	if kind != "coin":           # coins share one MultiMesh
+		n = Kit.model(kind if "/" in kind else "pickups/" + kind)
+		add_child(n)
 	list.append({"kind": kind, "pos": p, "vel": Vector2.from_angle(randf() * TAU) * randf_range(2, 7), "val": val, "node": n, "t": randf() * 3.0, "age": 0.0})
 
 func step(dt: float) -> void:
@@ -27,16 +29,39 @@ func step(dt: float) -> void:
 		c.pos.x = clampf(c.pos.x, -14.5, 14.5)
 		if not pl.dead and d.length() < 1.5 and c.age > 0.2:
 			take(c)
-			c.node.queue_free()
+			if c.node: c.node.queue_free()
 			continue
 		if c.pos.y > 12.0:
-			c.node.queue_free()
+			if c.node: c.node.queue_free()
 			continue
-		c.node.position = Vector3(c.pos.x, 0.3, c.pos.y)
-		c.node.rotation.y = c.t * 3.5
-		if c.kind == "coin": c.node.rotation.x = 0.7
+		if c.node:
+			c.node.position = Vector3(c.pos.x, 0.3, c.pos.y)
+			c.node.rotation.y = c.t * 3.5
 		keep.append(c)
 	list = keep
+	_draw_coins()
+
+var coins: MultiMeshInstance3D
+func _draw_coins() -> void:
+	if coins == null:
+		var one := Kit.model("pickups/coin")
+		var src: MeshInstance3D = one if one is MeshInstance3D else one.find_children("*", "MeshInstance3D", true, false)[0]
+		coins = MultiMeshInstance3D.new()
+		coins.multimesh = MultiMesh.new()
+		coins.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		coins.multimesh.mesh = src.mesh
+		coins.multimesh.instance_count = 128
+		coins.material_override = src.material_override
+		coins.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		coins.custom_aabb = AABB(Vector3(-40, -10, -40), Vector3(80, 20, 80))
+		add_child(coins)
+		one.free()
+	var n := 0
+	for c in list:
+		if c.kind != "coin" or n >= 128: continue
+		coins.multimesh.set_instance_transform(n, Transform3D(Basis.from_euler(Vector3(0.7, c.t * 3.5, 0)), Vector3(c.pos.x, 0.3, c.pos.y)))
+		n += 1
+	coins.multimesh.visible_instance_count = n
 
 func take(c: Dictionary) -> void:
 	var pl := m.player

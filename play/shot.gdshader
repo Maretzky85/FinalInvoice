@@ -20,6 +20,12 @@ void fragment() {
 		float body = step(abs(u.y), 0.32 * (1.0 - max(0.0, u.x - 0.3))) * step(-0.35, u.x);
 		float fl = step(abs(u.y), 0.3 * (u.x + 1.0) * (0.7 + 0.3 * sin(q.y * 60.0))) * step(u.x, -0.35);
 		a = max(body, fl); col = body > 0.5 ? mix(vec3(0.9), c.rgb, step(0.45, u.x)) : vec3(1.0, 0.6, 0.15) * 1.6; add = 0.0;
+	} else if (s == 12.0) { // enemy missile: black outline, blood red body, blinking halo. Yours are white.
+		float w = 0.42 * (1.0 - max(0.0, u.x - 0.35) * 1.4) + 0.3 * step(u.x, -0.25) * step(-0.6, u.x);
+		float body = step(abs(u.y), w) * step(-0.6, u.x); float inner = step(abs(u.y), w - 0.13) * step(-0.5, u.x) * step(u.x, 0.86);
+		float fl = step(abs(u.y), 0.34 * (u.x + 1.0) * (0.7 + 0.3 * sin(q.y * 60.0))) * step(u.x, -0.6);
+		float halo = smoothstep(1.0, 0.55, r) * step(0.0, sin(q.y * 26.0)) * 0.45;
+		a = max(max(body, fl), halo); col = inner > 0.5 ? mix(vec3(0.85, 0.05, 0.12), vec3(1.0, 0.85, 0.2), step(0.5, u.x)) : (body > 0.5 ? vec3(0.08, 0.0, 0.03) : (fl > 0.5 ? vec3(1.0, 0.3, 0.5) : vec3(1.0, 0.1, 0.2))); add = 0.0;
 	} else if (s == 3.0) {
 		float d = length(u - vec2(-0.55, 0.0)); a = smoothstep(1.5, 1.35, d) * smoothstep(0.95, 1.4, d) * smoothstep(1.0, 0.75, abs(u.y)); hot = smoothstep(1.25, 1.4, d) * a * 0.8;
 	} else if (s == 4.0) {
