@@ -375,8 +375,9 @@ func spawn(e: Dictionary) -> void:
 			add_child(en)
 			en.setup(self, d, p, float(e.get("hp", 1.0)))
 			enemies.append(en)
+			en.unpaid = e.get("unpaid", false)
 			if duty: duty.spawned(en, e)
-			if e.get("elite", false) or (elites < 2 and clock > 20.0 and not d.get("ground", false) and d.get("size", "s") == "m" and randf() < 0.05): en.make_elite()
+			if e.get("elite", false) or (not en.unpaid and elites < 2 and clock > 20.0 and not d.get("ground", false) and d.get("size", "s") == "m" and randf() < 0.05): en.make_elite()
 		if delay <= 0.0: make.call()
 		else: pending.append([delay, make])
 
@@ -392,14 +393,15 @@ func killed(e: Enemy) -> void:
 		Sfx.play("combo_up")
 		comic(["PROFITABLE!", "BILLABLE!", "ITEMISED!", "TAX DEDUCTIBLE!", "HOSTILE!"][mini(combo / 25 - 1, 4)], player.pos + Vector2(0, -4), 1.1 + minf(0.6, combo * 0.004), Color("ffd23a"))
 	if duty: duty.killed(e)
-	var pay := float(e.def.get("pay", 10)) * wage
+	var pay := 0.0 if e.unpaid else float(e.def.get("pay", 10)) * wage
 	earn(pay * multiplier())
 	player.add_fury(1.2 + e.size_n() * 1.1)
 	var s := e.size_n()
 	var coins := int(s * 1.6) if s > 1.0 else (1 if randf() < 0.3 else 0)
+	if e.unpaid: coins = 0
 	for i in coins: pickups.add("coin", e.pos + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * e.r, maxi(2, int(pay * 0.35 / maxf(1.0, s))))
 	if e.elite: pickups.add("case", e.pos)
-	for k in e.def.get("drop", {}):
+	for k in ({} if e.unpaid else e.def.get("drop", {})):
 		if randf() < float(e.def.drop[k]): pickups.add(k, e.pos, int(pay))
 	if randf() < 0.012 * s:
 		var need: String = "repair" if player.hull < player.hull_max * 0.5 else ["shield", "energy", "fury"].pick_random()

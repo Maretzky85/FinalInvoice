@@ -7,6 +7,7 @@ var hp := 10.0
 var hp_max := 10.0
 var r := 1.0
 var reach := 1.0            ## largest extent, for quick rejection
+var unpaid := false       ## a boss calls help for free after a while, so it cannot be farmed
 var extra := []             ## more hit circles: [x, y, r]
 var pos := Vector2.ZERO     ## on the play plane, also for ground targets
 var gpos := Vector2.ZERO    ## ground targets: position on the ground

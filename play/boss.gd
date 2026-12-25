@@ -8,6 +8,8 @@ var mini := false
 var pt := 0.0
 var dying := 0.0
 var adds_t := 0.0
+var add_waves := 0
+const PAID_WAVES := 8
 var charge := 0.0
 var base := Vector2.ZERO
 var hp_mul := 1.0
@@ -74,7 +76,8 @@ func step(dt: float) -> void:
 			adds_t -= dt
 			if adds_t <= 0.0:
 				adds_t = float(a.every)
-				m.spawn({"spawn": a.enemy, "n": int(a.get("n", 3)), "form": a.get("form", "sides"), "hp": hp_mul})
+				add_waves += 1
+				m.spawn({"unpaid": add_waves > PAID_WAVES, "spawn": a.enemy, "n": int(a.get("n", 3)), "form": a.get("form", "sides"), "hp": hp_mul})
 	vel = (pos - old) / maxf(dt, 0.0001)
 	off = pos.y < -16.0
 	_looks(dt)
