@@ -130,6 +130,20 @@ static func rumour(loc: String) -> String:
 	var g: Dictionary = gs[h % gs.size()]
 	return "Rumour has it %s goes for about %d here." % [g.name, int(round(float(g.prices[loc]) / 10.0)) * 10]
 
+## What a station does better than others, in one line; "" for ordinary ones.
+static func specialty(l: Dictionary) -> String:
+	var a := PackedStringArray()
+	for w in DB.all("weapons") + DB.all("gear"):
+		if l.id in w.get("only_at", []): a.append("sells the %s" % w.name)
+	var p: Dictionary = l.get("perks", {})
+	if p.has("repair"): a.append("repairs at %d%% of the price" % int(round(float(p.repair) * 100.0)))
+	if p.has("cut"): a.append("takes no cut of sales")
+	if p.get("no_police", false): a.append("no police")
+	for k in p.get("fee", {}): a.append("%s jobs pay +%d%%" % [{"chase": "train"}.get(k, k), int(round((float(p.fee[k]) - 1.0) * 100.0))])
+	if a.is_empty(): return ""
+	var s := ", ".join(a)
+	return s.left(1).to_upper() + s.substr(1) + "."
+
 static func story_target() -> Dictionary:
 	for r in DB.all("regions"):
 		if r.id in Game.p.regions:

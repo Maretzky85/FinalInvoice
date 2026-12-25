@@ -1,7 +1,7 @@
 extends UiScreen
-## A station: header with tabs, one page (dock, jobs, outfitter, hangar, market), keeper strip with the next temptation.
+## A station: header with tabs, one page (dock, jobs, outfitter, hangar, market, bar), keeper strip with the next temptation.
 ## args: {"tab": index}
-const TABS := [["DOCK", "res://ui/page_dock.gd"], ["JOBS", "res://ui/page_jobs.gd"], ["OUTFITTER", "res://ui/page_outfitter.gd"], ["HANGAR", "res://ui/page_hangar.gd"], ["MARKET", "res://ui/page_market.gd"]]
+const TABS := [["DOCK", "res://ui/page_dock.gd"], ["JOBS", "res://ui/page_jobs.gd"], ["OUTFITTER", "res://ui/page_outfitter.gd"], ["HANGAR", "res://ui/page_hangar.gd"], ["MARKET", "res://ui/page_market.gd"], ["BAR", "res://ui/page_bar.gd"]]
 var loc := {}
 var tab := 0
 var page: UiPage
@@ -14,6 +14,7 @@ var shown_credits := 0.0
 var tab_btns := []
 var tempt := {}
 var arriving := false
+var fresh := []            ## jump lanes that opened just now
 var scene: UiBackdrop
 
 func _init() -> void:
@@ -22,6 +23,7 @@ func _init() -> void:
 	tab = int(Game.args.get("tab", 0))
 	shown_credits = float(Game.p.credits)
 	line = loc.keeper.lines.pick_random()
+	fresh = Systems.update()
 	arriving = Game.p.flags.get("landed", "") != Game.p.loc
 	Game.p.flags.landed = Game.p.loc
 	UiEcon.remember_here()
@@ -31,6 +33,7 @@ func _ready() -> void:
 	super()
 	Game.changed.connect(_changed)
 	if arriving: _welcome()
+	if not fresh.is_empty(): toast("NEW LANE: %s TO %s" % [Systems.info(fresh[0].a).name, Systems.info(fresh[0].b).name], Ui.GREEN)
 
 func backdrop() -> void: scene = UiBackdrop.make(self, loc.get("look", "port"), 0.0)
 
@@ -64,9 +67,9 @@ func show_tab(i: int, first := false) -> void:
 	page = load(TABS[tab][1]).new()
 	page.base = self
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var dock := tab == 0
+	var dock := tab in [0, 5]                 # full height, no keeper strip
 	strip.visible = not dock
-	scene.dim = 0.0 if dock else 0.45
+	scene.dim = 0.0 if tab == 0 else 0.45
 	scene.queue_redraw()
 	page.position = Vector2(40, 112)
 	page.size = Vector2(W - 80, H - 112 - 60 - (12.0 if dock else 160.0))
@@ -107,7 +110,7 @@ func _draw_header(c: Control) -> void:
 	c.draw_rect(Rect2(-600, 0, W + 1200, 98), Color(Ui.INK, 0.88))
 	Ui.neon(c, PackedVector2Array([Vector2(-600, 98), Vector2(W + 600, 98)]), Ui.color_loc(loc), 3.0, 0.8)
 	Ui.text(c, Vector2(44, 6), loc.name, 48, Ui.TEXT, {"title": true, "w": 450.0})
-	Ui.text(c, Vector2(46, 62), "%s, day %d" % [str(DB.item("regions", loc.region).name).capitalize(), int(Game.p.day)], 24, Ui.DIM)
+	Ui.text(c, Vector2(46, 62), "%s, day %d" % [str(Systems.info(Systems.of()).name).capitalize(), int(Game.p.day)], 24, Ui.DIM)
 	Ui.icon(c, "coin", Vector2(W - 60, 50), 24, Ui.GOLD)
 	var diff := float(Game.p.credits) - shown_credits
 	var col := Ui.GOLD if absf(diff) < 1.0 else (Ui.GREEN if diff > 0 else Ui.RED)

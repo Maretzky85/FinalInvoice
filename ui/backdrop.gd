@@ -22,7 +22,7 @@ var _hy := 0.0
 
 static func make(parent: Node, l: String, darken := 0.0) -> UiBackdrop:
 	var b := UiBackdrop.new()
-	b.look = l if LOOKS.has(l) else "port"
+	b.look = l if LOOKS.has(l) or Skyline.LOOKS.has(l) else "port"
 	b.dim = darken
 	parent.add_child(b)
 	return b
@@ -30,7 +30,7 @@ static func make(parent: Node, l: String, darken := 0.0) -> UiBackdrop:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var d: Dictionary = LOOKS[look]
+	var d := info()
 	sky = ColorRect.new()
 	sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -48,12 +48,14 @@ func _ready() -> void:
 	add_child(sky)
 	_hy = size.y * float(d.get("hor", 0.6))
 
+func info() -> Dictionary: return LOOKS[look] if LOOKS.has(look) else Skyline.LOOKS[look]
+
 func _process(dt: float) -> void:
 	t += dt
-	if look in ["casino", "gate", "core", "port", "yard", "bazaar"]: queue_redraw()
+	if look in ["casino", "gate", "core", "port", "yard", "bazaar"] or Skyline.LOOKS.has(look): queue_redraw()
 
 func _draw() -> void:
-	var col := Color(LOOKS[look].line)
+	var col := Color(info().line)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(look)
 	match look:
@@ -65,6 +67,7 @@ func _draw() -> void:
 		"bazaar": _bazaar(rng, col)
 		"gate": _gate(rng, col)
 		"core": _core(rng, col)
+		_: if Skyline.LOOKS.has(look): Skyline.draw(self, look, _hy, t, rng, col)
 	if dim > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(Ui.INK, dim))
 
 const DARK := Color("0b0a18")

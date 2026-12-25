@@ -3,6 +3,7 @@ extends UiScreen
 ## args: {"id": encounter id, "to": final destination of the flight}. Rules and effects: core/encounters.gd.
 var e := {}
 var to := ""
+var rift := ""             ## black hole at the end of the flight
 var res := {}              ## what Encounters.choose returned; empty while choosing
 var btns := []
 var t := 0.0
@@ -13,6 +14,7 @@ var region := "earth"
 func _init() -> void:
 	e = DB.item("encounters", Game.args.id)
 	to = Game.args.get("to", Game.p.loc)
+	rift = Game.args.get("rift", "")
 	region = DB.item("locations", Game.p.loc).region
 	music = "map"
 
@@ -198,7 +200,7 @@ func _pick(i: int) -> void:
 
 func _go_on() -> void:
 	if not res.fight.is_empty(): leave_by(func(): Game.start_mission(res.fight))
-	elif to != Game.p.loc and DB.has("locations", to): leave("map", {"fly": to})
+	elif to != Game.p.loc and DB.has("locations", to): leave("map", {"fly": to, "rift": rift})
 	else: leave("base")
 
 func _process(dt: float) -> void:

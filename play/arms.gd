@@ -32,7 +32,7 @@ static func clauses_for(id: String) -> Array:
 ## A random found part up to a tier: the loot in briefcases.
 static func roll(tier: float) -> Dictionary:
 	var pool: Array = (DB.all("weapons") + DB.all("gear")).filter(func(w):
-		return not w.get("unique", false) and w.slot != "special" and float(w.get("tier", 1)) <= tier and float(w.get("tier", 1)) >= tier - 1.0 and w.id not in ["pulse", "shield_1", "gen_1"])
+		return not w.get("unique", false) and not w.has("only_at") and w.slot != "special" and float(w.get("tier", 1)) <= tier and float(w.get("tier", 1)) >= tier - 1.0 and w.id not in ["pulse", "shield_1", "gen_1"])
 	var w: Dictionary = pool.pick_random()
 	var cs := clauses_for(w.id).filter(func(c): return not c.get("rare", false) or randf() < 0.3)
 	return {"id": w.id, "lvl": randi_range(1, 3), "clause": cs.pick_random().id if not cs.is_empty() else "", "found": true}

@@ -37,7 +37,10 @@ All fields not marked * are optional.
  shielded_by[part ids] (the core takes no damage while any of them lives),
  phases*[]: {until(core hp fraction where the phase ends, last = 0), move{type: sway{amp,speed} | figure8{ax,ay,speed} | charge{every} | hold}, guns[], say(text), adds{enemy,n,every}}
 **regions**: id*, name*, order*, color*, terrain*, music*, boss_music, pool{small[],medium[],large[],ground[],mini[]} (used by contracts), scenes[] (terrain variants)
-**locations**: id*, name*, region*, tech*(1-4), pos*[x,y] (0-1, star map), links*[ids], desc*, keeper{name,lines[]} (shopkeeper), look (background hint for the UI)
+**locations**: id*, name*, region* (whose pools, music and story it uses), tech*(1-4), pos*[x,y] (0-1, inside the system view), system* (data/systems), corp, desc*, keeper{name,lines[]} (shopkeeper), look (data/looks + ui/backdrop.gd or ui/skyline.gd), bar*{name, drink{name, cr, line, buff}, tender}, perks{repair, cut (share), no_police, fee{kind: factor}}, loves[goods]. Neighbours come from the jump lanes: Game.neighbours(), core/systems.gd
+**systems** (core/systems.gd): id*, name*, main (one of the four story regions), region, pos*[x,y] (galaxy), star (ui/celestial.gd), color, tagline, desc, only (what it alone has), lanes[{to, hint, open{rumour, chart: credits, rep{corp: n}, done: region}}]; a lane without `open` is always there. A jump costs a day; inside a system an empty hold flies free, cargo costs a day (customs). Encounters and ambushes happen only on flights that cost a day. The story never needs a hidden lane.
+**looks**: id*, wall, trim, glow (colours), roof, folk, prop, signs{jobs, outfit, hangar, market}: how ui/station_art.gd draws a station.
+**people** (core/people.gd, format in its header): who sits in the bar; kinds rumour, fixer, dealer, story, chat, tender. Rumours are always true. Weapons, gear and goods with `only_at`[station ids] are sold only there.
 **goods**: id*, name*, desc*, base*, prices*{location: price} (sold only where listed), swing, illegal, color
 **missions**: id*, region*, order*, name*, story(true), scene(terrain variant), music, reward*, brief*[{who, text}...] (2-4 comic panels), outro, unlocks(region id), speed(scroll, default 7), events*[]
  event: {"t": seconds*, one of:
@@ -45,6 +48,7 @@ All fields not marked * are optional.
   "boss": boss id, "mini": true for a mini-boss (the timeline stops until it is dead)
   "say": text, "who": character id
   "warn": big banner text  |  "drop": pickup kind (case = briefcase with a random found part), x  |  "speed": new scroll speed  |  "scene": change of terrain variant  |  "music": name }
+ gravity events ("well", "rift") work in any mission: see the header of play/gravity.gd. Black hole missions: core/rifts.gd, "kind": "rift", numbers written for a Moon pilot and scaled on entry. Test: tools/demo.gd rift=1..5[:level] kit=N.
 **characters** (data/characters): id*, name*, color*, role; drawn by ui/portraits.gd
 
 ## Terrain: `terrain/<region>.gd extends Terrain` (read play/terrain.gd)

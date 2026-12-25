@@ -26,6 +26,10 @@ static func _live() -> Array:
 static func _roll(f: Dictionary, day: int) -> void:
 	f.news = f.news.filter(func(n): return int(n.until) > day - 6)          # ended ones are kept a while: no reruns
 	var live: Array = f.news.filter(func(n): return int(n.until) > day)
+	var next: Array = f.get("news_next", [])                                # told in a bar: it has to come true
+	if next.size() == 2 and int(next[1]) == day and DB.has("news", next[0]):
+		start(next[0], day)
+		return
 	var h := absi(hash("news%d|%d" % [int(Game.p.get("seed", 0)), day]))
 	if day < 3 or live.size() >= MAX_NEWS or h % 100 >= 38: return
 	var busy := []
@@ -46,7 +50,7 @@ static func start(id: String, day := -1) -> void:
 	f.news.append({"id": id, "until": day + int(DB.item("news", id).days)})
 
 static func hits(e: Dictionary, good: String, loc: String) -> bool:
-	return good in e.goods and (not e.has("region") or DB.item("locations", loc).region == e.region)
+	return good in e.goods and (not e.has("region") or Systems.of(loc) == e.region)
 
 ## The event that moves this price today, or {}.
 static func event(good: String, loc: String) -> Dictionary:
@@ -76,7 +80,7 @@ static func adjust(v: float, good: String, loc: String, extra := 0.0) -> int:
 
 ## The station's share of a sale: 0 for friends, 12% for enemies.
 static func cut(loc := "") -> float:
-	return cut_for(Corps.owner(loc if loc != "" else Game.p.loc))
+	return minf(cut_for(Corps.owner(loc if loc != "" else Game.p.loc)), float(Systems.perk("cut", 1.0, loc)))
 
 static func cut_for(corp: String) -> float: return clampf(0.04 - 0.0008 * Corps.rep(corp), 0.0, 0.12)
 

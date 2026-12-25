@@ -1,0 +1,20 @@
+[
+{"id":"t_none","kind":"tender","last":{},"lines":["What will it be? I know already. I was only being polite.","I served you this morning, two systems from here. You tipped badly there as well.","No, I am not my brother. I do not have a brother. There are a lot of us, but no brothers.","On the house. Not the drink. That is the name of the pigeon.","People ask how I am in every bar at once. I tell them: shifts."]},
+{"id":"t_win","kind":"tender","last":{"win":true},"lines":["I heard about {name}. The parts of it that landed here were very impressive.","{name}, was it? The window is still ringing. Lovely work.","You came back from {name}. I had already poured your drink on the floor. It is a tradition."]},
+{"id":"t_s","kind":"tender","last":{"win":true,"grade":"S"},"lines":["An S for {name}. Not a scratch, not a survivor, not a crumb on the plate. I will tell the others. I am the others.","Perfect score. My condolences to whoever has to follow you."]},
+{"id":"t_a","kind":"tender","last":{"win":true,"grade":"A"},"lines":["An A. In my youth they put those on the wall. Now they put them on the invoice.","Very tidy. You left almost nobody to complain."]},
+{"id":"t_c","kind":"tender","last":{"win":true,"grade":"C"},"lines":["A C, for {name}. Several of the people you missed were in earlier. They send their regards.","You won, technically. I love that word. It does so much of the lifting."]},
+{"id":"t_d","kind":"tender","last":{"win":true,"grade":"D"},"lines":["You came back alone from {name}, I see. The client also noticed.","A D. It stands for Done, I tell people. They do not believe me either."]},
+{"id":"t_clean","kind":"tender","last":{"win":true,"clean":true},"lines":["Not one hit. Either you are very good or they were very sorry.","They say you were not hit once. Your ship looks so young."]},
+{"id":"t_lost","kind":"tender","last":{"win":false},"lines":["I heard about {name}. I also saw it. And found some of it in the ice.","You are back! We had a small ceremony. There is cake. It says GOODBYE, but it is good cake.","Crashed? Sit. The first one is free. The first one was in spring, so this one is not."]},
+{"id":"t_story","kind":"tender","last":{"win":true,"kind":"story"},"lines":["{name}. That one was in the papers. They spelled your name INVOICE.","Accounts paid you for {name}, I hear. Do they ever tell you what it is all for? No? Drink up."]},
+{"id":"t_escort","kind":"tender","last":{"win":true,"kind":"escort"},"lines":["The skipper made it. Three days to retirement. He has been saying it for nineteen years."]},
+{"id":"t_courier","kind":"tender","last":{"win":true,"kind":"courier"},"lines":["You delivered it? In one piece? Parcel & Peril will be furious. You are raising expectations."]},
+{"id":"t_duel","kind":"tender","last":{"win":true,"kind":"duel"},"lines":["The other pilot was in here. He says that you cheated by being good. I sold him a very large drink."]},
+{"id":"t_chase","kind":"tender","last":{"win":true,"kind":"chase"},"lines":["So it was you who stopped the train. Four of my regulars were on that train. They are not regular any more."]},
+{"id":"t_salvage","kind":"tender","last":{"win":true,"kind":"salvage"},"lines":["You smell of other people's belongings. That is not an insult here. That is the cologne."]},
+{"id":"t_raze","kind":"tender","last":{"win":true,"kind":"raze"},"lines":["There was a building there this morning. I liked it. I also like the light we get now."]},
+{"id":"t_overtime","kind":"tender","last":{"kind":"overtime"},"lines":["You did overtime until you died, and came here for a drink. Go home. No? Same as usual, then."]},
+{"id":"t_rift","kind":"tender","last":{"win":true,"kind":"rift"},"lines":["You went into a black hole on purpose and came out thirsty. Your watch is nine minutes behind. Your tab is not."]},
+{"id":"t_half","kind":"tender","tender":"halfcent","last":{},"lines":["Sit down. All of you. I mean that as a compliment, I only have the half.","Gerald does not work here. Gerald is a whole number. They do not let those in.","I pour half measures. It is not stinginess. It is who I am."]}
+]

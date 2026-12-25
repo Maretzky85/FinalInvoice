@@ -1,0 +1,6 @@
+[
+{"id":"socks","order":14,"name":"Single Socks","base":58,"swing":0.5,"color":"#ffd08a","desc":"Every one of them a left one. Collectors keep buying in the hope of a match.",
+ "prices":{"lost_sock":38,"lost_luggage":49,"earth_port":60,"queue_w3":72,"sunset_home":88,"haven_po":84}},
+{"id":"places","order":15,"name":"Places in the Queue","base":270,"swing":0.5,"color":"#6fb0ff","desc":"A signed ticket. You are number 40 218. People have killed for less, and then queued for the trial.",
+ "prices":{"queue_w3":205,"queue_w4":246,"moon_base":268,"mars_dig":305,"haven_shell":318,"ledger_gate":322}}
+]

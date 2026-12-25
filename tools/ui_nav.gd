@@ -108,17 +108,83 @@ func tour() -> void:
 		check(Game.cargo_used() == had + 0 or Game.cargo_used() < 8, n + ": market sells")
 		await hits("no")
 		check(Game.screen.tab == 0, n + ": cancel goes to the dock")
-		await hits("u u ok")                                          # above the owner card: wraps to the last button = star map
+		check(focus() == Game.screen.page.plate, n + ": the dock starts on the story job")
+		await hits("u l l l l ok")                                    # outfitter, exchange, dealer, jobs, bar
+		await wait(0.2)
+		check(Game.screen.tab == 5, n + ": the bar opens from the dock")
+		var seats: Array = Game.screen.page.seats
+		check(seats.size() > 1 and focus() == seats[1], n + ": a guest has the focus")
+		await hits("l")
+		check(focus() == seats[0], n + ": left goes to the bartender")
+		await hits("r ok")
+		check(focus() in Game.screen.page.acts, n + ": accept goes to the answers")
+		await hits("no")
+		check(focus() == seats[1], n + ": cancel goes back to the guest")
+		if seats[1].g.p.kind == "rumour":
+			await hits("ok ok")
+			check(not Game.screen.page.out.is_empty() and focus() == seats[1], n + ": a guest talks")
+		await hits("no")
+		check(Game.screen.tab == 0, n + ": cancel leaves the bar")
+		await hits("l ok")                                            # the pad: star map
 		await wait(0.8)
 		check(at() == "starmap", n + ": star map opens, is " + at())
-		await hits("u")
-		check(Game.screen.sel == "earth_yard", n + ": map selects the yard, is " + str(Game.screen.sel))
+		await hits("r")
+		check(Game.screen.sel in ["loc:earth_yard", "gate:lost"], n + ": map selects a neighbour, is " + str(Game.screen.sel))
+		await hits("no")
+		check(Game.screen.galaxy and focus() == Game.screen.nodes["sys:earth"], n + ": cancel goes up to the galaxy")
 		await hits("ok")
-		await wait(2.2)
-		check(Game.p.loc == "earth_yard" and at() in ["base", "mission"], n + ": flight ends in a station, is " + at())
-		await hits(">")
-		await wait(0.1)
+		check(not Game.screen.galaxy and focus() == Game.screen.nodes["loc:earth_port"], n + ": accept goes back into the system")
+		Game.p.cargo = {}
+		Ui.grab(Game.screen.nodes["loc:earth_yard"])
 		await hits("ok")
+		await wait(1.6)
+		check(Game.p.loc == "earth_yard" and at() == "base", n + ": a local flight ends in a station, is " + at())
+		Game.goto("map")
+		await wait(0.6)
+		Ui.grab(Game.screen.nodes["gate:lost"])
+		await hits("ok")
+		await wait(0.3)
+		await hits("ok")                                              # hurry
+		await wait(1.6)
+		check(Systems.of() == "lost" and at() in ["base", "mission", "encounter", "starmap"], n + ": a jump arrives, is %s at %s" % [at(), Game.p.loc])
+		await wait(2.4)
+		Game.goto("base")
+		await wait(0.6)
+		var had_done: Array = Game.p.done.duplicate()                 # a black hole: map, briefing, in
+		var day := int(Game.p.day)
+		for q in Game.story("earth"): Game.p.done.append(q.id)
+		for d in 60:
+			if not Systems.rifts().is_empty(): break
+			Game.p.day = int(Game.p.day) + 1
+		check(not Systems.rifts().is_empty(), n + ": a black hole opens")
+		if not Systems.rifts().is_empty():
+			var h: Dictionary = Systems.rifts()[0]
+			Game.p.loc = Systems.stations(h.system)[0].id
+			Game.goto("map")
+			await wait(0.6)
+			Ui.grab(Game.screen.nodes["rift:" + str(h.id)])
+			await hits("ok")
+			await wait(0.3)
+			await hits("ok")
+			await wait(0.8)
+			check(at() in ["mission", "briefing"], n + ": into the black hole, is " + at())
+		Game.p.done = had_done
+		Game.p.day = day
+		var done: Array = Game.p.done.duplicate()                     # with Earth finished the plate flies to the Moon
+		for q in Game.story("earth"): Game.p.done.append(q.id)
+		Game.p.regions = ["earth", "moon"]
+		Game.goto("base")
+		await wait(0.6)
+		await hits("ok")
+		await wait(3.6)
+		check(Systems.of() == "moon" or at() in ["mission", "encounter"], n + ": one press flies to the story, is at " + str(Game.p.loc))
+		await wait(1.0)
+		Game.p.done = done
+		Game.p.regions = ["earth"]
+		Game.p.loc = "earth_port"
+		Game.goto("base")
+		await wait(0.6)
+		await hits("ok")                                              # at home one press starts it
 		await wait(0.8)
 		check(at() == "briefing", n + ": story job opens the briefing, is " + at())
 		var m: Dictionary = Game.screen.m if at() == "briefing" else Game.next_story("earth")
@@ -132,7 +198,7 @@ func tour() -> void:
 		await wait(0.8)
 		if at() == "results": await hits("ok"); await wait(0.8)
 		check(at() == "base", n + ": results lead to base, is " + at())
-		await hits("u ok")                                            # the client list: opens, sends a gift, closes
+		await hits("u u ok")                                          # the client list: opens, sends a gift, closes
 		check(Game.screen.find_children("*", "UiCorpList", true, false).size() == 1, n + ": client list opens")
 		var rep := Corps.rep("parcel")
 		Game.p.credits = int(Game.p.credits) + 5000
@@ -176,6 +242,7 @@ func result(m: Dictionary, win: bool) -> void:
 func monkey() -> void:
 	Game.goto("title")
 	await wait(0.5)
+	for l in Systems.lanes(): if randf() < 0.5 and not Game.p.is_empty(): Systems.reveal(l.id)
 	var acts := ["ui_left", "ui_right", "ui_up", "ui_down", "ui_down", "ui_right", "ui_accept", "ui_accept", "ui_accept", "ui_cancel", "tab_next", "tab_next", "alt", "pause"]
 	for i in steps:
 		var s := at()

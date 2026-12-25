@@ -14,7 +14,7 @@ const SLOTS := ["front", "rear", "left", "right", "special", "shield", "generato
 const MAX_LEVEL := 7
 const DIFF := {
 	"easy": {"name": "UNPAID INTERN", "hp": 0.75, "dmg": 0.6, "pay": 0.9, "fire": 0.8},
-	"normal": {"name": "FREELANCER", "hp": 1.0, "dmg": 1.0, "pay": 1.0, "fire": 1.0},
+	"normal": {"name": "FREELANCER", "hp": 1.0, "dmg": 1.12, "pay": 1.0, "fire": 1.0},
 	"hard": {"name": "SENIOR PARTNER", "hp": 1.35, "dmg": 1.45, "pay": 1.25, "fire": 1.25},
 }
 
@@ -277,18 +277,23 @@ func cargo_value() -> int:
 
 # ---------- travel ----------
 func loc_open(id: String) -> bool:
-	return DB.item("locations", id).region in p.regions
+	return Systems.loc_open(id)
 
 func neighbours(id := "") -> Array:
-	return DB.item("locations", id if id != "" else p.loc).links.filter(func(l): return loc_open(l))
+	return Systems.neighbours(id)
 
-## Moves one hop. Returns an ambush mission definition if pirates smelled the cargo, else {}.
+## Moves one hop (inside a system or through one gate, core/systems.gd). Returns an ambush mission definition if pirates smelled the cargo, else {}.
 func travel(to: String) -> Dictionary:
+	var took := Systems.days(p.loc, to)
 	p.loc = to
-	p.day = int(p.day) + 1
+	if took == 0:                      # a local flight with an empty hold: no day, no trouble
+		changed.emit()
+		save()
+		return {}
+	p.day = int(p.day) + took
 	var risk := clampf(0.08 + cargo_value() / 25000.0, 0.0, 0.55)
 	for g in p.cargo:
-		if DB.item("goods", g).get("illegal", false): risk = minf(0.7, risk + 0.15)
+		if DB.item("goods", g).get("illegal", false) and not Systems.perk("no_police", false, to): risk = minf(0.7, risk + 0.15)
 	risk = Corps.ambush_risk(risk, to)
 	changed.emit()
 	save()
@@ -323,6 +328,10 @@ func start_mission(def: Dictionary) -> void:
 	def = Encounters.prepare(def)
 	goto("brief" if def.has("brief") else "mission", {"mission": def})
 
+## Lost tries in a row at this story mission, 0 to 3.
+func mercy(def: Dictionary) -> int:
+	return mini(3, int(p.get("flags", {}).get("tries", {}).get(def.get("id", ""), 0))) if def.get("story", false) else 0
+
 ## Called by the mission when it ends. r: {win, money, kills, total, best_combo, time, loot: [part ids], crates: {good: n}, bosses, secrets}
 ## Fills in r.lines ([text, amount]) and r.total_pay, applies everything to the profile and saves.
 func finish_mission(def: Dictionary, r: Dictionary) -> Dictionary:
@@ -350,6 +359,7 @@ func finish_mission(def: Dictionary, r: Dictionary) -> Dictionary:
 		if bonus > 0: lines.append(["Thoroughness bonus (%s)" % r.grade, bonus])
 		if part < 0.5 and def.has("kind"): r.grade = "D"
 		lines.append_array(Contracts.settle(def, r, base))
+		p.flags.get("tries", {}).erase(def.id)
 		if def.get("story", false) and not def.id in p.done:
 			p.done.append(def.id)
 			r.first = true
@@ -373,15 +383,22 @@ func finish_mission(def: Dictionary, r: Dictionary) -> Dictionary:
 		Contracts.clock_out(r)
 	else:
 		st.deaths = int(st.deaths) + 1
+		if def.get("story", false):
+			if not p.flags.has("tries"): p.flags.tries = {}
+			p.flags.tries[def.id] = int(p.flags.tries.get(def.id, 0)) + 1
+			r.mercy = mercy(def)
 		r.grade = "F"
 		var repair := mini(int(float(DB.item("ships", p.ship).price) * 0.04) + 150, int(p.credits / 4.0) + 100)
+		repair = int(repair * float(Systems.perk("repair", 1.0)))
 		lines.append(["Scraping you off the scenery", -repair])
 		if not p.cargo.is_empty() and not Corps.perk("parcel"):
 			lines.append(["Cargo lost: %d units" % cargo_used(), 0])
 			p.cargo.clear()
 	r.lines = lines
+	p.flags.last_job = {"win": r.win, "grade": r.grade, "kind": def.get("kind", "story"), "name": def.get("name", ""), "day": int(p.day), "hits": int(r.get("hits", 1))}      # the bartender reads this
 	Corps.on_mission(def, r)
 	Encounters.settle(def, r)
+	Rifts.settle(def, r)
 	var sum := 0
 	for l in lines: sum += int(l[1])
 	p.credits = maxi(0, int(p.credits) + sum)

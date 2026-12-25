@@ -4,15 +4,16 @@ extends RefCounted
 ## Local space of every character: x, y in -100..100, y down. Unknown ids get a "file missing" silhouette.
 const K := Color("07060d")
 
-static func draw(ci: CanvasItem, who: String, rect: Rect2, t: float, talking: bool) -> void:
+## bare = no background (ui/page_bar.gd).
+static func draw(ci: CanvasItem, who: String, rect: Rect2, t: float, talking: bool, bare := false) -> void:
 	var col := Color(DB.item("characters", who).color) if DB.has("characters", who) else Color("a3abd0")
 	# background: burst + halftone in the character's colour
-	ci.draw_rect(rect, K.lerp(col, 0.22))
+	if not bare: ci.draw_rect(rect, K.lerp(col, 0.22))
 	var c := rect.get_center()
-	for i in 12:
+	for i in (0 if bare else 12):
 		var a := TAU * i / 12.0 + t * 0.05
 		_clip_poly(ci, PackedVector2Array([c, c + Vector2.from_angle(a) * rect.size.length(), c + Vector2.from_angle(a + 0.26) * rect.size.length()]), rect, Color(col, 0.13))
-	Ui.halftone(ci, PackedVector2Array([rect.position, rect.position + Vector2(rect.size.x, 0), rect.end, rect.position + Vector2(0, rect.size.y)]), Color(col, 0.3), 0.7)
+	if not bare: Ui.halftone(ci, PackedVector2Array([rect.position, rect.position + Vector2(rect.size.x, 0), rect.end, rect.position + Vector2(0, rect.size.y)]), Color(col, 0.3), 0.7)
 	var s := minf(rect.size.x, rect.size.y) / 200.0
 	var bob := sin(t * 1.7 + hash(who) % 7) * 1.6
 	ci.draw_set_transform(Vector2(c.x, rect.end.y - 100.0 * s) + Vector2(0, bob * s), 0.0, Vector2(s, s))
@@ -37,7 +38,7 @@ static func draw(ci: CanvasItem, who: String, rect: Rect2, t: float, talking: bo
 		"quota": _quota(ci, t, mo, blink)
 		"depreciator": _depreciator(ci, t, mo, blink)
 		"auditor": _auditor(ci, t, mo, blink)
-		_: if not Strangers.draw(ci, who, t, mo, blink) and not Rogues.draw(ci, who, t, mo, blink): _unknown(ci, t, mo)
+		_: if not Strangers.draw(ci, who, t, mo, blink) and not Rogues.draw(ci, who, t, mo, blink) and not Regulars.draw(ci, who, t, mo, blink): _unknown(ci, t, mo)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 # ---------- pens ----------

@@ -26,3 +26,8 @@ Specials: one use = one volley, costs 1 `ammo`, no energy, then `cooldown` s.
 ## Visual only
 - `model`: the sidekick pod shown next to the ship ("pods/<weapon id>", sides only).
 - Projectile models in models/pods.gd: missile, rocket, mine, saw, blade (boomerang), goldblade, plus hole/moon for the gravity bombs. Noses point to -z.
+
+## Gravity fields (rift loot, play/gravity.gd)
+- `curl`: k. Shots curve back over the ship's axis and meet about 2 / k seconds away.
+- `tug`: {r, pull}. The projectile drags enemies along (small fully, medium 45%, large and bosses not).
+- `stop`: s. For kind bomb: time stands still for everything but the player; frozen enemy bullets are pocketed as coins.

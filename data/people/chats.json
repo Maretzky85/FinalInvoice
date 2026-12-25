@@ -1,0 +1,36 @@
+[
+{"id":"c_goose","kind":"chat","who":"goose","weight":0.7,"say":"Honk. (The goose has a stool, a tab and a small hat. Nobody in here looks at the goose. You looked at the goose.)","acts":[
+ {"t":"PAY THE GOOSE'S TAB","hint":"It is staring","cost":{"cr":0.5},"out":[{"text":"The goose nods once. Outside, somebody who had been waiting for you decides to go home.","fx":{"buff":["tonic"]}}]},
+ {"t":"LOOK AWAY SLOWLY","hint":"The local custom","out":[{"text":"You survive. In this bar they frame people who can say that."}]}]},
+{"id":"c_gran","kind":"chat","who":"gran","stations":["sunset_home","lost_sock","earth_port","moon_base"],"say":"Eighty-four, and they still ask for my licence. I ask for theirs. I have a drawer full of them. Arm wrestling, dear? Loser buys.","acts":[
+ {"t":"ARM WRESTLE HER","hint":"She is eighty-four","out":[
+  {"w":3,"text":"You wake up under a different table. She has paid for your drink and set your shoulder. You feel twice as angry and half as tall.","fx":{"buff":["tonic"]}},
+  {"w":1,"text":"You win. The bar goes quiet. She says well done. You will hear those two words at night for years.","fx":{"cr":0.6,"rep":{"grave":-3}}}]},
+ {"t":"CALL HER MA'AM","hint":"Correct","out":[{"text":"\"Good manners,\" she says, and puts something in your pocket. It is a boiled sweet. It is a boiled sweet with a pin.","fx":{"rep":{"grave":3}}}]}]},
+{"id":"c_mime","kind":"chat","who":"mime","say":"( is trapped in a box. the box appears to be real. several people have tripped over it. )","acts":[
+ {"t":"MIME A CROWBAR","hint":"Commit to it","out":[{"text":"He climbs out, weeping without a sound, and tips you with imaginary money. The bartender accepts it.","fx":{"cr":0.3}}]},
+ {"t":"MIME A SECOND BOX","hint":"Cruel","out":[{"text":"He looks at you the way a building looks at a bulldozer. The whole bar applauds. It takes him an hour to find the door you drew.","fx":{"rep":{"wellness":-2,"legal":2}}}]}]},
+{"id":"c_joy","kind":"chat","who":"joy","say":"Free mood check! Yours says 'fine'. We do not have 'fine'. We have 'delighted' and 'under observation'!","acts":[
+ {"t":"SMILE UNTIL SHE LEAVES","hint":"It may take a while","out":[{"text":"Forty minutes. Your face stays like that until Thursday. Mandatory Wellness marks you as a success story.","fx":{"rep":{"wellness":5,"grave":-2}}}]},
+ {"t":"SAY HOW YOU REALLY FEEL","hint":"She asked","out":[{"text":"She listens, turns pale, and writes a book about it. It is called NO. The undertakers order twelve copies.","fx":{"rep":{"grave":5,"wellness":-3}}}]}]},
+{"id":"c_salvage","kind":"chat","who":"salvage","stations":["earth_port","lost_luggage","lost_sock","moon_base"],"say":"I am on holiday! Look, a hat! Do you know what I did all day? I looked at your ship through the window. There is a noise you do not hear yet.","acts":[
+ {"t":"LET HIM LOOK AT IT","hint":"It is his holiday","out":[{"text":"He is under the engine before you finish the sentence. He comes back black to the elbows and ten years younger.","fx":{"buff":["kit"],"rep":{"grave":2}}}]},
+ {"t":"TAKE HIM TO THE BEACH","hint":"There is a picture of one","out":[{"text":"You both look at the poster. \"That umbrella,\" he says, \"is held up by a very good bolt.\" He gives you one just like it.","fx":{"goods":{"bolts":1}}}]}]},
+{"id":"c_sister","kind":"chat","who":"sister","say":"We are having a raffle for the orphans, child. The first prize is an orphan. The second prize is his toolbox.","acts":[
+ {"t":"BUY A TICKET","hint":"For the toolbox","cost":{"cr":0.4},"out":[
+  {"w":2,"text":"You win the toolbox. The orphan, forty-one, a plumber, shakes your hand with real relief.","fx":{"buff":["kit"]}},
+  {"w":2,"text":"You win nothing. She tells you that nothing was blessed. It is very light and you feel you got your money's worth."},
+  {"w":1,"text":"You win her. She explains the rules: you now collect for the collection. You return the prize and lose the ticket. She returns half the money.","fx":{"cr":0.2}}]},
+ {"t":"ASK TO SEE THE ORPHANS","hint":"All of them, if possible","out":[{"text":"There is a long pause. \"They are at another raffle,\" says Sister Surcharge."}]}]},
+{"id":"c_unit7","kind":"chat","who":"unit7","stations":["queue_w3","queue_w4","lost_luggage","moon_casino","mars_dig"],"say":"I AM ON LEAVE. I HAVE TAKEN MY EMPATHY MODULE OUT OF LOCKER 418 FOR THE WEEKEND. EVERYTHING IS SO SAD. IS IT ALWAYS LIKE THIS?","acts":[
+ {"t":"TELL IT THAT YES, IT IS","hint":"Honesty","out":[{"text":"\"THANK YOU. I WILL PUT IT BACK.\" It holds your hand until closing time, at a pressure of exactly four newtons.","fx":{"rep":{"legal":3}}}]},
+ {"t":"SHOW IT A FUNNY VIDEO","hint":"A cat, a ramp, a lawsuit","out":[{"text":"It laughs. It is not a cooling fault. It pays for the damage to the window, and for yours as well.","fx":{"cr":0.5}}]}]},
+{"id":"c_pirate","kind":"chat","who":"pirate","stations":["earth_yard","moon_casino","mars_bazaar","haven_shell"],"say":"No guns in here, mate, I am only a customer! Look, I am paying for things. It is awful. How do you people do this every day?","acts":[
+ {"t":"SHOW HIM HOW TO QUEUE","hint":"Slowly","out":[{"text":"He stands behind somebody for the first time in his life. He whispers that it is thrilling. You get a loyalty card, half stamped.","fx":{"rep":{"wellness":3},"buff":["bonus"]}}]},
+ {"t":"ROB HIM","hint":"For the experience","out":[
+  {"w":2,"text":"He is moved. \"Nobody has ever done it to me,\" he says, turning out his own pockets for you.","fx":{"cr":0.7}},
+  {"w":1,"text":"He is a professional. You end up robbed of the robbery, and of your hat. You did not have a hat. You now owe him one.","fx":{"cr":-0.4}}]}]},
+{"id":"c_landlord","kind":"chat","who":"groom","if":{"regions":["moon","mars"]},"say":"I missed my own wedding, so I stayed for the bar. That was in spring. My wife comes here too. We are thinking about a second date.","acts":[
+ {"t":"SEND THEM A BOTTLE","hint":"With two glasses","cost":{"cr":0.3},"out":[{"text":"They name a small dog after you. The dog has a trust fund. The trust fund says thank you.","fx":{"cr":0.5,"rep":{"wellness":3}}}]},
+ {"t":"GIVE MARRIAGE ADVICE","hint":"You have flown alone for years","out":[{"text":"You talk for an hour. They write down the opposite of everything. It is said to be going very well."}]}]}
+]

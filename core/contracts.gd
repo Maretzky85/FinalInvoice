@@ -53,10 +53,10 @@ static func board(loc: Dictionary, day: int, sd: int, power: float) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%s|%d|%d" % [loc.id, day, sd])
 	var kinds := ["patrol", "hunt", "raze", "courier", "escort", "salvage", "duel", "chase"]
-	var open: Array = loc.links.filter(func(l): return Game.loc_open(l))
+	var open: Array = Game.neighbours(loc.id)
 	if open.is_empty(): kinds.erase("courier")
 	var bag := kinds.duplicate()
-	for k in LOVES.get(loc.id, []): if k in kinds: bag.append_array([k, k])
+	for k in loc.get("loves", LOVES.get(loc.id, [])): if k in kinds: bag.append_array([k, k])
 	var green := int(Game.p.get("stats", {}).get("missions", 9)) < 2      # the first two flights: no fine print
 	var out := []
 	for i in 4:
@@ -70,6 +70,7 @@ static func board(loc: Dictionary, day: int, sd: int, power: float) -> Array:
 		if k == "courier":
 			m.deliver = open[rng.randi() % open.size()]
 			m.text += " Destination: %s." % str(DB.item("locations", m.deliver).name).capitalize()
+		m.reward = int(m.reward * float(Systems.perk("fee", {}, loc.id).get(k, 1.0)) / 10.0) * 10      # house speciality
 		out.append(m)
 	return out
 
@@ -112,7 +113,7 @@ static func pick_riders(rng: RandomNumberGenerator, kind: String, n: int) -> Arr
 static func roll_part(rng: RandomNumberGenerator, region: String, danger: int) -> Dictionary:
 	var tier: float = {"earth": 2.0, "moon": 2.0, "mars": 3.0, "ledger": 4.0}.get(region, 2.0) + (1.0 if danger >= 4 and region in ["moon", "mars"] else 0.0)
 	var pool: Array = (DB.all("weapons") + DB.all("gear")).filter(func(w):
-		return not w.get("unique", false) and w.slot != "special" and absf(float(w.get("tier", 1)) - tier + 0.5) <= 0.5 and not w.id in ["pulse", "shield_1", "gen_1"])
+		return not w.get("unique", false) and not w.has("only_at") and w.slot != "special" and absf(float(w.get("tier", 1)) - tier + 0.5) <= 0.5 and not w.id in ["pulse", "shield_1", "gen_1"])
 	pool = pool.filter(func(w): return not Arms.clauses_for(w.id).is_empty())
 	if pool.is_empty(): return {"id": "vulcan", "lvl": 2, "clause": "lean", "found": true}
 	var w: Dictionary = pool[rng.randi() % pool.size()]

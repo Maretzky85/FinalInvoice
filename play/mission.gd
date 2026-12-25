@@ -55,10 +55,14 @@ var preview := false
 var bot = null              ## tools: object with think(mission)
 var manual := false         ## tools call step() themselves
 var pause_ui: Control
+var grav: Gravity = null      ## wells, slopes, frozen time (play/gravity.gd); see gravity()
 
 func _ready() -> void:
 	if def.is_empty(): def = Game.args.get("mission", {})
 	diff = (Game.diff() if not Game.p.is_empty() else Game.DIFF.normal).duplicate()
+	var tries := Game.mercy(def)          # each lost try at a story mission makes the next a little easier
+	diff.dmg = float(diff.dmg) * (1.0 - 0.09 * tries)
+	diff.hp = float(diff.hp) * (1.0 - 0.06 * tries)
 	if Duty.wanted(def) and not preview:
 		duty = Duty.new()
 		duty.start(self)
@@ -74,6 +78,7 @@ func _ready() -> void:
 	Input.joy_connection_changed.connect(_pad_changed)
 	player.setup(self, Game.p.ship, duty.loadout(Game.p.loadout) if duty else Game.p.loadout)
 	if duty: duty.begin()
+	if def.get("kind", "") == "rift": gravity()
 	_preload()
 	total = 0
 	for e in def.get("events", []):
@@ -178,6 +183,7 @@ func _camera(dt: float) -> void:
 	cam.position = Vector3(sway + randf_range(-s, s), CAM_H, CAM_Z + randf_range(-s, s))
 	cam.look_at(Vector3(sway * 0.85 + randf_range(-s, s) * 0.3, 0, -1.8))
 	cam.rotation.z += randf_range(-s, s) * 0.02
+	if grav: grav.cam()
 
 # ---------- main loop ----------
 func _process(dt: float) -> void:
@@ -230,6 +236,7 @@ func step(dt: float) -> void:
 	clock += dt
 	st += dt
 	blades.clear()
+	bullets.beams.clear()      # here, not in Bullets.step: the player adds them before that runs
 	fx.step(dt)
 	terrain.scroll(dt)
 	match state:
@@ -256,6 +263,7 @@ func step(dt: float) -> void:
 	pending = pending.filter(func(q): return q[0] > 0.0)
 	player.step(dt)
 	if duty: duty.step(dt)
+	if grav: grav.step(dt)
 	for e in enemies:
 		if not e.dead and e.boss == null: e.step(dt * e.tempo)
 	bullets.step(dt)
@@ -274,7 +282,7 @@ func _timeline() -> void:
 	while idx < ev.size() and float(ev[idx].t) <= t:
 		var e: Dictionary = ev[idx]
 		idx += 1
-		for k in ["spawn", "boss", "say", "warn", "drop", "speed", "scene", "music"]:
+		for k in ["spawn", "boss", "say", "warn", "drop", "speed", "scene", "music", "well", "rift"]:
 			if e.has(k): call("ev_" + k, e)
 		if duty and e.has("duty"): duty.event(e)
 		if e.has("boss"): break
@@ -298,6 +306,8 @@ func wrap_up(text := "CONTRACT FULFILLED", col := Color("7dffb0"), music := "win
 
 # ---------- events ----------
 func ev_spawn(e: Dictionary) -> void: spawn(e)
+func ev_well(e: Dictionary) -> void: gravity().add_well(e.well)
+func ev_rift(e: Dictionary) -> void: gravity().event(e.rift)
 func ev_say(e: Dictionary) -> void: say(e.say, e.get("who", "handler"))
 func ev_warn(e: Dictionary) -> void:
 	hud.warning(e.warn)
@@ -393,6 +403,7 @@ func killed(e: Enemy) -> void:
 	best_combo = maxi(best_combo, combo)
 	streak.wreck(e)
 	if duty: duty.killed(e)
+	if grav: grav.killed(e)
 	var pay := 0.0 if e.unpaid else float(e.def.get("pay", 10)) * wage
 	earn(pay * multiplier())
 	player.add_fury(1.2 + e.size_n() * 1.1)
@@ -407,7 +418,7 @@ func killed(e: Enemy) -> void:
 		var need: String = "repair" if player.hull < player.hull_max * 0.5 else ["shield", "energy", "fury"].pick_random()
 		pickups.add(need, e.pos)
 
-func multiplier() -> float: return 1.0 + minf(2.0, combo / 75.0)
+func multiplier() -> float: return 1.0 + minf(1.0, combo / 100.0)
 func earn(n: float) -> void: money += n
 
 func break_combo(timeout := false) -> void:
@@ -507,6 +518,13 @@ func nearest(p: Vector2, maxd: float) -> Enemy:
 	return best
 
 func arc(a: Vector2, b: Vector2, col: Color) -> void: bullets.arcs.append([a, b, col, 0.0])
+## Gravity is made on first use, so missions without it pay nothing.
+func gravity() -> Gravity:
+	if grav == null:
+		grav = Gravity.new()
+		grav.m = self
+		add_child(grav)
+	return grav
 func shake(n: float) -> void: trauma = minf(1.25, trauma + n)
 func slow(k: float, secs: float) -> void:
 	if not manual and secs >= slow_t:

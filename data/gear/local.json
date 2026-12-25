@@ -1,0 +1,4 @@
+[
+{"id": "local_hold", "name": "Please Hold", "desc": "A colossal shield. Your damage is important to us and will be processed in the order it was received.", "slot": "shield", "price": 13500, "tier": 3, "color": "#6fb0ff", "only_at": ["queue_w4"], "levels": [{"cap": 195, "regen": 11, "delay": 5}, {"cap": 230, "regen": 13, "delay": 4.9}, {"cap": 270, "regen": 15, "delay": 4.8}, {"cap": 315, "regen": 18, "delay": 4.6}, {"cap": 370, "regen": 21, "delay": 4.4}]},
+{"id": "local_trust", "name": "Trust Fund", "desc": "A generator that inherited its energy. Never worked a day, never ran out, never shuts up about it.", "slot": "generator", "price": 34000, "tier": 4, "color": "#ffd23d", "only_at": ["haven_shell"], "levels": [{"power": 52, "store": 300}, {"power": 58, "store": 340}, {"power": 65, "store": 380}, {"power": 71, "store": 430}, {"power": 78, "store": 500}]}
+]

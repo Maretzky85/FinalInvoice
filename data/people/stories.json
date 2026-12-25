@@ -1,0 +1,51 @@
+[
+{"id":"s_tick","kind":"story","who":"tick","wait":3,"chapters":[
+ {"say":"Please do not look at the timer. It says nine hundred days, it is private. I was built to flatten a city, and I do not think I am a city person.","acts":[
+  {"t":"ASK WHAT HE WOULD RATHER DO","hint":"He has never been asked","out":[{"text":"\"Knitting,\" says the bomb, very quickly. He has thought about this for some time. The whole bar pretends not to be relieved.","fx":{"flag":["bar_tick_knit"]}}]},
+  {"t":"MOVE TO ANOTHER STOOL","hint":"Any other stool","out":[{"text":"\"Everybody does that,\" says the bomb. You come back and sit down. There are about nine hundred days."}]}]},
+ {"say":"I took your advice. I joined a knitting circle. They were nervous at first, then I made this. It is a scarf. It is also a fuse, please do not iron it.","acts":[
+  {"t":"WEAR THE SCARF","hint":"It is hideous and warm","out":[{"text":"You wear it over the cockpit. It is thicker than your armour. He ticks a little faster. With pride, he says. It is pride.","fx":{"buff":["plating"]}}]},
+  {"t":"BUY HIM BETTER WOOL","hint":"He would never ask","cost":{"cr":0.5},"out":[{"text":"He does not have hands, so he hugs you with his whole warhead. Grave & Sons, at the next table, close their notebook.","fx":{"rep":{"wellness":6},"buff":["plating"]}}]}]},
+ {"say":"The army wrote. They want me back. There is a city. I looked it up, it has a wool shop.","acts":[
+  {"t":"FORGE HIS MEDICAL PAPERS","hint":"Diagnosis: damp","out":[{"text":"Unfit for detonation. The army sends its regrets and a small pension. He has never been a pensioner. He has never been anything that comes after.","fx":{"rep":{"legal":-4,"wellness":6},"flag":["bar_tick_free"]}}]},
+  {"t":"GET HIM A LAWYER","hint":"Expensive, and worth watching","cost":{"cr":0.8},"out":[{"text":"The lawyer argues that a bomb which has not exploded is a chair. The judge sits down on it. Case won.","fx":{"rep":{"legal":8},"flag":["bar_tick_free"]}}]}]},
+ {"say":"I opened a wool shop! And I took out the part that goes bang. It is only making me sad, and it might make somebody else very sad. Would you like it?","acts":[
+  {"t":"TAKE THE PART THAT GOES BANG","hint":"A present is a present","out":[{"text":"It fits your ship as if it had always wanted to. On his chest the timer now shows opening hours.","fx":{"part":1}}]}]}]},
+{"id":"s_former","kind":"story","who":"former","wait":3,"if":{"deaths_min":1},"chapters":[
+ {"say":"Wooo. I had your job before you. They have not told my contract that I am dead, so I still get the meetings. You have my chair, by the way. I am in it.","acts":[
+  {"t":"ASK HOW HE DIED","hint":"It seems polite","out":[{"text":"\"Paperwork,\" he says. \"A crate of it. From orbit.\" He looks up, even now, before crossing a room."}]},
+  {"t":"GIVE HIM HIS CHAIR BACK","hint":"You were only sitting in it","out":[{"text":"He sits. He sighs through the chair, the floor and the deck below. Somebody down there screams. He says thank you.","fx":{"rep":{"grave":3}}}]}]},
+ {"say":"I cannot rest until my last expense claim is approved. One lunch. Eleven credits. They want the receipt. The receipt was in my pocket. You see the difficulty.","acts":[
+  {"t":"WRITE HIM A RECEIPT","hint":"Fraud, for a friend","out":[{"text":"You write LUNCH, 11 CR on a napkin. He holds it like a baby. Legal opens a file on the napkin.","fx":{"rep":{"legal":-3}}}]},
+  {"t":"PAY THE ELEVEN CREDITS","hint":"Plus administration","cost":{"cr":0.3},"out":[{"text":"\"It is not about the money,\" he says, taking the money. It falls through him. It is a little bit about the money.","fx":{"rep":{"grave":5}}}]}]},
+ {"say":"Approved! After fourteen years! I feel light. I was light before, but now it is on purpose. Take the key to my locker. I will not be needing lunch.","acts":[
+  {"t":"OPEN THE LOCKER","hint":"It has been shut for fourteen years","out":[{"text":"Inside: a very old sandwich, a photo of a dog, and a rather good gun. You give the dog's photo to him. He goes, smiling, through the wall marked EXIT.","fx":{"part":1}}]}]}]},
+{"id":"s_lunch","kind":"story","who":"lunch","wait":3,"if":{"missions_min":3},"chapters":[
+ {"say":"Do you know where Accounts is? I am their intern. I have a sandwich for them. I have had it since March. Nobody has ever seen the office. The badge only says UP.","acts":[
+  {"t":"LOOK AT THE SANDWICH","hint":"Brave","out":[{"text":"It looks at you. The label says \"For: ACCOUNTS. From: ACCOUNTS.\" The intern says that this is normal. Nothing about the intern's face says so.","fx":{"flag":["bar_lunch"]}}]},
+  {"t":"GIVE DIRECTIONS TO THE MOON","hint":"It is at least up","out":[{"text":"\"Up! Of course!\" The intern runs off and comes back for the sandwich. Then for the badge."}]}]},
+ {"say":"I got closer! There was a corridor, and a door, and behind the door there was a number. It asked for the sandwich. I said I need a signature. It started to cry, in decimals.","acts":[
+  {"t":"ASK WHAT THE NUMBER WAS","hint":"It could be nothing","out":[{"text":"\"Yours,\" says the intern. \"Your balance. To the credit. It asked how you were.\" You check your purse, then the door behind you.","fx":{"tell":"news"}}]},
+  {"t":"BUY THE INTERN DINNER","hint":"Interns run on exposure","cost":{"cr":0.3},"out":[{"text":"The intern eats like somebody with a tray in each hand and a deadline in the other. You get a stolen stapler. It is, for a stapler, excellent.","fx":{"rep":{"parcel":3},"buff":["coffee"]}}]}]},
+ {"say":"I have been promoted! I am now Intern No. 11. No. 11 is not available any more. If Accounts ever writes to you, do not answer in round numbers. It likes round numbers.","acts":[
+  {"t":"PROMISE NEVER TO ROUND","hint":"You were going to say eleven out of ten","out":[{"text":"The intern hugs you, for 3.7 seconds. You find 212.13 credits' worth of petty cash in your pocket, rounded up. Oh no.","fx":{"cr":0.9}}]}]}]},
+{"id":"s_cook","kind":"story","who":"cook","wait":2,"chapters":[
+ {"say":"Forty years I make one soup. It is missing something. Do not tell me salt. The last man who told me salt is in witness protection. From me.","acts":[
+  {"t":"OFFER HER NOODLES","hint":"Vintage ones","cost":{"goods":{"noodles":2}},"out":[{"text":"She tastes. She looks at the ceiling. \"It is not what is missing. But now it is missing in good company.\" You get a bowl. You feel armoured.","fx":{"buff":["plating"],"flag":["bar_soup"]}}]},
+  {"t":"TASTE IT AND SAY NOTHING","hint":"Safest","out":[{"text":"It is the best soup you have ever had. You say nothing. She nods. She has met liars, and you are a good one."}]}]},
+ {"say":"I dreamed of the soup. In the dream it was crunchy. What is crunchy, and sad, and a little bit metal?","acts":[
+  {"t":"GIVE HER SHRAPNEL","hint":"Pre-owned","cost":{"goods":{"scrap":3}},"out":[{"text":"\"YES,\" she says. \"NO,\" she says. She writes both on the wall. The soup is now magnetic. You leave with a full stomach and all the bar's spoons.","fx":{"buff":["overcharge"]}}]},
+  {"t":"SUGGEST CROUTONS","hint":"Risky","out":[{"text":"She points the ladle at you for eleven minutes without blinking. A regular whispers that she likes you."}]}]},
+ {"say":"I know now what is missing. All these years. An apology. I never said sorry to the first soup.","acts":[
+  {"t":"GIVE HER A SINCERE APOLOGY","hint":"Contraband. The good kind.","cost":{"goods":{"apology":1}},"out":[{"text":"One spoon, stirred in slowly. The bar goes silent. A man starts crying about a bicycle. She gives you the ladle's twin sister, which is, it turns out, a gun.","fx":{"part":1,"rep":{"wellness":-3}}}]},
+  {"t":"SAY SORRY YOURSELF","hint":"To the soup","out":[{"text":"You apologise to a pot in front of nineteen people. The soup accepts. She pays you like an ingredient.","fx":{"cr":0.8}}]}]}]},
+{"id":"s_twin","kind":"story","who":"twin","wait":3,"chapters":[
+ {"say":"One of us is the original. We forgot to write down which one. He says it is me. He also says it is me.","acts":[
+  {"t":"POINT AT THE LEFT ONE","hint":"Confidently","out":[{"text":"The left one straightens his back and orders for both of them. The right one pays. It took nine seconds to invent class.","fx":{"flag":["bar_twin_left"]}}]},
+  {"t":"POINT AT THE RIGHT ONE","hint":"Confidently","out":[{"text":"The right one weeps with joy. The left one asks whether copies pay tax. Both of them turn to the lawyer at table four.","fx":{"rep":{"legal":2}}}]}]},
+ {"say":"We went to a doctor. She says neither of us is the original. We are numbers six and nine. We may be upside down.","acts":[
+  {"t":"ASK WHERE THE ORIGINAL IS","hint":"Somebody has to","out":[{"text":"\"Retired. On a beach. He sold us to pay for the beach.\" They drink to him. They drink to sand. You hear a useful thing about prices at the beach.","fx":{"tell":"price"}}]},
+  {"t":"BUY SIX AND NINE A DRINK","hint":"One bill, two glasses","cost":{"cr":0.2},"out":[{"text":"They finish each other's drinks. As thanks they check your ship twice, independently, and find the same loose bolt.","fx":{"buff":["kit"]}}]}]},
+ {"say":"We found the original. He was very disappointing. So we bought the beach. You are invited, but only one of you. We are strict about that now.","acts":[
+  {"t":"ACCEPT, SINGULAR","hint":"Bring a towel","out":[{"text":"You get a postcard, a share in some sand, and a warm feeling. The sand pays dividends.","fx":{"cr":1.0}}]}]}]}
+]

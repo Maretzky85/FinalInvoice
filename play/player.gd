@@ -264,6 +264,7 @@ func _shot(w: Dictionary, p: Vector2, deg: float, mult: float, col: Color) -> vo
 			elif sz >= 0.6:
 				b.len = sz * 2.6
 				b.wid = sz * 2.0
+	if w.has("tug") or w.has("curl"): m.gravity()
 	m.bullets.mine.append(b)
 
 func _zap(from: Vector2, deg: float, w: Dictionary, dmg: float, col: Color) -> void:
@@ -306,6 +307,9 @@ func _beam(w: Dictionary, x: float, _dt: float, n: int) -> void:
 		var p := o + Vector2(s[0], 0)
 		var d := Vector2.from_angle(deg_to_rad(float(s[1]) - 90.0))
 		var hw := float(w.size)
+		if m.grav and m.grav.bends():
+			m.grav.beam(w, p, d, float(s[2]), n, col)
+			continue
 		m.bullets.beams.append([p, p + d * 26.0, hw * 2.6, col])
 		if n <= 0: continue
 		for e in m.enemies:
@@ -354,6 +358,9 @@ func use_special() -> void:
 			sp_on = float(special.get("life", 2.0))
 			sp_cd += sp_on
 		"bomb":
+			if special.has("stop"):
+				m.gravity().stop(float(special.stop))
+				return
 			if special.has("gravity"):
 				holes.append({"pos": pos + Vector2(0, -1), "t": 0.0, "w": special, "acc": 0.0})
 				return

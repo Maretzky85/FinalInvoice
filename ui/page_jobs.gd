@@ -19,7 +19,7 @@ func open() -> void:
 		var far := UiEcon.story_target()
 		if not far.is_empty():
 			list.heading("THE MAIN BILL", Ui.GOLD)
-			var b := UiBtn.make(str(far.name).to_upper(), func(): base.leave("map"), {"h": 104.0, "sub": "Waiting at: %s. Open the star map." % str(DB.item("regions", far.region).name).capitalize(), "icon": "arrow", "accent": Ui.GOLD, "font_size": 38})
+			var b := UiBtn.make(str(far.name).to_upper(), func(): base.leave("map", {"fly": Systems.story_stop()}), {"h": 104.0, "sub": "Waiting at: %s. Fly there." % str(DB.item("regions", far.region).name).capitalize(), "icon": "arrow", "accent": Ui.GOLD, "font_size": 38})
 			b.focus_entered.connect(func(): _select(far))
 			list.row("far", b)
 	var envelope := Contracts.founder_state() if base.loc.id == Contracts.FOUNDER_AT else ""

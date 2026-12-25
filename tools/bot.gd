@@ -42,6 +42,8 @@ func think(m: Mission) -> void:
 			var o: Vector2 = l.owner.pos + l.at
 			var ld := Vector2.from_angle(deg_to_rad(l.ang))
 			if absf((p.pos + d * 4.0 - o).cross(ld)) < l.width * 0.5 + 1.2: cost += 9.0 * skill
+		if m.grav:
+			for w in m.grav.wells: if w.h > 0.0 and (p.pos + d * 2.5).distance_to(w.pos) < w.h + 2.2: cost += 16.0 * skill
 		if cost < bd:
 			bd = cost
 			dir = d

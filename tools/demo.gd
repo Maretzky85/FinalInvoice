@@ -43,6 +43,10 @@ func _ready() -> void:
 			"founder": queue.append(Contracts.founder(c.size() > 2 and c[2] == "again"))
 			_:
 				for i in int(a.get("n", 1)): queue.append(Contracts.make(c[0], c[1], randi() % 9999, Game.power(), int(c[2]) if c.size() > 2 else 2, Array(c[3].split("+")) if c.size() > 3 else []))
+	elif a.has("rift"):      # rift=1..5[:times cleared before]  (n=how many)
+		var c: PackedStringArray = a.rift.split(":")
+		Game.p.regions = ["earth", "moon", "mars", "ledger"].slice(0, clampi(int(a.kit), 1, 4))
+		for i in int(a.get("n", 1)): queue.append(Rifts.build("rift_" + c[0], Game.p.regions[-1], int(c[1]) if c.size() > 1 else 0, i))
 	elif a.has("all"):
 		for x in DB.all("missions"):
 			if x.region == a.all and x.get("story", true): queue.append(x)

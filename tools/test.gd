@@ -21,6 +21,9 @@ func _ready() -> void:
 	jobs()
 	privateer()
 	streaks()
+	rifts()
+	places()
+	bars()
 	DirAccess.remove_absolute(Game.save_path(97))
 	print("TEST OK" if bad == 0 else "TEST FAILED: %d" % bad)
 	get_tree().quit(0 if bad == 0 else 1)
@@ -120,7 +123,7 @@ func content() -> void:
 	for g in DB.all("goods"):
 		for l in g.prices: ok(DB.has("locations", l), g.id + ": location " + l)
 	for l in DB.all("locations"):
-		for q in l.links: ok(DB.has("locations", q) and l.id in DB.item("locations", q).links, "link %s-%s" % [l.id, q])
+		ok(DB.has("systems", Systems.of(l.id)) and DB.has("regions", l.region) and l.has("bar"), "%s: system, region or bar" % l.id)
 
 ## The whole story in order: everything unlocks, contracts can be made everywhere.
 func campaign() -> void:
@@ -278,6 +281,7 @@ func privateer() -> void:
 	ok(int(Game.p.credits) == 100000, "discounted part refunds what was paid")
 	loops()
 	trade_rates()
+	trade_rates(true)
 
 ## No money out of nothing: buying and selling at one station on one day never pays, whatever the mood, the news and the order of clicks.
 func loops() -> void:
@@ -321,7 +325,8 @@ func loops() -> void:
 	ok(int(Game.p.credits) <= 100000, "part loop between stations: %d" % Game.p.credits)
 
 ## A perfect trader (knows every neighbour's prices) against a fighter's pay per minute. Fighter pay: contracts and story from tools/career.gd.
-func trade_rates() -> void:
+## far: every lane open and flights of up to three jumps, chosen by profit per minute.
+func trade_rates(far := false) -> void:
 	const FIGHT := {"earth": [2900, 125], "moon": [5600, 135], "mars": [12500, 140], "ledger": [19500, 170]}    # pay, seconds in the air
 	const SHIP := {"earth": "pickpocket", "moon": "mule", "mars": "mule", "ledger": "mule"}
 	const PURSE := {"earth": 3000, "moon": 9000, "mars": 25000, "ledger": 40000}
@@ -329,9 +334,10 @@ func trade_rates() -> void:
 	for reg in order:
 		var profit := 0.0
 		var secs := 0.0
-		for run in 6:
+		for run in (3 if far else 6):
 			_sample(reg)
 			Game.p.regions = order.slice(0, order.find(reg) + 1)
+			if far: for l in Systems.lanes(): Systems.reveal(l.id)
 			Game.p.ship = SHIP[reg]
 			Game.p.seed = run * 77
 			Game.p.cargo = {}
@@ -342,7 +348,10 @@ func trade_rates() -> void:
 				var best := ""
 				var bv := -1.0
 				var basket := {}
-				for n in Game.neighbours():
+				var targets := Game.neighbours()
+				if far: targets = DB.all("locations").map(func(l): return l.id).filter(func(l): return l != Game.p.loc and Systems.loc_open(l) and Systems.days_total(Game.p.loc, l) <= 3)
+				for n in targets:
+					var hops := maxi(1, Systems.route(Game.p.loc, n).size())
 					var b := {}
 					var v := 0.0
 					var money := int(Game.p.credits)
@@ -353,32 +362,36 @@ func trade_rates() -> void:
 							if not g.prices.has(n): continue
 							var k := int(b.get(g.id, 0))
 							var cost := Game.price(g.id, "", -1, k)
-							var m := Game.price(g.id, n, int(Game.p.day) + 1, -k - 1) * (1.0 - Trade.cut(n)) - cost
+							var m := Game.price(g.id, n, int(Game.p.day) + hops, -k - 1) * (1.0 - Trade.cut(n)) - cost
 							if m > bd and cost <= money:
 								bd = m
 								bg = g.id
 						if bg == "": break
 						money -= Game.price(bg, "", -1, int(b.get(bg, 0)))
 						b[bg] = int(b.get(bg, 0)) + 1
-						v += bd
+						v += bd / (1.0 if not far else (24.0 + 12.0 * (hops - 1)) / 24.0)
 					if v > bv:
 						bv = v
 						best = n
 						basket = b
 				for g in basket: Game.buy_good(g, basket[g])
 				var c0 := int(Game.p.credits)
-				var amb := Game.travel(best)
+				var stops := Systems.route(Game.p.loc, best)
 				secs += 24.0                                             # sell, compare, buy, map, flight, landing
-				if amb.is_empty(): secs += 0.37 * 14.0                    # an encounter to read
-				else:
-					secs += 72.0
-					Game.p.credits = c0 + int(FIGHT[reg][0] * 0.3)
+				for s in stops:
+					var amb := Game.travel(s)
+					if s != best: secs += 3.0                             # one more jump on the way
+					if amb.is_empty(): secs += 0.37 * 14.0                # an encounter to read
+					else:
+						secs += 72.0
+						c0 += int(FIGHT[reg][0] * 0.3)
+				Game.p.credits = c0
 			for g in Game.p.cargo.keys(): Game.sell_good(g, 999)
 			profit += int(Game.p.credits) - PURSE[reg]
 		var trader := profit / secs * 60.0
 		var fighter: float = FIGHT[reg][0] / (FIGHT[reg][1] + 45.0) * 60.0
-		print("trade %-7s trader %6.0f/min  fighter %6.0f/min  ratio %.2f" % [reg, trader, fighter, trader / fighter])
-		ok(trader < fighter * 1.3, "a trader out-earns a fighter in %s" % reg)
+		print(("far   " if far else "trade ") + "%-7s trader %6.0f/min  fighter %6.0f/min  ratio %.2f" % [reg, trader, fighter, trader / fighter])
+		ok(trader < fighter * 1.3, "a trader out-earns a fighter in %s%s" % [reg, " (far)" if far else ""])
 
 ## Contracts: every kind, region, danger; riders; fees; the endless job; the Founder.
 func jobs() -> void:
@@ -453,3 +466,224 @@ func streaks() -> void:
 		ok(s.fall(c[0]) == c[1] and s.level == Streak.level_of(c[1]), "a hit at combo %d leaves %d" % c)
 	Game.p.streak = {"1": "nonsense"}
 	ok(Streak.chosen(1).id == Streak.options(1)[0].id, "unknown streak choice falls back")
+
+## Black hole missions: when they open, what they pay, and the rules of gravity.
+func rifts() -> void:
+	var ms := Rifts.missions()
+	ok(ms.size() == 5, "five rift missions")
+	for m in ms:
+		ok(not m.get("story", true) and DB.item("weapons", m.gift).get("unique", false) and m.hint != "" and m.goal != "", m.id + ": data")
+		for l in DB.all("locations"):
+			for sl in Game.SLOTS: ok(not Game.stock(sl, l.id).any(func(w): return w.id == m.gift), "%s is sold at %s" % [m.gift, l.id])
+	for reg in DB.all("regions"): ok(Game.story(reg.id).all(func(m): return m.get("kind", "") != "rift"), "a rift counts as story in " + reg.id)
+	Game.p = Game.new_profile()
+	Game.p.seed = 4711
+	Game.p.flags = {}                                                  # as in an old save
+	ok(Rifts.open().is_empty() and not Game.p.flags.has("rifts"), "no rift before the third story mission")
+	for m in Game.story("earth").slice(0, 3): Game.p.done.append(m.id)
+	var first := Rifts.open()
+	ok(first.size() == 1 and first[0].mission == "rift_1" and int(first[0].days_left) == 4, "the first rift opens")
+	for k in ["id", "mission", "system", "pos", "days_left", "name", "hint", "danger", "reward_part"]: ok(first[0].has(k), "open() lacks " + k)
+	ok(Rifts.enter("nonsense").is_empty(), "unknown rift")
+	var days := 0
+	for d in 300:
+		Game.p.day = 1 + d
+		var o := Rifts.open()
+		ok(JSON.stringify(o) == JSON.stringify(Rifts.open()), "rifts are not repeatable")
+		days += o.size()
+		for q in o: ok(int(q.days_left) in [1, 2, 3, 4] and q.pos[0] > 0.1 and q.pos[0] < 0.9 and q.pos[1] > 0.1 and q.pos[1] < 0.9 and q.system in Game.p.regions and q.mission == "rift_1", "rift on day %d" % d)
+	ok(days > 85 and days < 125, "rifts are open on %d of 300 days" % days)
+	# a career: lose one, clear them all, then again in a harder form; parts come once
+	Game.p.day = 1
+	var seen := []
+	var parts := []
+	var lost := false
+	for guard in 400:
+		if seen.size() >= 7: break
+		var o := Rifts.open()
+		if o.is_empty():
+			Game.p.day = int(Game.p.day) + 1
+			continue
+		var def := Rifts.enter(o[0].id)
+		ok(def.id == o[0].mission and float(def.reward) > 0.0 and Duty.wanted(def) and Corps.client_for(def) == "", "enter " + o[0].id)
+		var c0 := int(Game.p.credits)
+		var done: int = Game.p.done.size()
+		var r := Game.finish_mission(def, {"win": lost, "money": 1000, "kills": 90, "total": 100, "best_combo": 5, "hits": 2, "time": 100.0})
+		ok(Game.p.done.size() == done, "a rift changes the story")
+		if not lost:
+			lost = true
+			ok(int(Game.p.credits) < c0 + 1000 and Rifts.cleared(def.id) == 0 and Rifts.open().size() == 1, "a lost rift costs repairs and stays open")
+			continue
+		ok(Rifts.open().is_empty(), "a cleared rift closes")
+		seen.append(def.id)
+		for q in r.get("loot", []): parts.append(q.id)
+		if seen.size() > 5: ok(def.riders.size() >= 1 and not def.has("part") and not def.has("brief") and def.name != DB.item("missions", def.id).name, "the harder form")
+		Game.p = JSON.parse_string(JSON.stringify(Game.p))                # as if saved and loaded
+	ok(seen == ["rift_1", "rift_2", "rift_3", "rift_4", "rift_5", "rift_1", "rift_2"], "rift career %s" % [seen])
+	ok(parts == ms.map(func(m): return m.gift), "one part per first clear: %s" % [parts])
+	# gravity
+	var slowest := 99.0
+	for s in DB.all("ships"): slowest = minf(slowest, float(s.speed))
+	Game.p = Game.new_profile()
+	var m := Mission.new()
+	m.def = {"id": "t_grav", "region": "moon", "terrain": "rift", "scene": "disc", "events": [{"t": 999.0, "say": "x"}]}
+	m.manual = true
+	add_child(m)
+	for i in 120: m.step(1.0 / 60.0)
+	ok(m.grav == null, "gravity costs nothing without wells")
+	var g := m.gravity()
+	for x in [-1.0, 0.0, 1.0]: g.add_well({"x": x, "y": 2, "r": 12, "pull": 9, "drift": [0, 0]})
+	g.event({"slope": [9, 9]})
+	for i in 90: m.step(1.0 / 60.0)
+	for i in 60: ok(g.ship_pull(Vector2.from_angle(i * 0.7) * i * 0.2).length() < slowest * 0.45, "pull too strong for the slowest ship")
+	m.player.hull = m.player.hull_max
+	m.player.shield = 0.0
+	for i in 60:
+		m.player.pos = Vector2(0, 2)
+		m.step(1.0 / 60.0)
+	ok(m.player.hull < m.player.hull_max and m.player.hull > m.player.hull_max * 0.4, "a second in the horizon hurts but does not kill: %.0f" % m.player.hull)
+	m.player.ship = m.player.ship.duplicate()
+	m.player.ship.speed = slowest
+	m.player.input.move = Vector2(-1, -1)                                # against the slope as well
+	for i in 60: m.step(1.0 / 60.0)
+	ok(m.player.pos.distance_to(Vector2(0, 2)) > 5.0 and not m.player.dead, "the slowest ship can leave three holes at once")
+	m.player.input.move = Vector2.ZERO
+	g.event({"clear": true, "slope": [0, 0]})
+	for i in 400: m.step(1.0 / 60.0)
+	ok(g.wells.is_empty() and g.slope == Vector2.ZERO, "wells close")
+	m.player.pos = Vector2(10, 7)
+	var b := m.bullets.shoot(Vector2(-3, -10), PI / 2.0, 9.0, 1.0, 0.3, Color.RED)
+	g.stop(1.0)
+	for i in 30: m.step(1.0 / 60.0)
+	ok(absf(b.pos.y + 10.0) < 0.3, "bullets hang in frozen time")
+	m.free()
+
+## Systems, lanes, routes, the day rule, old saves.
+func places() -> void:
+	var order := ["earth", "moon", "mars", "ledger"]
+	Game.p = Game.new_profile()
+	ok(DB.all("systems").size() == 10 and DB.all("locations").size() == 17, "10 systems, 17 stations")
+	for s in DB.all("systems"):
+		ok(not Systems.stations(s.id).is_empty(), "system %s has no station" % s.id)
+		ok(s.get("main", false) == (s.id in order) and (s.get("main", false) or s.has("only")), "system %s: main or something of its own" % s.id)
+	for l in DB.all("locations"):
+		ok(DB.has("looks", l.get("look", "port")), "%s: look" % l.id)
+		ok(DB.has("characters", l.keeper.id), "%s: keeper" % l.id)
+		var got := DB.all("goods").filter(func(g): return g.prices.has(l.id)).size()
+		ok(got >= 3, "%s trades only %d goods" % [l.id, got])
+	for i in order.size():                                       # the story never needs a hidden lane; its jobs are one button away from anywhere
+		Game.p = Game.new_profile()
+		Game.p.regions = order.slice(0, i + 1)
+		for r in order.slice(0, i): for m in Game.story(r): Game.p.done.append(m.id)
+		for r in order.slice(0, i + 1): ok(r in Systems.reach(), "%s needs a hidden lane" % r)
+		for r in order.slice(i + 1): ok(not r in Systems.reach(), "%s is open too early" % r)
+		for all in [false, true]:
+			if all: for l in Systems.lanes(): Systems.reveal(l.id)
+			for l in DB.all("locations"):
+				if not Systems.loc_open(l.id): continue
+				Game.p.loc = l.id
+				var stop := Systems.story_stop()
+				ok(stop != "" and (stop == l.id or not Systems.route(l.id, stop).is_empty()), "no way to the story from %s" % l.id)
+				ok(not Game.next_story(DB.item("locations", stop).region).is_empty(), "no story job at %s" % stop)
+				ok(not Game.contracts().is_empty(), "no contracts at %s" % l.id)
+	for l in DB.all("locations"): ok(Systems.loc_open(l.id), "%s cannot be reached" % l.id)
+	Game.p = Game.new_profile()                                  # every hidden lane has a way to open it, and each way works
+	Game.p.regions = order.duplicate()
+	for l in Systems.lanes():
+		Game.p.flags = {}
+		if Systems.lane_open(l): continue
+		ok(l.hint != "", "lane %s: hint" % l.id)
+		ok(l.open.has("rumour") or l.open.has("chart") or l.open.has("rep") or l.open.has("done"), "lane %s never opens" % l.id)
+		if l.open.has("chart"):
+			Game.p.loc = Systems.stations(l.a)[0].id
+			Game.p.credits = int(l.open.chart)
+			ok(People.charts().any(func(x): return x.id == l.id) and People.buy_chart(l) and Systems.lane_open(l) and int(Game.p.credits) == 0, "chart of %s" % l.id)
+		for c in l.open.get("rep", {}):
+			Game.p.flags = {"rep": {c: int(l.open.rep[c])}}
+			ok(Systems.update().any(func(x): return x.id == l.id) and Systems.lane_open(l), "friends open %s" % l.id)
+		if l.open.has("done"):
+			Game.p.flags = {}
+			for m in Game.story(l.open.done): Game.p.done.append(m.id)
+			ok(Systems.update().any(func(x): return x.id == l.id), "a finished region opens %s" % l.id)
+			Game.p.done = []
+	for l in DB.all("locations"):                                # an empty hold flies free inside a system, cargo costs a day: no same-day loops
+		for to in Systems.stations(Systems.of(l.id)):
+			if to.id == l.id: continue
+			_sample("earth", false)
+			Game.p.loc = l.id
+			var d := int(Game.p.day)
+			ok(Game.travel(to.id).is_empty() and int(Game.p.day) == d and Game.p.loc == to.id, "free local flight %s" % l.id)
+			Game.p.cargo = {"scrap": 1}
+			Game.travel(l.id)
+			ok(int(Game.p.day) == d + 1, "customs at %s" % l.id)
+	for id in ["earth_port", "earth_yard", "moon_base", "moon_casino", "mars_dig", "mars_bazaar", "ledger_gate", "ledger_core"]:      # a save from before the jump lanes
+		_sample("earth")
+		Game.p.loc = id
+		for k in ["bar", "met", "lanes", "last_job", "news_next", "drink_at"]: Game.p.flags.erase(k)
+		Game.save()
+		Game.p = {}
+		ok(Game.load_slot(97) and Game.p.loc == id and Systems.loc_open(id), "old save at %s" % id)
+		ok(not Game.neighbours().is_empty() and not Game.contracts().is_empty() and not People.guests().is_empty() and People.comment() != "", "old save works at %s" % id)
+
+## Everybody in the bars: data, every button, every outcome; rumours are true; drinks and the day's guests behave.
+func bars() -> void:
+	var n := 0
+	for p in DB.all("people"):
+		if p.kind == "tender":
+			ok(not p.lines.is_empty(), "%s: lines" % p.id)
+			continue
+		n += 1
+		ok(DB.has("characters", p.who), "%s: character %s" % [p.id, p.get("who", "")])
+		for l in p.get("stations", []): ok(DB.has("locations", l), "%s: station %s" % [p.id, l])
+		var reg: String = p.get("if", {}).get("regions", ["mars"])[0]
+		for ch in (p.chapters.size() if p.kind == "story" else 1):
+			var g := {"p": p, "used": false, "i": 0}
+			_sample(reg)
+			if p.has("stations"): Game.p.loc = p.stations[0]
+			Game.p.flags.met = {p.id: [1, ch]}
+			ok(People.say(p) != "" and People.say(p).length() < 260, "%s: say" % p.id)
+			var acts := People.acts(g)
+			ok(not acts.is_empty() and acts.size() <= 4, "%s: answers" % p.id)
+			ok(acts.any(func(a): return not a.has("cost") and not a.has("price")) or p.kind != "chat" and p.kind != "story", "%s: no free answer" % p.id)
+			for i in acts.size():
+				for o in maxi(1, acts[i].get("out", []).size()):
+					_sample(reg)
+					if p.has("stations"): Game.p.loc = p.stations[0]
+					Game.p.flags.met = {p.id: [1, ch]}
+					var r := People.act({"p": p, "used": false, "i": 0}, i, o if acts[i].has("out") else -1)
+					ok(not r.job.is_empty() or r.text != "", "%s: answer %d says nothing" % [p.id, i])
+					if not r.job.is_empty(): ok(int(r.job.reward) > 0 and r.job.region in Game.p.regions, "%s: job" % p.id)
+					ok(int(Game.p.credits) >= 0 and Game.cargo_used() <= Game.cargo_max(), "%s: a sane purse" % p.id)
+	ok(n >= 25, "only %d people" % n)
+	var seen := {}
+	var least := 9
+	for d in 120:
+		_sample("earth")
+		Game.p.day = d + 3
+		Game.p.loc = DB.all("locations")[d % 17].id
+		var a := People.guests().map(func(g): return g.p.id)
+		var bar: Dictionary = Game.p.flags.bar.duplicate(true)
+		Game.p.flags.erase("bar")
+		ok(a == People.guests().map(func(g): return g.p.id) and bar == Game.p.flags.bar, "guests change within a day")
+		least = mini(least, a.size())
+		ok(a.size() <= 3, "a crowd")
+		for x in a: seen[x] = true
+	ok(least >= 1, "an empty bar")
+	ok(seen.size() >= 20, "only %d people turn up" % seen.size())
+	for d in 30:                                                 # news told in a bar comes true
+		_sample("mars", false)
+		Game.p.seed = d * 31
+		Game.p.day = 4 + d
+		var c := []
+		if People._news(0, c) == "": continue
+		var b: Array = Game.p.flags.news_next.duplicate()
+		while int(Game.p.day) < int(b[1]): Game.p.day = int(Game.p.day) + 1; Trade.news()
+		ok(Trade.news().any(func(e): return e.id == b[0]), "a false rumour: %s" % b[0])
+	for l in DB.all("locations"):
+		_sample("earth")
+		Game.p.loc = l.id
+		var c := int(Game.p.credits)
+		ok(People.drink_blocked() == "" and not People.buy_drink().is_empty() and int(Game.p.credits) < c, "a drink at %s" % l.id)
+		if l.bar.drink.has("buff"): ok(People.drink_blocked() != "" and People.buy_drink().is_empty(), "two drinks at %s" % l.id)
+		Game.p.flags.last_job = {"win": false, "grade": "F", "kind": "patrol", "name": "X", "day": Game.p.day, "hits": 9}
+		ok(People.comment() != "", "comment at %s" % l.id)

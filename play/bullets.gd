@@ -103,7 +103,6 @@ func clear_foe(to_coins := false) -> void:
 
 # ---------- update ----------
 func step(dt: float) -> void:
-	beams.clear()
 	for x in arcs: x[3] += dt
 	arcs = arcs.filter(func(x): return x[3] < 0.14)
 	_mine(dt)

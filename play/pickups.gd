@@ -63,7 +63,7 @@ func take(c: Dictionary) -> void:
 			pl.add_fury(35.0)
 			m.comic("+OVERTIME", c.pos, 0.8, Color("ffd23a"))
 		"case":
-			var tier: float = {"earth": 1.6, "moon": 2.5, "mars": 3.3, "ledger": 4.0}.get(m.def.get("region", "earth"), 2.0)
+			var tier: float = {"earth": 1.6, "moon": 2.5, "mars": 3.3, "ledger": 4.0}.get(m.def.get("loot_region", m.def.get("region", "earth")), 2.0)
 			var part := Arms.roll(ceilf(tier) if randf() < 0.5 else floorf(tier))
 			m.loot.append(part)
 			if m.hud: m.hud.banner("BRIEFCASE: " + Arms.title(part).to_upper(), 2.6, Color(DB.item("clauses", part.clause).get("color", "ffd23a")) if part.clause != "" else Color("ffd23a"))

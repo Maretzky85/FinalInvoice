@@ -69,7 +69,7 @@ func worldly() -> void:
 func want(n: String) -> bool:
 	if only.is_empty(): return true
 	for o in only:
-		if n.begins_with(o): return true
+		if n.begins_with(o) or o.begins_with(n + "_"): return true
 	return false
 
 func shot(n: String, wait := 1.0) -> void:
@@ -130,22 +130,82 @@ func run() -> void:
 				await shot("base_outfitter_3", 1.2)
 				await press("alt")
 				await shot("base_outfitter_4", 0.4)
+	if want("dock"):                                      # every station; names like dock_mars_dig
+		for l in DB.all("locations"):
+			if not want("dock_" + l.id): continue
+			travelled(l.id)
+			Game.goto("base")
+			await shot("dock_" + l.id, 1.3)
+	if want("bar"):
+		for q in [["earth_port", 6], ["mars_bazaar", 9], ["haven_shell", 7], ["sunset_home", 12]]:
+			if not want("bar_" + q[0]): continue
+			travelled(q[0])
+			Game.p.day = q[1]
+			Game.p.flags.last_job = {"win": true, "grade": "A", "kind": "story", "name": "Rush Hour", "day": q[1], "hits": 3}
+			Game.goto("base", {"tab": 5})
+			await shot("bar_" + q[0], 2.4)
+			await press("ui_accept")
+			await press("ui_accept", 1.8)
+			await shot("bar_" + q[0] + "_2", 0.4)
+	if want("faces"):                                     # everybody who may sit in a bar
+		if Game.screen: Game.screen.queue_free()
+		Game.screen = null
+		var ids := {}
+		for q in DB.all("people"): if q.has("who"): ids[q.who] = true
+		for l in DB.all("locations"): ids[l.keeper.id] = true
+		ids["gerald"] = true
+		var c := Control.new()
+		add_child(c)
+		var i := 0
+		for id in ids:
+			UiPortrait.make(c, Rect2(8 + (i % 9) * 212, 8 + (i / 9) * 212, 205, 205), id)
+			i += 1
+		await shot("faces", 0.6)
+		c.free()
 	if want("base_arrive"):
 		sample()
 		Game.p.flags.landed = ""
 		Game.goto("base")
 		await shot("base_arrive", 0.9)
-	if want("map"):
+	if want("map"):                                      # both levels, a black hole, the jump
 		sample()
 		Game.goto("map")
 		await shot("map", 1.2)
-		await press("ui_right")
-		await shot("map_2", 0.5)
+		await press("ui_cancel")
+		await shot("map_galaxy_new", 0.6)
+		await travelled("queue_w3")
+		Game.goto("map")
+		await shot("map_queue", 1.2)
+		await press("ui_cancel")
+		await shot("map_galaxy", 0.6)
+		if want("map_all"):
+			for s in DB.all("systems"):
+				Game.screen.look(false, s.id)
+				await shot("map_all_" + s.id, 0.3)
+		for r in Systems.rifts():
+			Game.p.loc = Systems.stations(r.system)[0].id
+			Game.goto("map")
+			await get_tree().create_timer(0.8).timeout
+			Ui.grab(Game.screen.nodes["rift:" + str(r.id)])
+			await shot("map_rift", 0.4)
+			await press("ui_accept")
+			await shot("map_rift_ask", 0.5)
+			break
+		sample()
+		Game.goto("map")
+		await get_tree().create_timer(0.8).timeout
+		var j := UiJump.make(Game.screen, "earth", "queue")
+		j.set_process(false)
+		for u in [0.3, 0.62]:
+			j.t = u
+			j.queue_redraw()
+			await shot("map_jump_%d" % int(u * 100), 0.1)
 	if want("base_news"):                                # news, a passenger, buffs, moods and the client list
 		sample()
 		worldly()
 		Game.goto("base")
 		await shot("base_news", 1.4)
+		await press("ui_up")
 		await press("ui_up")
 		await press("ui_accept")
 		await shot("base_news_clients", 0.6)
@@ -209,6 +269,16 @@ func run() -> void:
 		add_child(p)
 		await shot("pause", 0.8)
 		p.queue_free()
+
+## A late profile with every region and lane open, standing at a station.
+func travelled(loc: String) -> void:
+	sample()
+	worldly()
+	Game.p.regions = ["earth", "moon", "mars", "ledger"]
+	for r in ["earth", "moon"]: for m in Game.story(r): if not m.id in Game.p.done: Game.p.done.append(m.id)
+	for l in Systems.lanes(): Systems.reveal(l.id)
+	Game.p.loc = loc
+	Game.p.flags.landed = loc
 
 func demo_mission() -> Dictionary:
 	return {"id": "shot_demo", "region": "earth", "order": 9, "name": "HOSTILE MERGER", "story": true, "reward": 2600, "unlocks": "moon", "events": [],
