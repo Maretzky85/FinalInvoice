@@ -29,6 +29,7 @@ var st := 0.0
 var bosses: Array = []
 var graves := []             ## [when to free, enemy]
 var pending := []           ## delayed spawns: [time left, callable]
+var later := []             ## the same for small things that the end of the mission does not wait for
 var god := false
 var shooting_allowed := true
 var collect_all := false
@@ -43,6 +44,7 @@ var preview := false
 var bot = null              ## tools: object with think(mission)
 var manual := false         ## tools call step() themselves
 var pause_ui: Control
+var resumed := -9           ## frame in which the pause menu was closed
 var grav: Gravity = null      ## wells, slopes, frozen time (play/gravity.gd); see gravity()
 
 func _ready() -> void:
@@ -162,6 +164,9 @@ func _read_input() -> void:
 	var i := player.input
 	i.move = Input.get_vector("left", "right", "up", "down")
 	i.fire = Input.is_action_pressed("fire") != bool(Game.settings.get("autofire", false))
+	if Engine.get_process_frames() <= resumed + 1:          # the button that closed the pause menu is not meant for the ship
+		for k in ["special", "fury", "swap", "missile"]: i[k] = false
+		return
 	i.special = Input.is_action_just_pressed("special")
 	i.fury = Input.is_action_just_pressed("fury")
 	i.swap = Input.is_action_just_pressed("swap")
@@ -182,6 +187,7 @@ func pause() -> void:
 	pause_ui.resume.connect(func():
 		pause_ui.queue_free()
 		pause_ui = null
+		resumed = Engine.get_process_frames()
 		get_tree().paused = false)
 	pause_ui.abandon.connect(func():
 		get_tree().paused = false
@@ -215,9 +221,8 @@ func step(dt: float) -> void:
 	if state == "done": return
 	for q in alerts: q.t += dt
 	alerts = alerts.filter(func(q): return q.t < Flanks.WARN)
-	for q in pending: q[0] -= dt
-	for q in pending.filter(func(q): return q[0] <= 0.0): q[1].call()
-	pending = pending.filter(func(q): return q[0] > 0.0)
+	pending = _run_due(pending, dt)
+	later = _run_due(later, dt)
 	player.step(dt)
 	if duty: duty.step(dt)
 	if grav: grav.step(dt)
@@ -239,6 +244,12 @@ func step(dt: float) -> void:
 	tally.step(dt)
 	stage.step(dt)
 	if hud: hud.step(dt)
+
+## Counts down [time left, callable] entries and calls those that are due. Returns the rest.
+static func _run_due(list: Array, dt: float) -> Array:
+	for q in list: q[0] -= dt
+	for q in list.filter(func(q): return q[0] <= 0.0): q[1].call()
+	return list.filter(func(q): return q[0] > 0.0)
 
 func _timeline() -> void:
 	var ev: Array = def.get("events", [])
@@ -262,6 +273,7 @@ func wrap_up(text := "CONTRACT FULFILLED", col := Color("7dffb0"), music := "win
 	pending.clear()
 	state = "outro"
 	st = 0.0
+	later.clear()
 	shooting_allowed = false
 	bullets.clear_foe(true)
 	Sfx.play_music(music)
@@ -294,6 +306,7 @@ func ev_scene(e: Dictionary) -> void:
 		add_child(terrain)
 	else: terrain.change_scene(e.scene)
 	stage.look(e.scene)
+	Gfx.mission(self)
 
 func ev_boss(e: Dictionary) -> void:
 	var d := DB.item("bosses", e.boss)
@@ -315,7 +328,6 @@ func ev_boss(e: Dictionary) -> void:
 		hud.present(str(d.name).to_upper(), str(d.get("title", "")), int(tally.pay_of(d, 500)), 1.1)
 		bosses[-1] = b
 		enemies.append(b)
-		if duty: duty.spawned_boss(b)
 		Sfx.play("boss_enter")])
 
 # ---------- combat events ----------
@@ -396,6 +408,7 @@ func boss_dead(b: Boss) -> void:
 	var pay := tally.pay_of(b.def, 500)
 	for i in (14 if b.mini else 34): pickups.add("coin", b.pos + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * b.reach, int(pay / (18.0 if b.mini else 40.0)))
 	pickups.add("repair", b.pos)
+	if state != "play": return            # you died first: no trophy, and the sad music goes on
 	if b.def.has("loot") and not Game.p.is_empty():
 		var nm := tally.trophy(b.def.loot)
 		if nm != "": hud.banner("SALVAGED: " + nm.to_upper(), 3.0, Color("ffd23a"))

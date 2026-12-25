@@ -14,6 +14,7 @@ const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
+	scripts()
 	economy()
 	clauses()
 	content()
@@ -27,6 +28,13 @@ func _ready() -> void:
 	DirAccess.remove_absolute(Game.save_path(97))
 	print("TEST OK" if bad == 0 else "TEST FAILED: %d" % bad)
 	get_tree().quit(0 if bad == 0 else 1)
+
+## Every script compiles, also those that are only loaded when somebody opens a shop.
+func scripts(dir := "res://") -> void:
+	for f in DirAccess.get_files_at(dir):
+		if f.ends_with(".gd"): ok(load(dir.path_join(f)).can_instantiate(), "does not compile: " + dir.path_join(f))
+	for d in DirAccess.get_directories_at(dir):
+		if not d.begins_with(".") and d != "build": scripts(dir.path_join(d))
 
 func economy() -> void:
 	Game.p = Game.new_profile()
@@ -45,6 +53,17 @@ func economy() -> void:
 	var before := int(Game.p.credits)
 	Game.upgrade("front"); Game.downgrade("front")
 	ok(int(Game.p.credits) == before, "downgrade refunds")
+	var bills := []
+	var note := func(n: int, what: String): bills.append([n, what])
+	Game.receipt.connect(note)
+	before = int(Game.p.credits)
+	Game.upgrade("front")
+	ok(bills.size() == 1 and bills[0][0] == int(Game.p.credits) - before and "level 2" in bills[0][1], "an upgrade tells what was paid for: %s" % [bills])
+	Game.downgrade("front")
+	Game.trade_in("pulse", "front")
+	Game.trade_in("spread", "front")
+	ok(int(Game.p.credits) == before, "trading in there and back costs nothing")
+	Game.receipt.disconnect(note)
 	Game.p.credits = 10
 	ok(not Game.upgrade("front"), "no credit, no upgrade")
 	var g = Game.goods_here()

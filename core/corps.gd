@@ -3,6 +3,7 @@ class_name Corps
 ## Good standing: smaller cut on sales, cheaper parts, tips on contracts, fewer ambushes, one perk each. Bad standing: the opposite.
 const PERK_AT := 50
 const ANGRY := -30
+const GIFT := 8              ## opinion a gift buys
 const NAMES := [[-60, "WANTED"], [-30, "DISLIKED"], [-9, "FROWNED UPON"], [10, "UNKNOWN"], [25, "TOLERATED"], [50, "TRUSTED"], [80, "PARTNER"], [101, "FAMILY"]]
 
 static func rep(id: String) -> int:
@@ -97,8 +98,10 @@ static func gift_cost(id: String) -> int:
 
 static func gift(id: String) -> int:
 	if int(Game.p.credits) < gift_cost(id) or rep(id) >= 40: return 0        # friendship above that has to be earned
-	Game.pay(-gift_cost(id))
-	return add(id, 8)
+	var cost := gift_cost(id)
+	var n := add(id, GIFT)
+	Game.pay(-cost, "gift for %s, opinion +%d" % [str(DB.item("corps", id).name).capitalize(), n])
+	return n
 
 static func best_region() -> String:
 	var out := "earth"

@@ -295,9 +295,10 @@ func _coins(dt: float) -> void:
 		acc += dt * rate
 		while acc > 1.0:
 			acc -= 1.0
-			m.pickups.add("coin", Vector2(randf_range(-13, 13), 11.0), int(4 * m.tally.wage))
-			m.pickups.list[-1].vel = Vector2.ZERO
-			m.pickups.list[-1].up = true
+			var c := m.pickups.add("coin", Vector2(randf_range(-13, 13), 11.0), int(4 * m.tally.wage))
+			if c.is_empty(): continue
+			c.vel = Vector2.ZERO
+			c.up = true
 	if m.collect_all: return
 	for c in m.pickups.list:
 		if (rapture > 0.0 or c.has("up")) and c.kind == "coin":      # called to a higher account
@@ -317,7 +318,7 @@ func _coins(dt: float) -> void:
 
 func _frozen(dt: float) -> void:
 	m.t -= dt * (1.0 if m.bosses.is_empty() and m.state == "play" else 0.0)
-	for q in m.pending: q[0] += dt
+	for q in m.pending + m.later: q[0] += dt
 	m.terrain.move(-m.terrain.speed * dt * 0.96)
 	var keep: Array[Bullets.B] = []
 	for b in m.bullets.foe:

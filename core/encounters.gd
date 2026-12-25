@@ -127,7 +127,9 @@ static func choose(e: Dictionary, i: int, pick_out := -1) -> Dictionary:
 	f.enc_seen[e.id] = int(f.get("hops", 0))
 	var chips := []
 	var k: Dictionary = c.get("cost", {})
-	if k.has("cr"): apply({"cr": -float(k.cr)}, chips)
+	if k.has("cr"):
+		apply({"cr": -float(k.cr)}, chips)
+		Game.receipt.emit(-money(k.cr), str(c.t).to_lower())
 	if k.has("any"): _take(int(k.any), chips)
 	for g in k.get("goods", {}): apply({"goods": {g: -int(k.goods[g])}}, chips)
 	var o: Dictionary = c.out[pick_out] if pick_out >= 0 else _roll(c.out)

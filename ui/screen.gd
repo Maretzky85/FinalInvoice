@@ -39,6 +39,7 @@ func _rebuild() -> void:
 	footer.position = Vector2(0, H - 60)
 	footer.size = Vector2(W, 60)
 	stage.add_child(footer)
+	UiReceipt.make(stage, Rect2(W - 1040, H - 51, 1000, 46))
 	build()
 	if wipe: move_child(wipe, -1)
 

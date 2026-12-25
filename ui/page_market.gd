@@ -80,7 +80,7 @@ func _do(i: int, j: int) -> void:
 				base.toast("%s PROFIT" % Ui.cr(gain, true) if gain > 0 else "%s LOSS" % Ui.cr(gain), Ui.GREEN if gain > 0 else Ui.RED)
 				if gain > 0: Sfx.play("coin")
 			if not Game.p.cargo.has(g.id): _costs().erase(g.id)
-	refresh()
+	refresh()          # the margin is known only now
 
 # average price paid, kept in the profile so the player sees his margin
 func _costs() -> Dictionary:

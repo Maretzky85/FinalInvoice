@@ -254,6 +254,10 @@ func _leg(a: Vector2, b: Vector2) -> void:
 		trail.append(ship_pos)
 		if trail.size() > 24: trail.pop_front())
 
+## A window change during a flight would remove the picture that the flight is waiting for: it waits for the landing.
+func _rebuild() -> void:
+	if not flying: super()
+
 func fly(dest: String, hole := "") -> void:
 	if flying or leaving: return
 	var stops := Systems.route(Game.p.loc, dest)

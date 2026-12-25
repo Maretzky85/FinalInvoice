@@ -31,6 +31,7 @@ static func for_tab(tab: int, page: Control) -> Array:
 			if can_up: o.append(["gun%d" % int(gun.lvl), "You have %s and a very small gun. The OUTFITTER makes it bigger for %s. Do that before you fly." % [Ui.cr(int(Game.p.credits)), Ui.cr(up)], page.spots.outfit])
 			if page.plate.get("title") != "NO MORE WARS": o.append(["story", "This is the next story job. It is the best way to earn at the start. Everything else in this port is optional.", page.plate])
 			if int(Game.p.stats.missions) > 0: o.append(["jobs", "Need money? This office has extra jobs, a new list every day. Look at the skulls before you sign.", page.spots.jobs])
+			if int(Game.p.stats.missions) > 1: o.append(["companies", "This company owns the port and pays for some of the jobs. Work for it and it likes you: cheaper parts, better tips. You can ignore it for now.", page.corp])
 		1: o.append(["skulls", "The skulls show the danger. Take one or two for now. Three or more is for pilots with better guns, or worse luck.", page.list])
 		2:
 			if can_up: o.append(["up%d" % int(gun.lvl), "This is your main gun. Press %s to upgrade it for %s. If you do not like it, a downgrade pays the money back." % [Pad.glyph("alt"), Ui.cr(up)], page.slots.front])
@@ -64,7 +65,7 @@ func _draw() -> void:
 	if id == "": return
 	var k := ease(clampf(t * 3.0, 0.0, 1.0), 0.4)
 	var w := 980.0
-	var card := Rect2(44.0 if side else (size.x - w) * 0.5, (124.0 if at_top else size.y - 60 - 152) + (1.0 - k) * (-40.0 if at_top else 40.0), w, 144)
+	var card := Rect2(44.0 if side or id == "companies" else (size.x - w) * 0.5, (124.0 if at_top else size.y - 60 - 152) + (1.0 - k) * (-40.0 if at_top else 40.0), w, 144)
 	if is_instance_valid(mark) and mark.is_visible_in_tree():
 		var spot := Rect2(Vector2.ZERO, mark.size)
 		if mark.get("house") is Rect2: spot = Rect2(mark.house.position, mark.house.size + Vector2(0, 80))      # a building is larger than its walls

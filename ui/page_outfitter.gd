@@ -222,13 +222,7 @@ func _sell_fitted() -> void:
 
 ## Sells the fitted part and buys the new one in one move.
 func _trade(id: String) -> void:
-	var old = Game.p.loadout[slot]
-	if Game.part_price(id) - Game.value(old) > int(Game.p.credits):
-		_did(false, "", [])
-		return
-	Game.p.credits = int(Game.p.credits) + Game.value(old)
-	Game.p.loadout[slot] = null
-	_did(Game.buy_part(id, slot), "ui_buy", ["Old one in, new one out. Like marriage, but with a refund."] + SWEET)
+	_did(Game.trade_in(id, slot), "ui_buy", ["Old one in, new one out. Like marriage, but with a refund."] + SWEET)
 
 # ---------- right ----------
 func _show(c, n: String) -> void:

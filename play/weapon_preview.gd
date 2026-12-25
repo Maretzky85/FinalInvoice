@@ -59,8 +59,8 @@ class PreviewMission extends Mission:
 		god = true
 		player.pos = Vector2(0, 5)
 		player.control = true
-		env.background_color = Color("0a0d1a")
-		cam.fov = 30.0
+		stage.env.background_color = Color("0a0d1a")
+		stage.cam.fov = 30.0
 		for x in range(-5, 6): _line(Vector3(x * 4.0, -4, -10), Vector3(0.06, 0.02, 60))
 		for q in [Vector2(-4.5, -7), Vector2(0, -9.5), Vector2(4.5, -7), Vector2(-3, -2.5), Vector2(4, -1.5), Vector2(0, 10)]: _dummy(q)
 	func _line(p: Vector3, s: Vector3) -> void:

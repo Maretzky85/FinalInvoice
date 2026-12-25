@@ -6,6 +6,7 @@ var pivot: Node3D
 var model: Node3D
 var cam: Camera3D
 var id := ""
+var shown := ""            ## model and guns on the turntable
 var spin := 0.6
 var ring: MeshInstance3D
 var tilt := 32.0
@@ -66,7 +67,9 @@ func _ready() -> void:
 
 ## lo = a loadout: the guns are bolted on.
 func show_model(i: String, lo := {}) -> void:
-	if i == id or i == "": return
+	var look := "%s %s" % [i, lo]
+	if look == shown or i == "": return
+	shown = look
 	id = i
 	if model: model.queue_free()
 	model = Kit.model(i)

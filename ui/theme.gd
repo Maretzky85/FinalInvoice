@@ -344,12 +344,16 @@ static func shake(c: Control, amp := 14.0, secs := 0.35) -> void:
 	if amp < 0.5: return
 	if not c.has_meta("home"): c.set_meta("home", c.position)
 	var home: Vector2 = c.get_meta("home")
+	if c.has_meta("shaking"): c.get_meta("shaking").kill()      # two at once would leave it off its place
 	var tw := c.create_tween()
+	c.set_meta("shaking", tw)
 	var n := int(secs / 0.03)
 	for i in n:
 		tw.tween_property(c, "position", home + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * amp * (1.0 - float(i) / n), 0.03)
 	tw.tween_property(c, "position", home, 0.03)
-	tw.tween_callback(func(): c.remove_meta("home"))
+	tw.tween_callback(func():
+		c.remove_meta("home")
+		c.remove_meta("shaking"))
 
 # ---------- focus ----------
 static func grab(c: Control) -> void:

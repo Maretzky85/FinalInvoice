@@ -40,13 +40,21 @@ const PAGES := [
 		["up", "4dff9a", "UPGRADES", "The first levels are the cheapest. A downgrade pays you back, so try things."],
 		["front", "28e6ff", "LEVELS 3, 5 AND 7", "At these levels a gun gets a modification. Pick one at the outfitter. Changing it is free."],
 		["crate", "ffb35a", "TRADE", "Optional. Buy where it is cheap and sell where it is dear."],
-		["skull", "ff4a5a", "WHEN YOU CRASH", "You lose some money, never your ship or guns. A story job gets a little easier with every try."]]]]
+		["skull", "ff4a5a", "WHEN YOU CRASH", "You lose some money, never your ship or guns. A story job gets a little easier with every try."]]],
+	["COMPANIES", "Four of them own the ports and hand out the extra jobs. You never have to choose one.", [
+		["star", "ffd23a", "WHAT THEY THINK OF YOU", "Each company has an opinion of you, from -100 to 100. You start at 0. It never costs you a story job."],
+		["up", "4dff9a", "HOW IT GOES UP", "Fly an extra job for a company and it likes you more. Its rival likes you a little less. Failing costs 3."],
+		["coin", "ffd23a", "FRIENDS", "Their ports sell you parts for less, take a smaller cut when you trade, and add a tip to the fee."],
+		["skull", "ff4a5a", "ENEMIES", "At -30 and below: higher prices in their ports, and ambushes on the way there."],
+		["lock", "c45cff", "THE PERK", "From 50 up you get one extra: safe cargo, free towing, half an overtime bar, or fewer ambushes."],
+		["coin", "ff5fa8", "GIFTS", "On the companies page you can buy +8 opinion with money, up to 40. Pure luxury. Buy guns first."]]]]
 var back: Control
 var box: UiPanel
 var body: Control
 var n := 0
 var btn: UiBtn
 static var last := 0
+static var shot_shader: Shader
 
 static func open(parent: Control) -> UiHandbook:
 	var o := UiHandbook.new()
@@ -116,13 +124,14 @@ static func words(s: String) -> String:
 
 ## An enemy shot flying down the screen, at three times its size.
 static func shot(id: int, col: Color) -> ColorRect:
-	var src: String = load("res://play/shot.gdshader").code
-	var a := src.find("float h(float n)")
-	var b := src.find("// Pictures of your shots")
-	var sh := Shader.new()
-	sh.code = "shader_type canvas_item;\nuniform float pic; uniform vec3 paint;\n" + src.substr(a, b - a) + "\nvoid fragment() { vec2 v = UV * 2.0 - 1.0; COLOR = foe(pic, vec2(v.y, -v.x), paint, TIME, 0.3); }"
+	if shot_shader == null:
+		var src: String = load("res://play/shot.gdshader").code
+		var a := src.find("float h(float n)")
+		var b := src.find("// Pictures of your shots")
+		shot_shader = Shader.new()
+		shot_shader.code = "shader_type canvas_item;\nuniform float pic; uniform vec3 paint;\n" + src.substr(a, b - a) + "\nvoid fragment() { vec2 v = UV * 2.0 - 1.0; COLOR = foe(pic, vec2(v.y, -v.x), paint, TIME, 0.3); }"
 	var m := ShaderMaterial.new()
-	m.shader = sh
+	m.shader = shot_shader
 	m.set_shader_parameter("pic", float(id))
 	m.set_shader_parameter("paint", Vector3(col.r, col.g, col.b))
 	var r := ColorRect.new()

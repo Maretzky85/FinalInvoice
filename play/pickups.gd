@@ -4,15 +4,17 @@ extends Node3D
 var m: Mission
 var list := []      # {kind, pos, vel, val, node, t}
 
-func add(kind: String, p: Vector2, val := 0) -> void:
+## Returns the new entry; {} if there are too many coins already: then it is paid at once.
+func add(kind: String, p: Vector2, val := 0) -> Dictionary:
 	if list.size() > 90 and kind == "coin":
 		m.tally.earn(val)
-		return
+		return {}
 	var n: Node3D = null
 	if kind != "coin":           # coins share one MultiMesh
 		n = Kit.model(kind if "/" in kind else "pickups/" + kind)
 		add_child(n)
 	list.append({"kind": kind, "pos": p, "vel": Vector2.from_angle(randf() * TAU) * randf_range(2, 7), "val": val, "node": n, "t": randf() * 3.0, "age": 0.0})
+	return list[-1]
 
 func step(dt: float) -> void:
 	var pl := m.player

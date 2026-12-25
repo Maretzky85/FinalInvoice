@@ -113,7 +113,9 @@ func clear_foe(to_coins := false) -> void:
 		m.fx.p(Fx.VOXEL, m.v3(b.pos), Vector3.ZERO, 0.3, 0.05, 0.4, b.col, 0.0, 1.0, 0.0, 6.0)
 		if to_coins and randf() < 0.35: m.pickups.add("coin", b.pos, 3)
 	foe.clear()
+	_born.clear()
 	lasers.clear()
+	wiped = true
 
 # ---------- update ----------
 func step(dt: float) -> void:
@@ -243,7 +245,9 @@ func _split(b: B) -> void:
 		_late.append(c)
 var _late: Array[B] = []
 
+var wiped := false          ## clear_foe() was called while the lists were being worked through: a hit can set that off
 func _foe(dt: float) -> void:
+	wiped = false
 	mine.append_array(_late)
 	_late.clear()
 	var keep: Array[B] = []
@@ -271,8 +275,10 @@ func _foe(dt: float) -> void:
 						break
 		if ok and not pl.dead and b.pos.distance_squared_to(pl.pos) < (b.r + pl.r) * (b.r + pl.r):
 			_sting(b)
+			if wiped: return
 			ok = false
 		if ok: keep.append(b)
+	if wiped: return
 	keep.append_array(_born)
 	_born.clear()
 	foe = keep
@@ -331,6 +337,7 @@ func _sting(b: B) -> void:
 		_: pl.hurt(b.dmg, b.pos)
 
 func _lasers(dt: float) -> void:
+	wiped = false
 	var keep: Array[Laser] = []
 	for l in lasers:
 		if l.owner == null or l.owner.dead: continue
@@ -345,6 +352,7 @@ func _lasers(dt: float) -> void:
 			var d := Vector2.from_angle(deg_to_rad(l.ang))
 			var q := m.player.pos - from
 			if q.dot(d) > 0.0 and absf(q.cross(d)) < l.width * 0.5 + m.player.r * 0.7: m.player.hurt(l.dmg * dt, m.player.pos, true)
+			if wiped: return
 			if randf() < dt * 30.0: m.fx.sparks(m.v3(from), 2, 10.0, l.col)
 		if l.t < l.warn + l.dur: keep.append(l)
 	lasers = keep

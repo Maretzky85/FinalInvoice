@@ -313,7 +313,10 @@ func tour() -> void:
 		check(Game.screen.find_children("*", "UiCorpList", true, false).size() == 1, n + ": client list opens")
 		var rep := Corps.rep("parcel")
 		Game.p.credits = int(Game.p.credits) + 5000
-		await hits("ok no")
+		var purse := int(Game.p.credits)
+		await hits("ok ok")                                           # the first yes only explains, closing it costs nothing
+		check(Corps.rep("parcel") == rep and int(Game.p.credits) == purse, n + ": looking at a company is free")
+		await hits("ok d ok no")
 		check(Corps.rep("parcel") == mini(100, rep + 8) and at() == "base" and focus() != null, n + ": gift and back")
 		Game.goto("encounter", {"id": "snax", "to": "moon_base"})
 		await wait(0.7)

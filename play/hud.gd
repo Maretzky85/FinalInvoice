@@ -197,7 +197,7 @@ func _streak() -> void:
 		var pc := PackedVector2Array([Vector2(100 + i * 36, 256), Vector2(130 + i * 36, 256), Vector2(124 + i * 36, 272), Vector2(94 + i * 36, 272)])
 		draw_colored_polygon(pc, Streak.color(i + 1) if i < lv else Color(INK, 0.7))
 	for i in lv:
-		var o := Streak.chosen(i + 1)
+		var o: Dictionary = m.streak.picks[i]
 		var nm: String = o.name
 		if o.fx.has("guard"): nm += ": READY" if m.streak.guard else ": %d TO GO" % maxi(1, int(o.fx.guard) - m.streak.since)
 		txt(Vector2(EDGE + 34, 308 + i * 34), nm, 28, Streak.color(i + 1), F, HORIZONTAL_ALIGNMENT_LEFT, -1, 8)

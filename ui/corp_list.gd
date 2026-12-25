@@ -1,6 +1,6 @@
 class_name UiCorpList
 extends Control
-## Overlay with the four corporations. Accept = send a gift, cancel = close. Traps the focus and gives it back.
+## Overlay with the four companies. Accept = what this one is and what a gift does (asks before it takes money), cancel = close. Traps the focus and gives it back.
 var back: Control
 var done := Callable()
 var btns := []
@@ -14,12 +14,13 @@ func _ready() -> void:
 	var w := 1500.0
 	var h := 912.0
 	var box := UiPanel.make(self, Rect2((size.x - w) * 0.5, (size.y - 60.0 - h) * 0.5, w, h), Ui.PURPLE, func(c):
-		Ui.text(c, Vector2(44, 18), "WHO PAYS YOU", 60, Ui.PURPLE, {"title": true})
-		Ui.text(c, Vector2(430, 42), "Work for one and its rival takes it personally. Perks start at %d." % Corps.PERK_AT, 27, Ui.DIM, {"w": w - 480.0}), {"skew": 8.0})
-	says = "Four clients, two feuds, one of you. I would say pick a side. I also said to wear a helmet."
+		Ui.text(c, Vector2(44, 18), "THE COMPANIES", 60, Ui.PURPLE, {"title": true})
+		Ui.text(c, Vector2(470, 18), "They own the ports and hand out the extra jobs. Do a job for one: it likes you more,", 26, Ui.TEXT, {"w": w - 500.0})
+		Ui.text(c, Vector2(470, 52), "its rival a little less. Friends get cheaper parts. Nothing here is needed for the story.", 26, Ui.TEXT, {"w": w - 500.0}), {"skew": 8.0})
+	says = "You can ignore this whole page, dear. Fly jobs and the numbers move by themselves. Pick a company to see what it wants."
 	var y := 104.0
 	for e in DB.all("corps"):
-		var b := UiBtn.at(box, Rect2(30, y, w - 64, 158), "", _gift.bind(str(e.id)), {"snd": "", "accent": Color(e.color)})
+		var b := UiBtn.at(box, Rect2(30, y, w - 64, 158), "", _ask.bind(e), {"snd": "ui_ok", "accent": Color(e.color)})
 		b.painter = _row.bind(e)
 		btns.append(b)
 		y += 164.0
@@ -27,7 +28,6 @@ func _ready() -> void:
 	face = UiPortrait.make(box, Rect2(44, h - 142, 116, 116), who)
 	note = UiPanel.make(box, Rect2(180, h - 142, w - 220, 116), Ui.GOLD, func(c): Ui.para(c, Vector2(0, 38 if says.length() < 90 else 22), says, w - 240.0, 30), {"frame": false})
 	Ui.pop(box)
-	for b in btns: b.dull = not _can(DB.all("corps")[btns.find(b)].id)
 	Ui.grab.call_deferred(btns[0])
 
 func _can(id: String) -> bool: return Corps.rep(id) < 40 and int(Game.p.credits) >= Corps.gift_cost(id)
@@ -47,10 +47,19 @@ func _row(c: UiBtn, heat: float, ink: Color, e: Dictionary) -> void:
 	Ui.icon(c, "star" if on else "lock", Vector2(976, 32), 14, Ui.GOLD if on and not hot else (ink if hot else Ui.DIM))
 	Ui.text(c, Vector2(1002, 14), e.perk, 28, ink if hot else (Ui.GOLD if on else Ui.DIM), {"title": true, "w": 390.0})
 	Ui.para(c, Vector2(964, 50), e.perk_desc, 440.0, 24, ink if hot or on else Ui.DIM)
-	var s := "Send a gift: %s, +8" % Ui.cr(Corps.gift_cost(e.id))
-	if v >= 40: s = "Above gifts. Fly for them."
-	elif int(Game.p.credits) < Corps.gift_cost(e.id): s = "A gift costs %s" % Ui.cr(Corps.gift_cost(e.id))
-	Ui.text(c, Vector2(964, 111), s, 27, ink if hot else (Ui.CYAN if _can(e.id) else Ui.DIM), {"title": true, "w": 440.0})
+	Ui.text(c, Vector2(964, 111), "You have it now" if on else ("%d more and it is yours" % (Corps.PERK_AT - v)), 27, ink if hot else (Ui.GOLD if on else Ui.CYAN), {"title": true, "w": 440.0})
+
+## Explains the company; money only moves after a second, deliberate yes.
+func _ask(e: Dictionary) -> void:
+	var v := Corps.rep(e.id)
+	var price := Corps.gift_cost(e.id)
+	var why := "Send flowers, cash or both. Its opinion of you goes from %s to %s. That is all it does." % [UiCorp.signed(v), UiCorp.signed(mini(100, v + Corps.GIFT))]
+	if v >= 40: why = "It likes you too much for gifts. From here on only jobs help."
+	elif int(Game.p.credits) < price: why = "You cannot afford a gift."
+	var o := [["CLOSE", Callable(), {"sub": "Costs nothing"}]]
+	if _can(e.id): o.append(["SEND A GIFT", _gift.bind(str(e.id)), {"right": Ui.cr(-price), "sub": why, "accent": Ui.GOLD, "h": 96.0, "snd": ""}])
+	UiModal.ask(self, str(e.name), "%s Its opinion of you: %s, %s. At %s and above you have %s: %s%s" % [e.desc, UiCorp.signed(v), Corps.standing(e.id).to_lower(), UiCorp.signed(Corps.PERK_AT), str(e.perk).capitalize(), e.perk_desc,
+		"" if _can(e.id) else "\n" + why], o, Color(e.color), 0, 1100.0)
 
 func _gift(id: String) -> void:
 	if Corps.gift(id) == 0: return
@@ -60,9 +69,7 @@ func _gift(id: String) -> void:
 	face.set_who(DB.item("corps", id).who)
 	face.talk(says.length() * 0.05)
 	note.queue_redraw()
-	for i in btns.size():
-		btns[i].dull = not _can(DB.all("corps")[i].id)
-		btns[i].queue_redraw()
+	for b in btns: b.queue_redraw()
 
 func _unhandled_input(e: InputEvent) -> void:
 	for a in ["ui_cancel", "tab_prev", "tab_next", "alt", "pause", "ui_accept"]:

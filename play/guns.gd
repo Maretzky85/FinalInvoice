@@ -85,7 +85,7 @@ func _gun(g: Dictionary, dt: float) -> void:
 	if w.has("again"):          # modification: a weaker echo of the volley
 		var q := w.duplicate()
 		q.dmg = float(w.dmg) * float(w.again)
-		m.pending.append([0.09, func(): if not pl.dead: volley(q, g.x)])
+		m.later.append([0.09, func(): if not pl.dead: volley(q, g.x)])
 	if g.sl.begins_with("front"): m.fx.p(Fx.FLASH, Vector3(pl.pos.x, 0.3, pl.pos.y - 1.5), Vector3(0, 0, -4), 0.3, 0.9, 0.07, Color(w.color))
 
 ## Whole damage ticks due in this step for a continuous weapon.

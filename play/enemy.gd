@@ -85,7 +85,7 @@ func make_elite() -> void:
 	scale *= 1.15
 
 ## What it aims at.
-func mark() -> Vector2: return m.duty.vip_pos if prey and m.duty and m.duty.vip and m.duty.vip.visible else m.player.pos
+func mark() -> Vector2: return m.duty.bait() if prey and m.duty else m.player.pos
 
 func set_guns(g: Array) -> void:
 	guns = g

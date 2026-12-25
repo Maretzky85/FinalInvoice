@@ -30,12 +30,13 @@ func apply() -> void:
 	var m = Game.screen
 	if m is Mission: mission(m)
 
-## Called by a mission when its scene is ready.
+## Called by a mission when a scene is ready.
 func mission(m: Mission) -> void:
 	var l := level()
 	m.stage.env.glow_enabled = l < 2
 	m.stage.sun.shadow_enabled = l < 2 and not m.preview
 	if m.terrain and m.terrain.layers: m.terrain.layers.visible = l < 2
+	if m.stage.weather and m.stage.weather.sheet: m.stage.weather.sheet.visible = l < 2
 
 func _process(dt: float) -> void:
 	if label.visible: label.text = "%d fps  %s" % [Engine.get_frames_per_second(), ["high", "medium", "low"][level()]]

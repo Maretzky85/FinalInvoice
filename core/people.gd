@@ -127,11 +127,13 @@ static func act(g: Dictionary, i: int, pick_out := -1) -> Dictionary:
 		return {"text": "", "who": p.who, "chips": [], "fight": {}, "job": a.job}
 	var chips := []
 	if a.has("part"):
-		Game.p.credits = int(Game.p.credits) - int(a.price)
+		Game.pay(-int(a.price), DB.part(a.part.id).name)
 		Game.give_part(a.part)
 		chips = [[Ui.cr(-int(a.price)), -1], [Arms.title(a.part), 1]]
 	var k: Dictionary = a.get("cost", {})
-	if k.has("cr"): Encounters.apply({"cr": -float(k.cr)}, chips)
+	if k.has("cr"):
+		Encounters.apply({"cr": -float(k.cr)}, chips)
+		Game.receipt.emit(-Encounters.money(k.cr), str(a.t).to_lower())
 	for q in k.get("goods", {}): Encounters.apply({"goods": {q: -int(k.goods[q])}}, chips)
 	var o: Dictionary = a.out[pick_out] if pick_out >= 0 else Encounters._roll(a.out)
 	var fx: Dictionary = o.get("fx", {}).duplicate()
@@ -277,6 +279,7 @@ static func buy_drink() -> Array:
 	if drink_blocked() != "": return chips
 	var d := drink()
 	Encounters.apply({"cr": -float(d.cr)}, chips)
+	Game.receipt.emit(-Encounters.money(d.cr), "a drink")
 	if d.has("buff"):
 		Encounters.apply({"buff": [d.buff]}, chips)
 		Game.p.flags.drink_at = int(Game.p.stats.missions)
@@ -289,7 +292,7 @@ static func charts() -> Array: return Systems.hidden(Systems.of(), "chart")
 
 static func buy_chart(l: Dictionary) -> bool:
 	if Systems.found(l) or int(Game.p.credits) < int(l.open.chart): return false
-	Game.pay(-int(l.open.chart))
+	Game.pay(-int(l.open.chart), "a secret map")
 	Systems.reveal(l.id)
 	Game.save()
 	return true

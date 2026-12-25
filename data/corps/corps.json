@@ -11,7 +11,7 @@
   "gift":["How thoughtful. We have moved you up the list. Not that list.","A gift from the living. We get so few of those."]},
  {"id":"wellness","order":3,"name":"MANDATORY WELLNESS","short":"WELLNESS","color":"#ff5fa8","rival":"grave","who":"joy","logo":"heart","motto":"Smile. It is in your contract.",
   "desc":"Healthcare for people who cannot leave.",
-  "perk":"MORALE INJECTION","perk_desc":"Every mission starts with the FURY gauge half full.",
+  "perk":"MORALE INJECTION","perk_desc":"Every mission starts with the OVERTIME bar half full.",
   "tip":"Positive attitude allowance",
   "gift":["Your generosity has been logged as a symptom.","Thank you! We feel thanked at a level of eight out of ten."]},
  {"id":"legal","order":4,"name":"THE FINE PRINT","short":"FINE PRINT","color":"#6fb0ff","rival":"parcel","who":"lawyer","logo":"scales","motto":"We already sued you.",

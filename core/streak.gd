@@ -8,6 +8,7 @@ var level := 0
 var guard := false
 var since := 0             ## wrecks since the guard was used
 var fx := {}
+var picks := []             ## the chosen bonuses of the levels reached, for the display
 
 ## The three choices for a level (1..5), in order.
 static func options(lv: int) -> Array:
@@ -38,8 +39,9 @@ func v(k: String) -> float: return fx.get(k, 0.0)
 func _apply(n: int) -> void:
 	level = n
 	fx = {}
+	picks = range(n).map(func(i): return chosen(i + 1))
 	for i in n:
-		var f: Dictionary = chosen(i + 1).fx
+		var f: Dictionary = picks[i].fx
 		for k in f: fx[k] = fx.get(k, 0.0) + float(f[k])
 	if not fx.has("guard"): guard = false
 
@@ -77,7 +79,7 @@ func wreck(e) -> void:
 	if fx.has("burst") and not e.off and e.boss == null and not e is Boss:
 		var p: Vector2 = e.pos
 		var d: float = e.hp_max * v("burst")
-		m.pending.append([0.09, func(): m.blast(p, 2.6 + e.size_n(), d, null, Color("ffb040"))])
+		m.later.append([0.09, func(): m.blast(p, 2.6 + e.size_n(), d, null, Color("ffb040"))])
 
 ## True if the guard swallowed this hit.
 func block() -> bool:

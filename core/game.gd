@@ -20,6 +20,7 @@ const DIFF := {
 }
 
 signal changed              ## profile changed (credits, loadout, cargo...)
+signal receipt(n: int, what: String)      ## money moved: how much and what for. Shown by ui/receipt.gd
 var host: Node
 var screen: Node
 var photo: Texture2D         ## the best wreck of the last flight, for the invoice
@@ -97,10 +98,16 @@ func _write(path: String, d: Dictionary) -> void:
 
 func diff() -> Dictionary: return DIFF[p.get("difficulty", "normal")]
 
-func pay(n: int) -> void:
+## Moves money: negative = the player pays. "what" is told to the player.
+func pay(n: int, what := "") -> void:
+	_book(n, what)
+	changed.emit()
+
+## The same without telling the screens that the profile changed: for deals that are not complete yet.
+func _book(n: int, what: String) -> void:
 	p.credits = int(p.credits) + n
 	if n > 0: p.stats.earned = int(p.stats.earned) + n
-	changed.emit()
+	if n != 0 and what != "": receipt.emit(n, what)
 
 # ---------- parts: weapons and gear ----------
 ## Which part slot-kind goes in a loadout slot: weapons have slot front/rear/side/special, gear has shield/generator.
@@ -137,20 +144,30 @@ func part_price(id: String) -> int:
 func buy_part(id: String, sl: String) -> bool:
 	var price := part_price(id)
 	if int(p.credits) < price or not fits(id, sl) or not has_slot(sl): return false
-	pay(-price)
+	_book(-price, str(DB.part(id).name))
 	if p.loadout[sl] != null: p.stash.append(p.loadout[sl])
 	p.loadout[sl] = {"id": id, "lvl": 1}
 	if price != int(DB.part(id).price): p.loadout[sl].off = int(DB.part(id).price) - price
 	changed.emit()
 	return true
 
+## Sells the fitted part and buys another in its place, in one move.
+func trade_in(id: String, sl: String) -> bool:
+	var old = p.loadout[sl]
+	var back := value(old)
+	if part_price(id) - back > int(p.credits) or not fits(id, sl): return false
+	p.credits = int(p.credits) + back
+	if back > 0: receipt.emit(back, "%s, sold back" % DB.part(old.id).name)
+	p.loadout[sl] = null
+	return buy_part(id, sl)
+
 func upgrade(sl: String) -> bool:
 	var it = p.loadout[sl]
 	if it == null or int(it.lvl) >= max_level(it.id): return false
 	var c := upgrade_cost(it.id, int(it.lvl))
 	if int(p.credits) < c: return false
-	pay(-c)
 	it.lvl = int(it.lvl) + 1
+	_book(-c, "%s, now level %d" % [DB.part(it.id).name, it.lvl])
 	changed.emit()
 	return true
 
@@ -167,7 +184,7 @@ func downgrade(sl: String) -> bool:
 	var it = p.loadout[sl]
 	if it == null or int(it.lvl) <= int(it.get("lvl0", 1)): return false
 	it.lvl = int(it.lvl) - 1
-	pay(upgrade_cost(it.id, int(it.lvl)))
+	pay(upgrade_cost(it.id, int(it.lvl)), "%s, back to level %d" % [DB.part(it.id).name, it.lvl])
 	return true
 
 func equip_from_stash(i: int, sl: String) -> bool:
@@ -190,6 +207,7 @@ func sell_stash(i: int) -> void:
 	var it = p.stash[i]
 	p.stash.remove_at(i)
 	p.credits = int(p.credits) + value(it)
+	if value(it) > 0: receipt.emit(value(it), "%s, sold" % DB.part(it.id).name)
 	changed.emit()
 
 ## part: {id, lvl, clause, found}. lvl0 = level it was found at: only upgrades above it are refunded.
@@ -219,9 +237,9 @@ func buy_ship(id: String) -> bool:
 	if id in p.ships: return use_ship(id)
 	var price := int(DB.item("ships", id).price)
 	if int(p.credits) < price: return false
-	pay(-price)
+	_book(-price, "%s, a ship" % DB.item("ships", id).name)
 	p.ships.append(id)
-	use_ship(id)
+	if not use_ship(id): changed.emit()          # bought, but the cargo does not fit
 	return true
 
 func use_ship(id: String) -> bool:
@@ -265,7 +283,7 @@ func buy_good(good: String, n := 1) -> int:
 	n = mini(n, cargo_max() - cargo_used())
 	n = Trade.affordable(good, n)
 	if n <= 0: return 0
-	pay(-Trade.buy_cost(good, n))
+	_book(-Trade.buy_cost(good, n), "%d x %s" % [n, DB.item("goods", good).name])
 	Trade.moved(good, n)
 	p.cargo[good] = int(p.cargo.get(good, 0)) + n
 	changed.emit()
@@ -278,7 +296,7 @@ func sell_good(good: String, n := 1) -> int:
 	if p.cargo[good] <= 0: p.cargo.erase(good)
 	var got := Trade.sell_value(good, n)
 	Trade.moved(good, -n)
-	pay(got)
+	pay(got, "%d x %s, sold" % [n, DB.item("goods", good).name])
 	return n
 
 func cargo_value() -> int:
@@ -344,79 +362,81 @@ func start_mission(def: Dictionary) -> void:
 func mercy(def: Dictionary) -> int:
 	return mini(4, int(p.get("flags", {}).get("tries", {}).get(def.get("id", ""), 0))) if def.get("story", false) else 0
 
-## Called by the mission when it ends. r: {win, money, kills, total, best_combo, time, loot: [part ids], crates: {good: n}, bosses, secrets}
+## Called by the mission when it ends. r: Tally.result(), plus what the duty adds (play/duty.gd: fee, job, cuts).
 ## Fills in r.lines ([text, amount]) and r.total_pay, applies everything to the profile and saves.
 func finish_mission(def: Dictionary, r: Dictionary) -> Dictionary:
-	var lines := []
+	_statistics(r)
+	p.day = int(p.day) + 1
+	r.first = false
+	r.unlocked = ""
+	r.lines = [["Wrecks, itemised", int(r.money * diff().pay)]]
+	if r.win: _won(def, r)
+	elif def.get("kind", "") == "overtime":      # ends in death by design: everything earned and found is kept
+		r.grade = "O"
+		_stow(r)
+		Contracts.clock_out(r)
+	else: _lost(def, r)
+	p.flags.last_job = {"win": r.win, "grade": r.grade, "kind": def.get("kind", "story"), "name": def.get("name", ""), "day": int(p.day), "hits": int(r.get("hits", 1))}      # the bartender reads this
+	Corps.on_mission(def, r)
+	Encounters.settle(def, r)
+	Rifts.settle(def, r)
+	r.total_pay = 0
+	for l in r.lines: r.total_pay += int(l[1])
+	p.credits = maxi(0, int(p.credits) + r.total_pay)
+	if r.total_pay > 0: p.stats.earned = int(p.stats.earned) + r.total_pay
+	changed.emit()
+	save()
+	return r
+
+func _statistics(r: Dictionary) -> void:
 	var st: Dictionary = p.stats
 	st.kills = int(st.kills) + int(r.kills)
 	st.best_combo = maxi(int(st.best_combo), int(r.best_combo))
 	st.bosses = int(st.bosses) + int(r.get("bosses", 0))
 	st.missions = int(st.missions) + 1
-	p.day = int(p.day) + 1
-	var mul: float = diff().pay
-	lines.append(["Wrecks, itemised", int(r.money * mul)])
-	r.first = false
-	r.unlocked = ""
-	if r.win:
-		var base := int(def.get("reward", 0) * mul)
-		if def.id in p.done: base = int(base * 0.4)
-		var frac := float(r.kills) / maxf(1.0, r.total)
-		var part := 1.0 if def.get("kind", "") == "courier" else minf(1.0, 0.3 + frac * 1.3)   # full fee from 54% of the wrecks
-		if r.has("fee"): part = float(r.fee)                                  # jobs with their own goal (play/duty.gd)
-		base = int(base * part)
-		if base > 0: lines.append(["Contract fee" if part >= 1.0 else "Contract fee, partial service", base])
-		r.grade = "S" if frac >= 0.97 and r.get("hits", 1) == 0 else ("A" if frac >= 0.9 else ("B" if frac >= 0.7 else "C"))
-		var bonus: int = {"S": 60, "A": 35, "B": 15, "C": 0}[r.grade] * base / 100
-		if bonus > 0: lines.append(["Thoroughness bonus (%s)" % r.grade, bonus])
-		if part < 0.5 and def.has("kind"): r.grade = "D"
-		lines.append_array(Contracts.settle(def, r, base))
-		p.flags.get("tries", {}).erase(def.id)
-		if def.get("story", false) and not def.id in p.done:
-			p.done.append(def.id)
-			r.first = true
-			if def.has("unlocks") and not def.unlocks in p.regions:
-				p.regions.append(def.unlocks)
-				r.unlocked = def.unlocks
-		if def.has("deliver"):
-			p.loc = def.deliver
-		for q in r.get("loot", []): give_part(q)
-		for g in r.get("crates", {}):
-			var room := cargo_max() - cargo_used()
-			var n := mini(int(r.crates[g]), room)
-			if n > 0: p.cargo[g] = int(p.cargo.get(g, 0)) + n
-	elif def.get("kind", "") == "overtime":      # ends in death by design: everything earned and found is kept
-		r.grade = "O"
-		for q in r.get("loot", []): give_part(q)
-		for g in r.get("crates", {}):
-			var room := cargo_max() - cargo_used()
-			var n := mini(int(r.crates[g]), room)
-			if n > 0: p.cargo[g] = int(p.cargo.get(g, 0)) + n
-		Contracts.clock_out(r)
-	else:
-		st.deaths = int(st.deaths) + 1
-		if def.get("story", false):
-			if not p.flags.has("tries"): p.flags.tries = {}
-			p.flags.tries[def.id] = int(p.flags.tries.get(def.id, 0)) + 1
-			r.mercy = mercy(def)
-		r.grade = "F"
-		var repair := mini(int(float(DB.item("ships", p.ship).price) * 0.04) + 150, int(p.credits / 4.0) + 100)
-		repair = int(repair * float(Systems.perk("repair", 1.0)))
-		lines.append(["Scraping you off the scenery", -repair])
-		if not p.cargo.is_empty() and not Corps.perk("parcel"):
-			lines.append(["Cargo lost: %d units" % cargo_used(), 0])
-			p.cargo.clear()
-	r.lines = lines
-	p.flags.last_job = {"win": r.win, "grade": r.grade, "kind": def.get("kind", "story"), "name": def.get("name", ""), "day": int(p.day), "hits": int(r.get("hits", 1))}      # the bartender reads this
-	Corps.on_mission(def, r)
-	Encounters.settle(def, r)
-	Rifts.settle(def, r)
-	var sum := 0
-	for l in lines: sum += int(l[1])
-	p.credits = maxi(0, int(p.credits) + sum)
-	if sum > 0: st.earned = int(st.earned) + sum
-	r.lines = lines
-	r.total_pay = sum
-	changed.emit()
-	save()
-	return r
+
+## Fee, grade and bonus; the story moves on; loot comes aboard.
+func _won(def: Dictionary, r: Dictionary) -> void:
+	var base := int(def.get("reward", 0) * diff().pay)
+	if def.id in p.done: base = int(base * 0.4)
+	var frac := float(r.kills) / maxf(1.0, r.total)
+	var part := 1.0 if def.get("kind", "") == "courier" else minf(1.0, 0.3 + frac * 1.3)   # full fee from 54% of the wrecks
+	if r.has("fee"): part = float(r.fee)                                  # jobs with their own goal (play/duty.gd)
+	base = int(base * part)
+	if base > 0: r.lines.append(["Contract fee" if part >= 1.0 else "Contract fee, partial service", base])
+	r.grade = "S" if frac >= 0.97 and r.get("hits", 1) == 0 else ("A" if frac >= 0.9 else ("B" if frac >= 0.7 else "C"))
+	var bonus: int = {"S": 60, "A": 35, "B": 15, "C": 0}[r.grade] * base / 100
+	if bonus > 0: r.lines.append(["Thoroughness bonus (%s)" % r.grade, bonus])
+	if part < 0.5 and def.has("kind"): r.grade = "D"
+	r.lines.append_array(Contracts.settle(def, r, base))
+	p.flags.get("tries", {}).erase(def.id)
+	if def.get("story", false) and not def.id in p.done:
+		p.done.append(def.id)
+		r.first = true
+		if def.has("unlocks") and not def.unlocks in p.regions:
+			p.regions.append(def.unlocks)
+			r.unlocked = def.unlocks
+	if def.has("deliver"): p.loc = def.deliver
+	_stow(r)
+
+## Repair bill, cargo gone, and the next try at a story mission gets a little easier.
+func _lost(def: Dictionary, r: Dictionary) -> void:
+	p.stats.deaths = int(p.stats.deaths) + 1
+	if def.get("story", false):
+		if not p.flags.has("tries"): p.flags.tries = {}
+		p.flags.tries[def.id] = int(p.flags.tries.get(def.id, 0)) + 1
+		r.mercy = mercy(def)
+	r.grade = "F"
+	var repair := mini(int(float(DB.item("ships", p.ship).price) * 0.04) + 150, int(p.credits / 4.0) + 100)
+	repair = int(repair * float(Systems.perk("repair", 1.0)))
+	r.lines.append(["Scraping you off the scenery", -repair])
+	if not p.cargo.is_empty() and not Corps.perk("parcel"):
+		r.lines.append(["Cargo lost: %d units" % cargo_used(), 0])
+		p.cargo.clear()
+
+## Found parts go to the locker, crates to the hold as far as there is room.
+func _stow(r: Dictionary) -> void:
+	for q in r.get("loot", []): give_part(q)
+	for g in r.get("crates", {}):
+		var n := mini(int(r.crates[g]), cargo_max() - cargo_used())
+		if n > 0: p.cargo[g] = int(p.cargo.get(g, 0)) + n
