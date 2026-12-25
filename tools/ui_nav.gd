@@ -95,7 +95,7 @@ func tour() -> void:
 		check(int(Game.p.credits) == c and int(Game.p.loadout.front.lvl) == 1, n + ": downgrade refunds")
 		await hits("no")
 		check(focus() == Game.screen.page.slots.front, n + ": cancel returns to the slot")
-		await hits("d d r ok")
+		await hits("d d d r ok")
 		check(Game.p.loadout.left != null, n + ": buy a sidekick")
 		await hits("no >")
 		check(Game.screen.tab == 3, n + ": hangar")

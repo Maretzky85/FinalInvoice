@@ -15,6 +15,11 @@ const HOUSE := {
 	"lost": ["button", "button", "ff6a8a"], "nofix": ["skull", "skull", "ff5a3a"], "queue": ["stamp", "stamp", "ff4a6a"], "sunset": ["bingo", "bingo", "ff5aa0"],
 	"haven": ["letter", "letter", "ff7a5a"], "beta": ["checker", "checker", "ff3af0"]}
 
+## What an enemy shot DOES, by picture, so that a player can learn it. A gun may override it with "way": "<name>" ("" = plain). Bullets._way and Bullets._sting do the work.
+## slug: a third goes through shields | curve: bends | aim: some stop, then dart at you | stamp: stop and go | bounce: off the side edges once | weave: snakes
+## glue: slows you down | fork: splits in two | drain: hurts shields more, hull less, eats energy
+const WAY := {10: "slug", 20: "slug", 26: "slug", 21: "curve", 24: "curve", 22: "late", 23: "aim", 25: "stamp", 27: "bounce", 28: "weave", 29: "glue", 30: "fork", 33: "drain"}
+
 static func foe(g: Dictionary, who: String) -> int:
 	if g.has("skin"): return ID.get(g.skin, 1)
 	if g.get("shape", "") == "dart": return 10

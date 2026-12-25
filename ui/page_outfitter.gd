@@ -48,16 +48,16 @@ func _draw_slot(c: UiBtn, heat: float, ink: Color, sl: String) -> void:
 	var ac := UiEcon.part_color(it) if it != null else Color("6a6a95")
 	var cy := c.size.y * 0.5 - 2.0
 	Ui.icon(c, sl, Vector2(46, cy), 21, ac if not hot else Ui.TEXT)
-	Ui.text(c, Vector2(86, cy - 37), NAMES[sl], 20, ink if hot else Ui.DIM)
+	Ui.text(c, Vector2(86, cy - 34), NAMES[sl], 20, ink if hot else Ui.DIM)
 	if not Game.has_slot(sl): Ui.text(c, Vector2(86, cy - 12), "WELDED SHUT", 30, ink if hot else Color("6a6a95"), {"title": true})
 	elif it == null: Ui.text(c, Vector2(86, cy - 12), "EMPTY", 30, ink if hot else Color("8a8ab0"), {"title": true})
 	else:
-		Ui.text(c, Vector2(86, cy - 15), Arms.title(it), 29, ink if hot else Ui.TEXT, {"title": true, "w": 320.0})
-		Ui.level_pips(c, Vector2(88, cy + 19), int(it.lvl), Game.max_level(it.id), ac if not hot else Ui.TEXT, 11.0)
+		Ui.text(c, Vector2(86, cy - 13), Arms.title(it), 29, ink if hot else Ui.TEXT, {"title": true, "w": 320.0})
+		Ui.level_pips(c, Vector2(88, cy + 20), int(it.lvl), Game.max_level(it.id), ac if not hot else Ui.TEXT, 11.0)
 		if int(it.lvl) < Game.max_level(it.id) and Game.upgrade_cost(it.id, int(it.lvl)) <= int(Game.p.credits):
 			Ui.icon(c, "up", Vector2(c.size.x - 44, cy + 20), 12, Ui.GREEN if not hot else Ui.INK)
 		if UiEcon.irreplaceable(it): Ui.icon(c, "star", Vector2(104 + Game.max_level(it.id) * 17, cy + 25), 9, Ui.GOLD if not hot else Ui.INK)
-	if not Arms.open_mods(it).is_empty(): Ui.text(c, Vector2(c.size.x - 190, cy - 37), "PICK A MOD", 20, Ui.GOLD if not hot else Ui.INK, {"title": true, "w": 130.0, "al": 2})
+	if not Arms.open_mods(it).is_empty(): Ui.text(c, Vector2(c.size.x - 190, cy - 34), "PICK A MOD", 20, Ui.GOLD if not hot else Ui.INK, {"title": true, "w": 130.0, "al": 2})
 	if cur: Ui.icon(c, "arrow", Vector2(c.size.x - 36, cy - 8), 16, Ui.GOLD)
 
 func _slot_focus(sl: String) -> void:

@@ -12,6 +12,8 @@ class B:
 	var life := 4.0
 	var shape := 0
 	var skin := 0           ## picture, see Skins; 0 = draw the shape
+	var way := ""          ## enemy shots: behaviour, see Skins.WAY
+	var bend := 0.0
 	var trail := ""
 	var cls := ""          ## damage type, see Arms.cls
 	var hit := ""           ## impact effect
@@ -100,6 +102,9 @@ func shoot(pos: Vector2, dir: float, speed: float, dmg: float, size: float, col:
 		b.len = size * 2.0 * Skins.FOE[skin][0]
 		b.wid = size * 2.0 * Skins.FOE[skin][1]
 	b.life = 9.0
+	b.spd = speed
+	b.way = Skins.WAY.get(skin if skin else shape, "")
+	b.bend = 0.45 if b.sd < 0.5 else -0.45
 	foe.append(b)
 	return b
 
@@ -251,6 +256,7 @@ func _foe(dt: float) -> void:
 			b.vel = Vector2.from_angle(b.ang) * b.vel.length()
 			if randf() < dt * 40.0: m.fx.p(Fx.SMOKE, m.v3(b.pos), Vector3.ZERO, 0.12, 0.35, 0.4, Color(0.3, 0.2, 0.25, 0.5))
 		if b.accel != 0.0: b.vel = Vector2.from_angle(b.ang) * maxf(2.0, b.vel.length() + b.accel * dt)
+		if b.way != "": _way(b, dt)
 		b.pos += b.vel * dt
 		var ok := b.life > 0.0 and b.pos.y < 12.5 and b.pos.y > -18.0 and absf(b.pos.x) < 21.0
 		if ok and b.hp > 0.0:
@@ -264,10 +270,65 @@ func _foe(dt: float) -> void:
 						Sfx.play("boom_small", -8.0)
 						break
 		if ok and not pl.dead and b.pos.distance_squared_to(pl.pos) < (b.r + pl.r) * (b.r + pl.r):
-			pl.hurt(b.dmg, b.pos)
+			_sting(b)
 			ok = false
 		if ok: keep.append(b)
+	keep.append_array(_born)
+	_born.clear()
 	foe = keep
+
+var _born: Array[B] = []
+## Movement of the special enemy shots. All of it is slow enough to read, and starts a moment after the shot was fired.
+func _way(b: B, dt: float) -> void:
+	var was := b.t - dt
+	match b.way:
+		"curve":
+			if b.t < 2.4: b.vel = b.vel.rotated(b.bend * dt)
+			b.ang = b.vel.angle()
+		"late":        # hangs back, then hurries
+			b.vel = b.vel.normalized() * b.spd * (0.55 if b.t < 0.6 else minf(1.35, 0.55 + (b.t - 0.6) * 1.1))
+		"aim":         # one in eight stops, turns white and goes for you
+			if b.sd < 0.13 and b.pos.y < m.player.pos.y - 5.0 or b.side < 0.0:
+				if b.t > 0.8 and was <= 0.8:
+					b.side = -1.0
+					b.home = b.vel
+					b.vel = Vector2.ZERO
+					m.fx.p(Fx.RING, m.v3(b.pos), Vector3.ZERO, 0.9, 0.3, 0.4, Color("ffffff"))
+				elif b.side < 0.0 and b.t > 1.25 and was <= 1.25:
+					b.ang = (m.player.pos - b.pos).angle()
+					b.vel = Vector2.from_angle(b.ang) * b.spd
+		"stamp": b.vel = Vector2.from_angle(b.ang) * b.spd * (1.65 if fmod(b.t, 1.1) < 0.6 else 0.12)
+		"bounce":
+			if b.bounces == 0 and absf(b.pos.x) > 15.5 and b.vel.x * b.pos.x > 0.0:
+				b.bounces = 1
+				b.vel.x = -b.vel.x
+				b.ang = b.vel.angle()
+		"weave": b.pos += b.vel.orthogonal().normalized() * cos(b.t * 5.0 + b.sd * TAU) * 3.2 * dt
+		"fork":
+			if b.bounces == 0 and b.t > 0.9:
+				b.bounces = 1
+				if b.sd < 0.4 and foe.size() + _born.size() < 400:
+					for k in [-1.0, 1.0]:
+						var c := shoot(b.pos, b.ang + 0.24 * k, b.spd, b.dmg * 0.7, b.r / 0.7 * 0.75, b.col, b.shape, 0.0, b.skin)
+						if c:
+							foe.erase(c)
+							c.bounces = 1
+							_born.append(c)
+					b.life = 0.0
+
+## An enemy shot hits the ship.
+func _sting(b: B) -> void:
+	var pl := m.player
+	match b.way:
+		"slug": pl.hurt(b.dmg, b.pos, false, 0.3)
+		"drain":
+			pl.energy = maxf(0.0, pl.energy - 2.0)
+			pl.hurt(b.dmg * (1.35 if pl.shield > 0.0 else 0.75), b.pos)
+		"glue":
+			if pl.slow_t <= 0.0: m.comic("TAXED!", pl.pos + Vector2(0, -2.5), 0.8, Color("ffcf4a"))
+			pl.slow_t = 0.7
+			pl.hurt(b.dmg * 0.8, b.pos)
+		_: pl.hurt(b.dmg, b.pos)
 
 func _lasers(dt: float) -> void:
 	var keep: Array[Laser] = []

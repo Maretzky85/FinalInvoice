@@ -251,6 +251,7 @@ func _fire(g: Dictionary, i: int, _b: Array) -> void:
 	var ac := float(g.get("accel", 0.0))
 	var spread := deg_to_rad(float(g.get("spread", 30.0)))
 	var snd := "eshot_small" if sz < 0.5 else "eshot_big"
+	var from := m.bullets.foe.size()
 	match g.type:
 		"aimed":
 			for k in n: m.bullets.shoot(p, aim + (0.0 if n == 1 else (float(k) / (n - 1) - 0.5) * spread), sp, dmg, sz, col, sh, ac, sk)
@@ -295,6 +296,7 @@ func _fire(g: Dictionary, i: int, _b: Array) -> void:
 			l.col = Color(g.get("color", "ff3860"))
 			m.bullets.lasers.append(l)
 			snd = "eshot_laser_warn"
+	if g.has("way"): for k in range(from, m.bullets.foe.size()): m.bullets.foe[k].way = g.way
 	Sfx.play(snd, -9.0)
 	m.fx.p(Fx.FLASH, m.v3(p, 0.4), Vector3.ZERO, sz * 1.5, sz * 3.5, 0.1, col)
 
