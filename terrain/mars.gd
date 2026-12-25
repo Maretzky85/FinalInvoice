@@ -84,7 +84,8 @@ void fragment() {
 	float z = q.z * 0.19634954 * 4.0;
 	float a = sin(z + TIME * 1.3 + sin(q.x * 2.3 + TIME * 0.5) * 1.2) + sin(z * 3.0 + q.x * 3.1 + TIME * 2.1) * 0.6 + sin(q.x * 5.0 - z * 2.0) * 0.4;
 	float b = smoothstep(-0.2, 0.1, a) * 0.5 + smoothstep(0.9, 1.1, a) * 0.5;
-	ALBEDO = mix(vec3(0.17, 0.05, 0.07), mix(vec3(0.42, 0.11, 0.07), vec3(0.48, 0.16, 0.09), step(0.75, b)), b) * COLOR.rgb;
+	ALBEDO = mix(vec3(0.17, 0.05, 0.07), mix(vec3(0.42, 0.11, 0.07), vec3(0.48, 0.16, 0.09), step(0.75, b)), b);
+	if (COLOR.r < 0.5) ALBEDO = ALBEDO.bgr * vec3(1.6, 1.0, 1.1);
 }"""
 		_slag = ShaderMaterial.new()
 		_slag.shader = s
@@ -234,7 +235,7 @@ static func _make(name: String) -> Mesh:
 func put(parent: Node3D, name: String, list: Array, cols := []) -> void:
 	if list.is_empty(): return
 	var n := scatter(parent, mesh(name), list, cols)
-	if name in ["rock", "candle", "can", "slab"]: n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if name in ["rock", "candle", "can", "slab", "vent", "mast", "panel", "pipe"]: n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 static func xf(p: Vector3, s: Vector3, yaw := 0.0) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(s), p)
@@ -257,7 +258,9 @@ func build_chunk(sc: String, r: RandomNumberGenerator, i: int) -> Node3D:
 		"dunes": _dunes(n, r, i)
 		"shrine": _shrine(n, r, i)
 		"canyon": _canyon(n, r, i)
-		"storm": _storm(n, r, i)
+		"storm":
+			_storm(n, r, i)
+			for q in n.find_children("*", "GeometryInstance3D", true, false): q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # overcast
 		"foundry": _foundry(n, r, i, false)
 		_: _foundry(n, r, i, true)
 	return n
@@ -503,10 +506,11 @@ func _storm(n: Node3D, r: RandomNumberGenerator, idx: int) -> void:
 	if idx % 3 == 0: _dome(k, Vector3(s * 8, 0, -14), 4.0, r)
 	elif idx % 3 == 1: _board(k, Vector3(s * 14, 0, -16), ["CLEAR", "SKIES"], s)
 	else: _rover(k, Vector3(s * 6, 0, -14), r)
+	for q in 2:
+		var p := Vector3((-s if q else s) * 17.0, 0, -8.0 - q * 14.0)
+		k.tube(p + Vector3(0, 2.2, 0), 0.45, 0.25, 4.4, Color("6a5e66"), "y", 6)
 	for q in 2:                       # wind turbines, very happy today
 		var p := Vector3((-s if q else s) * 17.0, 0, -8.0 - q * 14.0)
-		k.part("t%d" % q, p)
-		k.tube(Vector3(0, 2.2, 0), 0.45, 0.25, 4.4, Color("6a5e66"), "y", 6)
 		k.part("b%d" % q, p + Vector3(0, 4.6, 0), Vector3(0, 9.0 + q * 2.0, 0))
 		for i in 3: k.box(Vector3(cos(i * TAU / 3), 0, -sin(i * TAU / 3)) * 2.0, Vector3(3.6, 0.1, 0.5), Color("8a7c84"), Vector3(14, i * 120.0, 0))
 	n.add_child(k.build())
@@ -532,7 +536,7 @@ func _foundry(n: Node3D, r: RandomNumberGenerator, idx: int, digital: bool) -> v
 		cols.append(c * r.randf_range(0.92, 1.08))
 	put(n, "slab", v, cols)
 	rects(n, [[0, -LEN / 2, 80, LEN, -0.62, p[2]]], flat_mat())
-	var hot := Color(0.35, 0.8, 2.6) if digital else Color.WHITE
+	var hot := Color(0, 0, 1) if digital else Color.WHITE
 	var slag := []
 	for q in ch: slag.append([q, -LEN / 2, 2.0, LEN, -0.3, hot])
 	if idx % 2 == 0: slag.append([1.0, -LEN / 2, 16.0, 1.6, 0.03, hot])

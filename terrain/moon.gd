@@ -25,7 +25,7 @@ func look(sc: String) -> Dictionary:
 		"cemetery": return {"sky": Color("050c0d"), "ambient": Color("76a29c"), "ambient_energy": 0.5, "sun": Color("d2ffe6"), "sun_energy": 0.8, "sun_dir": Vector3(-1.1, -0.9, 0.35), "fog": Color("16302f"), "fog_near": 34.0, "fog_far": 62.0, "fog_density": 0.45}
 		"mine": return {"sky": Color("0c0a08"), "ambient": Color("9a96a0"), "ambient_energy": 0.42, "sun": Color("ffeed6"), "sun_energy": 1.0, "sun_dir": Vector3(0.9, -0.9, -0.55)}
 		"darkside": return {"sky": Color("020308"), "ambient": Color("8088c0"), "ambient_energy": 0.5, "sun": Color("a9b4f0"), "sun_energy": 0.75, "sun_dir": Vector3(-1.0, -0.6, -0.5)}
-	return {"sky": Color("060912"), "ambient": Color("7d8fb8"), "ambient_energy": 0.4, "sun": Color("fff8ea"), "sun_energy": 1.0, "sun_dir": Vector3(-1.0, -0.55, -0.35)}
+	return {"sky": Color("060912"), "ambient": Color("7d8fb8"), "ambient_energy": 0.4, "sun": Color("fff8ea"), "sun_energy": 0.88, "sun_dir": Vector3(-1.0, -0.55, -0.35)}
 
 func change_scene(sc: String) -> void:
 	movers.clear()
