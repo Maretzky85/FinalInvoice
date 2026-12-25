@@ -88,7 +88,7 @@ func _process(_dt: float) -> void:
 		var t0 := Time.get_ticks_usec()
 		m.bot.think(m)
 		m.step(1.0 / 60.0)
-		if a.has("seed"): trace = hash([trace, m.player.pos, m.player.hull, m.player.shield, m.player.energy, m.money, m.enemies.size(), m.bullets.foe.size(), m.bullets.mine.size(), m.hits, m.state])
+		if a.has("seed"): trace = hash([trace, m.player.pos, m.player.hull, m.player.shield, m.player.energy, m.tally.money, m.enemies.size(), m.bullets.foe.size(), m.bullets.mine.size(), m.tally.hits, m.state])
 		peak = maxf(peak, (Time.get_ticks_usec() - t0) / 1000.0)
 		n = maxi(n, m.bullets.foe.size())
 		if m.state == "done" or m.clock > float(a.max): break
@@ -98,9 +98,9 @@ func _process(_dt: float) -> void:
 		await RenderingServer.frame_post_draw
 		if m: get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [a.shots, m.def.id, ("%05.1f" % m.clock) if float(a.every) < 1.0 else ("%03d" % int(m.clock))])
 	if m and (m.state == "done" or m.clock > float(a.max)):
-		var r: Dictionary = m.get_meta("result", {"win": "TIMEOUT", "money": m.money, "kills": m.kills, "total": m.total})
+		var r: Dictionary = m.get_meta("result", {"win": "TIMEOUT", "money": m.tally.money, "kills": m.tally.kills, "total": m.tally.total})
 		var pay := int(r.money) + (int(m.def.get("reward", 0)) if r.win is bool and r.win else 0)
 		if r.has("job"): print("  job: %s fee=%s cuts=%s" % [r.job, r.get("fee"), r.get("cuts")])
-		print("MISSION %s win=%s t=%.0f kills=%s/%s money=%d (with fee %d) combo=%d hits=%d hull=%d%% dps=%.0f bullets_peak=%d step_peak=%.1fms wall=%.1fs" % [m.def.id, r.win, m.clock, r.kills, r.total, r.money, pay, m.best_combo, m.hits, int(100 * m.player.hull / m.player.hull_max), m.dealt / maxf(1.0, m.clock), n, peak, (Time.get_ticks_msec() - wall) / 1000.0])
+		print("MISSION %s win=%s t=%.0f kills=%s/%s money=%d (with fee %d) combo=%d hits=%d hull=%d%% dps=%.0f bullets_peak=%d step_peak=%.1fms wall=%.1fs" % [m.def.id, r.win, m.clock, r.kills, r.total, r.money, pay, m.tally.best_combo, m.tally.hits, int(100 * m.player.hull / m.player.hull_max), m.tally.dealt / maxf(1.0, m.clock), n, peak, (Time.get_ticks_msec() - wall) / 1000.0])
 		if a.has("seed"): print("TRACE %s seed=%s %d" % [m.def.id, a.seed, trace])
 		next()

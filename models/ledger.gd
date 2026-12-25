@@ -614,7 +614,7 @@ class Rig extends Node3D:
 			e.m.add_child(b)
 			b.setup(e.m, d, p)
 			e.m.enemies.append(b)
-			e.m.total += 1
+			e.m.tally.total += 1
 
 	func _twins(b: Boss, dt: float) -> void:
 		if b == null or b.parts.size() < 2: return

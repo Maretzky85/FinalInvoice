@@ -6,7 +6,7 @@ var list := []      # {kind, pos, vel, val, node, t}
 
 func add(kind: String, p: Vector2, val := 0) -> void:
 	if list.size() > 90 and kind == "coin":
-		m.earn(val)
+		m.tally.earn(val)
 		return
 	var n: Node3D = null
 	if kind != "coin":           # coins share one MultiMesh
@@ -69,9 +69,9 @@ func take(c: Dictionary) -> void:
 	if m.duty and m.duty.take(c): return
 	match c.kind:
 		"coin":
-			m.earn(c.val)
+			m.tally.earn(c.val)
 			m.fx.sparks(p, 3, 6.0, Color("ffd23a"))
-			Sfx.play("coin", -8.0, 1.0 + minf(0.5, m.combo * 0.004))
+			Sfx.play("coin", -8.0, 1.0 + minf(0.5, m.tally.combo * 0.004))
 			return
 		"repair":
 			pl.heal(pl.hull_max * 0.25)
@@ -82,8 +82,8 @@ func take(c: Dictionary) -> void:
 			m.comic("+SHIELD", c.pos, 0.8, Color("28e6ff"))
 		"energy":
 			pl.energy = pl.store
-			if not pl.ms.is_empty(): pl.tubes = int(pl.ms.rack)
-			pl.ammo += 1 if not pl.special.is_empty() and randf() < 0.5 else 0
+			if pl.rack: pl.rack.fill()
+			pl.special.ammo += 1 if not pl.special.w.is_empty() and randf() < 0.5 else 0
 			m.comic("+ENERGY", c.pos, 0.8, Color("ffd23a"))
 		"fury":
 			pl.add_fury(35.0)
@@ -91,7 +91,7 @@ func take(c: Dictionary) -> void:
 		"case":
 			var tier: float = {"earth": 1.6, "moon": 2.5, "mars": 3.3, "ledger": 4.0}.get(m.def.get("loot_region", m.def.get("region", "earth")), 2.0)
 			var part := Arms.roll(ceilf(tier) if randf() < 0.5 else floorf(tier))
-			m.loot.append(part)
+			m.tally.loot.append(part)
 			if m.hud: m.hud.banner("BRIEFCASE: " + Arms.title(part).to_upper(), 2.6, Color(DB.item("clauses", part.clause).get("color", "ffd23a")) if part.clause != "" else Color("ffd23a"))
 			m.fx.p(Fx.RING, p, Vector3.ZERO, 0.5, 5.0, 0.6, Color("ffd23a"))
 			Sfx.play("fury_ready", 2.0)
@@ -100,7 +100,7 @@ func take(c: Dictionary) -> void:
 			var gs: Array = DB.all("goods").filter(func(g): return not g.get("illegal", false) or randf() < 0.3)
 			if not gs.is_empty():
 				var g: Dictionary = gs.pick_random()
-				m.crates[g.id] = int(m.crates.get(g.id, 0)) + 1
+				m.tally.crates[g.id] = int(m.tally.crates.get(g.id, 0)) + 1
 				m.comic("+1 " + str(g.name).to_upper(), c.pos, 0.7, Color("ffb35a"))
 			Sfx.play("crate")
 			return

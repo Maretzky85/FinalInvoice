@@ -79,7 +79,7 @@ func setup(mission: Mission, d: Dictionary, p: Vector2, hpm := 1.0) -> void:
 
 func make_elite() -> void:
 	elite = true
-	m.elites += 1
+	m.spawner.elites += 1
 	hp_max *= 3.0
 	hp = hp_max
 	scale *= 1.15
@@ -318,7 +318,7 @@ func hurt(d: float, _p := Vector2.ZERO, knock := 0.0, cls := "") -> void:
 	if dead or off: return
 	if ward > 0.0:
 		var k: float = WARD.get(cls, 1.0)
-		m.dealt += minf(ward, d * k)
+		m.tally.dealt += minf(ward, d * k)
 		ward -= d * k
 		if ward_hit <= 0.0: Sfx.play("hit_armor", -16.0, 1.7)
 		ward_hit = 0.12
@@ -336,7 +336,7 @@ func hurt(d: float, _p := Vector2.ZERO, knock := 0.0, cls := "") -> void:
 		if cls == "energy": m.teach("plate")
 	elif cls == "ion": d *= 0.6
 	hp -= d
-	m.dealt += d
+	m.tally.dealt += d
 	if hp > 0.0: Sfx.play("hit_metal", -14.0)
 	if white == null:
 		white = StandardMaterial3D.new()

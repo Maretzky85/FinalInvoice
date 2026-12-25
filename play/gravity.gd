@@ -228,7 +228,7 @@ func _fed(w: Dictionary, e: Enemy) -> void:
 	m.fx.p(Fx.RING, m.v3(w.pos), Vector3.ZERO, w.r * 0.7, 0.3, 0.45, GOLD)
 	if w.eaten % 5 == 0:       # a good meal comes with a tip
 		m.comic("SERVICE CHARGE!", w.pos, 1.1, Color("ffd23a"))
-		for i in 7: m.pickups.add("coin", w.pos + Vector2.from_angle(i * TAU / 7) * w.r * 0.5, int(5 * m.wage))
+		for i in 7: m.pickups.add("coin", w.pos + Vector2.from_angle(i * TAU / 7) * w.r * 0.5, int(5 * m.tally.wage))
 	elif randf() < 0.5: m.comic(["SPAGHETTI!", "ABSORBED!", "DOWN THE DRAIN!", "OUT OF OFFICE!", "SLURP!"].pick_random(), e.pos, 0.8, Color("d8c0ff"))
 
 ## Turns the way of a bullet; its speed stays the same, so it stays readable.
@@ -295,7 +295,7 @@ func _coins(dt: float) -> void:
 		acc += dt * rate
 		while acc > 1.0:
 			acc -= 1.0
-			m.pickups.add("coin", Vector2(randf_range(-13, 13), 11.0), int(4 * m.wage))
+			m.pickups.add("coin", Vector2(randf_range(-13, 13), 11.0), int(4 * m.tally.wage))
 			m.pickups.list[-1].vel = Vector2.ZERO
 			m.pickups.list[-1].up = true
 	if m.collect_all: return
@@ -326,7 +326,7 @@ func _frozen(dt: float) -> void:
 			continue
 		pocketed += 1
 		m.fx.p(Fx.VOXEL, m.v3(b.pos), Vector3.ZERO, 0.4, 0.05, 0.4, GOLD, 0.0, 1.0, 0.0, 6.0)
-		m.earn(3.0 * m.wage)
+		m.tally.earn(3.0 * m.tally.wage)
 		m.player.add_fury(0.8)
 		Sfx.play("coin", -8.0, 1.0 + minf(0.8, pocketed * 0.02))
 		if pocketed % 10 == 0: m.comic("%d POCKETED" % pocketed, b.pos, 0.9, Color("ffd23a"))
@@ -339,7 +339,7 @@ func _frozen(dt: float) -> void:
 func killed(e: Enemy) -> void:
 	if e.def.has("well"): add_well(e.def.well.merged({"x": e.pos.x, "y": e.pos.y}, true))
 
-func cam() -> void: m.cam.rotation.z += roll
+func cam() -> void: m.stage.cam.rotation.z += roll
 
 # ---------- your own past ----------
 func _make_ghost() -> void:
@@ -378,8 +378,8 @@ func _ghosts(dt: float) -> void:
 	if not h[2] or gcd > 0.0 or halt > 0.0: return
 	gcd = 0.17
 	var dps := 0.0
-	for g in pl.guns:
-		if g.sl == pl.active:
+	for g in pl.guns.list:
+		if g.sl == pl.guns.active:
 			dps = float(g.w.dmg) * float(g.w.rate)
 			var k := 0.0
 			for s in g.w.get("shots", [[0, 0, 1]]): k += float(s[2])
@@ -425,7 +425,7 @@ func beam(w: Dictionary, p: Vector2, d: Vector2, mult: float, n: int, col: Color
 		for e in m.enemies if n > 0 else []:
 			if e.dead or e.off or seen.has(e) or not e.touches(p + d * SEG * 0.5, hw + SEG * 0.45): continue
 			seen[e] = true
-			e.hurt(float(w.dmg) * mult * n * m.player.dmg_mul() * (1.5 if turned > 0.55 else 1.0), p)
+			e.hurt(float(w.dmg) * mult * n * m.player.guns.dmg_mul() * (1.5 if turned > 0.55 else 1.0), p)
 			m.fx.sparks(m.v3(e.pos.move_toward(p, e.r * 0.6), 0.6), 1, 9.0, c)
 		p += d * SEG
 		if absf(p.x) > 18.0 or p.y < -17.0 or p.y > 13.0: return

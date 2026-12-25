@@ -33,8 +33,8 @@ func apply() -> void:
 ## Called by a mission when its scene is ready.
 func mission(m: Mission) -> void:
 	var l := level()
-	m.env.glow_enabled = l < 2
-	m.sun.shadow_enabled = l < 2 and not m.preview
+	m.stage.env.glow_enabled = l < 2
+	m.stage.sun.shadow_enabled = l < 2 and not m.preview
 	if m.terrain and m.terrain.layers: m.terrain.layers.visible = l < 2
 
 func _process(dt: float) -> void:

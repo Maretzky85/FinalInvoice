@@ -69,7 +69,7 @@ func start(mission: Mission, scene: String, look: Dictionary) -> void:
 	var region: String = m.terrain.get_script().resource_path.get_file().get_basename()
 	var all: Array = DAYS.get(region + "/" + scene, DAYS.get(region, [{}]))
 	day = all[0] if m.def.get("story", false) else all[posmod(hash(str(m.def.get("id", "")) + scene), all.size())]
-	turned = m.sun.quaternion
+	turned = m.stage.sun.quaternion
 	if sheet: sheet.queue_free()
 	if noise: noise.queue_free()
 	sheet = null
@@ -110,9 +110,9 @@ func step(dt: float) -> void:
 	var late: Dictionary = day.get("late", {})
 	var energy := lerpf(float(from.get("sun_energy", 1.25)), float(late.get("sun_energy", from.get("sun_energy", 1.25))), u)
 	var amb := lerpf(float(from.get("ambient_energy", 0.55)), float(late.get("ambient_energy", from.get("ambient_energy", 0.55))), u)
-	if late.has("sun"): m.sun.light_color = Color(from.get("sun", Color.WHITE)).lerp(Color(late.sun), u)
-	if late.has("ambient"): m.env.ambient_light_color = Color(from.get("ambient", Color("8fa8d0"))).lerp(Color(late.ambient), u)
-	if late.has("turn"): m.sun.quaternion = Quaternion(Vector3.UP, deg_to_rad(float(late.turn)) * u) * turned
+	if late.has("sun"): m.stage.sun.light_color = Color(from.get("sun", Color.WHITE)).lerp(Color(late.sun), u)
+	if late.has("ambient"): m.stage.env.ambient_light_color = Color(from.get("ambient", Color("8fa8d0"))).lerp(Color(late.ambient), u)
+	if late.has("turn"): m.stage.sun.quaternion = Quaternion(Vector3.UP, deg_to_rad(float(late.turn)) * u) * turned
 	if day.get("bolt", false) and m.state == "play":
 		next_bolt -= dt
 		if next_bolt <= 0.0:
@@ -124,5 +124,5 @@ func step(dt: float) -> void:
 			if thunder <= 0.0: Sfx.play("thunder", -5.0, randf_range(0.85, 1.1))
 	flash = maxf(0.0, flash - dt * 2.4)
 	var f := flash * flash * (1.0 if fmod(flash, 0.36) > 0.14 else 0.35)          # one stutter, no strobe
-	m.sun.light_energy = energy + 1.3 * f
-	m.env.ambient_light_energy = amb + 0.7 * f
+	m.stage.sun.light_energy = energy + 1.3 * f
+	m.stage.env.ambient_light_energy = amb + 0.7 * f

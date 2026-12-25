@@ -324,7 +324,7 @@ func wreck(m: Mission, th: Thing) -> void:
 		quiet = 0.07
 		Sfx.play("boom_ground", -5.0 if boom else -10.0, 0.85 if boom else 1.15)
 	m.shake(0.12 if boom else 0.05)
-	m.razed += 1
+	m.tally.razed += 1
 	if boom: fuses.append([0.14, th.at, 2.6 + th.r])
 	if smokes.size() < 7: smokes.append([th.at, 3.5])
 	_ruin(th)

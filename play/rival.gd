@@ -19,7 +19,7 @@ func start(mission: Mission, d: Dictionary, is_mini: bool, hpm := 1.0) -> void:
 	super(mission, d, is_mini, hpm)
 	sh_max = float(d.get("shield", 0.0)) * hpm * float(m.diff.hp)
 	sh = sh_max
-	hits_seen = m.hits
+	hits_seen = m.tally.hits
 
 func hurt(d: float, p := Vector2.ZERO, knock := 0.0, cls := "") -> void:
 	if entering or dying > 0.0: return
@@ -28,7 +28,7 @@ func hurt(d: float, p := Vector2.ZERO, knock := 0.0, cls := "") -> void:
 	if sh > 0.0:
 		d *= Enemy.WARD.get(cls, 1.0)
 		sh -= d
-		m.dealt += d
+		m.tally.dealt += d
 		if flash < -0.06:
 			flash = 0.05
 			Sfx.play("hit_shield", -10.0)
@@ -45,7 +45,7 @@ func hurt(d: float, p := Vector2.ZERO, knock := 0.0, cls := "") -> void:
 func line(k: String) -> void:
 	var l = def.get("talk", {}).get(k)
 	if l == null or m.state != "play" and k != "win": return
-	if m.hud and m.hud.radio.size() > 1: return
+	if m.hud and m.hud.radio.talk.size() > 1: return
 	m.say(l.pick_random() if l is Array else l, def.get("who", "boss"), def.name)
 	talk_t = randf_range(7.0, 10.0)
 
@@ -62,8 +62,8 @@ func step(dt: float) -> void:
 	if randf() < dt * 40.0: m.fx.p(Fx.SPARK, m.v3(pos + Vector2(0.5 if randf() < 0.5 else -0.5, -1.5)), Vector3(randf_range(-0.6, 0.6), 0, -13), 0.13, 0.04, 0.35, Color("ffd23a") if over else Color("ff5a2a"))
 	if entering: return
 	talk_t -= dt
-	if m.hits > hits_seen + 2:
-		hits_seen = m.hits
+	if m.tally.hits > hits_seen + 2:
+		hits_seen = m.tally.hits
 		line("hit")
 	elif talk_t < 0.0: line("idle")
 	if m.player.dead and not gloated:

@@ -56,11 +56,11 @@ func run(id: String, sl: String, lvl: int, crowd: bool) -> float:
 				var d: float = absf(e.pos.x - p.pos.x) - e.pos.y * 0.3
 				if d < bd: bd = d; x = e.pos.x
 		p.input.move = Vector2(clampf((x - p.pos.x) * 0.8, -1, 1), clampf(3.5 - p.pos.y, -1, 1))
-		if absf(t - 4.0) < 0.001: start = m.dealt
+		if absf(t - 4.0) < 0.001: start = m.tally.dealt
 		for e in m.enemies:
 			if crowd and not e.dead and e.pos.distance_to(m.player.pos) < 2.2: e.leave()   # just before it rams the ship
 		m.step(1.0 / 60.0)
-	var r: float = (m.dealt - start) / secs
+	var r: float = (m.tally.dealt - start) / secs
 	m.queue_free()
 	await process_frame
 	return r

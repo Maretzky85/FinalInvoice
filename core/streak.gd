@@ -50,7 +50,7 @@ static func level_of(combo: int) -> int:
 
 ## After every wreck.
 func wreck(e) -> void:
-	var n := level_of(m.combo)
+	var n := level_of(m.tally.combo)
 	var pl = m.player
 	if n > level:
 		var had := fx.has("guard")
@@ -60,17 +60,17 @@ func wreck(e) -> void:
 		Sfx.play("combo_up", 1.0)
 		m.comic(chosen(n).name + "!", pl.pos + Vector2(0, -4), 1.25 + n * 0.1, c)
 		m.fx.p(Fx.RING, m.v3(pl.pos), Vector3.ZERO, 1.0, 6.0 + n * 2.0, 0.45, c)
-	elif m.combo > 150 and m.combo % 50 == 0:
+	elif m.tally.combo > 150 and m.tally.combo % 50 == 0:
 		Sfx.play("combo_up", 2.0)
-		m.comic("%d! PLEASE SEE A DOCTOR" % m.combo, pl.pos + Vector2(0, -4), 1.5, color(5))
+		m.comic("%d! PLEASE SEE A DOCTOR" % m.tally.combo, pl.pos + Vector2(0, -4), 1.5, color(5))
 		m.pickups.add("repair", e.pos)
 	if fx.is_empty() or pl.dead: return
 	if fx.has("leech"): pl.heal(pl.hull_max * v("leech"))
 	if fx.has("guard") and not guard:
 		since += 1
 		if since >= int(v("guard")): guard = true
-	if fx.has("gift") and m.combo % int(v("gift")) == 0: m.pickups.add(["shield", "energy", "fury"].pick_random(), e.pos)
-	if fx.has("shred") and m.combo % int(v("shred")) == 0:
+	if fx.has("gift") and m.tally.combo % int(v("gift")) == 0: m.pickups.add(["shield", "energy", "fury"].pick_random(), e.pos)
+	if fx.has("shred") and m.tally.combo % int(v("shred")) == 0:
 		m.bullets.clear_foe(true)
 		m.fx.p(Fx.RING, m.v3(pl.pos), Vector3.ZERO, 1.0, 26.0, 0.5, Color("e8f0ff"))
 		m.comic("SHREDDED!", pl.pos + Vector2(0, -3), 1.0, Color("e8f0ff"))

@@ -1,5 +1,5 @@
 class_name Duty
-extends Hud
+extends HudPart
 ## The fine print of a contract: riders (data/riders), the goal of each kind of job, the endless shift, and their display.
 ## The mission calls the hooks below; anything a story mission needs does not depend on this. New rider effect: add a key to "fx" and use fx() here.
 const SMALL := {"earth": 6.0, "moon": 9.0, "mars": 13.0, "ledger": 17.0}      # damage of a small bullet
@@ -50,7 +50,6 @@ static func wanted(d: Dictionary) -> bool: return d.has("kind") and not d.get("s
 
 func start(mission: Mission) -> void:
 	m = mission
-	mode = "duty"
 	m.def = m.def.duplicate(true)
 	kind = m.def.kind
 	region = m.def.get("region", "earth")
@@ -59,7 +58,7 @@ func start(mission: Mission) -> void:
 	rng.seed = randi()
 	var tune: Dictionary = m.def.get("tune", {})
 	m.diff.dmg = float(m.diff.dmg) * float(tune.get("dmg", 1.0))
-	m.wage = float(tune.get("pay", 1.0))
+	m.tally.wage = float(tune.get("pay", 1.0))
 	m.diff.hp = float(m.diff.hp) * fx("foe_hp", 1.0)
 	m.diff.fire = float(m.diff.fire) * fx("foe_fire", 1.0)
 	quota = int(m.def.get("quota", 0))
@@ -89,12 +88,12 @@ func begin() -> void:
 		p.shield = 0.0
 	if has("power"): p.power *= float(fx("power"))
 	if has("union"):
-		var sides := p.guns.filter(func(g): return g.sl in ["left", "right"])
+		var sides := p.guns.list.filter(func(g): return g.sl in ["left", "right"])
 		if sides.is_empty():      # a ship without sidekick mounts: the front gun crosses the picket line
-			for g in p.guns: g.w.rate = float(g.w.rate) * 0.7
+			for g in p.guns.list: g.w.rate = float(g.w.rate) * 0.7
 		else:
-			p.guns = sides
-			for g in p.guns:
+			p.guns.list = sides
+			for g in p.guns.list:
 				g.w.rate = float(g.w.rate) * float(fx("union"))
 				g.w.energy = float(g.w.energy) / float(fx("union")) * 1.3
 	if has("fuel"):
@@ -161,7 +160,7 @@ func _under() -> bool:
 	return Rect2(0, 230, 380, 330).has_point(_scr(m.v3(m.player.pos))) and not m.player.dead
 
 func _scr(q: Vector3) -> Vector2:
-	return m.cam.unproject_position(q) * size / Vector2(get_viewport().get_visible_rect().size)
+	return m.stage.cam.unproject_position(q) * size / Vector2(get_viewport().get_visible_rect().size)
 
 func _light() -> void:
 	if dark.get_parent() == null:       # below the displays, above the world
@@ -171,7 +170,7 @@ func _light() -> void:
 	dark.material.set_shader_parameter("at", s)
 	dark.material.set_shader_parameter("aspect", size.x / maxf(1.0, size.y))
 	dark.material.set_shader_parameter("on", clampf((goal_t - 1.6) * 1.5, 0.0, 1.0))
-	dark.material.set_shader_parameter("flash", clampf(m.trauma * 0.5 - 0.12, 0.0, 0.5) + m.hud.fl)
+	dark.material.set_shader_parameter("flash", clampf(m.stage.trauma * 0.5 - 0.12, 0.0, 0.5) + m.hud.fl)
 
 func event(e: Dictionary) -> void:
 	match e.duty:
@@ -211,7 +210,7 @@ func killed(e: Enemy) -> void:
 	if has("fuel"): fuel = minf(tank, fuel + (4.0 if part else [0.9, 2.4, 5.0][clampi(int(e.size_n()) - 1, 0, 2)]))
 	if has("fury"): m.player.add_fury((1.2 + e.size_n() * 1.1) * float(fx("fury")))
 	if part: return
-	if e.gilded: m.pickups.add("coin", e.pos, int(float(e.def.get("pay", 10)) * m.wage * 0.8))
+	if e.gilded: m.pickups.add("coin", e.pos, int(float(e.def.get("pay", 10)) * m.tally.wage * 0.8))
 	if has("boom") and not e.def.has("blast"):
 		var rad := float(fx("boom"))
 		m.chain(e, e.pos, rad, maxf(e.hp_max, small() * 2.0))
@@ -253,7 +252,7 @@ func take(c: Dictionary) -> bool:
 	if c.kind == "secret/salvage":
 		got += 1
 		pulse = 1.0
-		m.earn(6.0 * float(Contracts.WAGE[region]))
+		m.tally.earn(6.0 * float(Contracts.WAGE[region]))
 		m.comic("%d / %d" % [got, quota] if got <= quota else "BONUS CRATE", c.pos, 0.8, Color("7dffb0") if got >= quota else Color("ffb35a"))
 		if got == quota: m.hud.banner("QUOTA FILLED. KEEP GOING.", 2.2, Color("7dffb0"))
 		Sfx.play("crate", 0.0, 1.0 + minf(0.4, got * 0.02))
@@ -402,7 +401,7 @@ func _train(ev: Dictionary) -> void:
 		spawned(e, {})
 		e.set_meta("car", true)
 		m.enemies.append(e)
-		m.total += 1
+		m.tally.total += 1
 		cars.append(e)
 	seen += cars.size()
 	trains.append({"cars": cars, "t": 0.0, "stay": float(ev.stay) + (6.0 if ev.loco else 0.0), "y": -24.0, "v": 0.0})
@@ -475,7 +474,7 @@ func _take_shift(s: Dictionary) -> void:
 	m.diff = base_diff.duplicate()
 	m.diff.dmg = float(base_diff.dmg) * float(s.dmg)
 	m.diff.fire = float(base_diff.fire) * float(s.fire)
-	m.wage = float(s.pay)
+	m.tally.wage = float(s.pay)
 
 func _next_shift() -> void:
 	shift_wait += 1.0 / 60.0
@@ -484,7 +483,7 @@ func _next_shift() -> void:
 	shift_n += 1
 	for e in m.enemies: if not e.dead: e.leave()
 	_take_shift(Contracts.shift(shift_n, rng, power))
-	for e in m.def.events: if e.has("spawn"): m.total += int(e.get("n", 1))
+	for e in m.def.events: if e.has("spawn"): m.tally.total += int(e.get("n", 1))
 	m.t = 0.0
 	m.idx = 0
 	if m.def.region != region or worlds.size() == 1:
@@ -497,7 +496,7 @@ func _next_shift() -> void:
 			m.terrain.visible = true
 			m.terrain.speed = sp + 0.4
 			m.def.scene = w[1]
-			m._look(w[1])
+			m.stage.look(w[1])
 		m.white(1.0, Color.WHITE)
 		Sfx.play("glitch")
 	Sfx.play_music(DB.item("regions", region).get("music", "earth"))
@@ -505,10 +504,10 @@ func _next_shift() -> void:
 	m.hud.banner("SHIFT %d: %s" % [shift_n + 1, str(DB.item("regions", region).name)], 2.6, Color("ffd23a"))
 	var p := m.player
 	p.heal(p.hull_max * 0.12)
-	if not p.special.is_empty(): p.ammo = mini(p.ammo + 1, int(p.special.get("ammo", 1)))
+	if not p.special.w.is_empty(): p.special.reload()
 
 # ---------- display ----------
-func _draw_duty(p: Player, W: float, H: float, blink: bool) -> void:
+func paint(p: Player, W: float, H: float, blink: bool) -> void:
 	if m.state == "dead" or m.state == "done": return
 	var warn := m.hud.warn_t > 0.0
 	# marked targets

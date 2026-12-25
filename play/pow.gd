@@ -90,7 +90,7 @@ func _pose(q: Dictionary) -> void:
 	var u: float = q.t / q.d
 	var pop := 1.0 + 0.45 * exp(-q.t * 14.0) * cos(q.t * 38.0) - 0.9 * exp(-q.t * 40.0)
 	var out := clampf((1.0 - u) * 5.0, 0.0, 1.0)
-	q.n.global_transform = Transform3D(m.cam.global_basis * Basis(Vector3.BACK, q.rot).scaled(Vector3.ONE * maxf(0.05, q.r * pop * (1.0 + 0.12 * u))), q.at)
+	q.n.global_transform = Transform3D(m.stage.cam.global_basis * Basis(Vector3.BACK, q.rot).scaled(Vector3.ONE * maxf(0.05, q.r * pop * (1.0 + 0.12 * u))), q.at)
 	q.mat.set_shader_parameter("fade", out * 0.94)
 	q.text.modulate.a = out
 	q.text.outline_modulate.a = out

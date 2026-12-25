@@ -1,0 +1,52 @@
+class_name Tally
+extends RefCounted
+## The bill of a flight: wrecks, pay, combo, loot. It becomes the result that Game.finish_mission() books.
+const KEEP := 3.6           ## seconds until a combo is lost
+var m: Mission
+var money := 0.0
+var wage := 1.0             ## pay per wreck multiplier
+var kills := 0
+var total := 0
+var bosses := 0
+var combo := 0
+var combo_t := 0.0
+var best_combo := 0
+var hits := 0
+var razed := 0              ## buildings, see Props
+var fury := 0               ## times overtime was used
+var dealt := 0.0
+var loot := []              ## parts {id, lvl, clause, found}
+var crates := {}
+
+func step(dt: float) -> void:
+	if combo <= 0: return
+	combo_t -= dt * (0.0 if m.state != "play" else (0.35 if not m.bosses.is_empty() else 1.0))
+	if combo_t <= 0.0: break_combo(true)
+
+func multiplier() -> float: return 1.0 + minf(1.0, combo / 100.0)
+func earn(n: float) -> void: money += n
+func pay_of(def: Dictionary, fallback: float) -> float: return float(def.get("pay", fallback)) * wage
+
+func wreck() -> void:
+	combo += 1
+	combo_t = KEEP
+	best_combo = maxi(best_combo, combo)
+
+func break_combo(timeout := false) -> void:
+	if not timeout and (m.player.perk == "combo_keep" or m.streak.v("tenure") > 0.0): return
+	if combo >= 15:
+		Sfx.play("combo_lost", -4.0)
+		if not timeout: m.comic("STREAK CUT", m.player.pos + Vector2(0, 3), 0.8, Color("ff5a6a"))
+	combo = m.streak.fall(combo)
+	combo_t = KEEP
+
+## The part a boss leaves behind, once per career. Returns its name, or "" if you have it already.
+func trophy(id: String) -> String:
+	var same := func(x): return x != null and x.id == id
+	if Game.p.stash.any(same) or Game.p.loadout.values().any(same) or loot.any(same): return ""
+	loot.append({"id": id, "lvl": 1})
+	return DB.part(id).name
+
+func result(win: bool) -> Dictionary:
+	return {"win": win, "money": int(money), "kills": kills, "total": maxi(total, kills), "best_combo": best_combo, "time": m.clock,
+		"loot": loot, "crates": crates, "bosses": bosses, "hits": hits, "razed": razed}

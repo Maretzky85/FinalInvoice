@@ -50,7 +50,7 @@ func fly(def: Dictionary) -> Dictionary:
 	while m.state != "done" and m.clock < 480.0:
 		m.bot.think(m)
 		m.step(1.0 / 60.0)
-	var r: Dictionary = m.get_meta("result", {"win": false, "money": m.money, "kills": m.kills, "total": m.total, "best_combo": 0, "time": m.clock, "hits": m.hits})
+	var r: Dictionary = m.get_meta("result", {"win": false, "money": m.tally.money, "kills": m.tally.kills, "total": m.tally.total, "best_combo": 0, "time": m.clock, "hits": m.tally.hits})
 	r.hull = int(100 * m.player.hull / m.player.hull_max)
 	m.free()
 	return r

@@ -182,7 +182,7 @@ func _mine(dt: float) -> void:
 				if b.splash > 0.0: m.blast(b.pos, b.splash, b.dmg * (1.0 if b.shape == 4 else 0.5), en, b.col, b.cls)
 				en.hurt(b.dmg, b.pos, b.knock, b.cls)
 				_impact(b)
-				if b.w.has("vamp"): m.player.feed(b.w, b.dmg)
+				if b.w.has("vamp"): m.player.guns.feed(b.w, b.dmg)
 				if b.w.has("stun"):
 					for o in m.enemies: if not o.dead and not o.off and o.pos.distance_to(b.pos) < b.splash + o.r: o.stun = maxf(o.stun, float(b.w.stun) * (0.3 if o is Boss or o.boss else 1.0))
 				if int(b.w.get("split", 0)) > 0 and not b.did_split: _split(b)
@@ -376,10 +376,10 @@ func draw() -> void:
 		if b.shape == 3: _put(a, b.pos, b.ang, b.len, b.wid, 3, b.col, b.t, b.sd)
 		else: _put(a, b.pos, b.vel.angle() if b.shape in [0, 2] and b.vel != Vector2.ZERO else b.ang, b.len, b.wid, b.skin if b.skin else b.shape, b.col, b.t, b.sd)
 	var pl := m.player
-	if not pl.ms.is_empty() and pl.lock != null and is_instance_valid(pl.lock) and not pl.lock.dead and not m.preview:
-		var en := pl.lock
-		var sz: float = maxf(2.6, en.r * 3.0) * lerpf(1.9, 1.0, minf(1.0, pl.lock_t))
-		_put(a, Vector2(en.position.x, en.position.z), 0.0, sz, sz, 62, Color("ff5a4a") if pl.lock_t >= 1.0 else Color("ffe08a"), m.clock, minf(1.0, pl.lock_t), en.position.y)
+	if pl.rack != null and pl.rack.lock != null and is_instance_valid(pl.rack.lock) and not pl.rack.lock.dead and not m.preview:
+		var en := pl.rack.lock
+		var sz: float = maxf(2.6, en.r * 3.0) * lerpf(1.9, 1.0, minf(1.0, pl.rack.lock_t))
+		_put(a, Vector2(en.position.x, en.position.z), 0.0, sz, sz, 62, Color("ff5a4a") if pl.rack.lock_t >= 1.0 else Color("ffe08a"), m.clock, minf(1.0, pl.rack.lock_t), en.position.y)
 	for x in beams: _seg(a, x[0], x[1], x[2], 7, x[3], m.t)
 	for x in arcs:
 		var p: Vector2 = x[0]

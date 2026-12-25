@@ -88,8 +88,8 @@ class PreviewMission extends Mission:
 		player.input.missile = special_t <= 0.0 or (special_t > 2.4 and special_t < 2.45)
 		if special_t <= 0.0:
 			special_t = 5.0
-			player.ammo = 9
-			player.sp_cd = 0.0
+			player.special.ammo = 9
+			player.special.cd = 0.0
 		Sfx.hush = true
 		super(dt)
 		Sfx.hush = false
