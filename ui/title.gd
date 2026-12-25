@@ -15,7 +15,7 @@ func build() -> void:
 	Ui.apply_window()
 	cards.clear()
 	logo = UiPanel.make(stage, Rect2(0, H * 0.04, W, 480), Ui.CYAN, _logo, {"frame": false, "live": true})
-	ship = UiModel.make(stage, Rect2(1400, H * 0.10, 480, 420))
+	ship = UiModel.make(stage, Rect2(1180, H * 0.02, 760, 620))
 	ship.fly = true
 	ship.show_model(_best_ship())
 	var y := H - 60.0 - 118.0 - 300.0
@@ -74,7 +74,7 @@ func _logo(c: UiPanel) -> void:
 		c.draw_string_outline(f, p, r[0], 0, -1, r[1], 40, r[4])
 		c.draw_string_outline(f, p, r[0], 0, -1, r[1], 28, Ui.INK)
 		c.draw_string(f, p, r[0], 0, -1, r[1], r[3])
-	c.draw_set_transform(Vector2(1130, 120), -0.13, Vector2.ONE)
+	c.draw_set_transform(Vector2(1080, 90), -0.13, Vector2.ONE)
 	var q := Ui.quad(Rect2(-150, -44, 330, 92), 0.0, 3.0, 5)
 	c.draw_colored_polygon(q, Color(Ui.INK, 0.7))
 	c.draw_polyline(Ui.closed(q), Ui.RED, 7.0, true)

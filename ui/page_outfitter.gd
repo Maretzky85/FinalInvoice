@@ -1,0 +1,266 @@
+extends UiPage
+## Tinkering: slots on the left, choices in the middle, what it does on the right.
+const NAMES := {"front": "FRONT GUN", "rear": "REAR GUN", "left": "LEFT SIDEKICK", "right": "RIGHT SIDEKICK", "special": "SPECIAL", "shield": "SHIELD", "generator": "GENERATOR"}
+const SWEET := ["Good choice. Terrible for everyone else.", "Sold. The previous owner won't be needing it.", "Keep the receipt. Bring back whatever is left of you.", "That one hums. It is not supposed to hum.", "An excellent way to spend money you'd otherwise leave to family."]
+const REFUND := ["100% refund. Our lawyer quit.", "Full refund. I hate this policy.", "Every credit back. Do not tell anyone. Everyone knows."]
+static var slot := "front"
+var slots := {}
+var list: UiList
+var info: UiPanel
+var cand = null          ## part shown on the right: {id, lvl} or null
+var note := ""
+var preview: Control
+var in_list := false
+
+func open() -> void:
+	if not Game.has_slot(slot): slot = "shield" if Game.has_slot("shield") else "generator"
+	var h := size.y
+	var sh := (h - 6.0) / 7.0
+	for i in 7:
+		var sl: String = Game.SLOTS[i]
+		var b := UiBtn.at(self, Rect2(0, i * sh, 440, sh), "", _enter, {"on_alt": _quick, "on_focus": _slot_focus.bind(sl)})
+		b.painter = _draw_slot.bind(sl)
+		slots[sl] = b
+	Ui.chain(slots.values())
+	list = UiList.make(self, Rect2(452, 0, 650, h))
+	info = UiPanel.make(self, Rect2(1122, 10, size.x - 1122, h - 16), Ui.CYAN, _draw_info)
+	if ResourceLoader.exists("res://play/weapon_preview.gd"):
+		preview = load("res://play/weapon_preview.gd").new()
+		preview.position = Vector2(26, 196)
+		preview.size = Vector2(290, info.size.y - 196 - 156)
+		preview.custom_minimum_size = preview.size
+		preview.clip_contents = true
+		info.add_child(preview)
+	_fill()
+
+func grab() -> void: Ui.grab(slots[slot])
+
+# ---------- left ----------
+func _draw_slot(c: UiBtn, heat: float, ink: Color, sl: String) -> void:
+	var hot := heat > 0.5
+	var it = Game.p.loadout[sl]
+	var cur: bool = in_list and sl == slot
+	var ac := Ui.col_of(DB.part(it.id)) if it != null else Color("6a6a95")
+	var cy := c.size.y * 0.5 - 2.0
+	Ui.icon(c, sl, Vector2(46, cy), 21, ac if not hot else Ui.TEXT)
+	Ui.text(c, Vector2(86, cy - 42), NAMES[sl], 24, ink if hot else Ui.DIM)
+	if not Game.has_slot(sl): Ui.text(c, Vector2(86, cy - 12), "WELDED SHUT", 30, ink if hot else Color("6a6a95"), {"title": true})
+	elif it == null: Ui.text(c, Vector2(86, cy - 12), "EMPTY", 30, ink if hot else Color("8a8ab0"), {"title": true})
+	else:
+		Ui.text(c, Vector2(86, cy - 13), DB.part(it.id).name, 32, ink if hot else Ui.TEXT, {"title": true, "w": 320.0})
+		Ui.level_pips(c, Vector2(88, cy + 24), int(it.lvl), Game.max_level(it.id), ac if not hot else Ui.TEXT, 11.0)
+		if int(it.lvl) < Game.max_level(it.id) and Game.upgrade_cost(it.id, int(it.lvl)) <= int(Game.p.credits):
+			Ui.icon(c, "up", Vector2(c.size.x - 44, cy + 26), 13, Ui.GREEN if not hot else Ui.INK)
+	if cur: Ui.icon(c, "arrow", Vector2(c.size.x - 36, cy - 8), 16, Ui.GOLD)
+
+func _slot_focus(sl: String) -> void:
+	in_list = false
+	if sl != slot:
+		slot = sl
+		_fill()
+	_show(Game.p.loadout[sl], "" if Game.p.loadout[sl] != null else "Nothing fitted.")
+	_prompts()
+
+func _enter() -> void:
+	if not list.grab(): base.say("That slot is welded shut. Buy a ship with more holes.")
+
+func _quick() -> void:
+	var it = Game.p.loadout[slot]
+	if it == null or int(it.lvl) >= Game.max_level(it.id): Sfx.play("ui_deny")
+	else: _upgrade()
+
+func back() -> bool:
+	if list.focused() < 0: return false
+	Sfx.play("ui_back")
+	Ui.grab(slots[slot])
+	return true
+
+func alt() -> void: Sfx.play("ui_deny")
+
+func _prompts(ok := "", x := "") -> void:
+	if not in_list:
+		var a := [["move", "Slot"], ["ui_accept", "Browse"]]
+		var it = Game.p.loadout[slot]
+		if it != null and int(it.lvl) < Game.max_level(it.id): a.append(["alt", "Upgrade, %s" % Ui.cr(Game.upgrade_cost(it.id, int(it.lvl)))])
+		base.prompts(a + [["tabs", "Switch tab"], ["ui_cancel", "Dock"]])
+	else:
+		var a := [["ui_accept", ok]]
+		if x != "": a.append(["alt", x])
+		base.prompts(a + [["ui_cancel", "Back to slots"], ["tabs", "Switch tab"]])
+
+# ---------- middle ----------
+func _fill() -> void:
+	var it = Game.p.loadout[slot]
+	list.clear()
+	if not Game.has_slot(slot): return
+	var opt := func(key: String, title: String, cb: Callable, o: Dictionary, c, n: String, ok: String, x := ""):
+		var b := UiBtn.make(title, cb, o)
+		b.focus_entered.connect(func():
+			in_list = true
+			_show(c, n)
+			_prompts(ok, x)
+			slots[slot].queue_redraw())
+		list.row(key, b)
+	if it != null:
+		var p := DB.part(it.id)
+		var lv := int(it.lvl)
+		list.heading("FITTED: " + str(p.name).to_upper(), Ui.col_of(p))
+		if lv < Game.max_level(it.id):
+			var c := Game.upgrade_cost(it.id, lv)
+			opt.call("up", "UPGRADE TO LEVEL %d" % (lv + 1), _upgrade, {"icon": "up", "accent": Ui.GREEN, "right": Ui.cr(-c), "dull": c > int(Game.p.credits), "snd": "", "h": 70.0}, {"id": it.id, "lvl": lv + 1}, "Level %d" % (lv + 1), "Upgrade")
+		if lv > 1: opt.call("down", "DOWNGRADE TO LEVEL %d" % (lv - 1), _downgrade, {"icon": "down", "accent": Ui.ORANGE, "right": Ui.cr(Game.upgrade_cost(it.id, lv - 1), true), "right_col": Ui.GREEN, "snd": "", "h": 70.0}, {"id": it.id, "lvl": lv - 1}, "Level %d" % (lv - 1), "Downgrade")
+		if not slot in ["front", "shield", "generator"]:
+			opt.call("off", "TAKE IT OFF", _sell_fitted, {"icon": "cross", "accent": Ui.RED, "right": Ui.cr(Game.value(it), true), "right_col": Ui.GREEN, "snd": "", "h": 70.0, "on_alt": _stow}, null, "Sold for everything you paid.", "Sell", "Put in stash")
+	var stash := []
+	for i in Game.p.stash.size():
+		if Game.fits(Game.p.stash[i].id, slot): stash.append(i)
+	if not stash.is_empty():
+		list.heading("YOUR STASH", Ui.CYAN, "Already paid for.")
+		for i in stash:
+			var s: Dictionary = Game.p.stash[i]
+			var p := DB.part(s.id)
+			opt.call("st%s%d" % [s.id, int(s.lvl)], p.name, _fit.bind(i), {"icon": slot, "accent": Ui.col_of(p), "pips": Vector2i(int(s.lvl), Game.max_level(s.id)), "right": "FIT", "right_sub": "sells for %s" % Ui.num(Game.value(s)), "h": 84.0, "snd": "", "on_alt": _sell_stash.bind(i)}, s, "From your stash", "Fit", "Sell, %s" % Ui.cr(Game.value(s), true))
+	list.heading("ON SALE", Ui.GOLD, "100% refund. Our lawyer quit.")
+	var had := false
+	for w in Game.stock(slot):
+		had = true
+		var dear := int(w.price) > int(Game.p.credits)
+		var b_o := {"icon": slot, "accent": Ui.col_of(w), "right": Ui.cr(int(w.price)), "right_col": Ui.GOLD if not dear else Ui.DIM, "dull": dear, "h": 84.0, "snd": "", "sub": UiEcon.traits(w.id, 1) if w.has("kind") else _gear_line(w), "badge": ""}
+		var x := ""
+		if it != null and it.id != w.id:
+			var net := int(w.price) - Game.value(it)
+			b_o.on_alt = _trade.bind(str(w.id))
+			x = "Trade in the old one, %s" % (Ui.cr(-net, true))
+			if dear and net <= int(Game.p.credits): b_o.right_sub = "trade-in: %s" % Ui.num(net)
+		if dear and not b_o.has("right_sub"): b_o.right_sub = "%s short" % Ui.num(int(w.price) - int(Game.p.credits))
+		if it != null and it.id == w.id: b_o.right_sub = "same as fitted"
+		opt.call("buy" + str(w.id), w.name, _buy.bind(str(w.id)), b_o, {"id": w.id, "lvl": 1}, "New, level 1", "Buy and fit", x)
+	if not had: list.heading("Nothing for this slot here.", Ui.DIM)
+	list.done()
+
+func _gear_line(w: Dictionary) -> String:
+	var s := Arms.stats(w.id, 1)
+	return "%s capacity, %s/s" % [Ui.dec(float(s.cap)), Ui.dec(float(s.regen))] if w.slot == "shield" else "%s power, %s battery" % [Ui.dec(float(s.power)), Ui.dec(float(s.store))]
+
+func refresh() -> void:
+	var i := list.focused()
+	var key: String = list.keys[i] if i >= 0 else ""
+	_fill()
+	for sl in slots: slots[sl].queue_redraw()
+	if i >= 0: list.grab(key, i)
+	else: _slot_focus(slot)
+	info.queue_redraw()
+
+func _flash(sl := slot) -> void:
+	var b: UiBtn = slots[sl]
+	var f := ColorRect.new()
+	f.color = Color(1, 1, 1, 0.8)
+	f.size = b.size - Vector2(20, 14)
+	f.position = Vector2(6, 4)
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(f)
+	var tw := f.create_tween()
+	tw.tween_property(f, "color:a", 0.0, 0.3)
+	tw.tween_callback(f.queue_free)
+
+func _did(ok: bool, snd: String, lines: Array) -> void:
+	Sfx.play(snd if ok else "ui_deny")
+	if ok:
+		_flash()
+		if not lines.is_empty(): base.say(lines.pick_random())
+
+func _upgrade() -> void:
+	var ok := Game.upgrade(slot)
+	_did(ok, "ui_buy", SWEET if randf() < 0.4 else [])
+	if not ok: base.say("Come back with money. Or with someone who has money.")
+
+func _downgrade() -> void: _did(Game.downgrade(slot), "ui_sell", REFUND if randf() < 0.5 else [])
+func _buy(id: String) -> void: _did(Game.buy_part(id, slot), "ui_buy", SWEET)
+func _fit(i: int) -> void: _did(Game.equip_from_stash(i, slot), "ui_equip", [])
+func _stow() -> void: _did(Game.unequip(slot), "ui_equip", [])
+func _sell_stash(i: int) -> void:
+	Game.sell_stash(i)
+	_did(true, "ui_sell", REFUND)
+
+func _sell_fitted() -> void:
+	if Game.unequip(slot): _sell_stash(Game.p.stash.size() - 1)
+
+## Sells the fitted part and buys the new one in one move.
+func _trade(id: String) -> void:
+	var old = Game.p.loadout[slot]
+	if int(DB.part(id).price) - Game.value(old) > int(Game.p.credits):
+		_did(false, "", [])
+		return
+	Game.p.credits = int(Game.p.credits) + Game.value(old)
+	Game.p.loadout[slot] = null
+	_did(Game.buy_part(id, slot), "ui_buy", ["Old one in, new one out. Like marriage, but with a refund."] + SWEET)
+
+# ---------- right ----------
+func _show(c, n: String) -> void:
+	cand = c
+	note = n
+	if preview:
+		preview.visible = c != null and DB.part(c.id).has("kind")
+		if preview.visible: preview.show_part(c.id, int(c.lvl))
+	info.edge = Ui.col_of(DB.part(c.id)) if c != null else Ui.DIM
+	info.queue_redraw()
+
+func _draw_info(c: Control) -> void:
+	var w := c.size.x
+	var it = Game.p.loadout[slot]
+	if cand == null:
+		Ui.text(c, Vector2(34, 22), "NOTHING" if Game.has_slot(slot) else "NO SUCH SLOT", 52, Ui.DIM, {"title": true})
+		Ui.para(c, Vector2(36, 92), "An empty slot. Aerodynamic, cheap, and useless." if note == "Nothing fitted." else note, w - 80.0, 28)
+	else:
+		var p := DB.part(cand.id)
+		Ui.text(c, Vector2(34, 18), str(p.name).to_upper(), 50, c.edge, {"title": true, "w": w - 230.0})
+		Ui.level_pips(c, Vector2(w - 170, 42), int(cand.lvl), Game.max_level(cand.id), c.edge, 14.0)
+		Ui.para(c, Vector2(36, 84), p.desc, w - 76.0, 26, Ui.TEXT)
+		var weapon: bool = p.has("kind")
+		var x := 340.0 if weapon else 40.0
+		var y := 200.0
+		if weapon:
+			if preview == null:
+				Ui.panel(c, Rect2(28, 200, 286, c.size.y - 370), Ui.DIM, {"fill": Ui.INK, "shadow": false})
+				Ui.icon(c, slot, Vector2(170, 200 + (c.size.y - 370) * 0.5), 60, c.edge)
+			Ui.para(c, Vector2(x, y - 6), UiEcon.traits(cand.id, int(cand.lvl)), w - x - 36.0, 25, c.edge)
+			y += 58.0
+		var now := UiEcon.stats(cand.id, int(cand.lvl))
+		var old := UiEcon.stats(it.id, int(it.lvl)) if it != null else []
+		var same: bool = it != null and it.id == cand.id and int(it.lvl) == int(cand.lvl)
+		for i in now.size():
+			var v: float = now[i][1]
+			var o: float = old[i][1] if i < old.size() else 0.0
+			var top := maxf(maxf(v, o) * 1.12, 0.001)
+			var up: bool = now[i][2]
+			Ui.text(c, Vector2(x, y), now[i][0], 25, Ui.DIM, {"title": true})
+			var tw := 0.0
+			if not same and absf(v - o) > 0.04:
+				var good := (v > o) == up
+				tw = Ui.text(c, Vector2(w - 200, y - 2), "%s%s" % ["+" if v > o else "", Ui.dec(v - o)], 27, Ui.GREEN if good else Ui.RED, {"w": 160.0, "al": 2}) + 16.0
+			Ui.text(c, Vector2(w - 240 - tw, y - 6), Ui.dec(v), 34, Ui.TEXT, {"title": true, "w": 200.0, "al": 2})
+			Ui.bar(c, Rect2(x + 2, y + 36, w - x - 48.0, 16), v / top, c.edge, o / top if not same else -1.0, up)
+			y += 72.0
+	_draw_budget(c, Vector2(34, c.size.y - 142), w - 70.0)
+
+func _draw_budget(c: Control, at: Vector2, w: float) -> void:
+	var a := UiEcon.budget()
+	var b := UiEcon.budget({slot: cand}) if Game.has_slot(slot) else a
+	c.draw_line(at + Vector2(0, -8), at + Vector2(w, -8), Color(Ui.CYAN, 0.35), 2.0)
+	var over: bool = b.draw > b.power * 1.005
+	Ui.icon(c, "energy", at + Vector2(14, 19), 17, Ui.ORANGE if over else Ui.CYAN)
+	Ui.text(c, at + Vector2(40, 0), "ENERGY", 30, Ui.TEXT, {"title": true})
+	Ui.text(c, at + Vector2(160, 4), "guns use %s of %s" % [Ui.dec(b.draw), Ui.dec(b.power)], 26, Ui.ORANGE if over else Ui.TEXT)
+	var dd: float = b.dps - a.dps
+	var s := "TOTAL %s DPS" % Ui.num(int(round(b.dps)))
+	Ui.text(c, at + Vector2(w - 260, 0), s, 30, Ui.TEXT if absf(dd) < 0.5 else (Ui.GREEN if dd > 0 else Ui.RED), {"title": true, "w": 260.0, "al": 2})
+	var top := maxf(maxf(a.power, b.power), maxf(a.draw, b.draw)) * 1.1 + 0.01
+	var r := Rect2(at + Vector2(2, 44), Vector2(w - 10, 22))
+	Ui.bar(c, r, b.draw / top, Ui.ORANGE if over else Ui.CYAN, a.draw / top, false)
+	var px: float = r.position.x + r.size.x * b.power / top
+	c.draw_line(Vector2(px + 5, r.position.y - 7), Vector2(px - 1, r.end.y + 7), Ui.INK, 10.0, true)
+	c.draw_line(Vector2(px + 5, r.position.y - 6), Vector2(px - 1, r.end.y + 6), Ui.GREEN, 5.0, true)
+	var msg := "Enough power to hold the trigger until the war ends."
+	if b.power <= 0.0: msg = "No generator. That is a coffin with wings."
+	elif over: msg = "Holding the trigger, guns fire at %d%%. Get a generator or smaller dreams." % int(100.0 * b.power / b.draw)
+	Ui.text(c, at + Vector2(0, 80), msg, 25, Ui.ORANGE if over else Ui.DIM, {"w": w})

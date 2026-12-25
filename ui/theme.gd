@@ -380,3 +380,7 @@ static func apply_window() -> void:
 	if DisplayServer.window_get_mode() != want:
 		DisplayServer.window_set_mode(want)
 		if want == DisplayServer.WINDOW_MODE_WINDOWED: DisplayServer.window_set_size(Vector2i(1280, 720))
+
+## Colour of the region a location is in.
+static func color_loc(loc: Dictionary) -> Color:
+	return col_of(DB.item("regions", loc.region)) if DB.has("regions", loc.get("region", "")) else CYAN

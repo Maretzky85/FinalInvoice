@@ -180,6 +180,7 @@ func _move(dt: float) -> void:
 				var q = pts[clampi(k, 0, pts.size() - 1)]
 				return Vector2(float(q[0]) * (side if mv.get("mirror", false) else 1.0), q[1])
 			pos = g.call(i).cubic_interpolate(g.call(i + 1), g.call(i - 1), g.call(i + 2), u - i)
+		"hold": pass
 		_: pos.y += sp * dt
 
 # ---------- guns ----------
