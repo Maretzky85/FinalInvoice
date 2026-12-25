@@ -286,7 +286,8 @@ static func icon(ci: CanvasItem, n: String, c: Vector2, r: float, col := CYAN) -
 		return o
 	var w := maxf(2.0, r * 0.14)
 	match n:
-		"front": 
+		"missile": ink_poly(ci, P.call([[0, -1], [.3, -.5], [.3, .35], [.7, .9], [0, .6], [-.7, .9], [-.3, .35], [-.3, -.5]]), col, w)
+		"front", "front2": 
 			for x in [-0.45, 0.45]: ink_poly(ci, P.call([[x - .22, .8], [x - .22, -.3], [x, -.95], [x + .22, -.3], [x + .22, .8]]), col, w)
 		"rear": 
 			for x in [-0.45, 0.45]: ink_poly(ci, P.call([[x - .22, -.8], [x - .22, .3], [x, .95], [x + .22, .3], [x + .22, -.8]]), col, w)

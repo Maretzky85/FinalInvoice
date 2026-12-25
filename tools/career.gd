@@ -59,10 +59,15 @@ func shield() -> int: return int(Arms.of(Game.p.loadout.shield).cap) if Game.p.l
 func dps() -> float:
 	var d := 0.0
 	var e := 0.0
-	for sl in ["front", "rear", "left", "right"]:
-		if Game.p.loadout[sl] != null:
-			d += Arms.dps_of(Game.p.loadout[sl]) * (0.5 if sl == "rear" else 1.0)
-			e += Arms.drain_of(Game.p.loadout[sl])
+	for sl in ["front", "front2", "rear", "left", "right", "missile"]:
+		if sl == "missile" and Game.p.loadout[sl] != null:
+			var q := Arms.of(Game.p.loadout[sl])
+			var tot := 0.0
+			for x in q.shots: tot += float(x[2])
+			d += float(q.dmg) * tot / float(q.reload) * 0.7
+		elif Game.p.loadout[sl] != null:
+			d += Arms.dps_of(Game.p.loadout[sl]) * (0.5 if sl == "rear" else (0.35 if sl == "front2" else 1.0))
+			e += Arms.drain_of(Game.p.loadout[sl]) if sl != "front2" else 0.0
 	var s: Dictionary = DB.item("ships", Game.p.ship)
 	var f := float(s.get("fire", 1.0))
 	return d * f * minf(1.0, float(gen().power) * float(s.get("energy", 1.0)) * 1.05 / maxf(1.0, e * f))
@@ -98,6 +103,8 @@ func shop(region: String) -> void:
 				Game.p = JSON.parse_string(keep)
 		if act.is_empty(): break
 		do(act)
+	for sl in Game.SLOTS:
+		for t in Arms.open_mods(Game.p.loadout[sl]): Game.set_mod(sl, t, Arms.mods_for(Game.p.loadout[sl].id, t)[(int(a.seed) + t) % Arms.mods_for(Game.p.loadout[sl].id, t).size()].id)
 
 func do(o: Array) -> bool:
 	match o[0]:

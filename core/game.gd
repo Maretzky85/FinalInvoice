@@ -10,7 +10,7 @@ const SCREENS := {
 	"results": "res://ui/results.gd",
 	"encounter": "res://ui/encounter.gd",
 }
-const SLOTS := ["front", "rear", "left", "right", "special", "shield", "generator"]
+const SLOTS := ["front", "front2", "rear", "left", "right", "missile", "special", "shield", "generator"]
 const MAX_LEVEL := 7
 const DIFF := {
 	"easy": {"name": "UNPAID INTERN", "hp": 0.75, "dmg": 0.6, "pay": 0.9, "fire": 0.8},
@@ -45,7 +45,7 @@ func new_profile(difficulty := "normal") -> Dictionary:
 	return {
 		"version": 1, "difficulty": difficulty, "credits": 1000, "day": 1, "seed": randi() % 1000000,
 		"loc": "earth_port", "ship": "sparrow", "ships": ["sparrow"],
-		"loadout": {"front": {"id": "pulse", "lvl": 1}, "rear": null, "left": null, "right": null, "special": null,
+		"loadout": {"front": {"id": "pulse", "lvl": 1}, "front2": null, "rear": null, "left": null, "right": null, "missile": {"id": "ms_dumb", "lvl": 1}, "special": null,
 			"shield": {"id": "shield_1", "lvl": 1}, "generator": {"id": "gen_1", "lvl": 1}},
 		"stash": [],         # spare parts: [{id, lvl}]
 		"cargo": {},         # good id -> quantity
@@ -104,11 +104,11 @@ func pay(n: int) -> void:
 ## Which part slot-kind goes in a loadout slot: weapons have slot front/rear/side/special, gear has shield/generator.
 func fits(id: String, sl: String) -> bool:
 	var k: String = DB.part(id).slot
-	return k == sl or (k == "side" and sl in ["left", "right"])
+	return k == sl or (k == "side" and sl in ["left", "right"]) or (k == "front" and sl == "front2")
 
 func has_slot(sl: String, ship := "") -> bool:
 	var s: Dictionary = DB.item("ships", ship if ship != "" else p.ship)
-	return not sl in s.get("no_slots", [])
+	return not ("front" if sl == "front2" else sl) in s.get("no_slots", [])
 
 ## Cost of going from lvl to lvl + 1.
 func upgrade_cost(id: String, lvl: int) -> int:
@@ -152,6 +152,15 @@ func upgrade(sl: String) -> bool:
 	changed.emit()
 	return true
 
+## Modifications: one free choice at gun levels 3, 5 and 7, changeable at any outfitter.
+func set_mod(sl: String, tier: int, id: String) -> bool:
+	var it = p.loadout[sl]
+	if it == null or int(it.lvl) < tier or not Arms.mods_for(it.id, tier).any(func(q): return q.id == id): return false
+	if not it.has("mods"): it.mods = {}
+	it.mods[str(tier)] = id
+	changed.emit()
+	return true
+
 func downgrade(sl: String) -> bool:
 	var it = p.loadout[sl]
 	if it == null or int(it.lvl) <= int(it.get("lvl0", 1)): return false
@@ -191,7 +200,7 @@ func give_part(part: Dictionary) -> void:
 ## Parts on sale here: tier within the location's tech level, not "unique".
 func stock(sl: String, loc := "") -> Array:
 	var l: Dictionary = DB.item("locations", loc if loc != "" else p.loc)
-	var kind := "side" if sl in ["left", "right"] else sl
+	var kind := "side" if sl in ["left", "right"] else ("front" if sl == "front2" else sl)
 	return (DB.all("weapons") + DB.all("gear")).filter(func(w): return w.slot == kind and _sold_at(w, l))
 
 func _sold_at(w: Dictionary, l: Dictionary) -> bool:
@@ -321,7 +330,8 @@ func contracts(loc := "") -> Array:
 ## Rough strength of the pilot: 0 at the start to about 1 with top gear. Scales contracts and ambushes.
 func power() -> float:
 	var v := float(DB.item("ships", p.ship).price)
-	for sl in SLOTS: v += value(p.loadout[sl])
+	for sl in SLOTS: v += 0 if sl in ["front", "front2"] else value(p.loadout[sl])
+	v += maxi(value(p.loadout.front), value(p.loadout.front2))      # only one main gun fires at a time
 	return clampf(log(1.0 + v / 4000.0) / log(1.0 + 600000.0 / 4000.0), 0.0, 1.0)
 
 func start_mission(def: Dictionary) -> void:

@@ -34,7 +34,16 @@ var body: Node3D
 var pods := {}
 var bank := 0.0
 var flash := 0.0
-var input := {"move": Vector2.ZERO, "fire": false, "special": false, "fury": false}
+var input := {"move": Vector2.ZERO, "fire": false, "special": false, "fury": false, "swap": false, "missile": false}
+var active := "front"       ## which main gun fires: front or front2
+var swap_t := 0.0
+var ms := {}                ## missile rack
+var tubes := 0              ## loaded tubes
+var tube_t := 0.0
+var ms_cd := 0.0
+var lock: Enemy = null
+var lock_t := 0.0           ## 0..1, 1 = locked
+var slow_t := 0.0           ## glued by sticky shots
 var holes := []              ## gravity bombs: {pos, vel, t, w}
 var trail: MeshInstance3D
 var trail_pts := []
@@ -60,7 +69,7 @@ func setup(mission: Mission, ship_id: String, lo: Dictionary) -> void:
 	if lo.get("shield") != null and Game.has_slot("shield", ship_id):
 		sh = Arms.of(lo.shield)
 		shield = float(sh.cap)
-	for sl in ["front", "rear", "left", "right"]:
+	for sl in ["front", "front2", "rear", "left", "right"]:
 		if lo.get(sl) == null or not Game.has_slot(sl, ship_id): continue
 		var w := Arms.of(lo[sl])
 		guns.append({"w": w, "sl": sl, "cd": 0.2, "ang": 0.0, "x": -2.3 if sl == "left" else (2.3 if sl == "right" else 0.0), "tick": {}, "mag": int(w.get("mag", 0)), "rl": 0.0, "idle": 0.0})
@@ -69,6 +78,10 @@ func setup(mission: Mission, ship_id: String, lo: Dictionary) -> void:
 			add_child(pod)
 			pod.position = Vector3(-2.3 if sl == "left" else 2.3, 0, 0.7)
 			pods[sl] = pod
+	if not guns.any(func(q): return q.sl == "front") and guns.any(func(q): return q.sl == "front2"): active = "front2"
+	if lo.get("missile") != null:
+		ms = Arms.of(lo.missile)
+		tubes = int(ms.rack)
 	if lo.get("special") != null:
 		special = Arms.of(lo.special)
 		ammo = int(special.get("ammo", 1))
@@ -104,7 +117,8 @@ func setup(mission: Mission, ship_id: String, lo: Dictionary) -> void:
 # ---------- update ----------
 func step(dt: float) -> void:
 	if dead: return
-	var sp := float(ship.speed) * (1.0 + m.streak.v("speed"))
+	slow_t -= dt
+	var sp := float(ship.speed) * (1.0 + m.streak.v("speed")) * (0.6 if slow_t > 0.0 else 1.0)
 	if control:
 		var want: Vector2 = input.move.limit_length(1.0) * sp
 		vel = vel.lerp(want, 1.0 - exp(-14.0 * dt))
@@ -131,7 +145,12 @@ func step(dt: float) -> void:
 		if input.fury: use_fury()
 		if input.special: use_special()
 	sp_cd -= dt
-	for g in guns: _gun(g, dt)
+	if control and input.swap: swap()
+	swap_t -= dt
+	for g in guns:
+		if g.sl.begins_with("front") and g.sl != active: _holster(g, dt)
+		else: _gun(g, dt)
+	if not ms.is_empty(): _missiles(dt)
 	if sp_on > 0.0:
 		sp_on -= dt
 		if special.kind == "beam": _beam(special, 0.0, dt, _tick("sp", special, dt))
@@ -193,7 +212,7 @@ func _gun(g: Dictionary, dt: float) -> void:
 			if g.rl > 0.0: return
 			g.mag = int(w.mag)
 			g.cd = 0.0
-			if g.sl == "front": Sfx.play("hit_metal", -10.0, 0.6)
+			if g.sl.begins_with("front"): Sfx.play("hit_metal", -10.0, 0.6)
 		g.idle = 0.0 if firing else g.idle + dt
 		if g.mag <= 0 or (g.idle > 0.7 and g.mag < int(w.mag)):      # empty, or a pause in the shooting: reload
 			g.rl = float(w.reload)
@@ -210,9 +229,13 @@ func _gun(g: Dictionary, dt: float) -> void:
 	g.cd = 1.0 / float(w.rate) if g.cd < -0.1 else g.cd + 1.0 / float(w.rate)
 	if w.has("mag"):
 		g.mag -= 1
-		if g.sl == "front" or randf() < 0.35: m.fx.chunk(Vector3(pos.x + g.x, 0.5, pos.y), Vector3(randf_range(3, 6) * (1.0 if randf() < 0.5 else -1.0), 5.0, randf_range(1, 4)), 0.13, 0.6, Color("e0a83a"), 14.0)
+		if g.sl.begins_with("front") or randf() < 0.35: m.fx.chunk(Vector3(pos.x + g.x, 0.5, pos.y), Vector3(randf_range(3, 6) * (1.0 if randf() < 0.5 else -1.0), 5.0, randf_range(1, 4)), 0.13, 0.6, Color("e0a83a"), 14.0)
 	_volley(w, g.x)
-	if g.sl == "front": m.fx.p(Fx.FLASH, Vector3(pos.x, 0.3, pos.y - 1.5), Vector3(0, 0, -4), 0.3, 0.9, 0.07, Color(w.color))
+	if w.has("again"):          # modification: a weaker echo of the volley
+		var q := w.duplicate()
+		q.dmg = float(w.dmg) * float(w.again)
+		m.pending.append([0.09, func(): if not dead: _volley(q, g.x)])
+	if g.sl.begins_with("front"): m.fx.p(Fx.FLASH, Vector3(pos.x, 0.3, pos.y - 1.5), Vector3(0, 0, -4), 0.3, 0.9, 0.07, Color(w.color))
 
 var _ticks := {}
 ## Whole damage ticks due in this step for a continuous weapon.
@@ -231,7 +254,89 @@ func _volley(w: Dictionary, x: float) -> void:
 		for s in w.shots: _shot(w, o + Vector2(s[0], 0.0), float(s[1]), float(s[2]), col)
 	Sfx.play(w.get("sfx", "shot_pulse"), -11.0 if x != 0.0 else -8.0)
 
-func _shot(w: Dictionary, p: Vector2, deg: float, mult: float, col: Color) -> void:
+# ---------- second main gun ----------
+func swap() -> void:
+	var to := "front2" if active == "front" else "front"
+	if swap_t > 0.0: return
+	if not guns.any(func(q): return q.sl == to):
+		Sfx.play("ui_deny", -10.0)
+		return
+	active = to
+	swap_t = 0.12
+	for g in guns: if g.sl == to: g.cd = maxf(g.cd, 0.1)
+	Sfx.play("hit_metal", -4.0, 1.5)
+	m.fx.p(Fx.RING, m.v3(pos), Vector3.ZERO, 0.6, 2.2, 0.2, gun_col())
+
+func gun(sl := active) -> Dictionary:
+	for g in guns: if g.sl == sl: return g
+	return {}
+func gun_col() -> Color: return Color(gun().w.color) if not gun().is_empty() else Color.WHITE
+
+## The gun that is not in use reloads quietly.
+func _holster(g: Dictionary, dt: float) -> void:
+	g.cd = minf(g.cd, 0.1)
+	if not g.w.has("mag"): return
+	if g.rl <= 0.0 and g.mag < int(g.w.mag): g.rl = float(g.w.reload)
+	if g.rl > 0.0:
+		g.rl -= dt
+		if g.rl <= 0.0: g.mag = int(g.w.mag)
+
+# ---------- missiles: a rack of tubes that refill one by one, and a target lock ----------
+func _missiles(dt: float) -> void:
+	ms_cd -= dt
+	if tubes < int(ms.rack):
+		tube_t += dt * (2.0 if fury_t > 0.0 else 1.0)
+		if tube_t >= float(ms.reload):
+			tube_t = 0.0
+			tubes += 1
+			Sfx.play("hit_metal", -14.0, 0.8)
+	if float(ms.get("lock", 0.0)) > 0.0:
+		var ok := lock != null and is_instance_valid(lock) and not lock.dead and not lock.off and lock.pos.y < pos.y + 1.0 and absf(lock.pos.x - pos.x) < 9.0
+		if not ok:
+			lock = null
+			lock_t = 0.0
+			var bd := 1e9
+			for e in m.enemies:
+				if e.dead or e.off or e.pos.y > pos.y - 1.0 or absf(e.pos.x - pos.x) > 7.0 or (e is Boss and e.shielded()): continue
+				var s: float = absf(e.pos.x - pos.x) + (pos.y - e.pos.y) * 0.25 - e.size_n() * 2.5
+				if s < bd:
+					bd = s
+					lock = e
+		elif lock_t < 1.0:
+			lock_t += dt / float(ms.lock)
+			if lock_t >= 1.0: Sfx.play("ui_move", -6.0, 1.6)
+	if control and input.missile: launch()
+
+func launch() -> void:
+	if ms.is_empty() or ms_cd > 0.0: return
+	if tubes <= 0:
+		Sfx.play("ui_deny", -8.0)
+		return
+	tubes -= 1
+	ms_cd = float(ms.get("cooldown", 0.35))
+	var full := lock_t >= 1.0
+	var others := []
+	if ms.has("spray"):         # every missile gets a target of its own
+		others = m.enemies.filter(func(e): return not e.dead and not e.off and e.pos.y < pos.y)
+		others.shuffle()
+	var i := 0
+	for s in ms.shots:
+		var b := _shot(ms, pos + Vector2(float(s[0]), 0.2), float(s[1]), float(s[2]) * (1.5 if full else 1.0), Color(ms.color))
+		if not others.is_empty(): b.target = others[i % others.size()]
+		elif lock != null: b.target = lock
+		i += 1
+	if full: lock_t = 0.35
+	Sfx.play(ms.get("sfx", "shot_missile"), -2.0)
+	m.shake(0.12)
+	for k in 4: m.fx.p(Fx.SMOKE, m.v3(pos), Vector3(randf_range(-3, 3), 0, randf_range(2, 6)), 0.3, 0.9, 0.5, Color(0.5, 0.55, 0.65, 0.5))
+
+## Modification "vamp": hits give a little shield (or hull on ships without one).
+func feed(w: Dictionary, d: float) -> void:
+	var a := d * float(w.vamp)
+	if not sh.is_empty(): shield = minf(float(sh.cap), shield + a)
+	elif hull < hull_max * 0.8: hull += a * 0.5
+
+func _shot(w: Dictionary, p: Vector2, deg: float, mult: float, col: Color) -> Bullets.B:
 	var b := Bullets.B.new()
 	b.w = w
 	b.cls = Arms.cls(w)
@@ -289,7 +394,16 @@ func _shot(w: Dictionary, p: Vector2, deg: float, mult: float, col: Color) -> vo
 		b.trail = sk[2]
 		b.hit = sk[3]
 	if w.has("tug") or w.has("curl"): m.gravity()
+	b.accel = float(w.get("accel", 0.0))
+	b.turn = float(w.get("turn", b.turn))
+	if w.has("trail"): b.trail = w.trail
+	if w.has("crit") and randf() < float(w.crit):
+		b.dmg *= 3.0
+		b.wid *= 1.5
+		b.len *= 1.5
+		b.hit = "splash"
 	m.bullets.mine.append(b)
+	return b
 
 func _zap(from: Vector2, deg: float, w: Dictionary, dmg: float, col: Color) -> void:
 	var dir := deg_to_rad(deg - 90.0)
@@ -312,7 +426,8 @@ func _zap(from: Vector2, deg: float, w: Dictionary, dmg: float, col: Color) -> v
 		seen[best] = true
 		p = best.pos
 		m.fx.sparks(m.v3(p, 0.8), 2, 8.0, col)
-		best.hurt(dmg, p, 0.0, "energy")
+		best.hurt(dmg, p, 0.0, Arms.cls(w))
+		if w.has("vamp"): feed(w, dmg)
 		dmg *= 0.8
 		best = null
 		bd = 6.0
@@ -342,7 +457,8 @@ func _beam(w: Dictionary, x: float, _dt: float, n: int) -> void:
 				var cr := float(c[2])
 				var q: Vector2 = e.pos + Vector2(c[0], c[1]) - p
 				if q.dot(d) > -cr and absf(q.cross(d)) < hw + cr * 0.9:
-					e.hurt(float(w.dmg) * float(s[2]) * n * dmg_mul(), p + d * q.dot(d), 0.0, "energy")
+					e.hurt(float(w.dmg) * float(s[2]) * n * dmg_mul(), p + d * q.dot(d), 0.0, Arms.cls(w))
+					if w.has("vamp"): feed(w, float(w.dmg) * float(s[2]) * n)
 					m.fx.sparks(m.v3(p + d * maxf(0.0, q.dot(d) - cr * 0.5), 0.6), 1, 9.0, col)
 					break
 	if n > 0: Sfx.play(w.get("sfx", "shot_laser"), -13.0)
@@ -452,7 +568,8 @@ func _holes(dt: float) -> void:
 	holes = holes.filter(func(h): return not h.has("done"))
 
 # ---------- damage ----------
-func hurt(d: float, from: Vector2, steady := false) -> void:
+## leak: share of the damage that goes through the shield.
+func hurt(d: float, from: Vector2, steady := false, leak := 0.0) -> void:
 	if dead or not control or m.god or safe > 0.0 or m.state == "outro" or (iframe > 0.0 and not steady): return
 	m.hits += 0 if steady else 1
 	if m.duty and not steady: m.duty.hit()
@@ -463,7 +580,7 @@ func hurt(d: float, from: Vector2, steady := false) -> void:
 		return
 	sh_wait = float(sh.get("delay", 2.0))
 	if shield > 0.0:
-		var a := minf(shield, d)
+		var a := minf(shield, d * (1.0 - leak))
 		shield -= a
 		d -= a
 		flash = 0.25

@@ -379,7 +379,7 @@ func _ghosts(dt: float) -> void:
 	gcd = 0.17
 	var dps := 0.0
 	for g in pl.guns:
-		if g.sl == "front":
+		if g.sl == pl.active:
 			dps = float(g.w.dmg) * float(g.w.rate)
 			var k := 0.0
 			for s in g.w.get("shots", [[0, 0, 1]]): k += float(s[2])

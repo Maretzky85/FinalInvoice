@@ -13,11 +13,11 @@ var peak := 0.0
 ## Typical purchases by region progress.
 const KITS := [
 	{"ship": "sparrow", "front": ["pulse", 1], "shield": ["shield_1", 1], "generator": ["gen_1", 1]},
-	{"ship": "sparrow", "front": ["spread", 3], "left": ["side_drone", 2], "right": ["side_drone", 2], "special": ["sp_bomb", 1], "shield": ["shield_1", 3], "generator": ["gen_2", 2]},
-	{"ship": "pickpocket", "front": ["wave", 3], "rear": ["rear_flank", 2], "left": ["side_missile", 3], "right": ["side_missile", 3], "special": ["sp_bomb", 2], "shield": ["shield_3", 2], "generator": ["gen_3", 2]},
-	{"ship": "mule", "front": ["plasma", 3], "rear": ["rear_flak", 3], "left": ["side_gatling", 4], "right": ["side_gatling", 4], "special": ["sp_emp", 2], "shield": ["shield_3", 4], "generator": ["gen_4", 3]},
-	{"ship": "stiletto", "front": ["lightning", 5], "rear": ["rear_swarm", 3], "left": ["side_rocket", 4], "right": ["side_rocket", 4], "special": ["sp_beam", 2], "shield": ["shield_4", 5], "generator": ["gen_5", 3]},
-	{"ship": "bottomline", "front": ["beam", 6], "rear": ["rear_halo", 5], "left": ["side_lance", 5], "right": ["side_lance", 5], "special": ["sp_hole", 4], "shield": ["shield_5", 5], "generator": ["gen_5", 7]}]
+	{"ship": "sparrow", "front": ["spread", 3], "front2": ["vulcan", 2], "missile": ["ms_dumb", 2], "left": ["side_drone", 2], "right": ["side_drone", 2], "special": ["sp_bomb", 1], "shield": ["shield_1", 3], "generator": ["gen_2", 2]},
+	{"ship": "pickpocket", "front": ["wave", 3], "front2": ["scatter", 3], "missile": ["ms_heat", 2], "rear": ["rear_flank", 2], "left": ["side_missile", 3], "right": ["side_missile", 3], "special": ["sp_bomb", 2], "shield": ["shield_3", 2], "generator": ["gen_3", 2]},
+	{"ship": "mule", "front": ["plasma", 3], "front2": ["autocannon", 2], "missile": ["ms_swarm", 3], "rear": ["rear_flak", 3], "left": ["side_gatling", 4], "right": ["side_gatling", 4], "special": ["sp_emp", 2], "shield": ["shield_3", 4], "generator": ["gen_4", 3]},
+	{"ship": "stiletto", "front": ["lightning", 5], "front2": ["autocannon", 4], "missile": ["ms_torp", 3], "rear": ["rear_swarm", 3], "left": ["side_rocket", 4], "right": ["side_rocket", 4], "special": ["sp_beam", 2], "shield": ["shield_4", 5], "generator": ["gen_5", 3]},
+	{"ship": "bottomline", "front": ["beam", 6], "front2": ["splitter", 5], "missile": ["ms_board", 4], "rear": ["rear_halo", 5], "left": ["side_lance", 5], "right": ["side_lance", 5], "special": ["sp_hole", 4], "shield": ["shield_5", 5], "generator": ["gen_5", 7]}]
 
 func _ready() -> void:
 	for s in OS.get_cmdline_user_args():

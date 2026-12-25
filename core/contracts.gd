@@ -117,7 +117,7 @@ static func pick_riders(rng: RandomNumberGenerator, kind: String, n: int) -> Arr
 static func roll_part(rng: RandomNumberGenerator, region: String, danger: int) -> Dictionary:
 	var tier: float = {"earth": 2.0, "moon": 2.0, "mars": 3.0, "ledger": 4.0}.get(region, 2.0) + (1.0 if danger >= 4 and region in ["moon", "mars"] else 0.0)
 	var pool: Array = (DB.all("weapons") + DB.all("gear")).filter(func(w):
-		return not w.get("unique", false) and not w.has("only_at") and w.slot != "special" and absf(float(w.get("tier", 1)) - tier + 0.5) <= 0.5 and not w.id in ["pulse", "shield_1", "gen_1"])
+		return not w.get("unique", false) and not w.has("only_at") and not w.slot in ["special", "missile"] and absf(float(w.get("tier", 1)) - tier + 0.5) <= 0.5 and not w.id in ["pulse", "shield_1", "gen_1"])
 	pool = pool.filter(func(w): return not Arms.clauses_for(w.id).is_empty())
 	if pool.is_empty(): return {"id": "vulcan", "lvl": 2, "clause": "lean", "found": true}
 	var w: Dictionary = pool[rng.randi() % pool.size()]
@@ -232,7 +232,9 @@ static func founder(again := false) -> Dictionary:
 static func strength() -> Dictionary:
 	var ship: Dictionary = DB.item("ships", Game.p.ship)
 	var dps := 0.0
-	for sl in ["front", "rear", "left", "right"]:
+	var f2 = Game.p.loadout.front2
+	var better: bool = f2 != null and (Game.p.loadout.front == null or Arms.dps_of(f2) > Arms.dps_of(Game.p.loadout.front))
+	for sl in ["front2" if better else "front", "rear", "left", "right"]:
 		var it = Game.p.loadout[sl]
 		if it != null: dps += Arms.dps_of(it) * float(ship.get("fire", 1.0)) * (0.4 if sl == "rear" else 1.0)
 	var sh = Game.p.loadout.shield

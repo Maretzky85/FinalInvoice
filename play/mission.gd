@@ -92,7 +92,7 @@ func _ready() -> void:
 	var reg: Dictionary = DB.item("regions", def.get("region", "earth"))
 	Sfx.play_music(def.get("music", reg.get("music", "earth")))
 	Sfx.play("go")
-	if not manual and int(Game.p.stats.missions) == 0: hud.hints = ["MOVE: " + ("STICK" if Pad.using_pad else "ARROWS OR WASD") + "      FIRE: HOLD " + Pad.glyph("fire"), "GRAB COINS. KEEP THE COMBO ALIVE: MORE PAY, AND A BONUS AT 10, 30, 60, 100 AND 150 WRECKS", "SHOOT THE FUEL. THE NEIGHBOURS WILL UNDERSTAND"]
+	if not manual and int(Game.p.stats.missions) == 0: hud.hints = ["MOVE: " + ("STICK" if Pad.using_pad else "ARROWS OR WASD") + "      FIRE: HOLD " + Pad.glyph("fire"), "GRAB COINS. KEEP THE COMBO ALIVE: MORE PAY, AND A BONUS AT 10, 30, 60, 100 AND 150 WRECKS", "MISSILE: %s. WAIT FOR THE RED BRACKETS: A FULL LOCK HITS HARDER" % Pad.glyph("missile"), "SHOOT THE FUEL. THE NEIGHBOURS WILL UNDERSTAND"]
 	hud.banner(str(def.get("name", "")).to_upper(), 2.4, Color("28e6ff"))
 
 ## Builds every model and landscape of this mission now, so nothing stutters in flight.
@@ -211,6 +211,8 @@ func _read_input() -> void:
 	i.fire = Input.is_action_pressed("fire") != bool(Game.settings.get("autofire", false))
 	i.special = Input.is_action_just_pressed("special")
 	i.fury = Input.is_action_just_pressed("fury")
+	i.swap = Input.is_action_just_pressed("swap")
+	i.missile = Input.is_action_just_pressed("missile")
 
 func _unhandled_input(e: InputEvent) -> void:
 	if preview or manual: return

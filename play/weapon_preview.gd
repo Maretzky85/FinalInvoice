@@ -20,11 +20,13 @@ func _ready() -> void:
 	vp.msaa_3d = Viewport.MSAA_2X
 	vp.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	c.add_child(vp)
-	if pick != "" : show_part(pick, _lvl, _cl)
+	if pick != "" : show_part(pick, _lvl, _cl, _mods)
 
 var _lvl := 1
 var _cl := ""
-func show_part(id: String, lvl: int, clause := "") -> void:
+var _mods := {}
+func show_part(id: String, lvl: int, clause := "", mods := {}) -> void:
+	_mods = mods
 	pick = id
 	_cl = clause
 	_lvl = lvl
@@ -38,11 +40,11 @@ func show_part(id: String, lvl: int, clause := "") -> void:
 	if id == "": lo = Game.p.loadout.duplicate()
 	else:
 		var sl: String = part.slot
-		if sl in ["generator", "shield"]: lo = {"front": Game.p.loadout.get("front"), "generator": Game.p.loadout.get("generator"), sl: {"id": id, "lvl": lvl, "clause": clause}}
+		if sl in ["generator", "shield"]: lo = {"front": Game.p.loadout.get("front"), "generator": Game.p.loadout.get("generator"), sl: {"id": id, "lvl": lvl, "clause": clause, "mods": mods}}
 		elif sl == "side":
-			lo.left = {"id": id, "lvl": lvl, "clause": clause}
-			lo.right = {"id": id, "lvl": lvl, "clause": clause}
-		else: lo[sl] = {"id": id, "lvl": lvl, "clause": clause}
+			lo.left = {"id": id, "lvl": lvl, "clause": clause, "mods": mods}
+			lo.right = {"id": id, "lvl": lvl, "clause": clause, "mods": mods}
+		else: lo[sl] = {"id": id, "lvl": lvl, "clause": clause, "mods": mods}
 	m.set("lo", lo)
 	vp.add_child(m)
 
@@ -83,6 +85,7 @@ class PreviewMission extends Mission:
 		player.input.fire = true
 		special_t -= dt
 		player.input.special = special_t <= 0.0
+		player.input.missile = special_t <= 0.0 or (special_t > 2.4 and special_t < 2.45)
 		if special_t <= 0.0:
 			special_t = 5.0
 			player.ammo = 9

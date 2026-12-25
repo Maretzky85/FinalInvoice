@@ -64,6 +64,9 @@ void fragment() {
 	} else if (s == 61.0) { // armour: four riveted corner plates
 		vec2 p = abs(u); float cor = step(0.62, min(p.x, p.y)) * step(max(p.x, p.y), 0.98) * step(1.38, p.x + p.y);
 		float ins = step(0.68, min(p.x, p.y)) * step(max(p.x, p.y), 0.92) * step(1.5, p.x + p.y); a = cor; col = ins > 0.5 ? c.rgb * (u.y < 0.0 ? 1.0 : 0.7) : vec3(0.08, 0.05, 0.06); add = 0.0;
+	} else if (s == 62.0) { // missile lock: four brackets that close and turn
+		vec2 p = rot((1.0 - q.w) * 2.4) * u; vec2 ap = abs(p); float m1 = max(ap.x, ap.y); float m2 = min(ap.x, ap.y);
+		a = step(m1, 0.96) * step(0.84, m1) * step(0.5, m2); a = max(a, q.w >= 1.0 ? step(abs(ap.x + ap.y - 0.24), 0.05) : 0.0); a *= q.w >= 1.0 ? 0.65 + 0.35 * step(0.0, sin(q.y * 18.0)) : 0.9; add = 0.0; col = c.rgb;
 	} else if (s >= 40.0) {
 		vec3 o = own(s, u, q.z, q.y, q.w); a = o.x; hot = o.y; col = c.rgb * o.z; add = 0.35;
 	} else if (s >= 20.0) {

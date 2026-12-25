@@ -82,6 +82,7 @@ func take(c: Dictionary) -> void:
 			m.comic("+SHIELD", c.pos, 0.8, Color("28e6ff"))
 		"energy":
 			pl.energy = pl.store
+			if not pl.ms.is_empty(): pl.tubes = int(pl.ms.rack)
 			pl.ammo += 1 if not pl.special.is_empty() and randf() < 0.5 else 0
 			m.comic("+ENERGY", c.pos, 0.8, Color("ffd23a"))
 		"fury":

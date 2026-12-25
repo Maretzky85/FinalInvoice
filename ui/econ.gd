@@ -6,6 +6,7 @@ extends RefCounted
 static func budget(swap := {}, ship_id := "") -> Dictionary:
 	var ship: Dictionary = DB.item("ships", ship_id if ship_id != "" else Game.p.ship)
 	var out := {"power": 0.0, "draw": 0.0, "dps": 0.0, "store": 0.0}
+	var main := []
 	for sl in Game.SLOTS:
 		var it = swap[sl] if swap.has(sl) else Game.p.loadout[sl]
 		if it == null or sl in ship.get("no_slots", []): continue
@@ -13,11 +14,18 @@ static func budget(swap := {}, ship_id := "") -> Dictionary:
 			var g := Arms.of(it)
 			out.power = float(g.get("power", 0)) * float(ship.get("energy", 1.0))
 			out.store = float(g.get("store", 0))
-		elif sl in ["front", "rear", "left", "right"]:
+		elif sl in ["front", "front2"]:       # one main gun at a time: count the stronger
+			var f := float(ship.get("fire", 1.0))
+			main.append([Arms.dps_of(it) * f, Arms.drain_of(it) * f])
+		elif sl in ["rear", "left", "right"]:
 			var k := float(ship.get("fire", 1.0))
 			if ship.get("perk", "") == "drone_boost" and sl in ["left", "right"]: k *= 1.4
 			out.dps += Arms.dps_of(it) * k
 			out.draw += Arms.drain_of(it) * k
+	main.sort_custom(func(a, b): return a[0] > b[0])
+	if not main.is_empty():
+		out.dps += main[0][0]
+		out.draw += main[0][1]
 	return out
 
 ## Stats worth comparing: [label, value, better_up]
@@ -26,6 +34,10 @@ static func stats(part: Dictionary) -> Array:
 	match str(s.slot):
 		"shield": return [["CAPACITY", float(s.cap), true], ["RECHARGE", float(s.regen), true], ["WAIT AFTER HIT", float(s.delay), false]]
 		"generator": return [["POWER", float(s.power), true], ["BATTERY", float(s.store), true]]
+		"missile":
+			var m := 0.0
+			for sh in s.shots: m += float(sh[2])
+			return [["DAMAGE, LOCKED" if s.has("lock") else "DAMAGE", float(s.dmg) * m * (1.5 if s.has("lock") else 1.0), true], ["TUBES", float(s.rack), true], ["RELOAD PER TUBE", float(s.reload), false]]
 		"special":
 			var m := 0.0
 			for sh in s.get("shots", [[0, 0, 1]]): m += float(sh[2]) if sh.size() > 2 else 1.0
@@ -38,14 +50,15 @@ static func stats(part: Dictionary) -> Array:
 static func rule(part: Dictionary) -> String:
 	var s := Arms.of(part)
 	if s.slot == "special" or not s.has("kind"): return ""
-	var t: String = {"energy": "Strong on shields, weak on armour.", "kinetic": "Strong on armour, weak on shields.", "explosive": "Works the same on shields and armour.", "ion": "Eats shields. Tickles everything else."}[Arms.cls(s)]
-	return t + (" %d rounds, %s s reload." % [int(s.mag), Ui.dec(float(s.reload))] if s.has("mag") else "")
+	var t: String = {"energy": "Strong on shields, weak on armour.", "kinetic": "Strong on armour, weak on shields.", "explosive": "Works the same on shields and armour.", "ion": "Eats shields. Tickles everything else."}[Arms.cls_raw(s)]
+	if s.has("adapter"): t = "Good on both shields and armour."
+	return t + (" %d rounds, %s s reload." % [int(s.mag), Ui.dec(float(s.reload))] if s.has("mag") else (" No ammunition to buy: the tubes refill." if s.slot == "missile" else ""))
 
 ## Short traits of a weapon, for the detail panel.
 static func traits(part: Dictionary) -> String:
 	var s := Arms.of(part)
 	var a := PackedStringArray()
-	if s.slot != "special" and s.has("kind"): a.append(Arms.cls(s).to_upper())
+	if s.slot != "special" and s.has("kind"): a.append(Arms.cls_raw(s).to_upper())
 	if s.has("kind"): a.append({"bullet": "Projectile", "homing": "Homing", "beam": "Beam", "lightning": "Chain lightning", "wave": "Wave", "mine": "Mines", "orbit": "Orbiting blade", "bomb": "Bomb"}.get(s.kind, str(s.kind).capitalize()))
 	if int(s.get("pierce", 0)) > 0 and s.kind != "lightning": a.append("pierces %d" % int(s.pierce) if int(s.pierce) < 20 else "pierces everything")
 	elif s.get("kind", "") == "lightning": a.append("%d jumps" % int(s.get("pierce", 0)))

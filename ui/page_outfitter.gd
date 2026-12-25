@@ -1,6 +1,6 @@
 extends UiPage
 ## Tinkering: slots on the left, choices in the middle, what it does on the right.
-const NAMES := {"front": "FRONT GUN", "rear": "REAR GUN", "left": "LEFT SIDEKICK", "right": "RIGHT SIDEKICK", "special": "SPECIAL", "shield": "SHIELD", "generator": "GENERATOR"}
+const NAMES := {"front": "MAIN GUN 1", "front2": "MAIN GUN 2", "missile": "MISSILES", "rear": "REAR GUN", "left": "LEFT SIDEKICK", "right": "RIGHT SIDEKICK", "special": "SPECIAL", "shield": "SHIELD", "generator": "GENERATOR"}
 const SWEET := ["Good choice. Terrible for everyone else.", "Sold. The previous owner won't be needing it.", "Keep the receipt. Bring back whatever is left of you.", "That one hums. It is not supposed to hum.", "An excellent way to spend money you'd otherwise leave to family."]
 const REFUND := ["100% refund. Our lawyer quit.", "Full refund. I hate this policy.", "Every credit back. Do not tell anyone. Everyone knows."]
 static var slot := "front"
@@ -15,8 +15,8 @@ var in_list := false
 func open() -> void:
 	if not Game.has_slot(slot): slot = "shield" if Game.has_slot("shield") else "generator"
 	var h := size.y
-	var sh := (h - 6.0) / 7.0
-	for i in 7:
+	var sh := (h - 6.0) / Game.SLOTS.size()
+	for i in Game.SLOTS.size():
 		var sl: String = Game.SLOTS[i]
 		var b := UiBtn.at(self, Rect2(0, i * sh, 440, sh), "", _enter, {"on_alt": _quick, "on_focus": _slot_focus.bind(sl)})
 		b.painter = _draw_slot.bind(sl)
@@ -48,15 +48,16 @@ func _draw_slot(c: UiBtn, heat: float, ink: Color, sl: String) -> void:
 	var ac := UiEcon.part_color(it) if it != null else Color("6a6a95")
 	var cy := c.size.y * 0.5 - 2.0
 	Ui.icon(c, sl, Vector2(46, cy), 21, ac if not hot else Ui.TEXT)
-	Ui.text(c, Vector2(86, cy - 42), NAMES[sl], 24, ink if hot else Ui.DIM)
+	Ui.text(c, Vector2(86, cy - 37), NAMES[sl], 20, ink if hot else Ui.DIM)
 	if not Game.has_slot(sl): Ui.text(c, Vector2(86, cy - 12), "WELDED SHUT", 30, ink if hot else Color("6a6a95"), {"title": true})
 	elif it == null: Ui.text(c, Vector2(86, cy - 12), "EMPTY", 30, ink if hot else Color("8a8ab0"), {"title": true})
 	else:
-		Ui.text(c, Vector2(86, cy - 13), Arms.title(it), 32, ink if hot else Ui.TEXT, {"title": true, "w": 320.0})
-		Ui.level_pips(c, Vector2(88, cy + 24), int(it.lvl), Game.max_level(it.id), ac if not hot else Ui.TEXT, 11.0)
+		Ui.text(c, Vector2(86, cy - 15), Arms.title(it), 29, ink if hot else Ui.TEXT, {"title": true, "w": 320.0})
+		Ui.level_pips(c, Vector2(88, cy + 19), int(it.lvl), Game.max_level(it.id), ac if not hot else Ui.TEXT, 11.0)
 		if int(it.lvl) < Game.max_level(it.id) and Game.upgrade_cost(it.id, int(it.lvl)) <= int(Game.p.credits):
-			Ui.icon(c, "up", Vector2(c.size.x - 44, cy + 26), 13, Ui.GREEN if not hot else Ui.INK)
-		if UiEcon.irreplaceable(it): Ui.icon(c, "star", Vector2(104 + Game.max_level(it.id) * 17, cy + 31), 10, Ui.GOLD if not hot else Ui.INK)
+			Ui.icon(c, "up", Vector2(c.size.x - 44, cy + 20), 12, Ui.GREEN if not hot else Ui.INK)
+		if UiEcon.irreplaceable(it): Ui.icon(c, "star", Vector2(104 + Game.max_level(it.id) * 17, cy + 25), 9, Ui.GOLD if not hot else Ui.INK)
+	if not Arms.open_mods(it).is_empty(): Ui.text(c, Vector2(c.size.x - 190, cy - 37), "PICK A MOD", 20, Ui.GOLD if not hot else Ui.INK, {"title": true, "w": 130.0, "al": 2})
 	if cur: Ui.icon(c, "arrow", Vector2(c.size.x - 36, cy - 8), 16, Ui.GOLD)
 
 func _slot_focus(sl: String) -> void:
@@ -115,6 +116,14 @@ func _fill() -> void:
 			var c := Game.upgrade_cost(it.id, lv)
 			opt.call("up", "UPGRADE TO LEVEL %d" % (lv + 1), _upgrade, {"icon": "up", "accent": Ui.GREEN, "right": Ui.cr(-c), "dull": c > int(Game.p.credits), "snd": "", "h": 70.0}, _at_level(it, lv + 1), "Level %d" % (lv + 1), "Upgrade")
 		if lv > int(it.get("lvl0", 1)): opt.call("down", "DOWNGRADE TO LEVEL %d" % (lv - 1), _downgrade, {"icon": "down", "accent": Ui.ORANGE, "right": Ui.cr(Game.upgrade_cost(it.id, lv - 1), true), "right_col": Ui.GREEN, "snd": "", "h": 70.0}, _at_level(it, lv - 1), "Level %d" % (lv - 1), "Downgrade")
+		for t in Arms.TIERS:
+			var ms := Arms.mods_for(it.id, t)
+			if ms.is_empty(): continue
+			var got: String = it.get("mods", {}).get(str(t), "")
+			if lv < t:
+				if t == Arms.TIERS.filter(func(q): return q > lv)[0]: list.heading("NEXT MODIFICATION AT LEVEL %d" % t, Ui.DIM)
+				continue
+			opt.call("mod%d" % t, DB.item("mods", got).name if got != "" else "CHOOSE A MODIFICATION", _pick_mod.bind(t), {"icon": "star", "accent": Ui.GOLD if got == "" else Ui.CYAN, "sub": DB.item("mods", got).desc if got != "" else "Free. Change it whenever you like.", "right": "LEVEL %d" % t, "snd": "", "h": 76.0}, it, "Modification", "Choose")
 		if not slot in ["front", "shield", "generator"] and UiEcon.irreplaceable(it):
 			opt.call("off", "PUT IT IN THE STASH", _stow, {"icon": "cross", "accent": Ui.RED, "snd": "", "h": 70.0}, null, "It stays yours. Nobody else would understand it.", "Take off")
 		elif not slot in ["front", "shield", "generator"]:
@@ -184,6 +193,13 @@ func _upgrade() -> void:
 	_did(ok, "ui_buy", SWEET if randf() < 0.4 else [])
 	if not ok: base.say("Come back with money. Or with someone who has money.")
 
+func _pick_mod(t: int) -> void:
+	var it: Dictionary = Game.p.loadout[slot]
+	var o := []
+	for q in Arms.mods_for(it.id, t): o.append([q.name, func(): _did(Game.set_mod(slot, t, q.id), "ui_equip", ["Voids the warranty. There was no warranty."]), {"sub": q.desc, "accent": Ui.GOLD if it.get("mods", {}).get(str(t), "") == q.id else Ui.CYAN, "h": 88.0}])
+	o.append(["NOT NOW", Callable()])
+	UiModal.ask(base.stage, "LEVEL %d MODIFICATION" % t, "One of these goes into the %s. It costs nothing, and you can swap it at any outfitter." % Arms.title(it), o, Ui.GOLD)
+
 func _downgrade() -> void: _did(Game.downgrade(slot), "ui_sell", REFUND if randf() < 0.5 else [])
 func _buy(id: String) -> void: _did(Game.buy_part(id, slot), "ui_buy", SWEET)
 func _fit(i: int) -> void: _did(Game.equip_from_stash(i, slot), "ui_equip", [])
@@ -220,7 +236,7 @@ func _show(c, n: String) -> void:
 	note = n
 	if preview:
 		preview.visible = c != null and DB.part(c.id).has("kind")
-		if preview.visible: preview.show_part(c.id, int(c.lvl), c.get("clause", ""))
+		if preview.visible: preview.show_part(c.id, int(c.lvl), c.get("clause", ""), c.get("mods", {}))
 	info.edge = UiEcon.part_color(c) if c != null else Ui.DIM
 	info.queue_redraw()
 

@@ -315,7 +315,7 @@ func hurt(d: float, _p := Vector2.ZERO, knock := 0.0, cls := "") -> void:
 		for i in 8: m.fx.p(Fx.VOXEL, m.v3(pos, 0.6), Fx.rnd3() * 9.0, 0.26, 0.05, 0.5, Color("9accff"), 0.0, 2.5, 0.0, randf_range(-9, 9))
 		Sfx.play("hit_armor", -6.0, 0.7)
 		if d <= 0.0: return
-	if cls != "kinetic": d = maxf(d * 0.4, d - armor)
+	if not cls.begins_with("kinetic"): d = maxf(d * 0.4, d - armor)
 	if plate:
 		d *= PLATE.get(cls, 1.0)
 		if cls == "energy": m.teach("plate")
@@ -336,8 +336,8 @@ func hurt(d: float, _p := Vector2.ZERO, knock := 0.0, cls := "") -> void:
 	if knock > 0.0 and boss == null and not ground: pos.y -= knock * 0.1
 	if hp <= 0.0: die()
 
-const WARD := {"energy": 1.5, "kinetic": 0.5, "ion": 3.0}
-const PLATE := {"energy": 0.75, "kinetic": 1.25, "ion": 0.5}
+const WARD := {"energy+": 1.5, "kinetic+": 1.0, "energy": 1.5, "kinetic": 0.5, "ion": 3.0}
+const PLATE := {"energy+": 1.0, "kinetic+": 1.25, "energy": 0.75, "kinetic": 1.25, "ion": 0.5}
 func size_n() -> float:
 	return {"s": 1.0, "m": 2.0, "l": 3.6}.get(def.get("size", "s"), 1.0)
 

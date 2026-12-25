@@ -238,6 +238,7 @@ func _draw_ship(p: Player, W: float, H: float, blink: bool) -> void:
 	panel(Rect2(x, y, 272, 380), Color("ffd23a") if p.fury_t > 0.0 else CY)
 	var bx := x + 26.0
 	var bw := 218.0
+	_draw_arms(p, x, y - 122.0)
 	sh_lag = lerpf(sh_lag, p.hull / p.hull_max, 0.05)
 	if not p.sh.is_empty():
 		txt(Vector2(bx, y + 38), "SHIELD", 24, CY)
@@ -249,7 +250,7 @@ func _draw_ship(p: Player, W: float, H: float, blink: bool) -> void:
 	var low := p.starved < 0.4
 	txt(Vector2(bx, y + 162), "NO POWER!" if low and blink else "ENERGY", 24, Color("ff4a4a") if low else Color("b98aff"))
 	bar(Rect2(bx, y + 170, bw, 14), p.energy / p.store, Color("b98aff"))
-	var mags := p.guns.filter(func(q): return q.w.has("mag"))
+	var mags := p.guns.filter(func(q): return q.w.has("mag") and (not q.sl.begins_with("front") or q.sl == p.active))
 	for i in mags.size():      # magazines: brass while loaded, blinking while reloading
 		var q: Dictionary = mags[i]
 		var mw := bw / mags.size()
@@ -266,6 +267,33 @@ func _draw_ship(p: Player, W: float, H: float, blink: bool) -> void:
 		if p.sp_cd > 0.0: draw_rect(Rect2(bx, y + 328, bw * (1.0 - clampf(p.sp_cd / float(p.special.cooldown), 0, 1)), 5), Color(p.special.color))
 		txt(Vector2(bx, y + 358), "[%s]" % Pad.glyph("special"), 24, Color(1, 1, 1, 0.6))
 	else: txt(Vector2(bx, y + 300), "NO SPECIAL FITTED", 24, Color(1, 1, 1, 0.3))
+
+## Main guns (the one in use is lit) and the missile rack.
+func _draw_arms(p: Player, x: float, y: float) -> void:
+	var two: bool = not p.gun("front2").is_empty() and not p.gun("front").is_empty()
+	if not two and p.ms.is_empty(): return
+	panel(Rect2(x, y, 272, 112), CY)
+	var ly := y + 32.0
+	if two:
+		for sl in ["front", "front2"]:
+			var on: bool = p.active == sl
+			var g: Dictionary = p.gun(sl)
+			var c := Color(g.w.color)
+			draw_rect(Rect2(x + 16, ly - 17, 8, 20), c if on else Color(c, 0.3))
+			txt(Vector2(x + 32, ly), str(g.w.name).to_upper(), 22 if on else 19, Color.WHITE if on else Color(1, 1, 1, 0.4), F, HORIZONTAL_ALIGNMENT_LEFT, 180)
+			if not on: txt(Vector2(x + 26, ly), "[%s]" % Pad.glyph("swap"), 19, Color(1, 1, 1, 0.6), F, HORIZONTAL_ALIGNMENT_RIGHT, 226)
+			ly += 27.0
+	if not p.ms.is_empty():
+		ly = y + (94.0 if two else 66.0)
+		var n := int(p.ms.rack)
+		var c := Color(p.ms.color)
+		if not two: txt(Vector2(x + 16, y + 34), str(p.ms.name).to_upper(), 22, Color.WHITE, F, HORIZONTAL_ALIGNMENT_LEFT, 230)
+		for i in n:
+			var r := Rect2(x + 16 + i * 21, ly - 17, 13, 22)
+			draw_rect(r, Color(1, 1, 1, 0.14))
+			var f := 1.0 if i < p.tubes else (clampf(p.tube_t / float(p.ms.reload), 0.0, 1.0) if i == p.tubes else 0.0)
+			draw_rect(Rect2(r.position + Vector2(0, r.size.y * (1.0 - f)), Vector2(r.size.x, r.size.y * f)), c if i < p.tubes else Color(c, 0.4))
+		txt(Vector2(x + 26, ly), "[%s]" % Pad.glyph("missile"), 19, Color(1, 1, 1, 0.6), F, HORIZONTAL_ALIGNMENT_RIGHT, 226)
 
 func _draw_radio(_p: Player, _W: float, H: float, _blink: bool) -> void:
 	# radio
