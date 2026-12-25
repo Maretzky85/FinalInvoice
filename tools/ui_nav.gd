@@ -1,0 +1,169 @@
+extends Node
+## Walks the menus with synthetic pad and keyboard events: first a scripted tour with checks, then a random monkey.
+## Run through tools/ui_nav.sh (own user:// folder; save files 7-9 only). Prints FAIL lines and "nav ok" / "nav FAILED".
+const Shots := preload("res://tools/ui_shots.gd")
+var fails := 0
+var seen := {}
+var steps := 1500
+var pad := true
+
+func _ready() -> void:
+	var a := OS.get_cmdline_user_args()
+	if a.size() > 0: steps = int(a[0])
+	load("res://ui/title.gd").first_slot = 7
+	for i in [7, 8, 9]: wipe_slot(i)
+	Shots.fill_missing()
+	Game.host = self
+	var keep := Game.settings.duplicate()
+	Game.settings.fullscreen = false
+	seed(77)
+	await tour()
+	await monkey()
+	Game.settings = keep
+	Game.save_settings()
+	for i in [7, 8, 9]: wipe_slot(i)
+	print("screens seen: ", seen)
+	print("nav ok" if fails == 0 else "nav FAILED: %d" % fails)
+	print("all done")
+	get_tree().quit(1 if fails else 0)
+
+func wipe_slot(i: int) -> void:
+	if FileAccess.file_exists(Game.save_path(i)): DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.save_path(i)))
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		fails += 1
+		print("FAIL: ", what)
+
+func at() -> String:
+	var s: Script = Game.screen.get_script() if is_instance_valid(Game.screen) and Game.screen else null
+	return s.resource_path.get_file().get_basename() if s else "none"
+
+func wait(t: float) -> void: await get_tree().create_timer(t).timeout
+
+func hit(a: String) -> void:
+	for down in [true, false]:
+		var e: InputEvent
+		if pad and Pad.BUTTONS.has(a):
+			e = InputEventJoypadButton.new()
+			e.button_index = Pad.BUTTONS[a][0]
+		else:
+			e = InputEventKey.new()
+			e.physical_keycode = Pad.KEYS[a][0]
+			e.keycode = Pad.KEYS[a][0]
+		e.pressed = down
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+	await get_tree().process_frame
+
+func hits(s: String) -> void:
+	for a in s.split(" "):
+		await hit({"l": "ui_left", "r": "ui_right", "u": "ui_up", "d": "ui_down", "ok": "ui_accept", "no": "ui_cancel", "<": "tab_prev", ">": "tab_next", "x": "alt"}.get(a, a))
+
+func focus() -> Control: return get_viewport().gui_get_focus_owner()
+
+func tour() -> void:
+	for p in [true, false]:
+		pad = p
+		var n := "pad" if p else "keys"
+		Game.goto("title")
+		await wait(0.6)
+		check(focus() != null, n + ": title has focus")
+		await hits("d ok")                                           # options
+		check(Game.screen.find_children("*", "UiOptions", true, false).size() == 1, n + ": options open")
+		await hits("r l d d d ok ok no")
+		await wait(0.1)
+		check(focus() != null, n + ": focus returns after options")
+		wipe_slot(7)
+		await hits("u ok")                                            # new game in the first file
+		await hits("ok")
+		await wait(0.7)
+		check(at() == "base", n + ": new game lands in base, is " + at())
+		await hits("> ")
+		check(Game.screen.tab == 1, n + ": tab_next goes to jobs")
+		await hits(">")
+		await wait(0.1)
+		var up := Game.upgrade_cost("pulse", 1)
+		var c := int(Game.p.credits)
+		await hits("x")
+		check(int(Game.p.credits) == c - up and int(Game.p.loadout.front.lvl) == 2, n + ": alt upgrades the front gun")
+		await hits("r d")
+		check(Game.screen.page.list.focused() == 1, n + ": right enters the list")
+		await hits("ok")
+		check(int(Game.p.credits) == c and int(Game.p.loadout.front.lvl) == 1, n + ": downgrade refunds")
+		await hits("no")
+		check(focus() == Game.screen.page.slots.front, n + ": cancel returns to the slot")
+		await hits("d d r ok")
+		check(Game.p.loadout.left != null, n + ": buy a sidekick")
+		await hits("no >")
+		check(Game.screen.tab == 3, n + ": hangar")
+		await hits("d ok u >")
+		await wait(0.1)
+		var had := Game.cargo_used()
+		await hits("d r ok")
+		check(Game.cargo_used() > had, n + ": market buys")
+		await hits("r r ok")
+		check(Game.cargo_used() == had + 0 or Game.cargo_used() < 8, n + ": market sells")
+		await hits("no")
+		check(Game.screen.tab == 0, n + ": cancel goes to the dock")
+		await hits("u ok")                                            # last button = star map
+		await wait(0.8)
+		check(at() == "starmap", n + ": star map opens, is " + at())
+		await hits("u")
+		check(Game.screen.sel == "earth_yard", n + ": map selects the yard, is " + str(Game.screen.sel))
+		await hits("ok")
+		await wait(2.2)
+		check(Game.p.loc == "earth_yard" and at() in ["base", "mission"], n + ": flight ends in a station, is " + at())
+		await hits(">")
+		await wait(0.1)
+		await hits("ok")
+		await wait(0.8)
+		check(at() == "briefing", n + ": story job opens the briefing, is " + at())
+		var m: Dictionary = Game.screen.m if at() == "briefing" else Game.next_story("earth")
+		await hits("ok ok")
+		result(m, true)
+		await wait(0.4)
+		check(at() == "results", n + ": results")
+		await hits("ok")
+		await wait(0.8)
+		await hits("ok")
+		await wait(0.8)
+		if at() == "results": await hits("ok"); await wait(0.8)
+		check(at() == "base", n + ": results lead to base, is " + at())
+		var ps: Control = load("res://ui/pause.gd").new()
+		add_child(ps)
+		var got := [0, 0]
+		ps.resume.connect(func(): got[0] += 1)
+		ps.abandon.connect(func(): got[1] += 1)
+		get_tree().paused = true
+		await get_tree().process_frame
+		await hits("ok")
+		await hits("d ok d r no")                                     # options inside a paused tree
+		await hits("d ok d ok")
+		check(got[0] == 1 and got[1] == 1, n + ": pause signals %s" % str(got))
+		get_tree().paused = false
+		ps.free()
+
+func result(m: Dictionary, win: bool) -> void:
+	var r := Game.finish_mission(m, {"win": win, "money": randi_range(200, 9000), "kills": 90, "total": 100, "best_combo": 40, "time": 190.0, "hits": 2, "bosses": 0, "loot": ["loot_earth"] if win and randf() < 0.3 else [], "crates": {"scrap": 1} if win else {}})
+	Game.goto("results", {"mission": m, "result": r})
+
+func monkey() -> void:
+	var acts := ["ui_left", "ui_right", "ui_up", "ui_down", "ui_down", "ui_right", "ui_accept", "ui_accept", "ui_accept", "ui_cancel", "tab_next", "tab_next", "alt", "pause"]
+	for i in steps:
+		var s := at()
+		seen[s] = int(seen.get(s, 0)) + 1
+		if s == "mission":
+			var m: Dictionary = Game.args.mission
+			result(m, randf() < 0.8)
+		if i % 100 == 50 and not Game.p.is_empty(): Game.p.credits = int(Game.p.credits) + 20000
+		pad = randf() < 0.5
+		await hit(acts.pick_random())
+		if randf() < 0.12: await wait(0.25)
+		if not Game.p.is_empty():
+			check(int(Game.p.credits) >= 0, "negative credits")
+			check(Game.cargo_used() <= Game.cargo_max(), "hold overfull")
+		if at() in ["title", "base"] and not Game.screen.leaving and focus() == null:
+			await get_tree().process_frame
+			await get_tree().process_frame
+			if at() in ["title", "base"] and focus() == null: check(false, "no focus on %s, step %d" % [at(), i]); Game.goto("title")

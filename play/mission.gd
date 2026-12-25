@@ -39,7 +39,8 @@ var hits := 0
 var boss_kills := 0
 var stats_fury := 0
 var dealt := 0.0
-var loot := []
+var loot := []             ## parts {id, lvl, clause, found}
+var elites := 0
 var crates := {}
 var blades := []            ## drawn this frame: [pos, size, colour, age]
 # feel
@@ -316,6 +317,7 @@ func spawn(e: Dictionary) -> void:
 			add_child(en)
 			en.setup(self, d, p, float(e.get("hp", 1.0)))
 			enemies.append(en)
+			if e.get("elite", false) or (elites < 2 and clock > 20.0 and not d.get("ground", false) and d.get("size", "s") == "m" and randf() < 0.05): en.make_elite()
 		if delay <= 0.0: make.call()
 		else: pending.append([delay, make])
 
@@ -336,6 +338,7 @@ func killed(e: Enemy) -> void:
 	var s := e.size_n()
 	var coins := int(s * 1.6) if s > 1.0 else (1 if randf() < 0.3 else 0)
 	for i in coins: pickups.add("coin", e.pos + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * e.r, maxi(2, int(pay * 0.35 / maxf(1.0, s))))
+	if e.elite: pickups.add("case", e.pos)
 	for k in e.def.get("drop", {}):
 		if randf() < float(e.def.drop[k]): pickups.add(k, e.pos, int(pay))
 	if randf() < 0.012 * s:
@@ -397,8 +400,8 @@ func boss_dead(b: Boss) -> void:
 	if b.def.has("loot") and not Game.p.is_empty():
 		var id: String = b.def.loot
 		var have: bool = Game.p.stash.any(func(x): return x.id == id) or Game.p.loadout.values().any(func(x): return x != null and x.id == id)
-		if not have and not id in loot:
-			loot.append(id)
+		if not have and not loot.any(func(x): return x.id == id):
+			loot.append({"id": id, "lvl": 1})
 			hud.banner("SALVAGED: " + str(DB.part(id).name).to_upper(), 3.0, Color("ffd23a"))
 	if idx < def.get("events", []).size(): Sfx.play_music(def.get("music", DB.item("regions", def.region).get("music", "earth")))
 

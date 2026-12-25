@@ -32,6 +32,7 @@ var bank := 0.0
 var seed_t := randf() * 10.0
 var counted := true
 var stun := 0.0
+var elite := false          ## golden aura, three times the hp, carries a briefcase
 static var white: StandardMaterial3D
 
 func setup(mission: Mission, d: Dictionary, p: Vector2, hpm := 1.0) -> void:
@@ -60,6 +61,13 @@ func setup(mission: Mission, d: Dictionary, p: Vector2, hpm := 1.0) -> void:
 		gpos = m.to_ground(p)
 		scale = Vector3.ONE / m.ground_k
 	place()
+
+func make_elite() -> void:
+	elite = true
+	m.elites += 1
+	hp_max *= 3.0
+	hp = hp_max
+	scale *= 1.15
 
 func set_guns(g: Array) -> void:
 	guns = g
@@ -113,6 +121,9 @@ func _looks(dt: float) -> void:
 		body.rotation.z = bank
 		if mv.type in ["chase", "kamikaze", "path", "swoop"] and vel.length() > 1.0:
 			body.rotation.y = lerp_angle(body.rotation.y, PI / 2.0 - vel.angle(), minf(1.0, dt * 8.0))
+	if elite and randf() < dt * 14.0:
+		m.fx.p(Fx.VOXEL, position + Vector3(randf_range(-r, r), 0.5, randf_range(-r, r)), Vector3(0, 2, -3), 0.16, 0.05, 0.6, Color("ffd23a"), 0.0, 1.0, 0.0, 4.0)
+		if randf() < 0.15: m.fx.p(Fx.RING, position, Vector3(vel.x, 0, vel.y), r * 0.8, r * 1.7, 0.5, Color("ffd23a"))
 	if flash > 0.0:
 		flash -= dt
 		if flash <= 0.0: _tint(null)

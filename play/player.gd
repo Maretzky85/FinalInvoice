@@ -52,16 +52,16 @@ func setup(mission: Mission, ship_id: String, lo: Dictionary) -> void:
 	add_child(body)
 	fury_max = 9.0 if perk == "fury_plus" else 6.0
 	if lo.get("generator") != null:
-		var g := Arms.stats(lo.generator.id, int(lo.generator.lvl))
+		var g := Arms.of(lo.generator)
 		power = float(g.power) * float(ship.get("energy", 1.0))
 		store = float(g.store)
 	energy = store
 	if lo.get("shield") != null and Game.has_slot("shield", ship_id):
-		sh = Arms.stats(lo.shield.id, int(lo.shield.lvl))
+		sh = Arms.of(lo.shield)
 		shield = float(sh.cap)
 	for sl in ["front", "rear", "left", "right"]:
 		if lo.get(sl) == null or not Game.has_slot(sl, ship_id): continue
-		var w := Arms.stats(lo[sl].id, int(lo[sl].lvl))
+		var w := Arms.of(lo[sl])
 		guns.append({"w": w, "sl": sl, "cd": 0.2, "ang": 0.0, "x": -2.3 if sl == "left" else (2.3 if sl == "right" else 0.0), "tick": {}})
 		if sl in ["left", "right"]:
 			var pod := Kit.model(w.get("model", "pods/side_drone"))
@@ -69,7 +69,7 @@ func setup(mission: Mission, ship_id: String, lo: Dictionary) -> void:
 			pod.position = Vector3(-2.3 if sl == "left" else 2.3, 0, 0.7)
 			pods[sl] = pod
 	if lo.get("special") != null:
-		special = Arms.stats(lo.special.id, int(lo.special.lvl))
+		special = Arms.of(lo.special)
 		ammo = int(special.get("ammo", 1))
 	trail = MeshInstance3D.new()
 	trail.mesh = ImmediateMesh.new()

@@ -61,6 +61,14 @@ func take(c: Dictionary) -> void:
 		"fury":
 			pl.add_fury(35.0)
 			m.comic("+OVERTIME", c.pos, 0.8, Color("ffd23a"))
+		"case":
+			var tier: float = {"earth": 1.6, "moon": 2.5, "mars": 3.3, "ledger": 4.0}.get(m.def.get("region", "earth"), 2.0)
+			var part := Arms.roll(ceilf(tier) if randf() < 0.5 else floorf(tier))
+			m.loot.append(part)
+			if m.hud: m.hud.banner("BRIEFCASE: " + Arms.title(part).to_upper(), 2.6, Color(DB.item("clauses", part.clause).get("color", "ffd23a")) if part.clause != "" else Color("ffd23a"))
+			m.fx.p(Fx.RING, p, Vector3.ZERO, 0.5, 5.0, 0.6, Color("ffd23a"))
+			Sfx.play("fury_ready", 2.0)
+			return
 		"crate":
 			var gs: Array = DB.all("goods").filter(func(g): return not g.get("illegal", false) or randf() < 0.3)
 			if not gs.is_empty():

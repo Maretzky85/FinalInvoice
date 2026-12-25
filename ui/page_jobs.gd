@@ -82,6 +82,13 @@ func _draw_info(c: Control) -> void:
 		c.draw_line(Vector2(40, y + 44), Vector2(w - 44, y + 44), Color(c.edge, 0.25), 2.0)
 		y += 54.0
 	var b := UiEcon.budget()
+	var sh = Game.p.loadout.shield
+	if y < c.size.y - 120.0:
+		Ui.text(c, Vector2(40, y), "YOU BRING", 28, Ui.DIM, {"title": true})
+		var mine := "%s, %s DPS" % [DB.item("ships", Game.p.ship).name, Ui.num(int(b.dps))]
+		if sh != null: mine += ", %s shield" % Ui.dec(float(Arms.stats(sh.id, int(sh.lvl)).cap))
+		Ui.text(c, Vector2(290, y), mine, 30, Ui.CYAN, {"w": w - 330.0})
+		y += 54.0
 	if b.draw > b.power * 1.02 and y < c.size.y - 60.0:
 		Ui.icon(c, "energy", Vector2(56, c.size.y - 44), 18, Ui.ORANGE)
 		Ui.text(c, Vector2(86, c.size.y - 60), "Your guns want more power than you make. See the outfitter.", 26, Ui.ORANGE, {"w": w - 130.0})

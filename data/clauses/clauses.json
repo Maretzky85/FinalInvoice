@@ -1,0 +1,13 @@
+[
+{"id":"overtime","name":"Exploitative","desc":"+35% fire rate, +40% energy per shot.","mul":{"rate":1.35,"energy":1.4},"color":"#ffb03a"},
+{"id":"binding","name":"Binding","desc":"Shots pierce 2 more targets.","add":{"pierce":2},"kinds":["bullet","homing","lightning"],"color":"#9fd8ff"},
+{"id":"lean","name":"Lean","desc":"Half the energy, 10% less damage.","mul":{"energy":0.5,"dmg":0.9},"color":"#7dffb0"},
+{"id":"punitive","name":"Punitive","desc":"+45% damage, 15% slower.","mul":{"dmg":1.45,"rate":0.85},"color":"#ff5a7a"},
+{"id":"explosive","name":"Volatile","desc":"Hits explode in a small radius.","add":{"splash":1.5},"mul":{"energy":1.15},"kinds":["bullet","homing"],"color":"#ff8a2a"},
+{"id":"viral","name":"Viral","desc":"First hit splits into 2 more shots.","add":{"split":2},"kinds":["bullet"],"color":"#d3a8ff"},
+{"id":"elastic","name":"Elastic","desc":"Shots bounce off the screen edges twice.","add":{"bounce":2},"kinds":["bullet"],"color":"#1fffc8"},
+{"id":"oversized","name":"Oversized","desc":"60% bigger, +10% damage, slower shots.","mul":{"size":1.6,"dmg":1.1,"speed":0.8},"kinds":["bullet","wave","orbit","beam","mine"],"color":"#e8fbff"},
+{"id":"premium","name":"Premium","desc":"+20% damage and fire rate. No downside. Suspicious.","mul":{"dmg":1.2,"rate":1.2},"rare":true,"color":"#ffd23a"},
+{"id":"padded","name":"Padded","desc":"+35% capacity.","mul":{"cap":1.35,"store":1.35},"slots":["shield","generator"],"color":"#9fd8ff"},
+{"id":"caffeinated","name":"Caffeinated","desc":"+25% output or regeneration.","mul":{"power":1.25,"regen":1.25},"slots":["shield","generator"],"color":"#ffb03a"}
+]

@@ -8,6 +8,12 @@ static func build(name: String) -> Node3D:
 			k.tube(Vector3.ZERO, 0.36, 0.36, 0.14, gold, "y", 8)
 			k.glow = true
 			k.box(Vector3(0, 0.09, 0), Vector3(0.12, 0.04, 0.36), Color("fff0a0"))
+		"case":
+			k.box(Vector3.ZERO, Vector3(1.5, 0.45, 1.1), Color("3a2a22"))
+			k.box(Vector3(0, 0, -0.68), Vector3(0.5, 0.2, 0.2), Color("1a1412"))
+			k.glow = true
+			for x in [-0.45, 0.45]: k.box(Vector3(x, 0.24, -0.35), Vector3(0.18, 0.08, 0.25), Color("e0a010"))
+			k.box(Vector3(0, 0.24, 0.15), Vector3(0.5, 0.05, 0.12), Color("e0a010"))
 		"crate":
 			k.box(Vector3.ZERO, Vector3(1, 0.8, 1), Color("a8682c"))
 			for x in [-0.36, 0.36]: k.box(Vector3(x, 0, 0), Vector3(0.14, 0.9, 1.08), Color("5a3a1e"))

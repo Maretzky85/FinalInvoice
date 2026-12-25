@@ -20,11 +20,13 @@ func _ready() -> void:
 	vp.msaa_3d = Viewport.MSAA_2X
 	vp.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	c.add_child(vp)
-	if pick != "" : show_part.callv([pick, _lvl])
+	if pick != "" : show_part(pick, _lvl, _cl)
 
 var _lvl := 1
-func show_part(id: String, lvl: int) -> void:
+var _cl := ""
+func show_part(id: String, lvl: int, clause := "") -> void:
 	pick = id
+	_cl = clause
 	_lvl = lvl
 	if vp == null: return
 	if m: m.queue_free()
@@ -36,11 +38,11 @@ func show_part(id: String, lvl: int) -> void:
 	if id == "": lo = Game.p.loadout.duplicate()
 	else:
 		var sl: String = part.slot
-		if sl in ["generator", "shield"]: lo = {"front": Game.p.loadout.get("front"), "generator": Game.p.loadout.get("generator"), sl: {"id": id, "lvl": lvl}}
+		if sl in ["generator", "shield"]: lo = {"front": Game.p.loadout.get("front"), "generator": Game.p.loadout.get("generator"), sl: {"id": id, "lvl": lvl, "clause": clause}}
 		elif sl == "side":
-			lo.left = {"id": id, "lvl": lvl}
-			lo.right = {"id": id, "lvl": lvl}
-		else: lo[sl] = {"id": id, "lvl": lvl}
+			lo.left = {"id": id, "lvl": lvl, "clause": clause}
+			lo.right = {"id": id, "lvl": lvl, "clause": clause}
+		else: lo[sl] = {"id": id, "lvl": lvl, "clause": clause}
 	m.set("lo", lo)
 	vp.add_child(m)
 

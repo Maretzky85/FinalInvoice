@@ -384,3 +384,6 @@ static func apply_window() -> void:
 ## Colour of the region a location is in.
 static func color_loc(loc: Dictionary) -> Color:
 	return col_of(DB.item("regions", loc.region)) if DB.has("regions", loc.get("region", "")) else CYAN
+
+static func panel_bar(ci: CanvasItem, r: Rect2, col: Color) -> void:
+	ci.draw_colored_polygon(quad(r, 0.0, 2.0, 9), col)

@@ -117,8 +117,11 @@ func max_level(id: String) -> int:
 ## Everything paid for a part. Selling refunds all of it: experimenting is free.
 func value(part) -> int:
 	if part == null: return 0
-	var v := 0 if DB.part(part.id).get("unique", false) else int(DB.part(part.id).price)   # loot was free: only its upgrades are refunded
-	for l in range(1, int(part.lvl)): v += upgrade_cost(part.id, l)
+	var base := int(DB.part(part.id).price)
+	var v := base
+	if DB.part(part.id).get("unique", false): v = 0             # boss loot was free: only its upgrades are refunded
+	elif part.get("found", false): v = int(base * 0.3)           # briefcase loot sells for scrap value
+	for l in range(int(part.get("lvl0", 1)), int(part.lvl)): v += upgrade_cost(part.id, l)
 	return v
 
 func buy_part(id: String, sl: String) -> bool:
@@ -142,7 +145,7 @@ func upgrade(sl: String) -> bool:
 
 func downgrade(sl: String) -> bool:
 	var it = p.loadout[sl]
-	if it == null or int(it.lvl) <= 1: return false
+	if it == null or int(it.lvl) <= int(it.get("lvl0", 1)): return false
 	it.lvl = int(it.lvl) - 1
 	pay(upgrade_cost(it.id, int(it.lvl)))
 	return true
@@ -169,8 +172,11 @@ func sell_stash(i: int) -> void:
 	p.credits = int(p.credits) + value(it)
 	changed.emit()
 
-func give_part(id: String, lvl := 1) -> void:
-	p.stash.append({"id": id, "lvl": lvl})
+## part: {id, lvl, clause, found}. lvl0 = level it was found at: only upgrades above it are refunded.
+func give_part(part: Dictionary) -> void:
+	var q := part.duplicate()
+	if q.get("found", false): q.lvl0 = int(q.lvl)
+	p.stash.append(q)
 	changed.emit()
 
 ## Parts on sale here: tier within the location's tech level, not "unique".
@@ -331,7 +337,7 @@ func finish_mission(def: Dictionary, r: Dictionary) -> Dictionary:
 				r.unlocked = def.unlocks
 		if def.has("deliver"):
 			p.loc = def.deliver
-		for id in r.get("loot", []): give_part(id)
+		for q in r.get("loot", []): give_part(q)
 		for g in r.get("crates", {}):
 			var room := cargo_max() - cargo_used()
 			var n := mini(int(r.crates[g]), room)

@@ -137,6 +137,8 @@ func _fill() -> void:
 		opt.call("buy" + str(w.id), w.name, _buy.bind(str(w.id)), b_o, {"id": w.id, "lvl": 1}, "New, level 1", "Buy and fit", x)
 	if not had: list.heading("Nothing for this slot here.", Ui.DIM)
 	list.done()
+	for b in list.rows: b.focus_neighbor_left = b.get_path_to(slots[slot])
+	if not list.rows.is_empty(): slots[slot].focus_neighbor_right = slots[slot].get_path_to(list.rows[0])
 
 func _gear_line(w: Dictionary) -> String:
 	var s := Arms.stats(w.id, 1)

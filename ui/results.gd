@@ -1,0 +1,242 @@
+extends UiScreen
+## The invoice after a mission. args: {"mission": m, "result": what Game.finish_mission returned}
+const COMMENT := {
+	"S": ["Flawless. We have raised your insurance premium out of respect.", "Not a scratch. Finance suspects fraud."],
+	"A": ["Very thorough. The landscape has filed a complaint.", "Excellent work. The widows' newsletter mentions you by name."],
+	"B": ["Satisfactory. A few survivors have left reviews.", "Good enough for government work. It was government work."],
+	"C": ["Contract fulfilled, technically. Like a tax return.", "Some of them got away. They seemed nice."],
+	"F": ["You have been scraped, billed and reassembled. Not necessarily in that order.", "We regret your loss. We regret ours more."]}
+const PX := 700.0
+var m := {}
+var r := {}
+var paper: UiPanel
+var side: Control
+var lines := []            ## [text, amount or string, kind]
+var pos := 0.0             ## how far the typing got (characters)
+var total_chars := 0
+var stamped := false
+var stamp_t := 0.0
+var count := 0.0
+var phase := 0             ## 0 typing, 1 done, 2 outro page
+var comment := ""
+var last_line := -1
+
+func _init() -> void:
+	m = Game.args.mission
+	r = Game.args.result
+	music = "win" if r.win else "lose"
+	comment = m.outro if r.win and r.get("first", false) and r.get("unlocked", "") == "" and str(m.get("outro", "")) != "" else COMMENT[r.get("grade", "C")].pick_random()
+	lines.append(["For: %s" % str(m.get("name", "Services rendered")), "", "h"])
+	lines.append(["Wrecks delivered", "%d of %d" % [int(r.get("kills", 0)), int(r.get("total", 0))], "s"])
+	lines.append(["Best combo", "x%d" % int(r.get("best_combo", 0)), "s"])
+	lines.append(["Time billed", "%d:%02d" % [int(r.get("time", 0)) / 60, int(r.get("time", 0)) % 60], "s"])
+	for l in r.lines: lines.append([l[0], int(l[1]), "m"])
+	total_chars = 0
+	for l in lines: total_chars += str(l[0]).length() + 6
+
+func backdrop() -> void: UiBackdrop.make(self, "paper", 0.35)
+
+func build() -> void:
+	if phase == 2:
+		_build_outro()
+		return
+	var ph := minf(H - 130.0, 940.0)
+	paper = UiPanel.make(stage, Rect2(110, 34 + (H - 130.0 - ph) * 0.5, 920, ph), Ui.TEXT, _draw_paper, {"frame": false})
+	paper.pivot_offset = paper.size * 0.5
+	paper.rotation = -0.022
+	side = Control.new()
+	side.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	side.position = Vector2(1110, 60)
+	side.size = Vector2(750, H - 150)
+	stage.add_child(side)
+	side.visible = phase == 1
+	_build_side()
+	prompts([["ui_accept", "Sign" if phase == 1 else "Hurry up"]])
+	if phase == 0: Ui.pop(paper, 0.0, Vector2(0, -300))
+
+func _build_side() -> void:
+	var f := UiPortrait.make(side, Rect2(0, 0, 250, 250), "accounts")
+	f.talk(comment.length() * 0.05)
+	var ch := maxf(150.0, Ui.para_h(comment, 380.0, 28) + 70.0)
+	UiPanel.make(side, Rect2(280, 10, 470, ch), Ui.GOLD, func(c):
+		Ui.balloon(c, Rect2(6, 6, 458, ch - 12), Vector2(-46, 130))
+		Ui.para(c, Vector2(45, (ch - Ui.para_h(comment, 380.0, 28)) * 0.5), comment, 380.0, 28, Ui.INK, {"al": 1}), {"frame": false})
+	var y := maxf(290.0, ch + 40.0)
+	var cards := []
+	for id in r.get("loot", []):
+		if not (DB.has("weapons", id) or DB.has("gear", id)): continue
+		var p := DB.part(id)
+		cards.append([p.get("slot", "special"), str(p.name).to_upper(), "Salvaged part. It is in your stash.", Ui.col_of(p)])
+	for g in r.get("crates", {}):
+		if int(r.crates[g]) > 0 and DB.has("goods", g): cards.append(["crate", "%d x %s" % [int(r.crates[g]), str(DB.item("goods", g).name).to_upper()], "Cargo picked up, if the hold had room.", Color(DB.item("goods", g).color)])
+	if not r.win and int(r.get("total_pay", 0)) < 0: cards.append(["skull", "LESSON LEARNED", "Better guns are cheaper than funerals.", Ui.RED])
+	if not cards.is_empty() and r.win: UiPanel.make(side, Rect2(0, y, 500, 50), Ui.GOLD, func(c): Ui.caption(c, Vector2(0, 0), "FELL OFF THE BACK OF A WRECK", 28), {"frame": false})
+	y += 64.0
+	var ch2 := 104.0
+	for i in cards.size():
+		if y + ch2 > side.size.y: break
+		var k: Array = cards[i]
+		var q := UiPanel.make(side, Rect2(0, y, 750, ch2 - 10), k[3], func(c):
+			Ui.icon(c, k[0], Vector2(62, 44), 27, k[3])
+			Ui.text(c, Vector2(116, 8), k[1], 36, k[3], {"title": true, "w": 600.0})
+			Ui.text(c, Vector2(116, 52), k[2], 25, Ui.TEXT, {"w": 600.0}))
+		if phase == 1: Ui.pop(q, 0.25 + 0.18 * i, Vector2(120, 0))
+		y += ch2
+	var t := UiEcon.temptation()
+	if y + 170 < side.size.y and not t.next.is_empty():
+		UiPanel.make(side, Rect2(0, side.size.y - 140, 750, 130), Ui.GOLD, func(c):
+			Ui.text(c, Vector2(34, 12), "ONLY %s FROM" % Ui.cr(t.next.short), 26, Ui.DIM, {"title": true})
+			Ui.text(c, Vector2(34, 42), str(t.next.name).to_upper(), 38, Ui.GOLD, {"title": true, "w": 660.0})
+			Ui.bar(c, Rect2(36, 94, 660, 16), float(Game.p.credits) / t.next.cost, Ui.GOLD))
+
+func _draw_paper(c: Control) -> void:
+	var w := c.size.x
+	var h := c.size.y
+	var q := PackedVector2Array([Vector2(0, 0), Vector2(w, 0)])
+	var n := 24
+	for i in n + 1: q.append(Vector2(w - w * i / n, h - (12.0 if i % 2 else 0.0)))
+	c.draw_colored_polygon(Ui.shift(q, Vector2(16, 20)), Color(Ui.INK, 0.75))
+	c.draw_colored_polygon(q, Ui.PAPER)
+	Ui.halftone(c, PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, h - 12), Vector2(0, h - 12)]), Color("d8c9a0", 0.55), 0.4)
+	var ln := q.duplicate()
+	ln.append(q[0]); ln.append(q[1])
+	c.draw_polyline(ln, Ui.INK, 8.0, true)
+	var ink := Ui.PAPER_INK
+	Ui.text(c, Vector2(56, 34), "INVOICE", 92, ink, {"title": true})
+	Ui.text(c, Vector2(w - 456, 46), "No. %06d" % (abs(hash(str(m.get("id", "")) + str(Game.p.day))) % 1000000), 28, ink, {"w": 400.0, "al": 2})
+	Ui.text(c, Vector2(w - 456, 82), "Day %d. Payable to: you, or next of kin." % int(Game.p.day), 24, Color(ink, 0.7), {"w": 400.0, "al": 2})
+	c.draw_line(Vector2(56, 140), Vector2(w - 56, 140), ink, 6.0)
+	var left := int(pos)
+	var y := 160.0
+	var lh := clampf((h - 160.0 - 230.0) / maxf(1.0, lines.size()), 40.0, 58.0)
+	for l in lines:
+		var s := str(l[0])
+		if left <= 0: break
+		var part := s.left(left)
+		left -= s.length() + 6
+		var big: bool = l[2] == "h"
+		Ui.text(c, Vector2(56, y), part, 36 if big else 30, ink, {"title": big, "w": w - 340.0 if not big else w - 112.0})
+		if left > -6 and not big:
+			var v := str(l[1]) if l[1] is String else (Ui.cr(l[1], true) if l[1] != 0 else "gone")
+			Ui.text(c, Vector2(w - 316, y - 3), v, 34, ink if l[1] is String else (Color("b3122e") if int(l[1]) <= 0 else Color("0d6b3f")), {"title": true, "w": 260.0, "al": 2})
+			var x := 70.0 + Ui.body_font().get_string_size(s, 0, -1, 30).x
+			while x < w - 300.0:
+				c.draw_circle(Vector2(x, y + 27), 1.8, Color(ink, 0.4))
+				x += 13.0
+		y += lh
+	if phase >= 1:
+		var ty := h - 196.0
+		c.draw_line(Vector2(56, ty), Vector2(w - 56, ty), ink, 4.0)
+		c.draw_line(Vector2(56, ty + 8), Vector2(w - 56, ty + 8), ink, 2.0)
+		Ui.text(c, Vector2(56, ty + 22), "TOTAL", 66, ink, {"title": true})
+		Ui.text(c, Vector2(w - 616, ty + 16), Ui.cr(int(count), true), 78, Color("b3122e") if count < 0 else Color("0d6b3f"), {"title": true, "w": 560.0, "al": 2})
+		Ui.text(c, Vector2(56, ty + 116), "Errors in your favour will be corrected at gunpoint.", 24, Color(ink, 0.65))
+	if stamped:
+		var k := lerpf(2.6, 1.0, ease(clampf(stamp_t / 0.13, 0.0, 1.0), 2.0))
+		var g: String = r.get("grade", "C")
+		var col := Color("c4122e") if g == "F" else (Color("0f7a48") if g in ["S", "A"] else Color("2a3aa8"))
+		col.a = 0.88 * clampf(stamp_t / 0.1, 0.0, 1.0)
+		c.draw_set_transform(Vector2(w * 0.60, h - 330.0), -0.22, Vector2(k, k))
+		c.draw_arc(Vector2.ZERO, 118, 0, TAU, 60, col, 9.0, true)
+		c.draw_arc(Vector2.ZERO, 100, 0, TAU, 60, col, 3.0, true)
+		Ui.text(c, Vector2(-100, -98), g, 160, col, {"title": true, "w": 200.0, "al": 1})
+		Ui.panel_bar(c, Rect2(-166, 34, 332, 58), col)
+		Ui.text(c, Vector2(-166, 38), "DECEASED" if g == "F" else {"S": "IMMACULATE", "A": "APPROVED", "B": "ACCEPTED", "C": "TOLERATED"}[g], 42, Ui.PAPER, {"title": true, "w": 332.0, "al": 1})
+		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+func _process(dt: float) -> void:
+	if phase == 0:
+		pos += dt * 62.0
+		var a := 0
+		var i := -1
+		while i + 1 < lines.size() and a <= pos:
+			i += 1
+			a += str(lines[i][0]).length() + 6
+		if i != last_line:
+			last_line = i
+			Sfx.play("coin" if lines[i][2] == "m" else "ui_move", -6.0)
+		elif int(pos) % 3 == 0: Sfx.play("text_blip", -14.0)
+		paper.queue_redraw()
+		if pos >= total_chars: _finish()
+	elif phase == 1:
+		var want := float(r.total_pay)
+		if count != want or stamp_t < 0.4:
+			count = want if absf(count - want) < 2.0 else lerpf(count, want, 1.0 - exp(-dt * 9.0))
+			stamp_t += dt if stamped else 0.0
+			paper.queue_redraw()
+
+func _finish() -> void:
+	if phase != 0: return
+	phase = 1
+	pos = total_chars + 10.0
+	var tw := create_tween()
+	tw.tween_interval(0.35)
+	tw.tween_callback(func():
+		stamped = true
+		stamp_t = 0.0)
+	tw.tween_interval(0.13)
+	tw.tween_callback(func():
+		Sfx.play("ui_stamp", 3.0)
+		Pad.rumble(0.4, 0.9, 0.18)
+		Ui.shake(stage, 18.0, 0.3)
+		for c in side.get_children(): c.free()
+		_build_side()
+		side.visible = true
+		Ui.pop(side, 0.1, Vector2(80, 0))
+		if not r.get("loot", []).is_empty(): Sfx.play("powerup"))
+	prompts([["ui_accept", "Sign"]])
+
+func on_action(a: String) -> void:
+	if not a in ["ui_accept", "alt", "pause"]: return
+	if phase == 0: _finish()
+	elif phase == 1:
+		if stamp_t < 0.15: return
+		if r.get("unlocked", "") != "" or (r.get("first", false) and UiEcon.story_target().is_empty()):
+			phase = 2
+			_rebuild()
+			wipe.open()
+			Sfx.play("fury_on")
+		else: leave("base")
+	else: leave("base")
+
+func on_cancel() -> void: on_action("ui_accept")
+
+func _gui_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: on_action("ui_accept")
+
+func _ready() -> void:
+	super()
+	mouse_filter = Control.MOUSE_FILTER_STOP
+
+## Splash page: a region opened, or the whole campaign is over.
+func _build_outro() -> void:
+	var id: String = r.get("unlocked", "")
+	var fin := id == ""
+	var g: Dictionary = DB.item("regions", id) if not fin else {"name": "PAID IN FULL", "tagline": "The war is over. The paperwork is not. Contracts stay open.", "color": "#ffd23d"}
+	var col := Ui.col_of(g)
+	var p := UiPanel.make(stage, Rect2(60, 50, W - 120, H - 160), col, func(c):
+		var mid := Vector2(c.size.x * 0.5, c.size.y * 0.40)
+		c.draw_rect(Rect2(Vector2.ZERO, c.size), Ui.INK.lerp(col, 0.10))
+		for i in 28:
+			var a: float = TAU * i / 28.0 + c.t * 0.05
+			for poly in Geometry2D.intersect_polygons(PackedVector2Array([mid, mid + Vector2.from_angle(a) * 2400.0, mid + Vector2.from_angle(a + 0.11) * 2400.0]), PackedVector2Array([Vector2.ZERO, Vector2(c.size.x, 0), c.size, Vector2(0, c.size.y)])): c.draw_colored_polygon(poly, Color(col, 0.16))
+		Ui.halftone(c, PackedVector2Array([Vector2.ZERO, Vector2(c.size.x, 0), c.size, Vector2(0, c.size.y)]), Color(col, 0.25), 0.6)
+		var b := Ui.burst(mid, 800, 300, 20, 0.78, 6)
+		Ui.ink_poly(c, Ui.shift(b, Vector2(14, 18)), Ui.INK, 8.0)
+		Ui.ink_poly(c, b, col, 12.0)
+		Ui.ink_poly(c, Ui.burst(mid, 720, 254, 20, 0.79, 6), Ui.INK, 2.0)
+		Ui.text(c, Vector2(0, mid.y - 160), "ALL ACCOUNTS SETTLED" if fin else "NEW TERRITORY", 50, Ui.TEXT, {"title": true, "w": c.size.x, "al": 1})
+		Ui.text(c, Vector2(0, mid.y - 110), g.name, 170, col, {"title": true, "w": c.size.x, "al": 1, "ink": 22})
+		Ui.text(c, Vector2(0, mid.y + 92), g.get("tagline", ""), 32, Ui.TEXT, {"w": c.size.x, "al": 1})
+		var e := PackedVector2Array([Vector2.ZERO, Vector2(c.size.x, 0), c.size, Vector2(0, c.size.y), Vector2.ZERO, Vector2(c.size.x, 0)])
+		c.draw_polyline(e, Ui.INK, 20.0)
+		Ui.neon(c, e, col, 5.0), {"frame": false, "live": true})
+	p.clip_contents = true
+	var s: String = m.get("outro", "Accounts thanks you for your continued violence.")
+	var f := UiPortrait.make(p, Rect2(50, p.size.y - 300, 250, 250), "accounts")
+	f.talk(s.length() * 0.05)
+	UiPanel.make(p, Rect2(340, p.size.y - 270, 1330, 190), col, func(c):
+		Ui.balloon(c, Rect2(6, 6, 1318, 178), Vector2(-44, 110))
+		var th := Ui.para_h(s, 1200.0, 34)
+		Ui.para(c, Vector2(65, 95 - th * 0.5), s, 1200.0, 34, Ui.INK, {"al": 1}), {"frame": false})
+	prompts([["ui_accept", "Back to work" if not fin else "Frame the invoice"]])

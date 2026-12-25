@@ -15,6 +15,7 @@ func _ready() -> void:
 	seed(5)
 	Game.slot = 97
 	economy()
+	clauses()
 	content()
 	campaign()
 	DirAccess.remove_absolute(Game.save_path(97))
@@ -136,3 +137,21 @@ func campaign() -> void:
 		ok(c.size() >= 2, "contracts at " + l.id)
 		for m in c: ok(m.events.size() > 10, "contract content at " + l.id)
 	ok(Contracts.make("ambush", "earth", 4, 0.3).events.size() > 5, "ambush")
+
+func clauses() -> void:
+	for i in 300:
+		var q := Arms.roll(1.0 + i % 4)
+		ok(Arms.of(q).size() > 3 and Arms.title(q) != "", "roll")
+	for w in DB.all("weapons"):
+		for c in Arms.clauses_for(w.id):
+			var a := Arms.dps_of({"id": w.id, "lvl": 3})
+			var b := Arms.dps_of({"id": w.id, "lvl": 3, "clause": c.id})
+			ok(w.slot == "special" or (b > a * 0.8 and b < a * 1.6), "%s + %s: %.0f -> %.0f" % [w.id, c.id, a, b])
+	Game.p = Game.new_profile()
+	var c0 := int(Game.p.credits)
+	Game.give_part({"id": "vulcan", "lvl": 3, "clause": "lean", "found": true})
+	Game.p.credits = 100000
+	Game.equip_from_stash(0, "front")
+	Game.upgrade("front")
+	ok(not (Game.downgrade("front") and Game.downgrade("front")), "found level is not refundable")
+	ok(int(Game.p.credits) == 100000, "found part upgrade refund")

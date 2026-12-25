@@ -41,10 +41,10 @@ All fields not marked * are optional.
 **goods**: id*, name*, desc*, base*, prices*{location: price} (sold only where listed), swing, illegal, color
 **missions**: id*, region*, order*, name*, story(true), scene(terrain variant), music, reward*, brief*[{who, text}...] (2-4 comic panels), outro, unlocks(region id), speed(scroll, default 7), events*[]
  event: {"t": seconds*, one of:
-  "spawn": enemy id, n, form(line|v|col|arc|rand|pair|wall|sides), x, gap(s, for col), y, side("top"|"left"|"right"), move{override}, hp(mult), guns[override]
+  "spawn": enemy id, n, form(line|v|col|arc|rand|pair|wall|sides), x, gap(s, for col), y, side("top"|"left"|"right"), move{override}, hp(mult), guns[override], elite(true: golden, 3x hp, drops a briefcase; use once or twice per mission)
   "boss": boss id, "mini": true for a mini-boss (the timeline stops until it is dead)
   "say": text, "who": character id
-  "warn": big banner text  |  "drop": pickup kind, x  |  "speed": new scroll speed  |  "scene": change of terrain variant  |  "music": name }
+  "warn": big banner text  |  "drop": pickup kind (case = briefcase with a random found part), x  |  "speed": new scroll speed  |  "scene": change of terrain variant  |  "music": name }
 **characters** (data/characters): id*, name*, color*, role; drawn by ui/portraits.gd
 
 ## Terrain: `terrain/<region>.gd extends Terrain` (read play/terrain.gd)
