@@ -12,6 +12,7 @@ const PX := 700.0
 var m := {}
 var r := {}
 var paper: UiPanel
+var exhibit: Control       ## the photo
 var side: Control
 var lines := []            ## [text, amount or string, kind]
 var pos := 0.0             ## how far the typing got (characters)
@@ -109,12 +110,53 @@ func _build_side() -> void:
 			tw.tween_interval(0.3 + 0.28 * i)
 			tw.tween_callback(Sfx.play.bind("crate" if k.size() > 4 else "coin"))
 		y += ch2
+	if Game.photo and phase >= 1:                          # large on the side if there is room (the shop window gives way), else clipped to the invoice
+		var ph := minf(side.size.y - y - 20.0, 400.0)
+		if ph > 260.0:
+			_photo(side, Rect2(150.0, y + 6.0, ph * 1.32, ph))
+			y += ph
+		else:
+			var top := 160.0 + lines.size() * _lh(paper.size.y) + 6.0
+			ph = minf(paper.size.y - 204.0 - top, 260.0)
+			if ph > 120.0: _photo(paper, Rect2(44.0, top, ph * 1.4, ph))
 	var t := UiEcon.temptation()
 	if y + 170 < side.size.y and not t.next.is_empty():
 		UiPanel.make(side, Rect2(0, side.size.y - 140, 750, 130), Ui.GOLD, func(c):
 			Ui.text(c, Vector2(34, 12), "ONLY %s FROM" % Ui.cr(t.next.short), 26, Ui.DIM, {"title": true})
 			Ui.text(c, Vector2(34, 42), str(t.next.name).to_upper(), 38, Ui.GOLD, {"title": true, "w": 660.0})
 			Ui.bar(c, Rect2(36, 94, 660, 16), float(Game.p.credits) / t.next.cost, Ui.GOLD))
+
+## Height of a line; with a photo to clip on they move together.
+func _lh(h: float) -> float: return clampf((h - 160.0 - (440.0 if Game.photo else 230.0)) / maxf(1.0, lines.size()), 40.0, 58.0)
+
+## Exhibit A.
+func _photo(on: Control, q: Rect2) -> void:
+	if is_instance_valid(exhibit): exhibit.queue_free()
+	var small := q.size.y < 300.0
+	var foot := 14.0 if small else 58.0
+	var c := UiPanel.make(on, q, Ui.TEXT, func(c):
+		c.draw_rect(Rect2(Vector2(10, 12), c.size), Color(Ui.INK, 0.7))
+		c.draw_rect(Rect2(Vector2.ZERO, c.size), Color("f6f0e0"))
+		c.draw_rect(Rect2(Vector2.ZERO, c.size), Ui.INK, false, 5.0)
+		var f := Rect2(16, 16, c.size.x - 32, c.size.y - 16.0 - foot)
+		var tx := Game.photo.get_size()
+		var h := tx.x * f.size.y / f.size.x
+		c.draw_texture_rect_region(Game.photo, f, Rect2(0, (tx.y - h) * 0.5, tx.x, h))
+		c.draw_rect(f, Ui.INK, false, 4.0)
+		if not small: Ui.text(c, Vector2(22, c.size.y - 50), "Exhibit A. Photographed by: nobody left.", 26, Ui.PAPER_INK, {"w": c.size.x - 44.0})
+		c.draw_set_transform(Vector2(c.size.x - (92.0 if small else 150.0), 46.0 if small else 74.0), 0.2, Vector2.ONE * (0.62 if small else 1.0))
+		c.draw_rect(Rect2(-120, -36, 240, 72), Color("f6f0e0", 0.82))
+		c.draw_rect(Rect2(-120, -36, 240, 72), Color("c4122e"), false, 7.0)
+		Ui.text(c, Vector2(-120, -32), "EVIDENCE", 50, Color("c4122e"), {"title": true, "w": 240.0, "al": 1})
+		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE), {"frame": false})
+	c.pivot_offset = c.size * 0.5
+	c.rotation = 0.035
+	exhibit = c
+	if phase == 1 and stamped:
+		Ui.pop(c, 0.25, Vector2(0, 260))
+		var tw := create_tween()
+		tw.tween_interval(0.25)
+		tw.tween_callback(Sfx.play.bind("shutter"))
 
 ## Time sheet of the endless job: the five best shifts, this one marked.
 func _records(y: float) -> void:
@@ -161,7 +203,7 @@ func _draw_paper(c: Control) -> void:
 	c.draw_line(Vector2(56, 140), Vector2(w - 56, 140), ink, 6.0)
 	var left := int(pos)
 	var y := 160.0
-	var lh := clampf((h - 160.0 - 230.0) / maxf(1.0, lines.size()), 40.0, 58.0)
+	var lh := _lh(h)
 	for l in lines:
 		var s := str(l[0])
 		if left <= 0: break

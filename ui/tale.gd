@@ -109,6 +109,15 @@ func _process(dt: float) -> void:
 	var s: Dictionary = shots[i]
 	var u := clampf(st / dur(), 0.0, 1.0)
 	var m: Array = s.get("cam", [960, 540, 1.0, 960, 540, 1.06])
+	if s.has("cuts"):                                # more than one camera on the same picture: [[bars, cam], ...]
+		var left := st
+		for q in s.cuts:
+			var len := float(q[0]) * 240.0 / float(d.get("bpm", 120))
+			m = q[1]
+			u = clampf(left / len, 0.0, 1.0)
+			if left < len: break
+			left -= len
+	if s.get("ease", true): u = lerpf(u, 1.0 - pow(1.0 - u, 2.6), 0.75)      # arrives fast, then drifts
 	var z := lerpf(m[2], m[5], u) * maxf(art.get_parent().size.x / 1920.0, art.get_parent().size.y / 1080.0)
 	var at := Vector2(lerpf(m[0], m[3], u), lerpf(m[1], m[4], u))
 	var half: Vector2 = art.get_parent().size * 0.5
@@ -125,9 +134,10 @@ func _process(dt: float) -> void:
 	words.hint = clampf(hint, 0.0, 1.0)
 	words.wait = not d.has("bpm") and words.chars >= words.text.length()
 	words.queue_redraw()
-	if words.chars < words.text.length() and words.chars >= blip + 3:
+	if words.chars < words.text.length() and words.chars > blip:
+		if words.who != "": Sfx.talk(words.who, words.text, blip, words.chars, -5.0)
+		elif words.chars / 3 != blip / 3: Sfx.play("text_blip", -13.0, 0.9)
 		blip = words.chars
-		Sfx.play("text_blip", -13.0, 0.8 + float(hash(words.who) % 60) / 100.0)
 	if st >= dur() and d.has("bpm"):      # without a beat the reader decides
 		var over := st - dur()            # keeps the pictures on the beat
 		_next()

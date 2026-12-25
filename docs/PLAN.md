@@ -57,3 +57,26 @@ Untested by a person: all of it, especially button layout on a pad and whether s
 - `play/props.gd` (rules, table LAND per scene) and `models/props.gd` (27 models + rubble): buildings on the ground break under your shots. Shots fly on through them, no pay, no combo. Red tanks take their neighbours along, a dead boss and the bomb special flatten the area, ground units crush what is in their way. Scenery from `Terrain.scatter` breaks by itself if it is solid and of a sensible size; `set_meta("break", [radius, height, hp])` sets it by hand. Ledger blocks and single hand-built meshes do not break. Results show "Buildings you flattened".
 - `play/layers.gd` (table SKY per scene): clouds between ships and ground, blurred shapes at the screen edges above everything, and a world below (sunken city under water, data blocks under the Ledger's floor, by ray in the shader). Off on GRAPHICS low.
 - Checked: loop time close to v6, 10 to 27 more draw calls, win rate the same (12 flights of moon_5 and mars_5: 8 before, 7 after). Real GPU and Steam Deck frame rate not measured.
+
+## Version 8: presentation (Maro picked all eight; no gameplay or balance changes)
+- [x] 1 Boss entrance and break-up
+- [x] 2 Music follows the fight
+- [x] 3 Calmer dock on the first visits
+- [x] 4 Weather and time of day
+- [x] 5 The ship shows its damage and its guns
+- [x] 6 Radio voices
+- [x] 7 Photo of the wreckage on the invoice
+- [x] 8 Intro rhythm
+- [x] 9 Oversized comic POWs (Maro, 2026-12-25)
+Waiting for hardware (Maro has a Deck and pads from about 2026-12-27): real pad, Deck frame rate, text size.
+
+How it works:
+- 1 `Mission._omen` (silhouette on a sheet, play/omen.gdshader), `Hud.present` (card), `Mission.wide` (camera, view only), play/shatter.gd (model cut into lumps, they flatten buildings).
+- 2 fight tracks are three files that play in step: name, name_tune, name_heat (`SPLIT` in tools/gen_music.py, `Sfx.drive`, `Mission._music`). Volume of base + tune = the old track.
+- 3 `page_dock._open_now`: one building per finished mission; dark ones still open. `flags.dock_lit`.
+- 4 play/weather.gd `DAYS`: story missions take the first entry, contracts vary by id.
+- 5 models/mounts.gd: guns by kind and shot colour, soot shader `wear`.
+- 6 `Sfx.talk`: one syllable per vowel; table `VOICE`.
+- 7 play/snap.gd: second camera, one frame; best burst of wrecks, a dying boss or your own crash.
+- 8 `bars` and `cuts` in data/tales; the same bar numbers are in `intro()` of gen_music.py.
+- 9 play/pow.gd: words lie under the ships and are drawn before enemy shots.

@@ -22,6 +22,7 @@ const DIFF := {
 signal changed              ## profile changed (credits, loadout, cargo...)
 var host: Node
 var screen: Node
+var photo: Texture2D         ## the best wreck of the last flight, for the invoice
 var args := {}              ## arguments given to the current screen
 var p := {}                 ## the profile, see new_profile()
 var slot := 0

@@ -15,6 +15,7 @@ var life: UiPanel
 var folk := []                   ## walkers: [x, y, speed, n, phase, pause]
 var t := 0.0
 var said := 0.0
+var dark := []                   ## buildings that are still closed for a new pilot, see _open_now()
 
 func open() -> void:
 	var h := size.y
@@ -37,6 +38,20 @@ func open() -> void:
 		b.go.connect(func(): base.show_tab(int(a[0])))
 		add_child(b)
 		spots[k] = b
+	dark = PARTS.keys().filter(func(k): return not _open_now(k))
+	var lit: Array = Game.p.flags.get("dock_lit", [])
+	for k in spots:
+		var b: Building = spots[k]
+		if k in dark:
+			b.off = 1.0
+			b.note = "Lights out. You may still knock."
+		elif not k in lit and k != "outfit":
+			if not (UiCoach.rookie() and int(Game.p.stats.missions) > 0): b.fresh = -1.0
+			else:
+				b.off = 1.0
+				b.fresh = 0.7 + 0.8 * spots.keys().find(k) * 0.3
+			lit.append(k)
+	Game.p.flags["dock_lit"] = lit
 	life = UiPanel.make(self, Rect2(Vector2.ZERO, size), Ui.CYAN, _life, {"frame": false, "live": true})
 	for k in spots: UiPanel.make(self, Rect2(spots[k].position, spots[k].size), Ui.CYAN, spots[k].plate, {"frame": false, "live": true})
 	_pad(h)
@@ -58,6 +73,17 @@ func open() -> void:
 	rng.seed = hash(base.loc.id)
 	for i in 9: folk.append([rng.randf_range(0, size.x), ground + rng.randf_range(30, 48) + (i % 2) * 14.0, rng.randf_range(38, 80) * (1.0 if i % 2 else -1.0), i + rng.randi() % 40, rng.randf() * 9.0, rng.randf() * 20.0])
 	folk.sort_custom(func(a, b): return a[1] < b[1])
+
+## A new pilot sees the outfitter and the job on the board. The rest of the port switches its lights on when it becomes useful.
+func _open_now(k: String) -> bool:
+	var n := int(Game.p.stats.missions)
+	if n >= 5: return true
+	match k:
+		"jobs": return n >= 1
+		"market": return n >= 2 or Game.cargo_used() > 0
+		"hangar": return n >= 3 or Game.ship_stock().any(func(s): return not s.id in Game.p.ships and int(s.price) <= int(Game.p.credits))
+		"bar": return n >= 4
+	return true
 
 func _nb(c: Control, l: Control, r: Control, u: Control, d: Control) -> void:
 	c.focus_neighbor_left = c.get_path_to(l)
@@ -135,7 +161,7 @@ func _pad(h: float) -> void:
 	pad = UiBtn.at(self, Rect2(m - 270, h - 76, 540, 76), "", func(): base.leave("map"), {"accent": Ui.PURPLE, "snd": "ui_travel"})
 	var v := UiModel.make(self, Rect2(m - 330, h - 346, 660, 320))
 	v.tilt = 24.0
-	v.show_model(s.model)
+	v.show_model(s.model, Game.p.loadout)
 	move_child(pad, -1)
 	pad.painter = func(c: UiBtn, _heat: float, ink: Color):
 		Ui.icon(c, "arrow", Vector2(46, 37), 17, Ui.TEXT)
@@ -213,7 +239,9 @@ class Building extends UiBtn:
 	var note := ""
 	var house := Rect2()
 	var side := 0
-	var _acc := 0.0
+	var off := 0.0                   ## 1 = dark
+	var fresh := -1.0                ## counts down, then the lights come on for the first time
+	var isnew := false
 	func _ready() -> void:
 		var f := Control.new()
 		f.show_behind_parent = true
@@ -224,6 +252,15 @@ class Building extends UiBtn:
 	func _has_point(p: Vector2) -> bool: return house.grow_individual(8, 60, 8, 84).has_point(p)      # the empty corners belong to the neighbours
 	func _process(dt: float) -> void:
 		super(dt)
+		if fresh > 0.0:
+			fresh -= dt
+			if fresh <= 0.0:
+				isnew = true
+				Sfx.play("lights_on", -4.0)
+		elif isnew:                  # the tubes flicker, then hold
+			fresh -= dt
+			off = 0.0 if fresh < -0.75 else (1.0 if fmod(-fresh, 0.21) < 0.11 else 0.15)
+		modulate = Color.WHITE.lerp(Color(0.20, 0.19, 0.30), off * (1.0 - 0.6 * heat))
 		set_process(true)
 	func _draw() -> void:
 		StationArt.alive(self, role, house, S, t, heat, sign)
@@ -237,6 +274,8 @@ class Building extends UiBtn:
 		var q := Ui.quad(r, 9.0, 2.0, role.length())
 		c.draw_colored_polygon(Ui.shift(q, Vector2(5, 6)), Color(Ui.INK, 0.8))
 		c.draw_colored_polygon(q, Ui.INK.lerp(Ui.CYAN, heat))
+		c.modulate = Color(1, 1, 1, 1.0 - 0.6 * off * (1.0 - heat))
+		if isnew: Ui.caption(c, r.position + Vector2(w - 86.0, -26.0), "NEW", 26, Ui.GOLD)
 		Ui.neon(c, Ui.closed(q), Color(S.trim, 0.9).lerp(Color.WHITE, heat), 2.5, 0.7 + heat)
 		var ink := Ui.TEXT.lerp(Ui.INK, 1.0 if heat > 0.5 else 0.0)
 		Ui.text(c, r.position + Vector2(10, 0), NAMES[role], 34, ink, {"title": true, "w": w - 20.0, "al": 1})

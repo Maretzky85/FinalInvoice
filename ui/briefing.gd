@@ -74,9 +74,9 @@ func _process(dt: float) -> void:
 	typed += dt * 48.0
 	p.chars = int(typed)
 	p.talking = p.chars < full
-	if p.talking and p.chars >= last_blip + 3:
+	if p.talking and p.chars > last_blip:
+		Sfx.talk(p.who, p.text, last_blip, p.chars, -4.0)
 		last_blip = p.chars
-		Sfx.play("text_blip", -10.0, 0.8 + float(hash(p.who) % 60) / 100.0)
 
 func on_action(a: String) -> void:
 	if a in ["ui_accept", "alt", "pause"]:

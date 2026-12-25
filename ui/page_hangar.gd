@@ -45,7 +45,7 @@ func refresh() -> void:
 
 func _select(s: Dictionary) -> void:
 	sel = s
-	view.show_model(s.model)
+	view.show_model(s.model, Game.p.loadout if s.id == Game.p.ship else {})
 	var c := Ui.GREEN if s.id == Game.p.ship else (Ui.CYAN if s.id in Game.p.ships else Ui.GOLD)
 	mid.edge = c
 	info.edge = c

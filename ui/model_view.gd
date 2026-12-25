@@ -64,11 +64,13 @@ func _ready() -> void:
 	ring.material_override = m
 	vp.add_child(ring)
 
-func show_model(i: String) -> void:
+## lo = a loadout: the guns are bolted on.
+func show_model(i: String, lo := {}) -> void:
 	if i == id or i == "": return
 	id = i
 	if model: model.queue_free()
 	model = Kit.model(i)
+	if not lo.is_empty(): Mounts.dress(model, lo)
 	pivot.add_child(model)
 	var box := AABB()
 	var first := true

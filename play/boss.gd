@@ -13,6 +13,7 @@ const PAID_WAVES := 8
 var charge := 0.0
 var base := Vector2.ZERO
 var hp_mul := 1.0
+var bits: Shatter                ## what is left of it
 
 func start(mission: Mission, d: Dictionary, is_mini: bool, hpm := 1.0) -> void:
 	mini = is_mini
@@ -137,6 +138,10 @@ func die() -> void:
 	m.bullets.clear_foe(true)
 	for q in parts.values():
 		if not q.dead: q.die()
+	bits = Shatter.new()
+	m.add_child(bits)
+	bits.begin(m, body, def.model)
+	m.wrecks.append(bits)
 	m.boss_dying(self)
 
 func _dying(dt: float) -> void:
@@ -146,13 +151,15 @@ func _dying(dt: float) -> void:
 	place()
 	body.rotation.z = sin(dying * 3.0) * 0.12
 	var total := 1.3 if mini else 2.8
+	bits.follow(body)
 	if int(dying * (7.0 if mini else 9.0)) != a:
 		var o := Fx.rnd3() * reach * 0.8
 		m.fx.explode(position + o + Vector3(0, 1, 0), randf_range(1.5, 3.5))
 		m.fx.debris(position + o, 1.5, Color("7a6470"))
 		Sfx.play(["boom_mid", "boom_big"].pick_random(), -3.0)
 		m.shake(0.35)
-		if randf() < 0.3: m.pow_text(pos + Vector2(o.x, o.z), 3.0)
+		if bits.left() > (total - dying) * (3.0 if mini else 2.6): bits.drop()
+		if m.pows and randf() < 0.4: m.pows.add("l", pos + Vector2(o.x, o.z), 3.4, 3.0)
 	if dying > total:
 		dead = true
 		m.fx.explode(position + Vector3(0, 1, 0), 7.0 if mini else 12.0)
@@ -161,6 +168,7 @@ func _dying(dt: float) -> void:
 		m.fx.debris(position, 7.0, Color("7a6470"))
 		Sfx.play("boom_huge", 2.0)
 		m.shake(1.2)
+		while bits.left() > 0: bits.drop(2.2)
 		m.boss_dead(self)
 		for q in parts.values(): m.graves.append([m.clock + 10.0, q])
 		bury()

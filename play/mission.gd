@@ -4,6 +4,13 @@ extends Node3D
 ## Game.args.mission = definition (docs/CONTRACT.md). New event types: add a method ev_<key>(event) here.
 const CAM_H := 30.0
 const CAM_Z := 11.5
+var weather: Weather
+var wrecks: Array[Shatter] = []      ## bosses falling to bits
+var wide := 0.0                     ## 0..1: the camera steps back for a boss. For the eye only: aiming uses the constants above
+var omen := {}                      ## the shadow of a boss that is about to arrive: {n, t}
+var snap := Snap.new()              ## the photo for the invoice
+var melody := 0.0
+var pows: Pow                       ## null without a display
 var def := {}
 var t := 0.0                ## timeline; stands still during bosses
 var clock := 0.0
@@ -80,12 +87,17 @@ func _ready() -> void:
 	for n in [bullets, pickups]: n.m = self
 	for n in [fx, bullets, pickups, player]: add_child(n)
 	streak.m = self
+	if not preview and DisplayServer.get_name() != "headless":
+		pows = Pow.new()
+		pows.m = self
+		add_child(pows)
 	if preview: return
 	Input.joy_connection_changed.connect(_pad_changed)
 	player.setup(self, Game.p.ship, duty.loadout(Game.p.loadout) if duty else Game.p.loadout)
 	if duty: duty.begin()
 	if def.get("kind", "") == "rift": gravity()
 	_preload()
+	if pows: pows.add("m", Vector2(0, 4), 0.06, -1.6, "ABCDEFGHIKLMNOPRSTUVWYZ!-")      # too small to see: shader and letters are ready before the first wreck
 	total = 0
 	for e in def.get("events", []):
 		if e.has("spawn"): total += int(e.get("n", 1))
@@ -122,6 +134,7 @@ func _preload() -> void:
 			var b := DB.item("bosses", e.boss)
 			for q in [b] + b.get("parts", []):
 				if q.has("model"): Kit.model(q.model).free()
+			Shatter.cut(b.model)
 			for ph in b.phases:
 				if ph.has("adds"): foes[ph.adds.enemy] = true
 	for id in foes:
@@ -164,6 +177,9 @@ func _scene() -> void:
 	sun.directional_shadow_max_distance = 75.0
 	sun.shadow_opacity = 0.75
 	add_child(sun)
+	if not preview:
+		weather = Weather.new()
+		add_child(weather)
 	_look(def.get("scene", "default"))
 	Gfx.mission(self)
 
@@ -184,6 +200,7 @@ func _look(sc: String) -> void:
 		env.fog_density = float(l.get("fog_density", 0.7))
 		env.fog_depth_begin = float(l.get("fog_near", 38.0))
 		env.fog_depth_end = float(l.get("fog_far", 75.0))
+	if weather: weather.start(self, sc, l)
 
 func _exit_tree() -> void:
 	for k in lands:
@@ -195,7 +212,9 @@ func _camera(dt: float) -> void:
 	trauma = maxf(0.0, trauma - dt * 1.6)
 	var s := trauma * trauma * float(Game.settings.get("shake", 1.0)) * 0.9
 	var sway: float = player.pos.x * 0.14 if player else 0.0
-	cam.position = Vector3(sway + randf_range(-s, s), CAM_H, CAM_Z + randf_range(-s, s))
+	wide = move_toward(wide, 1.0 if bosses.any(func(b): return b == null or b.entering or b.dying > 0.0) else 0.0, dt * 0.7)
+	var far := smoothstep(0.0, 1.0, wide)
+	cam.position = Vector3(sway + randf_range(-s, s), CAM_H * (1.0 + 0.13 * far), CAM_Z + 2.2 * far + randf_range(-s, s))
 	cam.look_at(Vector3(sway * 0.85 + randf_range(-s, s) * 0.3, 0, -1.8))
 	cam.rotation.z += randf_range(-s, s) * 0.02
 	if grav: grav.cam()
@@ -288,6 +307,18 @@ func step(dt: float) -> void:
 	bullets.step(dt)
 	if terrain.props: terrain.props.step(self, dt)
 	_ram(dt)
+	for w in wrecks: w.step(dt)
+	wrecks = wrecks.filter(func(w): return is_instance_valid(w) and not w.is_queued_for_deletion())
+	if weather: weather.step(dt)
+	snap.step(self, dt)
+	if pows: pows.step(dt)
+	if not omen.is_empty():
+		omen.t += dt
+		omen.n.position = Vector3(lerpf(-9.0, 2.0, omen.t / 2.2), -2.6, lerpf(24.0, -36.0, omen.t / 2.2))
+		if omen.t > 2.2:
+			omen.n.queue_free()
+			omen = {}
+	if not preview: _music(dt)
 	enemies = enemies.filter(func(e): return not e.dead)
 	while not graves.is_empty() and graves[0][0] < clock: graves.pop_front()[1].queue_free()
 	pickups.step(dt)
@@ -323,6 +354,7 @@ func wrap_up(text := "CONTRACT FULFILLED", col := Color("7dffb0"), music := "win
 	bullets.clear_foe(true)
 	Sfx.play_music(music)
 	hud.banner(text, 2.4, col)
+	if not wrecks.is_empty(): hud.ban.t = -0.9            # first the boss comes down
 
 # ---------- events ----------
 func ev_spawn(e: Dictionary) -> void: spawn(e)
@@ -352,7 +384,9 @@ func ev_boss(e: Dictionary) -> void:
 	var d := DB.item("bosses", e.boss)
 	if d.is_empty(): return
 	var mini: bool = e.get("mini", false)
-	hud.warning("%s\n%s" % [str(d.name).to_upper(), d.get("title", "")])
+	hud.warning("%s\n%s" % [["INCOMING INVOICE", "SOMETHING OVERDUE", "A LARGE ITEM"][absi(hash(e.boss)) % 3], "Look at the ground. That shadow is not yours."])
+	hud.warn_t = 1.4
+	_omen(d)
 	Sfx.play("boss_warn")
 	var reg: Dictionary = DB.item("regions", def.get("region", "earth"))
 	Sfx.play_music(d.get("music", "boss_mini" if mini else reg.get("boss_music", "boss_earth")))
@@ -361,6 +395,7 @@ func ev_boss(e: Dictionary) -> void:
 		var b: Boss = Rival.new() if d.get("rival", false) else Boss.new()
 		add_child(b)
 		b.start(self, d, mini, float(e.get("hp", 1.0)))
+		hud.present(str(d.name).to_upper(), str(d.get("title", "")), int(float(d.get("pay", 500)) * wage), 1.1)
 		bosses[-1] = b
 		enemies.append(b)
 		if duty: duty.spawned_boss(b)
@@ -429,6 +464,12 @@ func killed(e: Enemy) -> void:
 		kills += 1
 	else: boss_kills += 0
 	combo += 1
+	snap.wreck(self, e)
+	if pows and e.size_n() < 2.0 and combo % 9 == 0: pows.add("m", e.pos, 2.6)
+	if pows and snap.burst > 6.0 and pows.big_gap <= 0.0 and bosses.is_empty():
+		pows.big_gap = 5.0
+		pows.gap = 0.0
+		pows.add("xl", e.pos.lerp(Vector2(0, -3), 0.5), 6.2)
 	combo_t = 3.6
 	best_combo = maxi(best_combo, combo)
 	streak.wreck(e)
@@ -493,7 +534,44 @@ func _ram(dt: float) -> void:
 			player.iframe = 0.6
 			if not (e is Boss) and e.boss == null: e.hurt(40.0 + e.hp_max * 0.3, player.pos)
 
-func boss_dying(_b: Boss) -> void:
+## Its shadow slides over the landscape first: a silhouette of the model, seen from above, on a sheet between the roofs and the ships.
+func _omen(d: Dictionary) -> void:
+	if DisplayServer.get_name() == "headless": return
+	var v := SubViewport.new()
+	v.size = Vector2i(192, 192)
+	v.own_world_3d = true
+	v.transparent_bg = true
+	v.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var n := Kit.model(d.model)
+	var box := AABB()
+	for q in n.find_children("*", "MeshInstance3D", true, false): box = box.merge(q.transform * q.mesh.get_aabb())
+	var wide_as := maxf(box.size.x, box.size.z) * 1.25
+	v.add_child(n)
+	var c := Camera3D.new()
+	c.projection = Camera3D.PROJECTION_ORTHOGONAL
+	c.size = wide_as
+	c.position = box.get_center() + Vector3(0, 40, 0)
+	c.rotation.x = -PI / 2
+	v.add_child(c)
+	add_child(v)
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://play/omen.gdshader")
+	mat.render_priority = 1
+	mat.set_shader_parameter("shape", v.get_texture())
+	var pm := PlaneMesh.new()
+	pm.size = Vector2.ONE * wide_as * 1.9
+	pm.material = mat
+	var sheet := MeshInstance3D.new()
+	sheet.mesh = pm
+	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sheet.position = Vector3(0, 0, 60)
+	sheet.rotation.y = -0.16
+	v.add_sibling(sheet)
+	v.reparent(sheet)
+	omen = {"n": sheet, "t": 0.0}
+
+func boss_dying(b: Boss) -> void:
+	snap.take(self, b.pos, 500.0 if b.mini else 1000.0, 0.55 if b.mini else 1.3)      # half of it is still there
 	slow(0.2, 0.9)
 	shake(0.8)
 	white(0.6, Color.WHITE)
@@ -503,7 +581,7 @@ func boss_dead(b: Boss) -> void:
 	bosses.erase(b)
 	slow(0.35, 0.5)
 	white(0.9, Color.WHITE)
-	comic("PAID IN FULL!" if not b.mini else "SETTLED!", b.pos, 2.4, Color("ffd23a"))
+	if pows: pows.add("xl", b.pos + Vector2(0, 2.0), 6.0 if b.mini else 9.5, 2.0, "PAID IN FULL!" if not b.mini else "SETTLED!")
 	if duty: duty.boss_dead(b)
 	if terrain.props: terrain.props.shock(b.pos, 16.0 if b.mini else 40.0)
 	var pay := float(b.def.get("pay", 500)) * wage
@@ -518,6 +596,7 @@ func boss_dead(b: Boss) -> void:
 	if idx < def.get("events", []).size(): Sfx.play_music(tune())
 
 func player_dead() -> void:
+	snap.take(self, player.pos, 2000.0, 0.1)
 	state = "dead"
 	st = 0.0
 	slow(0.25, 1.0)
@@ -532,6 +611,7 @@ func finish(win: bool) -> void:
 	if manual:
 		set_meta("result", r)
 		return
+	Game.photo = snap.develop()
 	r = Game.finish_mission(def, r)
 	Game.goto("results", {"mission": def, "result": r})
 
@@ -551,6 +631,15 @@ func nearest(p: Vector2, maxd: float) -> Enemy:
 	return best
 
 func arc(a: Vector2, b: Vector2, col: Color) -> void: bullets.arcs.append([a, b, col, 0.0])
+## Drums and bass at first; the melody comes in with the combo and stays a while. Bosses get all of it. Overtime and a boss on its last legs add the top layer.
+func _music(dt: float) -> void:
+	var goal := clampf(float(combo - 3) / 14.0, 0.0, 1.0)
+	var boss := bosses.any(func(b): return b != null and not b.entering)
+	if boss or state in ["outro", "dead"]: goal = 1.0
+	melody = maxf(goal, melody - dt * 0.05)
+	var last := bosses.any(func(b): return b != null and not b.entering and b.def.phases.size() > 1 and b.phase == b.def.phases.size() - 1)
+	Sfx.drive(melody, 1.0 if player.fury_t > 0.0 else (0.6 if last or combo >= 100 else 0.0))
+
 ## Gravity is made on first use, so missions without it pay nothing.
 func gravity() -> Gravity:
 	if grav == null:
@@ -582,8 +671,9 @@ func say(text: String, who := "handler", nm := "") -> void:
 	if hud: hud.say(text, who, nm)
 func comic(text: String, p: Vector2, size := 1.0, col := Color.WHITE) -> void:
 	if hud: hud.comic(text, p, size, col)
+## Big comic words for wrecks: the larger the wreck, the larger the word. Many wrecks at once get the largest.
 func pow_text(p: Vector2, s: float) -> void:
-	if randf() < 0.55: comic(["BOOM!", "KRAK!", "POW!", "KA-CHING!", "WHAM!", "CRUNCH!", "OVERDUE!", "VOID!", "BLAM!"].pick_random(), p, 0.8 + s * 0.2, [Color("ffd23a"), Color("ff7a2a"), Color("ffffff"), Color("ff4f7b")].pick_random())
+	if pows and randf() < 0.75: pows.add("m" if s < 3.0 else "l", p, 3.1 if s < 3.0 else 5.4)
 
 var _bm: MultiMesh
 func _draw_blades() -> void:

@@ -25,6 +25,7 @@ var sp_on := 0.0             ## time left of a lasting special
 var burn_t := -1.0
 var fury := 0.0              ## 0..100
 var fury_t := 0.0
+var worn: ShaderMaterial          ## soot and cracks, see Mounts
 var fury_max := 6.0
 var dead := false
 var wind := true
@@ -60,6 +61,8 @@ func setup(mission: Mission, ship_id: String, lo: Dictionary) -> void:
 	hull_max = float(ship.hull)
 	hull = hull_max
 	body = Kit.model(ship.model)
+	Mounts.dress(body, lo)
+	worn = Mounts.wear(body)
 	add_child(body)
 	fury_max = 9.0 if perk == "fury_plus" else 6.0
 	if lo.get("generator") != null:
@@ -161,6 +164,12 @@ func step(dt: float) -> void:
 		flash -= dt
 		if flash <= 0.0: bubble.visible = false
 		else: bubble.material_override.set_shader_parameter("power", flash * 4.0)
+	var harm := 1.0 - hull / hull_max
+	worn.set_shader_parameter("wear", clampf((harm - 0.12) * 1.15, 0.0, 1.0))
+	if harm > 0.4 and randf() < dt * 7.0 * harm: m.fx.p(Fx.SMOKE, m.v3(pos + Vector2(randf_range(-0.8, 0.8), 0.6)), Vector3(randf_range(-1, 1), 1, 7), 0.15, 0.6, 0.6, Color(0.2, 0.18, 0.24, 0.45))
+	if harm > 0.55 and randf() < dt * 5.0 * harm:
+		var o := Vector2(randf_range(-1.1, 1.1), randf_range(-0.8, 0.8))
+		for k in 5: m.fx.p(Fx.SPARK, m.v3(pos + o, 0.4), Fx.rnd3() * 7.0 + Vector3(0, 3, 4), 0.09, 0.03, 0.3, Color("ffd27a"))
 	if hull < hull_max * 0.3:
 		low_t -= dt
 		if low_t <= 0.0:

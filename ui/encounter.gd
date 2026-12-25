@@ -53,7 +53,7 @@ func _scene(r: Rect2) -> void:
 	var mine := UiModel.make(box, Rect2(10, r.size.y - 270, 340, 260))
 	mine.fly = true
 	mine.tilt = 48.0
-	mine.show_model(DB.item("ships", Game.p.ship).model)
+	mine.show_model(DB.item("ships", Game.p.ship).model, Game.p.loadout)
 	var id: String = art.get("model", "pickups/crate")
 	if id == "player": id = DB.item("ships", Game.p.ship).model
 	if art.has("figure"):                                                                       # somebody floating outside, not a ship
@@ -204,10 +204,10 @@ func _go_on() -> void:
 	else: leave("base")
 
 func _process(dt: float) -> void:
-	var was := int(age * 14.0)
+	var was := age
 	age += dt
 	var full: String = _said()
-	if int(age * 14.0) != was and age > 0.6 and age * 60.0 < full.length() + 36.0: Sfx.play("text_blip", -12.0, 0.8 + float(hash(_who()) % 60) / 100.0)
+	if age > 0.6: Sfx.talk(_who(), full, int((was - 0.6) * 60.0), int((age - 0.6) * 60.0), -5.0)
 
 func refocus() -> void:
 	if res.is_empty(): _first()

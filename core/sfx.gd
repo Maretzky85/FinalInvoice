@@ -11,6 +11,15 @@ var fades := []
 var cur_name := ""
 var muted := false
 var hush := false      ## weapon previews are silent
+var mood := [1.0, 0.0]         ## wanted share of melody and of the overtime layer, see drive()
+var heard := [1.0, 0.0]
+var blah := {}                 ## who spoke when
+## How people sound on the radio: [kind, pitch]. Everybody else gets a voice from the name. "" = says nothing out loud.
+const VOICE := {"you": ["man", 1.12], "handler": ["woman", 0.86], "accounts": ["robot", 0.7], "mags": ["woman", 0.74], "salvage": ["gruff", 1.0], "unit7": ["robot", 1.35], "variance": ["woman", 1.08],
+	"olm": ["man", 1.3], "discount": ["man", 0.86], "captcha": ["robot", 1.1], "halfcent": ["man", 1.5], "overhead": ["gruff", 1.2], "escrow": ["man", 0.76], "quota": ["gruff", 0.86], "depreciator": ["gruff", 0.7],
+	"auditor": ["robot", 0.85], "founder": ["gruff", 0.94], "skipper": ["man", 0.92], "chip": ["man", 1.38], "vivian": ["woman", 0.94], "gus": ["gruff", 1.32], "copy": ["man", 1.16], "gerald": ["man", 0.96],
+	"odette": ["woman", 1.0], "darn": ["woman", 1.22], "widow": ["woman", 0.9], "joy": ["woman", 1.34], "sister": ["woman", 0.8], "gran": ["woman", 1.4], "mum": ["woman", 0.7], "cook": ["woman", 0.78], "print": ["woman", 1.14],
+	"escalation": ["woman", 1.02], "trucker": ["woman", 0.68], "snax": ["robot", 1.5], "npc": ["robot", 1.2], "vend": ["robot", 1.0], "parrot": ["woman", 1.8], "goose": ["gruff", 1.9], "ficus": ["", 1.0], "mime": ["", 1.0], "boss": ["gruff", 0.8]}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -83,10 +92,53 @@ func _duck(k: float) -> void:
 	for b in [["Music", "music", 0.7, -4.0], ["Effects", "sfx", 0.8, -8.0]]:
 		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(b[0]), linear_to_db(maxf(0.0001, float(Game.settings.get(b[1], b[2])))) + b[3] * k)
 
+## Radio mumble: one syllable per vowel that was just typed (letters from..to of the text), so pauses and speed follow the words.
+func talk(who: String, text: String, from: int, to: int, vol := -8.0) -> void:
+	if muted or hush: return
+	var now := Time.get_ticks_msec()
+	if now - int(blah.get(who, -999)) < 88: return
+	var v: Array = VOICE.get(who, [["man", "woman", "gruff"][posmod(hash(who), 3)], 0.85 + float(posmod(hash(who + "x"), 40)) / 100.0])
+	if v[0] == "": return
+	for i in range(maxi(0, from), mini(to, text.length())):
+		var c := text[i].to_lower()
+		if not c in "aeiouy": continue
+		blah[who] = now
+		var left := text.length() - i
+		var tune: float = v[1] * (1.0 + 0.07 * sin(i * 0.9) + (0.16 if text.ends_with("?") and left < 8 else (-0.08 if left < 6 else 0.0)))
+		play("vox_%s_%s" % [v[0], "i" if c == "y" else c], vol, tune)
+		return
+
+## The fight sets the music: tune = share of the melody, heat = share of the overtime layer. Only tracks that come in layers care.
+func drive(tune: float, heat: float) -> void: mood = [clampf(tune, 0.0, 1.0), clampf(heat, 0.0, 1.0)]
+
+func _process(dt: float) -> void:
+	if muted: return
+	heard[0] = move_toward(heard[0], mood[0], dt * (0.5 if mood[0] > heard[0] else 0.12))
+	heard[1] = move_toward(heard[1], mood[1], dt * (3.0 if mood[1] > heard[1] else 0.8))
+	var s := music[cur].stream as AudioStreamSynchronized
+	if s:
+		for i in 2: s.set_sync_stream_volume(i + 1, linear_to_db(maxf(0.0001, heard[i])))
+
+## <name>.ogg alone, or together with <name>_tune.ogg and <name>_heat.ogg (tools/gen_music.py).
+func _track(n: String) -> AudioStream:
+	var s := _stream("res://music/%s.ogg" % n)
+	if s == null: return null
+	s.set("loop", true)
+	if not ResourceLoader.exists("res://music/%s_tune.ogg" % n): return s
+	var y := AudioStreamSynchronized.new()
+	y.stream_count = 3
+	y.set_sync_stream(0, s)
+	for i in 2:
+		var q := _stream("res://music/%s_%s.ogg" % [n, ["tune", "heat"][i]])
+		q.set("loop", true)
+		y.set_sync_stream(i + 1, q)
+		y.set_sync_stream_volume(i + 1, linear_to_db(maxf(0.0001, heard[i])))
+	return y
+
 ## Crossfades. "" stops.
 func play_music(n: String, fade := 0.8) -> void:
 	if muted or n == cur_name: return
-	var s: AudioStream = _stream("res://music/%s.ogg" % n) if n != "" else null
+	var s: AudioStream = _track(n) if n != "" else null
 	if n != "" and s == null: return
 	cur_name = n
 	var old := music[cur]
@@ -97,7 +149,6 @@ func play_music(n: String, fade := 0.8) -> void:
 	tw.tween_property(old, "volume_db", -50.0, fade)
 	tw.tween_callback(old.stop)
 	if s:
-		s.set("loop", true)
 		var p := music[cur]
 		p.stream = s
 		p.volume_db = -30.0

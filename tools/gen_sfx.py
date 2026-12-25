@@ -736,6 +736,52 @@ def glitch():
     return filt(mix(.5, *l), 60, 6500)
 
 
+# ---------------------------------------------------------------- radio voices: one syllable per vowel, pitched per character in core/sfx.gd
+VOWEL = dict(a=(760, 1250, 2600), e=(500, 1850, 2550), i=(310, 2250, 2950), o=(480, 860, 2500), u=(340, 700, 2350))
+KIND = dict(man=(122, 1.0, .10), woman=(212, 1.17, .12), gruff=(84, .9, .3), robot=(140, 1.0, .02))
+
+
+def syllable(kind, v):
+    f0, size, rough = KIND[kind]
+    d = .105 if kind != "gruff" else .125
+    t = T(d)
+    f = f0 * (1.08 - .16 * t / d) if kind != "robot" else f0 + 0 * t
+    if rough > .2: f = f * (1 + .05 * np.sign(np.sin(TAU * f0 / 2 * t)))
+    x = osc(f, t, "square" if kind == "robot" else "saw", 5000) + rough * filt(rng.standard_normal(len(t)), 600, 4000)
+    y = sum(g * filt(x, c * size * .86, c * size * 1.16, 3) for c, g in zip(VOWEL[v], (1.0, .7, .3))) + .12 * filt(x, 0, 400)
+    if kind == "robot": y = crush(y / np.abs(y).max(), 4, 5) + .25 * osc(f0 * 3.02 + 0 * t, t, "tri", 3000)
+    y = y * (np.clip(t / .012, 0, 1) * np.clip((d - t) / .04, 0, 1)) ** .8
+    return fade(filt(np.tanh(1.5 * y / np.abs(y).max()), 260, 3600), .003, .02)      # through a small loudspeaker
+
+
+for _k in KIND:
+    for _v in VOWEL: sfx(-22, "vox_%s_%s" % (_k, _v))(lambda k=_k, v=_v: syllable(k, v))
+
+
+@sfx(-13)
+def thunder():
+    t = T(3.4)
+    crack = filt(rng.standard_normal(len(t)), 500, 6000) * np.exp(-t * 14) * (1 + np.sign(np.sin(TAU * 23 * t + 3 * np.sin(TAU * 7 * t)))) * .5
+    roll = np.stack([filt(rng.standard_normal(len(t)), 28, 260) for _ in "LR"]) * (np.exp(-t * 1.3) * (1 + .7 * np.sin(TAU * 2.3 * t + 2 * np.sin(TAU * .9 * t))) * np.clip(t / .05, 0, 1))
+    return fade(verb(np.tanh(1.6 * (4 * roll + .7 * crack)), 1.8, .35, tail=.4), .002, .8)
+
+
+@sfx(-20)
+def lights_on():
+    """a neon tube: three tries, then it hums"""
+    l = []
+    for a, d, g in ((0, .05, .6), (.12, .04, .5), (.2, .09, .8), (.38, .5, 1)):
+        t = T(d)
+        l.append((a, g, fade((osc(100 + 0 * t, t, "square", 3500) * .5 + filt(rng.standard_normal(len(t)), 2500, 7000) * np.exp(-t * 60)) * np.exp(-t * 4), .001, .02)))
+    return mix(1.0, *l, (.38, .5, ping(1760, .4, 9)))
+
+
+@sfx(-19)
+def shutter():
+    n = lambda d, k: fade(filt(rng.standard_normal(int(d * SR)), 1200, 9000) * np.exp(-T(d) * k), .0005, .005)
+    return mix(.3, (0, 1, n(.05, 90)), (.07, .8, n(.06, 70)), (.01, .4, ping(420, .1, 40)))
+
+
 # ---------------------------------------------------------------- UI: one family, D minor pentatonic, dry and quick
 def tick(m, d=.07, dec=45, body=.4):
     t = T(d)

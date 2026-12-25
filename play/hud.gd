@@ -27,6 +27,7 @@ var was := {"shield": -1.0, "hull": -1.0}
 var broke := false                           ## the shield was empty and is not full yet
 const EDGE := 60.0                           ## room for the two edge bars
 var boss_lag := 1.0
+var bill := {}                              ## the boss presents itself: {name, title, pay, t}
 const F := preload("res://fonts/Bangers-Regular.ttf")
 const T := preload("res://fonts/ComicNeue-Bold.ttf")
 const CY := Color("28e6ff")
@@ -49,6 +50,28 @@ func banner(text: String, secs: float, col: Color) -> void: ban = {"text": text,
 func warning(text: String) -> void:
 	warn_text = text
 	warn_t = 2.6
+## The name of a boss, slammed on the screen like a stamped invoice. t < 0 = waits.
+func present(nm: String, title: String, pay: int, wait: float) -> void: bill = {"name": nm, "title": title, "pay": pay, "t": -wait}
+func _draw_bill(W: float, H: float) -> void:
+	var u: float = bill.t
+	var a := clampf(u / 0.08, 0.0, 1.0) * clampf((2.1 - u) * 4.0, 0.0, 1.0)
+	var k := lerpf(2.7, 1.0, clampf(u / 0.13, 0.0, 1.0)) + 0.05 * sin(u * 60.0) * exp(-u * 9.0)
+	draw_set_transform(Vector2(W * 0.5, H * 0.52) + Vector2(0, maxf(0.0, u - 1.85) * 900.0), -0.035, Vector2(k, k))
+	var r := Rect2(-520, -120, 1040, 240)
+	draw_rect(Rect2(r.position + Vector2(12, 14), r.size), Color(INK, 0.6 * a))
+	draw_rect(r, Color("f4ead0", a))
+	draw_rect(r, Color(INK, a), false, 8.0)
+	var ink := Color("2a2140", a)
+	txt(Vector2(-490, -78), "FINAL INVOICE", 34, ink, F, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 0)
+	txt(Vector2(-490, -78), "No. %06d" % (absi(hash(bill.name)) % 1000000), 26, ink, T, HORIZONTAL_ALIGNMENT_RIGHT, 980, 0)
+	draw_line(Vector2(-490, -62), Vector2(490, -62), ink, 4.0)
+	var fs := 96
+	while fs > 40 and F.get_string_size(bill.name, 0, -1, fs).x > 960.0: fs -= 4
+	txt(Vector2(-490, 38), bill.name, fs, Color("c4122e", a), F, HORIZONTAL_ALIGNMENT_CENTER, 980, 0)
+	txt(Vector2(-490, 94), bill.title, 30, ink, T, HORIZONTAL_ALIGNMENT_LEFT, 700, 0)
+	txt(Vector2(-490, 96), "DUE: %d CR" % bill.pay, 36, ink, F, HORIZONTAL_ALIGNMENT_RIGHT, 980, 0)
+	draw_set_transform(Vector2.ZERO)
+
 func flash(a: float, c: Color) -> void:
 	fl = maxf(fl, a)
 	fl_col = c
@@ -103,6 +126,13 @@ func step(dt: float) -> void:
 	fl = maxf(0.0, fl - dt * 2.8)
 	hurt = maxf(0.0, hurt - dt * 2.2)
 	warn_t -= dt
+	if not bill.is_empty():
+		var bt: float = bill.t
+		bill.t += dt
+		if bt < 0.0 and bill.t >= 0.0:
+			Sfx.play("stamp_big", -3.0)
+			m.shake(0.45)
+		if bill.t > 2.1: bill = {}
 	if not ban.is_empty():
 		ban.t += dt
 		if ban.t > ban.d: ban = {}
@@ -110,7 +140,7 @@ func step(dt: float) -> void:
 		var q: Dictionary = radio[0]
 		var c := int(q.t * 38.0)
 		q.t += dt
-		if int(q.t * 38.0) != c and c < q.text.length() and c % 3 == 0: Sfx.play("text_blip", -14.0)
+		if c < q.text.length(): Sfx.talk(q.who, q.text, c, int(q.t * 38.0))
 		if q.t > q.text.length() / (38.0 if radio.size() > 2 else 22.0) + 2.8: radio.pop_front()
 	shown_money = lerpf(shown_money, m.money, minf(1.0, dt * 8.0))
 	if m.combo != last_combo:
@@ -238,9 +268,10 @@ func _draw() -> void:
 				for k in 4: draw_arc(s, rr, k * TAU / 4 + m.clock, k * TAU / 4 + m.clock + 0.9, 10, Color("ffd23a"), 5.0, true)
 			if e.hp < e.hp_max: bar(Rect2(s.x - 34, s.y - e.r * 24 - 26, 68, 7), e.hp / e.hp_max, Color("ffb35a"))
 	# banners
+	if not bill.is_empty() and bill.t >= 0.0: _draw_bill(W, H)
 	_draw_alerts(W, H)
 	if warn_t > 0.0:
-		var a := minf(1.0, minf(warn_t * 3.0, (2.6 - warn_t) * 6.0))
+		var a := minf(1.0, minf(warn_t * 3.0, 1.0 if warn_t < 2.4 else (2.6 - warn_t) * 6.0))
 		var hh := 190.0 * a
 		var cy := H * 0.36
 		draw_rect(Rect2(0, cy - hh / 2, W, hh), Color(0.05, 0.0, 0.03, 0.82))
