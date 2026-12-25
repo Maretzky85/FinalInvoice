@@ -1,0 +1,81 @@
+class_name UiCoach
+extends Control
+## One tip at a time for a new pilot: a card with Dolores and a marker on the thing she means. Never blocks anything, takes no input.
+## A tip goes away when its reason is gone, or for good once its page was left. State: Game.p.flags.tips {id: true}. No tips after LAST missions.
+const LAST := 12
+var id := ""
+var text := ""
+var mark: Control
+var at_top := true
+var side := false          ## card on the left: the bar, where the guest is on the right
+var t := 0.0
+
+static func seen(q: String) -> bool: return Game.p.flags.get("tips", {}).get(q, false)
+
+static func done(q: String) -> void:
+	if q == "" or seen(q): return
+	if not Game.p.flags.has("tips"): Game.p.flags.tips = {}
+	Game.p.flags.tips[q] = true
+
+static func rookie() -> bool: return int(Game.p.stats.missions) < LAST
+
+## What to say on a tab of the base: [id, text, control to point at] or [].
+static func for_tab(tab: int, page: Control) -> Array:
+	if not rookie(): return []
+	var gun = Game.p.loadout.front
+	var up: int = Game.upgrade_cost(gun.id, int(gun.lvl)) if gun != null and int(gun.lvl) < 3 else 0
+	var can_up: bool = up > 0 and up <= int(Game.p.credits)
+	var o := []
+	match tab:
+		0:
+			if can_up: o.append(["gun%d" % int(gun.lvl), "You have %s and a very small gun. The OUTFITTER makes it bigger for %s. Do that before you fly." % [Ui.cr(int(Game.p.credits)), Ui.cr(up)], page.spots.outfit])
+			if page.plate.get("title") != "NO MORE WARS": o.append(["story", "This is the next story job. It is the best way to earn at the start. Everything else in this port is optional.", page.plate])
+			if int(Game.p.stats.missions) > 0: o.append(["jobs", "Need money? This office has extra jobs, a new list every day. Look at the skulls before you sign.", page.spots.jobs])
+		1: o.append(["skulls", "The skulls show the danger. Take one or two for now. Three or more is for pilots with better guns, or worse luck.", page.list])
+		2:
+			if can_up: o.append(["up%d" % int(gun.lvl), "This is your main gun. Press %s to upgrade it for %s. If you do not like it, a downgrade pays the money back." % [Pad.glyph("alt"), Ui.cr(up)], page.slots.front])
+			o.append(["colours", "Two kinds of guns. ENERGY eats blue shields. KINETIC breaks steel plates and reloads. Later you want one of each.", page.slots.get("front2")])
+			o.append(["rear", "This one shoots backwards. Remember it when somebody comes from behind.", page.slots.get("rear")])
+		3: o.append(["ships", "Ships. Too dear for now, dear. Each one has a trick of its own, so have a look and save up.", null])
+		4: o.append(["market", "Optional. Buy what is cheap here and sell it where it is dear. You can win this war without a single noodle.", null])
+		5: o.append(["bar", "Optional too. Everybody here talks to you once a day. Some know secrets, some have work, one is a goose.", null])
+	for q in o: if not seen(q[0]): return q
+	return []
+
+func _init() -> void:
+	mouse_filter = MOUSE_FILTER_IGNORE
+	z_index = 20
+
+func show_tip(q: Array) -> void:
+	var fresh: bool = not q.is_empty() and q[0] != id
+	id = q[0] if not q.is_empty() else ""
+	text = q[1] if not q.is_empty() else ""
+	mark = q[2] if not q.is_empty() else null
+	visible = id != ""
+	if fresh: t = 0.0
+	queue_redraw()
+
+func _process(dt: float) -> void:
+	if not visible: return
+	t += dt
+	queue_redraw()
+
+func _draw() -> void:
+	if id == "": return
+	var k := ease(clampf(t * 3.0, 0.0, 1.0), 0.4)
+	var w := 980.0
+	var card := Rect2(44.0 if side else (size.x - w) * 0.5, (124.0 if at_top else size.y - 60 - 152) + (1.0 - k) * (-40.0 if at_top else 40.0), w, 144)
+	if is_instance_valid(mark) and mark.is_visible_in_tree():
+		var spot := Rect2(Vector2.ZERO, mark.size)
+		if mark.get("house") is Rect2: spot = Rect2(mark.house.position, mark.house.size + Vector2(0, 80))      # a building is larger than its walls
+		var r := Rect2(mark.global_position - global_position + spot.position * mark.scale, spot.size * mark.scale).grow(4.0 + 5.0 * sin(t * 5.0))
+		var c := PackedVector2Array([r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y), r.position, r.position + Vector2(r.size.x, 0)])
+		draw_polyline(c, Color(Ui.INK, 0.8 * k), 12.0)
+		Ui.neon(self, c, Color(Ui.GOLD, k), 5.0, 1.0)
+		var tip := Vector2(r.get_center().x, r.position.y - 14.0 - 10.0 * absf(sin(t * 4.0)))
+		if tip.y > (card.end.y + 40.0 if at_top else 180.0):
+			for q in [[1.3, Ui.INK], [1.0, Ui.GOLD]]: draw_colored_polygon(PackedVector2Array([tip + Vector2(0, 6) * (q[0] - 1.0) * 4.0, tip + Vector2(-26, -34) * q[0], tip + Vector2(26, -34) * q[0]]), Color(q[1], k))
+	Ui.panel(self, card, Ui.GOLD, {"fill": Ui.INK})
+	Portraits.draw(self, "handler", Rect2(card.position + Vector2(14, 12), Vector2(116, 116)), t, t < text.length() / 30.0)
+	Ui.text(self, card.position + Vector2(150, 10), "DOLORES EXPLAINS", 24, Ui.GOLD, {"title": true})
+	Ui.para(self, card.position + Vector2(150, 40), text, w - 185.0, 28, Ui.TEXT)

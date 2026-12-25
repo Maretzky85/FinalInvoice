@@ -141,6 +141,16 @@ func controls() -> void:
 	check(Pad.keys_of("fire") == Pad.KEYS.fire and Pad.pads_of("swap") == ["b9", "b1"], "controls: defaults come back")
 	await hits("no")
 	check(not is_instance_valid(c) or c.is_queued_for_deletion(), "controls: Esc closes")
+	Game.p = Game.new_profile()
+	Game.goto("base")
+	await wait(0.6)
+	var was := focus()
+	var hb := UiHandbook.open(Game.screen.stage)
+	hb.n = 0
+	await hits("r > l l")
+	check(hb.n == 0, "handbook: pages turn both ways, is %d" % hb.n)
+	await hits("no")
+	check(focus() == was, "handbook: closes and gives the focus back")
 
 ## Boss -> invoice -> story scene -> next screen, for every chapter.
 func chapters() -> void:
@@ -180,6 +190,7 @@ func tour() -> void:
 		await hits("ok ok no")
 		await wait(0.7)
 		check(at() == "base", n + ": the intro ends in base, is " + at())
+		check(Game.screen.coach.id == "gun1" and Game.screen.coach.visible, n + ": Dolores points at the outfitter, is " + Game.screen.coach.id)
 		await hits("> ")
 		check(Game.screen.tab == 1, n + ": tab_next goes to jobs")
 		await hits(">")
@@ -188,6 +199,7 @@ func tour() -> void:
 		var c := int(Game.p.credits)
 		await hits("x")
 		check(int(Game.p.credits) == c - up and int(Game.p.loadout.front.lvl) == 2, n + ": alt upgrades the front gun")
+		check(Game.screen.coach.id == "up2", n + ": and she goes on to the next upgrade, is " + Game.screen.coach.id)
 		await hits("r d")
 		check(Game.screen.page.list.focused() == 1, n + ": right enters the list")
 		await hits("ok")
@@ -328,7 +340,7 @@ func tour() -> void:
 		get_tree().paused = true
 		await get_tree().process_frame
 		await hits("ok")
-		await hits("d ok d r no")                                     # options inside a paused tree
+		await hits("d ok no d ok d r no")                                  # options inside a paused tree
 		await hits("d ok d ok")
 		check(got[0] == 1 and got[1] == 1, n + ": pause signals %s" % str(got))
 		get_tree().paused = false

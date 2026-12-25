@@ -1,6 +1,7 @@
 class_name Hud
 extends Control
-## In-flight display: bars and weapons on the right, combo and radio on the left, boss bar on top, comic words in the world.
+## In-flight display. Shield = the whole left edge, hull = the whole right edge, so both can be read without looking away from the ship.
+## Energy and weapons bottom right, combo and radio on the left, boss bar on top, comic words in the world.
 var m: Mission
 var hints := []         # first mission only
 var hint_t := 0.0
@@ -20,7 +21,11 @@ var portraits = null
 var mode := "main"      ## the ship panel and the radio are child copies, so that they can fade when the ship is under them
 var root: Hud = self
 var kids := {}
-var sh_lag := 1.0
+var lag := {"shield": 1.0, "hull": 1.0}      ## the white part of a bar: what was just lost
+var loss := {"shield": 0.0, "hull": 0.0}      ## 1..0 after a loss
+var was := {"shield": -1.0, "hull": -1.0}
+var broke := false                           ## the shield was empty and is not full yet
+const EDGE := 60.0                           ## room for the two edge bars
 var boss_lag := 1.0
 const F := preload("res://fonts/Bangers-Regular.ttf")
 const T := preload("res://fonts/ComicNeue-Bold.ttf")
@@ -57,16 +62,36 @@ func say(text: String, who: String, nm := "") -> void:
 func _fade(dt: float) -> void:
 	var s := m.cam.unproject_position(m.v3(m.player.pos)) * size / Vector2(get_viewport().get_visible_rect().size)
 	for k in kids:
-		var r := Rect2(size.x - 292, size.y - 400, 272, 380) if k == "ship" else Rect2(0, size.y - 380, 460, 380)
+		var r := Rect2(size.x - EDGE - 282, size.y - 390, 272, 380) if k == "ship" else Rect2(EDGE, size.y - 380, 450, 380)
 		var u := 0.22 if r.grow(50).has_point(s) and not m.player.dead else 1.0
 		kids[k].modulate.a = move_toward(kids[k].modulate.a, u, dt * 6.0)
 		kids[k].queue_redraw()
 
+## Notices losses, so that bars, words and sounds agree.
+func _watch(dt: float) -> void:
+	var p := m.player
+	var now := {"shield": p.shield, "hull": p.hull}
+	var cap := {"shield": maxf(1.0, float(p.sh.get("cap", 0))), "hull": p.hull_max}
+	for k in now:
+		if was[k] >= 0.0 and now[k] < was[k] - 0.01: loss[k] = 1.0
+		else: loss[k] = maxf(0.0, loss[k] - dt * 0.8)
+		var u: float = now[k] / cap[k]
+		lag[k] = maxf(u, lerpf(lag[k], u, minf(1.0, dt * 3.0)))
+	if not p.sh.is_empty() and not p.dead:
+		if p.shield <= 0.0 and was.shield > 0.0:
+			broke = true
+			comic("SHIELD DOWN!", p.pos + Vector2(0, -3), 1.0, CY)
+		elif broke and p.shield >= cap.shield - 0.01:
+			broke = false
+			Sfx.alert("shield_up", 0.0, false)
+	was = now
+
 func step(dt: float) -> void:
 	_fade(dt)
+	_watch(dt)
 	if not hints.is_empty() and m.state == "play":
 		hint_t += dt
-		if hint_t > 6.5:
+		if hint_t > 8.0:
 			hint_t = 0.0
 			hints.pop_front()
 	if m.player.fury >= 100.0 and not fury_hint and not m.manual and int(Game.p.stats.missions) < 3:
@@ -86,7 +111,7 @@ func step(dt: float) -> void:
 		var c := int(q.t * 38.0)
 		q.t += dt
 		if int(q.t * 38.0) != c and c < q.text.length() and c % 3 == 0: Sfx.play("text_blip", -14.0)
-		if q.t > q.text.length() / 38.0 + 2.6: radio.pop_front()
+		if q.t > q.text.length() / (38.0 if radio.size() > 2 else 22.0) + 2.8: radio.pop_front()
 	shown_money = lerpf(shown_money, m.money, minf(1.0, dt * 8.0))
 	if m.combo != last_combo:
 		if m.combo > last_combo: combo_pop = 1.0
@@ -144,45 +169,46 @@ func _draw() -> void:
 		for i in 8: draw_rect(Rect2(i * 14, i * 14, W - i * 28, H - i * 28), Color(1, 0.1, 0.15, a * (1.0 - i / 8.0)), false, 15.0)
 	if fl > 0.0: draw_rect(Rect2(0, 0, W, H), Color(fl_col, fl * 0.65))
 	if m.preview: return
+	_draw_edges(p, W, H, blink)
 	# money
-	panel(Rect2(W - 292, 20, 272, 74), Color("ffd23a"))
-	txt(Vector2(W - 292, 74), "%d cr" % int(round(shown_money)), 48, Color("ffd23a"), F, HORIZONTAL_ALIGNMENT_CENTER, 272)
-	if m.multiplier() > 1.05: txt(Vector2(W - 292, 126), "PAY x%.1f" % m.multiplier(), 30, Color.WHITE, F, HORIZONTAL_ALIGNMENT_CENTER, 272)
+	panel(Rect2(W - EDGE - 282, 20, 272, 74), Color("ffd23a"))
+	txt(Vector2(W - EDGE - 282, 74), "%d cr" % int(round(shown_money)), 48, Color("ffd23a"), F, HORIZONTAL_ALIGNMENT_CENTER, 272)
+	if m.multiplier() > 1.05: txt(Vector2(W - EDGE - 282, 126), "PAY x%.1f" % m.multiplier(), 30, Color.WHITE, F, HORIZONTAL_ALIGNMENT_CENTER, 272)
 	# progress
 	var ev: Array = m.def.get("events", [])
 	if not ev.is_empty():
 		var u := clampf(m.t / maxf(1.0, float(ev[-1].t)), 0.0, 1.0)
 		var top := 170.0
 		var hh := H - 600.0
-		draw_line(Vector2(W - 22, top), Vector2(W - 22, top + hh), INK, 9.0)
-		draw_line(Vector2(W - 22, top), Vector2(W - 22, top + hh), Color(CY, 0.35), 3.0)
+		draw_line(Vector2(W - EDGE - 14, top), Vector2(W - EDGE - 14, top + hh), INK, 9.0)
+		draw_line(Vector2(W - EDGE - 14, top), Vector2(W - EDGE - 14, top + hh), Color(CY, 0.35), 3.0)
 		for e in ev:
-			if e.has("boss"): draw_circle(Vector2(W - 22, top + hh * (1.0 - float(e.t) / maxf(1.0, float(ev[-1].t)))), 9.0, Color("ff3b6a"))
-		draw_circle(Vector2(W - 22, top + hh * (1.0 - u)), 9.0, INK)
-		draw_circle(Vector2(W - 22, top + hh * (1.0 - u)), 6.0, CY)
+			if e.has("boss"): draw_circle(Vector2(W - EDGE - 14, top + hh * (1.0 - float(e.t) / maxf(1.0, float(ev[-1].t)))), 9.0, Color("ff3b6a"))
+		draw_circle(Vector2(W - EDGE - 14, top + hh * (1.0 - u)), 9.0, INK)
+		draw_circle(Vector2(W - EDGE - 14, top + hh * (1.0 - u)), 6.0, CY)
 	# combo
 	if m.combo >= 3:
 		var s := 1.0 + combo_pop * 0.25 + minf(0.5, m.combo / 200.0)
 		var hot := Color("ffd23a").lerp(Color("ff3b3b"), minf(1.0, m.combo / 120.0))
-		draw_set_transform(Vector2(40, 150), -0.08, Vector2.ONE * s)
+		draw_set_transform(Vector2(EDGE + 30, 150), -0.08, Vector2.ONE * s)
 		txt(Vector2.ZERO, str(m.combo), 100, hot, F, HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
 		txt(Vector2(4, 40), "WRECKS", 38, Color.WHITE, F, HORIZONTAL_ALIGNMENT_LEFT, -1, 14)
 		draw_set_transform(Vector2.ZERO)
-		bar(Rect2(44, 236, 170, 8), m.combo_t / 3.6, hot)
+		bar(Rect2(EDGE + 34, 236, 170, 8), m.combo_t / 3.6, hot)
 	var lv := m.streak.level
 	if lv > 0:
 		for i in 5:
-			var pc := PackedVector2Array([Vector2(50 + i * 36, 256), Vector2(80 + i * 36, 256), Vector2(74 + i * 36, 272), Vector2(44 + i * 36, 272)])
+			var pc := PackedVector2Array([Vector2(100 + i * 36, 256), Vector2(130 + i * 36, 256), Vector2(124 + i * 36, 272), Vector2(94 + i * 36, 272)])
 			draw_colored_polygon(pc, Streak.color(i + 1) if i < lv else Color(INK, 0.7))
 		for i in lv:
 			var o := Streak.chosen(i + 1)
 			var nm: String = o.name
 			if o.fx.has("guard"): nm += ": READY" if m.streak.guard else ": %d TO GO" % maxi(1, int(o.fx.guard) - m.streak.since)
-			txt(Vector2(44, 308 + i * 34), nm, 28, Streak.color(i + 1), F, HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
+			txt(Vector2(EDGE + 34, 308 + i * 34), nm, 28, Streak.color(i + 1), F, HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
 	if not hints.is_empty() and m.state == "play":
-		var ha := clampf(minf(hint_t * 4.0, (6.5 - hint_t) * 3.0), 0.0, 1.0)
-		var x0 := 478.0                                  # between the radio and the ship panel
-		var room := W - 312.0 - x0
+		var ha := clampf(minf(hint_t * 4.0, (8.0 - hint_t) * 3.0), 0.0, 1.0)
+		var x0 := EDGE + 468.0                                  # between the radio and the ship panel
+		var room := W - EDGE - 302.0 - x0
 		var fs := 32
 		while fs > 20 and T.get_string_size(hints[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room - 60.0: fs -= 1
 		var hw := T.get_string_size(hints[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -232,42 +258,67 @@ func _draw() -> void:
 		txt(Vector2(-W / 2, 0), ban.text, 88, Color(ban.col, a), F, HORIZONTAL_ALIGNMENT_CENTER, W, int(22 * a))
 		draw_set_transform(Vector2.ZERO)
 
+## The two edge bars, and small copies under the ship for a moment after a hit.
+func _draw_edges(p: Player, W: float, H: float, blink: bool) -> void:
+	var cap := float(p.sh.get("cap", 0))
+	var low := p.hull < p.hull_max * 0.3
+	var hc := Color("ff3b4a") if low else Color("ff9a3a")
+	_column(EDGE * 0.5, H, "shield", p.shield / cap if cap > 0.0 else 0.0, p.shield, CY, cap > 0.0 and p.shield <= 0.0 and blink)
+	_column(W - EDGE * 0.5, H, "hull", p.hull / p.hull_max, p.hull, hc, low and blink)
+	var a := clampf(maxf(loss.shield, loss.hull) * 2.0, 0.0, 1.0)
+	if low: a = 1.0
+	if a <= 0.0 or p.dead or not m.cam.is_inside_tree(): return
+	var s := m.cam.unproject_position(m.v3(p.pos + Vector2(0, 2.4))) * size / Vector2(get_viewport().get_visible_rect().size)
+	s.y = minf(s.y, H - 34.0)
+	var rows := [[p.hull / p.hull_max, hc]]
+	if cap > 0.0: rows.push_front([p.shield / cap, CY])
+	for i in rows.size():
+		var r := Rect2(s.x - 48, s.y + i * 13, 96, 8)
+		draw_rect(r.grow(3), Color(INK, a))
+		draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(rows[i][0], 0.0, 1.0), r.size.y)), Color(rows[i][1], a))
+
+func _column(x: float, H: float, k: String, u: float, n: float, col: Color, alarm: bool) -> void:
+	u = clampf(u, 0.0, 1.0)
+	var r := Rect2(x - 15, 22, 30, H - 128)
+	var f := maxf(0.0, loss[k] * 3.0 - 2.0)                  # a short white flash
+	draw_rect(r.grow(5 + f * 5.0), Color("ff2f45") if alarm else (Color.WHITE if f > 0.0 else INK))
+	draw_rect(r, Color(0.05, 0.05, 0.1))
+	var top := func(v: float) -> float: return r.end.y - r.size.y * v
+	if lag[k] > u + 0.002: draw_rect(Rect2(r.position.x, top.call(lag[k]), r.size.x, r.size.y * (lag[k] - u)), Color(1, 1, 1, 0.75))
+	draw_rect(Rect2(r.position.x, top.call(u), r.size.x, r.size.y * u), col.lerp(Color.WHITE, f * 0.55))
+	draw_rect(Rect2(r.position.x, top.call(u), r.size.x * 0.3, r.size.y * u), Color(1, 1, 1, 0.28))
+	for i in range(1, 10): draw_line(Vector2(r.position.x, top.call(i / 10.0)), Vector2(r.end.x, top.call(i / 10.0)), INK, 6.0 if i == 5 else 2.0)
+	var c := Color("ff4a5a") if alarm else col
+	Ui.icon(self, "shield" if k == "shield" else "ship", Vector2(x, H - 74), 21, c)
+	txt(Vector2(x - 40, H - 16), str(maxi(0, int(ceil(n)))), 34, c if n > 0.0 else Color("ff4a5a"), F, HORIZONTAL_ALIGNMENT_CENTER, 80)
+
 func _draw_ship(p: Player, W: float, H: float, blink: bool) -> void:
-	# right column: ship
-	var x := W - 292.0
-	var y := H - 400.0
-	panel(Rect2(x, y, 272, 380), Color("ffd23a") if p.fury_t > 0.0 else CY)
+	# bottom right: energy, overtime, special
+	var x := W - EDGE - 282.0
+	var y := H - 270.0
+	panel(Rect2(x, y, 272, 250), Color("ffd23a") if p.fury_t > 0.0 else CY)
 	var bx := x + 26.0
 	var bw := 218.0
 	_draw_arms(p, x, y - 122.0)
-	sh_lag = lerpf(sh_lag, p.hull / p.hull_max, 0.05)
-	if not p.sh.is_empty():
-		txt(Vector2(bx, y + 38), "SHIELD", 24, CY)
-		txt(Vector2(bx, y + 38), str(int(p.shield)), 24, Color.WHITE, F, HORIZONTAL_ALIGNMENT_RIGHT, bw)
-		bar(Rect2(bx, y + 46, bw, 18), p.shield / float(p.sh.cap), CY if p.shield > 0 or blink else Color.RED)
-	txt(Vector2(bx, y + 98), "HULL", 24, Color("ff8a5a"))
-	txt(Vector2(bx, y + 98), str(maxi(0, int(ceil(p.hull)))), 24, Color.WHITE, F, HORIZONTAL_ALIGNMENT_RIGHT, bw)
-	bar(Rect2(bx, y + 106, bw, 24), p.hull / p.hull_max, Color("ff3b4a") if p.hull < p.hull_max * 0.3 else Color("ff8a3a"), 5, sh_lag)
 	var low := p.starved < 0.4
-	txt(Vector2(bx, y + 162), "NO POWER!" if low and blink else "ENERGY", 24, Color("ff4a4a") if low else Color("b98aff"))
-	bar(Rect2(bx, y + 170, bw, 14), p.energy / p.store, Color("b98aff"))
+	txt(Vector2(bx, y + 36), "NO POWER!" if low and blink else "ENERGY", 28, Color("ff4a4a") if low else Color("b98aff"))
+	bar(Rect2(bx, y + 46, bw, 22), p.energy / p.store, Color("b98aff"))
 	var mags := p.guns.filter(func(q): return q.w.has("mag") and (not q.sl.begins_with("front") or q.sl == p.active))
 	for i in mags.size():      # magazines: brass while loaded, blinking while reloading
 		var q: Dictionary = mags[i]
 		var mw := bw / mags.size()
 		var re: bool = q.rl > 0.0
-		bar(Rect2(bx + mw * i, y + 186, mw - (5.0 if i < mags.size() - 1 else 0.0), 7), 1.0 - q.rl / float(q.w.reload) if re else float(q.mag) / float(q.w.mag), Color(1, 1, 1, 0.5 if blink else 0.25) if re else Color("ffcf70"))
+		bar(Rect2(bx + mw * i, y + 74, mw - (5.0 if i < mags.size() - 1 else 0.0), 9), 1.0 - q.rl / float(q.w.reload) if re else float(q.mag) / float(q.w.mag), Color(1, 1, 1, 0.5 if blink else 0.25) if re else Color("ffcf70"))
 	var full := p.fury >= 100.0
-	txt(Vector2(bx, y + 218), ("OVERTIME! %.0f" % ceil(p.fury_t)) if p.fury_t > 0.0 else ("OVERTIME: " + Pad.glyph("fury") if full else "OVERTIME"), 24, Color.WHITE if full and blink else Color("ffd23a"))
-	bar(Rect2(bx, y + 226, bw, 18), p.fury_t / p.fury_max if p.fury_t > 0.0 else p.fury / 100.0, Color.WHITE if full and blink else Color("ffd23a"))
-	if not p.special.is_empty():
-		var rdy := p.sp_cd <= 0.0 and p.ammo > 0
-		txt(Vector2(bx, y + 282), str(p.special.name).to_upper(), 26, Color.WHITE if rdy else Color(1, 1, 1, 0.45), F, HORIZONTAL_ALIGNMENT_LEFT, bw)
-		var n := int(p.special.get("ammo", 1))
-		for i in maxi(n, p.ammo): draw_rect(Rect2(bx + i * 24, y + 296, 17, 26), Color(p.special.color) if i < p.ammo else Color(1, 1, 1, 0.12))
-		if p.sp_cd > 0.0: draw_rect(Rect2(bx, y + 328, bw * (1.0 - clampf(p.sp_cd / float(p.special.cooldown), 0, 1)), 5), Color(p.special.color))
-		txt(Vector2(bx, y + 358), "[%s]" % Pad.glyph("special"), 24, Color(1, 1, 1, 0.6))
-	else: txt(Vector2(bx, y + 300), "NO SPECIAL FITTED", 24, Color(1, 1, 1, 0.3))
+	txt(Vector2(bx, y + 118), ("OVERTIME! %.0f" % ceil(p.fury_t)) if p.fury_t > 0.0 else ("OVERTIME: " + Pad.glyph("fury") if full else "OVERTIME"), 28, Color.WHITE if full and blink else Color("ffd23a"))
+	bar(Rect2(bx, y + 128, bw, 22), p.fury_t / p.fury_max if p.fury_t > 0.0 else p.fury / 100.0, Color.WHITE if full and blink else Color("ffd23a"))
+	if p.special.is_empty(): return
+	var rdy := p.sp_cd <= 0.0 and p.ammo > 0
+	txt(Vector2(bx, y + 190), str(p.special.name).to_upper(), 28, Color.WHITE if rdy else Color(1, 1, 1, 0.45), F, HORIZONTAL_ALIGNMENT_LEFT, bw)
+	var n := int(p.special.get("ammo", 1))
+	for i in maxi(n, p.ammo): draw_rect(Rect2(bx + i * 24, y + 202, 17, 26), Color(p.special.color) if i < p.ammo else Color(1, 1, 1, 0.12))
+	if p.sp_cd > 0.0: draw_rect(Rect2(bx, y + 234, bw * (1.0 - clampf(p.sp_cd / float(p.special.cooldown), 0, 1)), 5), Color(p.special.color))
+	txt(Vector2(bx, y + 226), "[%s]" % Pad.glyph("special"), 24, Color(1, 1, 1, 0.7), F, HORIZONTAL_ALIGNMENT_RIGHT, bw)
 
 ## Arrows at the edge where somebody is about to come in.
 func _draw_alerts(W: float, H: float) -> void:
@@ -276,10 +327,10 @@ func _draw_alerts(W: float, H: float) -> void:
 		var w := Vector2(q.at, 7.5) if q.side == "back" else Vector2(-13.0 if q.side == "left" else 13.0, q.at)
 		var s: Vector2 = m.cam.unproject_position(m.v3(w)) * size / Vector2(get_viewport().get_visible_rect().size)
 		var d := Vector2.UP if q.side == "back" else (Vector2.RIGHT if q.side == "left" else Vector2.LEFT)
-		s = Vector2(clampf(s.x, 60, W - 60), clampf(s.y, 80, H - 70))
+		s = Vector2(clampf(s.x, EDGE + 50, W - EDGE - 50), clampf(s.y, 80, H - 70))
 		if q.side == "back": s.y = H - 70.0
-		elif q.side == "left": s.x = 60.0
-		else: s.x = W - 60.0
+		elif q.side == "left": s.x = EDGE + 50.0
+		else: s.x = W - EDGE - 50.0
 		var o := d.orthogonal()
 		for k in 2:
 			var c := s + d * (k * 30.0 + 14.0 * fmod(q.t * 2.0, 1.0))
@@ -321,7 +372,7 @@ func _draw_radio(_p: Player, _W: float, H: float, _blink: bool) -> void:
 	if not root.radio.is_empty():
 		var q: Dictionary = root.radio[0]
 		var slide := ease(minf(1.0, q.t * 4.0), 0.3)
-		var rx := -460.0 + 480.0 * slide
+		var rx := -460.0 + (470.0 + EDGE) * slide
 		var lines := T.get_multiline_string_size(q.text, HORIZONTAL_ALIGNMENT_LEFT, 380, 26).y
 		var rh := 74.0 + lines
 		var ry := H - 30.0 - rh

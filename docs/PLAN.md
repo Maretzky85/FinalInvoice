@@ -44,3 +44,11 @@ Untested by a person: all of it, especially button layout on a pad and whether s
 - `data/people/story_chats.json`: bar guests who follow the plot, conditions `done` / `not_done` (story mission ids).
 - Music: intro, tale, ending and one track for each small system (`music` in data/systems, chosen by `Mission.tune()`). New sounds for missiles, lock, swap, magazines, flank warning.
 - Controls: `ui/controls.gd` (Options > CONTROLS), `Pad.bind/apply/reset`, saved in settings.json (`keys`, `pads`, `pad`). Buttons are numbered by position; `Pad.LABELS` holds what is printed on Xbox, Steam Deck and 8BitDo/Switch pads. Tested with simulated presses only, no real pad yet.
+
+## Version 6: readable (Maro's first play, 2026-12-25; no balance changes, on Maro's request)
+- HUD: shield = the whole left edge, hull = the whole right edge (`Hud._draw_edges`), small copies under the ship after a hit, everything else moved inward by `Hud.EDGE`. The bottom right panel holds only energy, overtime and special.
+- Sound: `Sfx.alert()` has its own bus and players, is never dropped and turns the rest down for a moment. Used for hull hit, shield down, shield full again, low hull.
+- Tips: `ui/coach.gd` (Dolores, one tip at a time, marker on the thing she means, first 12 missions, `flags.tips`); radio lessons in `Mission.LESSONS`.
+- Handbook: `ui/handbook.gd`, five pages, from the base menu and the pause menu; shots are drawn with the code of shot.gdshader.
+- Intro with a third of the words; the other story scenes wait for a button.
+- Maro said: very weak at the start (expected), "dont change balance yet". Known: a new pilot's first job board always has one job of danger 4.

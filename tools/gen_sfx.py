@@ -500,7 +500,7 @@ def fury_off():
     return fade(verb(st(osc(f, t, "saw", 1800 * np.exp(-t * 5) + 150), osc(f * 1.01, t, "saw", 1800 * np.exp(-t * 5) + 150)) * np.exp(-t * 4), .6, .25, tail=.1), .004, .25)
 
 
-@sfx(-18)
+@sfx(-17)
 def hit_shield():
     t = T(.35)
     f = 520 + 900 * np.exp(-t * 26)
@@ -508,20 +508,33 @@ def hit_shield():
     return fade(st(x, np.roll(x, 90)) + .4 * noise(.35, 1500, 7000) * np.exp(-t * 38) + .6 * sine(80 + 120 * np.exp(-t * 40), t) * np.exp(-t * 20), .001, .1)
 
 
-@sfx(-14.5)
+@sfx(-9)
 def hit_hull():
-    t = T(.4)
-    x = np.tanh(2.5 * sine(62 + 190 * np.exp(-t * 34), t) * np.exp(-t * 13)) + .8 * np.tanh(3 * noise(.4, 300, 5000) * np.exp(-t * 30))
-    return fade(mix(.4, (0, 1, x), (0, .35, ping(233, .4, 11, (1, .7, .5, .3), (1, 1.59, 2.83, 4.2)), .2)), .0005, .12)
+    """hard: a slam, tearing sheet metal and a dull clang. Nothing else in the game sounds like metal being hit this close"""
+    t = T(.55)
+    slam = np.tanh(3.5 * sine(48 + 230 * np.exp(-t * 30), t) * np.exp(-t * 9))
+    tear = np.tanh(4 * noise(.55, 500, 4500) * (np.exp(-t * 26) + .45 * np.exp(-((t - .09) / .02) ** 2)))
+    return fade(mix(.55, (0, 1, slam), (0, .9, tear), (0, .6, ping(196, .5, 8, (1, .8, .6, .4), (1, 1.52, 2.71, 4.1)))), .0005, .15)
 
 
-@sfx(-15)
+@sfx(-9.5)
 def shield_down():
-    t = T(.8)
-    f = 130 + 900 * np.exp(-t * 5)
-    x = osc(f, t, "pulse", 2600) * np.exp(-t * 4.5) * (.6 + .4 * np.sign(np.sin(TAU * (30 * t - 14 * t * t))))
-    glass = [(rng.uniform(0, .25), rng.uniform(.06, .18), ping(rng.uniform(1300, 3600), .3, 16), rng.uniform(-.8, .8)) for _ in range(12)]
-    return fade(verb(mix(.9, (0, .7, filt(x, 0, 5000)), (0, .8, np.tanh(2 * sine(45 + 170 * np.exp(-t * 25), t) * np.exp(-t * 9))), *glass), .8, .25, tail=.1), .001, .3)
+    """the bubble breaks (glass, falling buzz), then two falling alarm notes"""
+    t = T(.7)
+    f = 130 + 900 * np.exp(-t * 6)
+    x = osc(f, t, "pulse", 2600) * np.exp(-t * 6)
+    glass = [(rng.uniform(0, .15), rng.uniform(.1, .25), ping(rng.uniform(1300, 3600), .3, 16), rng.uniform(-.8, .8)) for _ in range(14)]
+    q = T(.15)
+    note = lambda h: fade(osc(h, q, "square", 3200), .004, .05)
+    return fade(mix(1.0, (0, .7, filt(x, 0, 5000)), (0, .8, np.tanh(2 * sine(45 + 170 * np.exp(-t * 25), t) * np.exp(-t * 9))), (.2, .6, note(880)), (.38, .6, note(587)), *glass), .001, .3)
+
+
+@sfx(-18)
+def shield_up():
+    """the shield is full again: two soft rising notes"""
+    q = T(.35)
+    n = lambda h: fade((sine(h, q) + .3 * sine(2 * h, q)) * np.exp(-q * 9), .01, .1)
+    return verb(mix(.5, (0, .6, n(587)), (.11, .7, n(880))), .4, .2, tail=.1)
 
 
 @sfx(-19)

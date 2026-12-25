@@ -290,6 +290,25 @@ func run() -> void:
 		r = Game.finish_mission({"id": "zz", "name": "Routine Patrol", "region": "earth"}, {"win": false, "money": 310, "kills": 20, "total": 150, "best_combo": 9, "time": 40.0, "hits": 9})
 		Game.goto("results", {"mission": {"id": "zz", "name": "Routine Patrol", "region": "earth"}, "result": r})
 		await shot("results_fail", 5.0)
+	if want("handbook"):
+		sample()
+		Game.goto("base")
+		await get_tree().create_timer(0.5).timeout
+		var hb := UiHandbook.open(Game.screen.stage)
+		for k in hb.PAGES.size():
+			await shot("handbook_%d" % k, 0.6)
+			hb.turn(1)
+	if want("coach"):
+		Game.slot = 9
+		Game.p = Game.new_profile("normal")
+		for k in 6:
+			Game.goto("base", {"tab": k})
+			await shot("coach_%d" % k, 2.6)
+		Game.p.loadout.front.lvl = 3
+		Game.goto("base", {"tab": 0})
+		await shot("coach_story", 2.6)
+		Game.goto("map")
+		await shot("coach_map", 1.5)
 	for d in DB.all("tales"):
 		if not want("tale_" + d.id): continue
 		Game.goto("tale", {"tale": d.id, "to": "title"})

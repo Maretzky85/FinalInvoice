@@ -531,13 +531,13 @@ func _draw_duty(p: Player, W: float, H: float, blink: bool) -> void:
 	var g := _goal()
 	if not g.is_empty():
 		var col: Color = g[2]
-		panel(Rect2(24, y, 300, 92), col)
-		txt(Vector2(48, y + 32), g[0], 24, col)
+		panel(Rect2(EDGE + 24, y, 300, 92), col)
+		txt(Vector2(EDGE + 48, y + 32), g[0], 24, col)
 		var k := 1.0 + 0.18 * pulse
-		draw_set_transform(Vector2(48, y + 76), 0.0, Vector2(k, k))
+		draw_set_transform(Vector2(EDGE + 48, y + 76), 0.0, Vector2(k, k))
 		txt(Vector2.ZERO, g[1], 40, Color.WHITE)
 		draw_set_transform(Vector2.ZERO)
-		if g[3] >= 0.0: bar(Rect2(176, y + 54, 124, 14), g[3], col)
+		if g[3] >= 0.0: bar(Rect2(EDGE + 176, y + 54, 124, 14), g[3], col)
 		y += 104.0
 	for r in riders:
 		var c := Color(r.color)
@@ -549,11 +549,11 @@ func _draw_duty(p: Player, W: float, H: float, blink: bool) -> void:
 			if u < 0.25 and blink: c = Color("ff4a4a")
 		elif r.fx.has("deposit"): note = "+%d%%" % int(round(100.0 * maxf(0.0, float(r.pay) - hits * float(r.fx.deposit))))
 		elif r.fx.has("ammo"): note = "+%d%%" % int(round(100.0 * (float(r.pay) - ammo_cost)))
-		draw_rect(Rect2(24, y, 6, 28), c)
-		txt(Vector2(40, y + 24), str(r.name).to_upper(), 22, c, F, HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
+		draw_rect(Rect2(EDGE + 24, y, 6, 28), c)
+		txt(Vector2(EDGE + 40, y + 24), str(r.name).to_upper(), 22, c, F, HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
 		var w := F.get_string_size(str(r.name).to_upper(), 0, -1, 22).x
-		if note != "": txt(Vector2(54 + w, y + 24), note, 22, Color.WHITE, F, HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
-		if u >= 0.0: bar(Rect2(44, y + 34, 200, 12), u, c)
+		if note != "": txt(Vector2(EDGE + 54 + w, y + 24), note, 22, Color.WHITE, F, HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
+		if u >= 0.0: bar(Rect2(EDGE + 44, y + 34, 200, 12), u, c)
 		y += 54.0 if u >= 0.0 else 36.0
 	# clock, top centre
 	var clk := ""

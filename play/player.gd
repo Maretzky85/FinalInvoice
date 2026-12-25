@@ -22,6 +22,7 @@ var special := {}
 var ammo := 0
 var sp_cd := 0.0
 var sp_on := 0.0             ## time left of a lasting special
+var burn_t := -1.0
 var fury := 0.0              ## 0..100
 var fury_t := 0.0
 var fury_max := 6.0
@@ -164,7 +165,7 @@ func step(dt: float) -> void:
 		low_t -= dt
 		if low_t <= 0.0:
 			low_t = 1.1
-			Sfx.play("low_hull", -6.0)
+			Sfx.alert("low_hull", -3.0, false)
 		if randf() < dt * 14.0: m.fx.p(Fx.SMOKE, m.v3(pos), Vector3(randf_range(-1, 1), 1, 6), 0.2, 0.8, 0.8, Color(0.1, 0.08, 0.12, 0.7))
 	_trail(dt)
 
@@ -225,6 +226,7 @@ func _gun(g: Dictionary, dt: float) -> void:
 		if energy < e:
 			starved = 0.0
 			if g.sl == active and gun("front2" if active == "front" else "front").get("w", {}).has("mag"): m.teach("power")
+			elif gun("front2").is_empty(): m.teach("energy")
 			g.cd = 0.06
 			return
 		energy -= e
@@ -589,9 +591,10 @@ func hurt(d: float, from: Vector2, steady := false, leak := 0.0) -> void:
 		d -= a
 		flash = 0.25
 		bubble.visible = true
-		if not steady: Sfx.play("hit_shield", -4.0)
+		if not steady: Sfx.play("hit_shield")
 		if shield <= 0.0:
-			Sfx.play("shield_down")
+			Sfx.alert("shield_down")
+			m.teach("shield")
 			m.shake(0.35)
 			m.fx.p(Fx.RING, m.v3(pos), Vector3.ZERO, 1.0, 4.0, 0.35, Color("28e6ff"))
 	if d <= 0.0: return
@@ -602,8 +605,11 @@ func hurt(d: float, from: Vector2, steady := false, leak := 0.0) -> void:
 	m.fx.sparks(m.v3(from), 8, 12.0, Color("ffb040"))
 	Pad.rumble(0.3, 0.6, 0.15)
 	if not steady:
-		Sfx.play("hit_hull", -2.0)
+		Sfx.alert("hit_hull")
 		iframe = 0.12
+	elif m.clock > burn_t + 0.25:      # a beam: keep saying so
+		burn_t = m.clock
+		Sfx.alert("hit_hull", -5.0)
 	if hull <= 0.0:
 		if perk == "second_wind" and wind:
 			wind = false

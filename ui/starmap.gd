@@ -43,6 +43,13 @@ func build() -> void:
 	UiPanel.make(stage, Rect2(40, zone.end.y + 12, zone.size.x, 96), Ui.GOLD, _draw_news, {"skew": 8.0})
 	info = UiPanel.make(stage, Rect2(W - PW - 44, 118, PW, H - 118 - 84), Ui.CYAN, _draw_info)
 	_fill()
+	if UiCoach.rookie() and not UiCoach.seen("map"):
+		var coach := UiCoach.new()
+		coach.size = Vector2(W, H)
+		coach.at_top = false
+		stage.add_child(coach)
+		coach.show_tip(["map", "Pick a place and press %s to fly there. %s flies to the next story job. Every jump takes a day." % [Pad.glyph("ui_accept"), Pad.glyph("alt")], null])
+		UiCoach.done("map")
 	var on: String = Game.args.get("fly", "")                       # an encounter interrupted a longer flight
 	var hole: String = Game.args.get("rift", "")
 	Game.args.erase("fly")

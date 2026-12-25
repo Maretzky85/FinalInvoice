@@ -564,7 +564,7 @@ func hurt_flash(a: float) -> void:
 	if hud: hud.hurt = maxf(hud.hurt, a)
 ## Explains shields and armour once per career, the first time the wrong kind of gun hits them.
 var alerts := []           ## warning arrows at the edge: {side, at, t}
-const LESSONS := {"power": "Your generator is empty. Swap to the other gun, that one runs on bullets.", "back": "Somebody is coming up behind you. This is what rear guns are for.", "ward": "Blue bubble means a shield. Your slugs hate those. Energy weapons eat them for breakfast.", "plate": "Steel corners mean armour. Energy just warms it up. Bring something kinetic."}
+const LESSONS := {"shield": "Shield gone. Keep away from bullets for a moment and it comes back. The hull does not.", "energy": "Your generator cannot keep up. Every gun you add drinks from it. The outfitter upgrades it.", "power": "Your generator is empty. Swap to the other gun, that one runs on bullets.", "back": "Somebody is coming up behind you. This is what rear guns are for.", "ward": "Blue bubble means a shield. Your slugs hate those. Energy weapons eat them for breakfast.", "plate": "Steel corners mean armour. Energy just warms it up. Bring something kinetic."}
 var taught := {}
 func teach(what: String) -> void:
 	if taught.has(what): return

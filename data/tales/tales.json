@@ -1,17 +1,17 @@
 [
  {"id": "intro", "name": "HOW IT STARTED", "music": "intro", "bpm": 140, "shots": [
-  {"art": "earth", "cam": [960, 540, 1.25, 960, 520, 1.0], "text": "People used to have wars about land, gods and honour. It was terrible, and nobody kept the receipts."},
-  {"art": "tender", "cam": [700, 520, 1.15, 1200, 520, 1.15], "text": "Then somebody put the wars out to tender."},
-  {"art": "battle", "cam": [960, 540, 1.0, 960, 540, 1.18], "shake": 1, "text": "Now a war starts on a Monday, ends on budget, and is flown by people who are paid per wreck."},
-  {"art": "parked", "cam": [1150, 560, 1.3, 960, 540, 1.0], "loop": "rain", "text": "This is you. One ship, second-hand. One gun, third-hand. One leak, your own."},
-  {"art": "bridge", "cam": [960, 540, 1.0, 960, 520, 1.12], "shake": 2, "flash": true, "sfx": "boom_huge", "text": "Eleven years ago you did a job for a client called ACCOUNTS. One bridge, delivered in small pieces."},
-  {"art": "invoice", "cam": [960, 420, 1.0, 960, 470, 1.35], "sfx": "ui_stamp", "text": "You sent one invoice. Payment within thirty days."},
-  {"art": "years", "cam": [960, 540, 1.1, 960, 540, 1.0], "text": "You have been very patient."},
-  {"art": "phone", "cam": [800, 540, 1.0, 900, 520, 1.12], "sfx": "phone", "who": "handler", "text": "Dolores here, dear. Your agent. I have work for you. The client is ACCOUNTS."},
+  {"art": "earth", "cam": [960, 540, 1.25, 960, 520, 1.0], "text": "Once, wars were about land, gods and honour."},
+  {"art": "tender", "cam": [700, 520, 1.15, 1200, 520, 1.15], "text": "Then somebody put them out to tender."},
+  {"art": "battle", "cam": [960, 540, 1.0, 960, 540, 1.18], "shake": 1, "text": ""},
+  {"art": "parked", "cam": [1150, 560, 1.3, 960, 540, 1.0], "loop": "rain", "text": "This is you."},
+  {"art": "bridge", "cam": [960, 540, 1.0, 960, 520, 1.12], "shake": 2, "flash": true, "sfx": "boom_huge", "text": "Eleven years ago you blew up a bridge for a client."},
+  {"art": "invoice", "cam": [960, 420, 1.0, 960, 470, 1.35], "sfx": "ui_stamp", "text": "You sent one invoice."},
+  {"art": "years", "cam": [960, 540, 1.1, 960, 540, 1.0], "text": ""},
+  {"art": "phone", "cam": [800, 540, 1.0, 900, 520, 1.12], "sfx": "phone", "who": "handler", "text": "Dear, I have a job. The client is ACCOUNTS."},
   {"art": "cabin", "cam": [960, 540, 1.12, 960, 540, 1.0], "who": "you", "text": "They still owe me for the bridge."},
-  {"art": "cockpit", "cam": [960, 620, 1.3, 960, 500, 1.05], "sfx": "powerup", "who": "handler", "text": "Then go where the money is, and shoot everything between you and it. I take ten percent."},
+  {"art": "cockpit", "cam": [960, 620, 1.3, 960, 500, 1.05], "sfx": "powerup", "who": "handler", "text": "Then go and collect. I take ten percent."},
   {"art": "launch", "cam": [960, 620, 1.0, 960, 460, 1.0], "shake": 2, "sfx": "special_beam", "text": ""},
-  {"art": "eye", "cam": [960, 500, 1.0, 960, 500, 1.3], "who": "accounts", "text": "ALL WARS BALANCED. ONE LINE DOES NOT ADD UP. ONE BRIDGE. FIND THE CONTRACTOR."},
+  {"art": "eye", "cam": [960, 500, 1.0, 960, 500, 1.3], "who": "accounts", "text": "ONE LINE DOES NOT ADD UP. FIND THE CONTRACTOR."},
   {"art": "logo", "cam": [960, 540, 1.08, 960, 540, 1.0], "shake": 2, "flash": true, "sfx": "stamp_big", "text": ""}
  ]},
  {"id": "to_moon", "name": "AFTER THE EARTH", "after": "earth_5", "music": "tale", "shots": [

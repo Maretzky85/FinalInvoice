@@ -1,0 +1,150 @@
+class_name UiHandbook
+extends Control
+## The rules on six pages, open at any time (menu in the base, pause in flight). Shots are drawn by the code of play/shot.gdshader, so they look exactly as in flight.
+## A row: [icon name or picture number, colour, headline, text]. {fire} and the like become the player's own button.
+const PAGES := [
+	["FLYING", "Six things you need. The rest is optional.", [
+		["ship", "28e6ff", "FLY AND SHOOT", "Hold {fire} to fire. Only the middle of your ship can be hit, so narrow gaps are fine."],
+		["shield", "28e6ff", "SHIELD", "The blue bar on the left edge. Takes the hits first. Leave it alone for a moment and it fills up again."],
+		["skull", "ff4a5a", "HULL", "The orange bar on the right edge. Does not come back by itself. Green boxes repair a quarter of it."],
+		["generator", "c45cff", "ENERGY", "Every gun drinks from the generator. Empty bar: weak fire. Upgrade the generator or use fewer guns."],
+		["coin", "ffd23a", "COINS", "Fly close and they come to you. Wrecks pay more while your combo is high."],
+		["star", "ffd23a", "COMBO", "Shoot one wreck after another. At 10, 30, 60, 100 and 150 you get a bonus. A hit on the hull costs one step."]]],
+	["YOUR GUNS", "Two kinds of damage. That is the whole secret.", [
+		["front", "28e6ff", "ENERGY", "Eats blue shields. Weak against steel plates. Needs a good generator."],
+		["front", "ffb35a", "KINETIC", "Breaks steel plates. Weak against blue shields. Has a magazine and reloads."],
+		["front", "4dff9a", "TWO MAIN GUNS", "{swap} swaps them. The one you do not use reloads by itself. Best is one of each kind."],
+		["missile", "ff7a3c", "MISSILES", "{missile} fires. The tubes fill up again for free. Wait for the red brackets: a full lock hits harder."],
+		["special", "ff5fa8", "SPECIAL", "{special} fires. Few shots, big effect. Some also wipe away enemy bullets. Buy one at the outfitter."],
+		["star", "ffd23a", "OVERTIME", "Wrecks fill the yellow bar. When it is full, press {fury}: faster and harder fire that costs no energy."]]],
+	["THEIR SHOTS", "The picture tells you what it does.", [
+		[20, "ff4f7b", "SHELL, SKULL, DART", "A third of the damage goes through your shield."],
+		[21, "ff7a4a", "MOON, SWIRL", "Flies in a curve. Do not stand where it is going."],
+		[25, "ff4a6a", "STAMP", "Stops and goes, stops and goes."],
+		[27, "ff6a8a", "BUTTON", "Bounces off the side of the screen once."],
+		[28, "ff5aa0", "BINGO BALL", "Snakes from side to side."],
+		[29, "ff7a5a", "LETTER", "Slows you down for a moment. It is a tax letter."],
+		[30, "ff3af0", "CHECKER", "May split into two."],
+		[22, "ff6a2a", "STAR", "Starts slowly, then hurries."],
+		[23, "ff3aa8", "DIGIT", "Some stop, turn white and jump at you."],
+		[33, "ff7a4a", "ARROW", "Hurts shields more, the hull less, and steals energy."]]],
+	["WARNINGS", "Things that look bad and are.", [
+		["arrow", "ff4a5a", "RED ARROWS AT THE EDGE", "Somebody comes in there in about a second: from the side or from behind."],
+		["shield", "6fb0ff", "BLUE BUBBLE", "This enemy has a shield. Use an energy gun."],
+		["shield", "cfd8ff", "STEEL CORNERS", "This enemy has armour. Use a kinetic gun or a missile."],
+		["skull", "ff4a5a", "BOSSES", "Shoot the parts off first. Every part you break is one gun less, and it pays."],
+		["special", "ff8a2e", "RED BARRELS", "They explode, and so does everything around them. Start with those."]]],
+	["MONEY", "The actual war.", [
+		["star", "ffd23a", "STORY JOBS", "The big yellow sign in the dock. They open new worlds."],
+		["crate", "ff5fa8", "EXTRA JOBS", "A new list after every flight. The skulls show the danger. One or two at the start."],
+		["up", "4dff9a", "UPGRADES", "The first levels are the cheapest. A downgrade pays you back, so try things."],
+		["front", "28e6ff", "LEVELS 3, 5 AND 7", "At these levels a gun gets a modification. Pick one at the outfitter. Changing it is free."],
+		["crate", "ffb35a", "TRADE", "Optional. Buy where it is cheap and sell where it is dear."],
+		["skull", "ff4a5a", "WHEN YOU CRASH", "You lose some money, never your ship or guns. A story job gets a little easier with every try."]]]]
+var back: Control
+var box: UiPanel
+var body: Control
+var n := 0
+var btn: UiBtn
+static var last := 0
+
+static func open(parent: Control) -> UiHandbook:
+	var o := UiHandbook.new()
+	o.back = parent.get_viewport().gui_get_focus_owner()
+	o.size = parent.size
+	o.z_index = 42
+	parent.add_child(o)
+	return o
+
+func _ready() -> void:
+	n = last
+	var w := 1500.0
+	var h := 960.0
+	box = UiPanel.make(self, Rect2((size.x - w) * 0.5, (size.y - h) * 0.5, w, h), Ui.GOLD, _paint)
+	btn = UiBtn.at(box, Rect2(500, h - 90, 500, 68), "DONE", close, {"center": true, "accent": Ui.GOLD, "snd": "ui_back", "on_side": turn})
+	for d in ["left", "right", "top", "bottom"]: btn.set("focus_neighbor_" + d, btn.get_path_to(btn))
+	for d in [-1, 1]:
+		var b := UiBtn.at(box, Rect2(330 if d < 0 else 1010, h - 90, 160, 68), "<" if d < 0 else ">", turn.bind(d), {"center": true, "snd": ""})
+		b.focus_mode = Control.FOCUS_NONE
+	Pad.device_changed.connect(box.queue_redraw)
+	_fill()
+	Ui.grab(btn)
+	Ui.pop(box)
+
+func turn(d: int) -> void:
+	n = posmod(n + d, PAGES.size())
+	last = n
+	Sfx.play("ui_page")
+	_fill()
+
+func _rows() -> Array: return PAGES[n][2]
+
+func _spot(i: int) -> Rect2:
+	var two := _rows().size() > 6
+	var h := 132.0 if two else 116.0
+	return Rect2(50 + (i % 2) * 710, 150 + (i / 2) * h, 690, h) if two else Rect2(50, 150 + i * h, 1400, h)
+
+func _fill() -> void:
+	if body: body.queue_free()
+	body = Control.new()
+	body.mouse_filter = MOUSE_FILTER_IGNORE
+	box.add_child(body)
+	for i in _rows().size():
+		var q: Array = _rows()[i]
+		if q[0] is int:
+			var s := shot(q[0], Color(q[1]))
+			s.position = _spot(i).position + Vector2(60, 50) - s.size * 0.5
+			body.add_child(s)
+	box.queue_redraw()
+
+func _paint(c: Control) -> void:
+	Ui.text(c, Vector2(50, 24), PAGES[n][0], 64, Ui.GOLD, {"title": true})
+	Ui.text(c, Vector2(52, 98), PAGES[n][1], 27, Ui.DIM)
+	Ui.text(c, Vector2(1050, 44), "HANDBOOK, PAGE %d OF %d" % [n + 1, PAGES.size()], 30, Ui.DIM, {"title": true, "w": 400.0, "al": 2})
+	for i in _rows().size():
+		var q: Array = _rows()[i]
+		var r := _spot(i)
+		if q[0] is String:
+			c.draw_circle(r.position + Vector2(60, 50), 41, Ui.INK, true, -1.0, true)
+			Ui.icon(c, q[0], r.position + Vector2(60, 50), 25, Color(q[1]))
+		Ui.text(c, r.position + Vector2(124, 6), q[2], 34, Color(q[1]).lerp(Color.WHITE, 0.25), {"title": true})
+		Ui.para(c, r.position + Vector2(124, 48), words(q[3]), r.size.x - 140.0, 28, Ui.TEXT)
+
+static func words(s: String) -> String:
+	for a in ["fire", "swap", "missile", "special", "fury"]: s = s.replace("{%s}" % a, Pad.glyph(a))
+	return s
+
+## An enemy shot flying down the screen, at three times its size.
+static func shot(id: int, col: Color) -> ColorRect:
+	var src: String = load("res://play/shot.gdshader").code
+	var a := src.find("float h(float n)")
+	var b := src.find("// Pictures of your shots")
+	var sh := Shader.new()
+	sh.code = "shader_type canvas_item;\nuniform float pic; uniform vec3 paint;\n" + src.substr(a, b - a) + "\nvoid fragment() { vec2 v = UV * 2.0 - 1.0; COLOR = foe(pic, vec2(v.y, -v.x), paint, TIME, 0.3); }"
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("pic", float(id))
+	m.set_shader_parameter("paint", Vector3(col.r, col.g, col.b))
+	var r := ColorRect.new()
+	r.mouse_filter = MOUSE_FILTER_IGNORE
+	r.material = m
+	r.size = Vector2(Skins.FOE[id][1], Skins.FOE[id][0]) * 56.0
+	return r
+
+func close() -> void:
+	if is_queued_for_deletion(): return
+	queue_free()
+	if back and is_instance_valid(back): Ui.grab(back)
+
+func _draw() -> void: draw_rect(Rect2(Vector2(-900, 0), size + Vector2(1800, 0)), Color(Ui.INK, 0.8))
+
+func _unhandled_input(e: InputEvent) -> void:
+	for a in ["ui_cancel", "tab_prev", "tab_next", "alt", "pause", "ui_accept"]:
+		if e.is_action_pressed(a):
+			get_viewport().set_input_as_handled()
+			if a == "tab_prev": turn(-1)
+			elif a == "tab_next": turn(1)
+			elif a in ["ui_cancel", "pause"]:
+				Sfx.play("ui_back")
+				close()
+			return

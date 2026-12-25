@@ -16,6 +16,7 @@ var tempt := {}
 var arriving := false
 var fresh := []            ## jump lanes that opened just now
 var scene: UiBackdrop
+var coach: UiCoach
 
 func _init() -> void:
 	music = "base"
@@ -55,11 +56,15 @@ func build() -> void:
 	strip = UiPanel.make(stage, Rect2(40, H - 60 - 146, W - 80, 134), Ui.color_loc(loc), _draw_strip, {"skew": 8.0})
 	face = UiPortrait.make(strip, Rect2(18, 8, 118, 118), loc.keeper.id)
 	face.talk(line.length() * 0.05)
+	coach = UiCoach.new()
+	coach.size = Vector2(W, H)
+	stage.add_child(coach)
 	show_tab(tab, true)
 
 func show_tab(i: int, first := false) -> void:
 	if i == tab and not first: return
 	if not first: Sfx.play("ui_page")
+	if not first: UiCoach.done(coach.id)              # the page was seen, the tip was read
 	tab = posmod(i, TABS.size())
 	if page:                     # never free() here: one of its buttons may be the one being pressed
 		page.hide()
@@ -81,6 +86,9 @@ func show_tab(i: int, first := false) -> void:
 		tab_btns[j].on = j == tab
 		tab_btns[j].queue_redraw()
 	if not first: Ui.pop(page, 0.0, Vector2(36, 0))
+	coach.at_top = dock
+	coach.side = tab == 5
+	coach.show_tip(UiCoach.for_tab(tab, page))
 
 func say(s: String) -> void:
 	line = s
@@ -105,6 +113,8 @@ func _changed() -> void:
 	header.queue_redraw()
 	strip.queue_redraw()
 	page.refresh()
+	var tip := UiCoach.for_tab(tab, page)              # an upgrade done: on to the next tip
+	if tip.is_empty() or tip[0] != coach.id: coach.show_tip(tip)
 
 func _draw_header(c: Control) -> void:
 	c.draw_rect(Rect2(-600, 0, W + 1200, 98), Color(Ui.INK, 0.88))
@@ -167,7 +177,7 @@ func on_cancel() -> void:
 	else: menu()
 
 func menu() -> void:
-	UiModal.ask(stage, "COFFEE BREAK", "Progress is saved. It always is. We keep records.", [["BACK TO WORK", Callable()], ["OPTIONS", func(): UiOptions.open.call_deferred(stage)], ["LEAVE TO TITLE", func():
+	UiModal.ask(stage, "COFFEE BREAK", "Progress is saved. It always is. We keep records.", [["BACK TO WORK", Callable()], ["HANDBOOK", func(): UiHandbook.open.call_deferred(stage), {"accent": Ui.GOLD}], ["OPTIONS", func(): UiOptions.open.call_deferred(stage)], ["LEAVE TO TITLE", func():
 		Game.save()
 		leave("title"), {"accent": Ui.RED}]])
 

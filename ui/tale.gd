@@ -1,7 +1,7 @@
 extends UiScreen
 ## Story scenes: drawn pictures with a slow camera, one line of text each. args: {"tale": id, "to": screen, "args": {}} or {"tale": id, "finale": mission}
 ## Data: data/tales. {id, name, music, bpm + bars (pictures change with the music) or neither (by length of text), shots: [{art, cam: [x, y, zoom, x, y, zoom], who, text, sfx, loop, secs, big}]}
-## Accept = finish the line / next picture, cancel = skip all. Left alone it plays by itself.
+## Accept = finish the line / next picture, cancel = skip all. With bpm it plays by itself, the others wait for the reader.
 var d := {}
 var shots := []
 var i := -1
@@ -123,11 +123,12 @@ func _process(dt: float) -> void:
 	words.chars = int(typed)
 	words.t = st
 	words.hint = clampf(hint, 0.0, 1.0)
+	words.wait = not d.has("bpm") and words.chars >= words.text.length()
 	words.queue_redraw()
 	if words.chars < words.text.length() and words.chars >= blip + 3:
 		blip = words.chars
 		Sfx.play("text_blip", -13.0, 0.8 + float(hash(words.who) % 60) / 100.0)
-	if st >= dur():
+	if st >= dur() and d.has("bpm"):      # without a beat the reader decides
 		var over := st - dur()            # keeps the pictures on the beat
 		_next()
 		if not leaving: st = minf(over, 0.1)
@@ -177,6 +178,7 @@ class Words extends Control:
 	var t := 0.0
 	var hint := 0.0
 	var big := false
+	var wait := false
 	func _draw() -> void:
 		var f := PackedVector2Array([Vector2(40, 34), Vector2(size.x - 40, 34), Vector2(size.x - 40, size.y - 34), Vector2(40, size.y - 34), Vector2(40, 34), Vector2(size.x - 40, 34)])
 		draw_polyline(f, Ui.INK, 22.0)
@@ -185,6 +187,10 @@ class Words extends Control:
 			var x := size.x - 330.0
 			var w := Ui.key(self, Vector2(x, 58), Pad.glyph("ui_cancel"), 24)
 			Ui.text(self, Vector2(x + w + 12, 60), "Skip the story", 26, Color(Ui.TEXT, hint), {"ink": 8})
+		if wait:
+			var y := size.y - 84.0 + 5.0 * sin(t * 5.0)
+			var kw := Ui.key(self, Vector2(size.x - 250, y), Pad.glyph("ui_accept"), 24)
+			Ui.text(self, Vector2(size.x - 240 + kw, y + 2), "Next", 26, Ui.TEXT, {"ink": 8})
 		if text == "": return
 		if who == "":
 			var th := Ui.para_h(text, 1240.0, 38)
