@@ -94,14 +94,20 @@ func _ready() -> void:
 	add_child(layer)
 	layer.add_child(hud)
 	if duty: layer.add_child(duty)
-	var reg: Dictionary = DB.item("regions", def.get("region", "earth"))
-	Sfx.play_music(def.get("music", reg.get("music", "earth")))
+	Sfx.play_music(tune())
 	Sfx.play("go")
 	if not manual and int(Game.p.stats.missions) == 0: hud.hints = ["MOVE: " + ("STICK" if Pad.using_pad else "ARROWS OR WASD") + "      FIRE: HOLD " + Pad.glyph("fire"), "GRAB COINS. KEEP THE COMBO ALIVE: MORE PAY, AND A BONUS AT 10, 30, 60, 100 AND 150 WRECKS", "MISSILE: %s. WAIT FOR THE RED BRACKETS: A FULL LOCK HITS HARDER" % Pad.glyph("missile"), "SHOOT THE FUEL. THE NEIGHBOURS WILL UNDERSTAND"]
 	if not manual and not Game.p.flags.get("taught_swap", false) and not player.gun("front").is_empty() and not player.gun("front2").is_empty():
 		Game.p.flags["taught_swap"] = true
 		hud.hints.append("TWO MAIN GUNS: %s SWAPS THEM. THE SPARE ONE RELOADS BY ITSELF" % Pad.glyph("swap"))
 	hud.banner(str(def.get("name", "")).to_upper(), 2.4, Color("28e6ff"))
+
+## Flight music: the mission's own, else that of the small system it is flown in (data/systems), else the region's.
+func tune() -> String:
+	if def.has("music"): return def.music
+	var place: String = def.get("terrain", "")
+	if DB.has("systems", place) and DB.item("systems", place).has("music"): return DB.item("systems", place).music
+	return DB.item("regions", def.get("region", "earth")).get("music", "earth")
 
 ## Builds every model and landscape of this mission now, so nothing stutters in flight.
 func _preload() -> void:
@@ -379,7 +385,7 @@ func spawn(e: Dictionary) -> void:
 	if e.get("flank", false):
 		lead = Flanks.WARN
 		for s in (["left", "right"] if side == "cross" else [side]): alerts.append({"side": s, "at": cx if s == "back" else float(e.get("y", -6.0)), "t": 0.0})
-		Sfx.play("eshot_laser_warn", -8.0, 0.8)
+		Sfx.play("flank_warn", -7.0, 0.84 if side == "back" else 1.0)
 		if side == "back": teach("back")
 	for i in n:
 		var u := i - (n - 1) / 2.0
@@ -504,7 +510,7 @@ func boss_dead(b: Boss) -> void:
 		if not have and not loot.any(func(x): return x.id == id):
 			loot.append({"id": id, "lvl": 1})
 			hud.banner("SALVAGED: " + str(DB.part(id).name).to_upper(), 3.0, Color("ffd23a"))
-	if idx < def.get("events", []).size(): Sfx.play_music(def.get("music", DB.item("regions", def.region).get("music", "earth")))
+	if idx < def.get("events", []).size(): Sfx.play_music(tune())
 
 func player_dead() -> void:
 	state = "dead"

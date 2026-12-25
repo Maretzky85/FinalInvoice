@@ -37,3 +37,9 @@ Controls: Z / LB / B swap, V / RB missile, X / LT special, C / Y overtime.
 Untested by a person: all of it, especially button layout on a pad and whether swapping feels worth it.
 - Enemies from every side: core/flanks.gd turns about 20% of the small flying waves into side entries and 12% into attacks from behind (sides from the second mission, behind from the third), with warning arrows. Event keys `side`, `flank`.
 - Balance after the new arsenal: Normal hp 1.34, dmg 1.32 (Hard 1.7/1.6, Easy 0.88/0.65); each lost story try -12% damage, -8% hp, up to 4. Six bot careers: 0-7 deaths, average 2.7, none stuck.
+
+## Version 5: story and sound (no gameplay changes)
+- Story scenes: `ui/tale.gd` (player), `ui/tale_art.gd` (drawings, one function per picture), `data/tales/tales.json` (script). A scene with `bpm` follows the music's position: 4 bars per picture. Started by the title (new game, STORY, 45 s idle), `ui/results.gd` (`to_<region>`, `ending`).
+- Plot: one unpaid bridge, eleven years ago; everybody was billed for it once a year; the one line that keeps the Ledger from balancing.
+- `data/people/story_chats.json`: bar guests who follow the plot, conditions `done` / `not_done` (story mission ids).
+- Music: intro, tale, ending and one track for each small system (`music` in data/systems, chosen by `Mission.tune()`). New sounds for missiles, lock, swap, magazines, flank warning.

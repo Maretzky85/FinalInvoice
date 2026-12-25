@@ -212,9 +212,10 @@ func _gun(g: Dictionary, dt: float) -> void:
 			if g.rl > 0.0: return
 			g.mag = int(w.mag)
 			g.cd = 0.0
-			if g.sl.begins_with("front"): Sfx.play("hit_metal", -10.0, 0.6)
+			if g.sl.begins_with("front"): Sfx.play("mag_ready", -9.0)
 		g.idle = 0.0 if firing else g.idle + dt
 		if g.mag <= 0 or (g.idle > 0.7 and g.mag < int(w.mag)):      # empty, or a pause in the shooting: reload
+			if g.mag <= 0 and g.sl.begins_with("front"): Sfx.play("mag_empty", -8.0)
 			g.rl = float(w.reload)
 			g.idle = 0.0
 			return
@@ -265,7 +266,7 @@ func swap() -> void:
 	active = to
 	swap_t = 0.12
 	for g in guns: if g.sl == to: g.cd = maxf(g.cd, 0.1)
-	Sfx.play("hit_metal", -4.0, 1.5)
+	Sfx.play("gun_swap", -4.0)
 	m.fx.p(Fx.RING, m.v3(pos), Vector3.ZERO, 0.6, 2.2, 0.2, gun_col())
 
 func gun(sl := active) -> Dictionary:
@@ -290,7 +291,7 @@ func _missiles(dt: float) -> void:
 		if tube_t >= float(ms.reload):
 			tube_t = 0.0
 			tubes += 1
-			Sfx.play("hit_metal", -14.0, 0.8)
+			Sfx.play("mag_ready", -14.0, 0.8)
 	if float(ms.get("lock", 0.0)) > 0.0:
 		var ok := lock != null and is_instance_valid(lock) and not lock.dead and not lock.off and lock.pos.y < pos.y + 1.0 and absf(lock.pos.x - pos.x) < 9.0
 		if not ok:
@@ -304,8 +305,10 @@ func _missiles(dt: float) -> void:
 					bd = s
 					lock = e
 		elif lock_t < 1.0:
+			var was := int(lock_t * 4.0)
 			lock_t += dt / float(ms.lock)
-			if lock_t >= 1.0: Sfx.play("ui_move", -6.0, 1.6)
+			if lock_t >= 1.0: Sfx.play("lock_on", -8.0)
+			elif int(lock_t * 4.0) > was and tubes > 0: Sfx.play("lock_tick", -8.0, 0.8 + 0.5 * lock_t)
 	if control and input.missile: launch()
 
 func launch() -> void:

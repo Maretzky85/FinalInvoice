@@ -315,6 +315,137 @@ def shot_flame():
     return fade(np.tanh(2 * np.stack(lr)) * e + .25 * sine(75 + 12 * np.sin(TAU * 17 * t), t) * e, .01, .08)
 
 
+@sfx(-21.5)
+def shot_scatter():
+    """a shotgun full of coins"""
+    t = T(.24)
+    b = np.tanh(2.4 * noise(.24, 250, 4200) * np.exp(-t * 34)) + np.tanh(2 * sine(88 + 190 * np.exp(-t * 60), t) * np.exp(-t * 34))
+    c = [(rng.uniform(.004, .11), rng.uniform(.14, .28), ping(rng.uniform(2300, 4300), .1, 42, (1, .4), (1, 1.52)), rng.uniform(-.7, .7)) for _ in range(9)]
+    return fade(filt(mix(.24, (0, 1, b), *c), 0, 7000), .0008, .05)
+
+
+@sfx(-22.5)
+def shot_ion():
+    """a ring of charge: hollow, wobbling, falls a fifth"""
+    t = T(.3)
+    f = 360 * 2 ** (-.58 * np.clip(t / .16, 0, 1))
+    lr = [np.sin(TAU * np.cumsum(f * d) / SR + 1.7 * np.sin(TAU * np.cumsum(f * 2.02) / SR) * np.exp(-t * 10)) * (1 - .45 * np.sin(TAU * 38 * t + p)) for d, p in ((.994, 0), (1.006, np.pi))]
+    return fade(filt(np.stack(lr) * np.exp(-t * 12) + .25 * noise(.3, 900, 3500) * np.exp(-t * 40), 0, 4500), .004, .08)
+
+
+@sfx(-23)
+def shot_twinwire():
+    """two bolts, left and right, that beat against each other"""
+    t = T(.17)
+    a, b = (osc(m * (260 + 420 * np.exp(-t * 26)), t, "tri", 4000) * (.6 + .4 * np.sin(TAU * 46 * t + p)) for m, p in ((1, 0), (1.19, np.pi)))
+    return fade(mix(.18, (0, .8, a * np.exp(-t * 20), -.7), (.012, .8, b * np.exp(-t * 20), .7), (0, .16, noise(.17, 1200, 4500) * np.exp(-t * 45))), .002, .04)
+
+
+@sfx(-20)
+def shot_autocannon():
+    """a tank gun: a thump and the breech falling shut"""
+    t = T(.34)
+    x = np.tanh(2.8 * sine(52 + 180 * np.exp(-t * 42), t) * np.exp(-t * 15)) + .75 * np.tanh(3 * noise(.34, 180, 3000) * np.exp(-t * 32))
+    return fade(mix(.34, (0, 1, x), (.1, .16, ping(560, .14, 34, (1, .6, .3), (1, 1.63, 2.7)), .25), (.1, .2, noise(.05, 700, 3500) * np.exp(-T(.05) * 90), .25)), .0006, .1)
+
+
+@sfx(-24.5)
+def shot_stapler():
+    """ka-chunk"""
+    k = lambda f, d: fade(1.0 * ping(f, d, 60, (1, .6), (1, 1.72)) + .5 * noise(d, 900, 4800) * np.exp(-T(d) * 140) + .45 * sine(120 + 120 * np.exp(-T(d) * 90), T(d)) * np.exp(-T(d) * 70), .0008, .01)
+    return filt(mix(.09, (0, .6, k(1480, .04)), (.026, 1, k(1060, .06))), 0, 6000)
+
+
+# ---- missile rack: every family leaves the rail in its own way
+def jet(d, lo, top, rise, fall, hiss=.7):
+    t = T(d)
+    return tvf(rng.standard_normal(len(t)), lambda u: lo + 0 * u, lambda u: lo * 2 + top * np.clip(u * rise, 0, 1) * np.exp(-u * fall), hiss) * np.clip(t * rise * 2, 0, 1) * np.exp(-t * fall * 1.5)
+
+
+@sfx(-20)
+def ms_rocket():
+    """unguided: a drainpipe with a firework in it"""
+    t = T(.6)
+    k = np.tanh(2.6 * sine(48 + 150 * np.exp(-t * 38), t) * np.exp(-t * 14))
+    pipe = osc(118 * (1 + .25 * np.exp(-t * 12)), t, "saw", 900) * np.exp(-t * 11)
+    return fade(mix(.6, (0, 1, k), (0, 1.2, jet(.6, 150, 2300, 14, 4.4), -.2), (.008, 1.0, jet(.6, 170, 2000, 14, 4.6), .2), (0, .3, pipe)), .002, .15)
+
+
+@sfx(-20.5)
+def ms_seeker():
+    """guided: two chirps, then it goes"""
+    c = lambda f: fade(osc(f * (1 + .25 * T(.045) / .045), T(.045), "tri", 5000), .002, .01)
+    t = T(.5)
+    whine = sine(500 * 2 ** (1.3 * np.clip(t / .35, 0, 1)), t) * np.exp(-t * 7) * np.clip(t * 25, 0, 1)
+    return fade(mix(.58, (0, .3, c(1150), -.3), (.055, .3, c(1540), .3), (.05, 1.2, jet(.5, 350, 3600, 16, 4.5)), (.05, .16, whine), (.05, .6, np.tanh(2 * sine(65 + 130 * np.exp(-t * 45), t) * np.exp(-t * 20)))), .002, .14)
+
+
+@sfx(-20.5)
+def ms_swarm():
+    """six small ones, one after the other"""
+    l = []
+    for i in range(6):
+        d = .2
+        u = T(d)
+        l.append((i * .042, .8 - .05 * i, fade(jet(d, 500, 3200, 30, 9) + .22 * osc((620 + 90 * i) * (1 + .5 * np.exp(-u * 20)), u, "tri", 4000) * np.exp(-u * 18), .002, .05), (-1) ** i * .65))
+    return fade(mix(.44, *l), .002, .08)
+
+
+@sfx(-20)
+def ms_emp():
+    """a capacitor whistles up and lets go"""
+    t = T(.6)
+    f = 240 * 2 ** (2.1 * np.clip(t / .22, 0, 1) ** 1.5) * np.where(t > .22, np.exp(-(t - .22) * 5), 1)
+    x = np.sin(TAU * np.cumsum(f) / SR + 1.5 * np.sin(TAU * 57 * t)) * np.clip(t * 12, 0, 1) * np.where(t > .22, np.exp(-(t - .22) * 9), 1)
+    z = crush(noise(.3, 700, 6000), 7, 4) * np.repeat(rng.random(30) ** 2, int(.3 * SR) // 30 + 1)[:int(.3 * SR)] * np.exp(-T(.3) * 9)
+    return fade(mix(.62, (0, .5, st(x, np.roll(x, 130))), (.2, .7, z), (.2, .8, jet(.4, 250, 2400, 20, 6)), (.2, .8, np.tanh(2 * sine(50 + 140 * np.exp(-T(.3) * 40), T(.3)) * np.exp(-T(.3) * 16)))), .002, .14)
+
+
+@sfx(-17)
+def ms_torp():
+    """capital class: the clamps let go, then something very heavy wakes up"""
+    t = T(1.3)
+    clamp = lambda f: ping(f, .25, 20, (1, .7, .4), (1, 1.61, 2.7)) * .4 + np.tanh(2.5 * sine(60 + 120 * np.exp(-T(.25) * 50), T(.25)) * np.exp(-T(.25) * 20))
+    r = np.stack([osc(f * (1 + .5 * np.clip(t / .8, 0, 1)), t, "saw", 260 + 900 * np.clip(t * 3, 0, 1) * np.exp(-t * 2)) for f in (43, 43.7)]) * np.clip(t * 5, 0, 1) * np.exp(-t * 2.8)
+    return fade(mix(1.45, (0, .8, clamp(330), -.3), (.09, .7, clamp(275), .3), (.16, .8, r), (.16, 1.3, jet(1.2, 110, 1900, 5, 2.4), -.15), (.17, 1.3, jet(1.2, 120, 1800, 5, 2.4), .15)), .002, .4)
+
+
+@sfx(-29)
+def lock_tick():
+    t = T(.03)
+    return fade(osc(1320 + 0 * t, t, "tri", 5000) * np.exp(-t * 60), .001, .012)
+
+
+@sfx(-24)
+def lock_on():
+    """target acquired: two quick steps up and a held note"""
+    b = lambda f, d: fade(osc(f + 0 * T(d), T(d), "square", 3600), .002, .012)
+    return filt(mix(.21, (0, .5, b(hz(81), .032)), (.042, .5, b(hz(81), .032)), (.084, .6, b(hz(88), .11))), 0, 5500)
+
+
+@sfx(-23)
+def gun_swap():
+    """bolt out, bolt in"""
+    k = lambda f, d, g: fade(ping(f, d, 40, (1, .6, .4), (1, 1.7, 2.9)) * .5 + g * np.tanh(2 * sine(95 + 130 * np.exp(-T(d) * 70), T(d)) * np.exp(-T(d) * 32)) + .6 * noise(d, 700, 5000) * np.exp(-T(d) * 100), .0008, .02)
+    t = T(.06)
+    slide = tvf(rng.standard_normal(len(t)), lambda u: 900 + 0 * u, lambda u: 2200 + 40000 * u) * np.sin(np.pi * t / .06) * .35
+    return mix(.24, (0, .6, k(690, .1, .3), -.25), (.035, .8, slide), (.085, 1, k(470, .14, 1), .2))
+
+
+@sfx(-25)
+def mag_empty():
+    """click. click."""
+    c = lambda f: fade(ping(f, .035, 120, (1, .5), (1, 2.1)) + .8 * noise(.035, 1200, 5500) * np.exp(-T(.035) * 170), .0006, .008)
+    return mix(.15, (0, .8, c(1250)), (.08, 1, c(980)))
+
+
+@sfx(-24)
+def mag_ready():
+    """magazine home, bolt forward"""
+    return mix(.2, (0, .7, fade(np.tanh(2 * sine(105 + 100 * np.exp(-T(.07) * 70), T(.07)) * np.exp(-T(.07) * 45)) + .4 * noise(.07, 500, 2600) * np.exp(-T(.07) * 110), .001, .015)),
+               (.075, .8, fade(ping(760, .1, 48, (1, .6, .3), (1, 1.6, 2.6)) + .5 * noise(.1, 900, 5000) * np.exp(-T(.1) * 120), .0008, .02), .15))
+
+
 # ---------------------------------------------------------------- specials, fury, player state
 @sfx(-10)
 def special_bomb():
@@ -444,6 +575,13 @@ def eshot_laser_warn():
     f = 330 * 2 ** (t / .7 * 1.6)
     x = osc(f, t, "square", 2600) * (.55 + .45 * np.sin(TAU * np.cumsum(9 + 24 * t / .7) / SR)) * (.25 + .75 * t / .7)
     return fade(filt(st(x, np.roll(x, 160)), 0, 4500), .02, .03)
+
+
+@sfx(-20)
+def flank_warn():
+    """somebody at your side: three blips that jump from ear to ear"""
+    b = lambda f, d: fade(osc(f * (1 - .12 * T(d) / d), T(d), "pulse", 3000), .002, .012)
+    return filt(mix(.3, (0, .5, b(hz(79), .06), -.8), (.085, .5, b(hz(79), .06), .8), (.17, .6, b(hz(74), .11))), 0, 4500)
 
 
 @sfx(-15)
@@ -654,7 +792,77 @@ def ui_stamp():
     return fade(mix(.4, (0, 1, x), (.0, .14, ping(610, .2, 30)), (.03, .25, noise(.1, 1500, 5000) * np.exp(-T(.1) * 40), .2)), .0005, .1)
 
 
+# ---------------------------------------------------------------- story scenes
+@sfx(-18)
+def phone():
+    """an old bell telephone: two gongs, one clapper, two rings"""
+    hit = lambda f: ping(f, .5, 9, (1, .55, .3), (1, 2.41, 3.9))
+    l = [(a + i / 22.0, .5 if i % 2 else .55, hit(1045 if i % 2 else 1318), .25 if i % 2 else -.25) for a in (0, .52) for i in range(8)]
+    l += [(x[0], .12, fade(noise(.012, 1000, 5000), .0006, .005)) for x in l]
+    return fade(filt(mix(1.2, *l), 250, 7000), .001, .2)
+
+
+@sfx(-24)
+def typewriter():
+    t = T(.1)
+    k = np.tanh(3 * noise(.1, 700, 6500) * np.exp(-t * 130)) + .5 * ping(1900, .1, 70, (1, .5), (1, 1.47)) + .8 * sine(170 + 130 * np.exp(-t * 90), t) * np.exp(-t * 60)
+    return fade(mix(.12, (0, .25, noise(.02, 400, 2500) * np.exp(-T(.02) * 200)), (.014, 1, k)), .0006, .02)
+
+
+@sfx(-11.5)
+def stamp_big():
+    """rubber, oak and the end of somebody's career"""
+    t = T(.9)
+    s = np.tanh(3.4 * sine(40 + 170 * np.exp(-t * 36), t) * np.exp(-t * 7.5)) + 1.1 * np.tanh(3 * noise(.9, 160, 3600) * np.exp(-t * 42))
+    wood = sum(ping(f, .4, d, (1,), (1,)) for f, d in ((143, 13), (212, 17), (391, 26)))
+    rattle = [(.07 + .045 * i, .16 * .7 ** i, ping(rng.uniform(1100, 2300), .08, 55, (1, .4), (1, 1.6)), (-1) ** i * .5) for i in range(5)]
+    return fade(verb(mix(.95, (0, 1, s), (0, .4, wood), *rattle), 1.1, .35, 120, 3500, tail=.25), .0004, .35)
+
+
+@sfx(-30)
+def rain():
+    """4 s, loops: filtered in a circle, and the drops wrap round"""
+    n = 4 * SR
+    a = np.stack([.75 * c + .25 * w for c, w in ((lambda x: (x[0] / x[0].std(), x[1] / x[1].std()))((filt(rng.standard_normal(n), 900, 7000, 1, True), filt(rng.standard_normal(n), 150, 700, 1, True))) for _ in "LR")])
+    y = .35 * a
+    for _ in range(260):
+        d = rng.uniform(.012, .04)
+        f = rng.uniform(500, 2600)
+        x = fade(sine(f * (1 + .5 * T(d) / d), T(d)) * np.exp(-T(d) * 120), .001, .005) * rng.uniform(.2, 1) ** 2 * 2.4
+        p, i = rng.uniform(.15, .85), (rng.integers(n) + np.arange(len(x))) % n
+        y[0, i] += x * (1 - p)
+        y[1, i] += x * p
+    return y
+
+
+@sfx(-12)
+def power_down():
+    """a machine the size of a town is switched off: relay, falling hum, fans, last breath"""
+    t = T(3.0)
+    k = np.exp(-t * 1.15)
+    hum = np.stack([osc(8 + 112 * d * k, t, "saw", 180 + 2600 * np.exp(-t * 1.7), p) for d, p in ((.993, 0), (1.007, .4))])
+    top = osc(20 + 940 * np.exp(-t * 1.5), t, "pulse", 200 + 3200 * np.exp(-t * 1.6)) * np.exp(-t * 1.9)
+    fan = tvf(rng.standard_normal(len(t)), lambda u: 90 + 0 * u, lambda u: 200 + 2600 * np.exp(-u * 1.4)) * (.65 + .35 * np.sin(TAU * np.cumsum(3 + 24 * np.exp(-t * .9)) / SR)) * np.exp(-t * .8)
+    thunk = lambda f, d: np.tanh(2.6 * sine(f + 150 * np.exp(-T(.5) * 40), T(.5)) * np.exp(-T(.5) * d)) + .5 * noise(.5, 300, 3500) * np.exp(-T(.5) * 60)
+    y = mix(3.0, (0, .55, hum * np.exp(-t * .75)), (0, .28, top, .15), (0, .8, fan), (0, .8, thunk(48, 9)), (2.1, .45, thunk(38, 8), -.1))
+    return fade(verb(np.tanh(y), 1.6, .3, 120, 3000, tail=0), .001, .5)
+
+
+@sfx(-20)
+def tape():
+    """scene cut: tape pulled past the head, and a clunk"""
+    t = T(.3)
+    w = [tvf(rng.standard_normal(len(t)), lambda u: 400 + 0 * u, lambda u: 900 + 6200 * np.clip(u / .2, 0, 1) ** 2, .8) * np.clip(t / .2, 0, 1) ** 1.6 * np.where(t > .2, np.exp(-(t - .2) * 45), 1) for _ in "LR"]
+    f = 260 * 2 ** (2.6 * np.clip(t / .2, 0, 1) ** 1.6)
+    q = osc(f, t, "pulse", 3200) * np.clip(t / .2, 0, 1) * np.where(t > .2, np.exp(-(t - .2) * 60), 1)
+    c = np.tanh(2 * sine(85 + 120 * np.exp(-T(.1) * 60), T(.1)) * np.exp(-T(.1) * 35)) + .4 * noise(.1, 600, 4000) * np.exp(-T(.1) * 90)
+    return fade(mix(.36, (0, 1, np.stack(w)), (0, .13, q), (.2, .8, c)), .003, .04)
+
+
 # ---------------------------------------------------------------- output
+LOOPS = ("engine", "rain")
+
+
 def loud(x):
     """loudest 50 ms, with the low end discounted roughly as the ear does"""
     x = np.atleast_2d(x)
@@ -690,13 +898,13 @@ def main():
     for n in sys.argv[1:] or SFX:
         rng = np.random.default_rng(zlib.crc32(n.encode()))
         x = np.atleast_2d(SFX[n]())
-        if n != "engine":
+        if n not in LOOPS:
             x = filt(x, 24)
             x = fade(x, .0003, .008)
         else: x = x - x.mean(1, keepdims=True)
         if x.shape[0] == 2 and np.abs(x[0] - x[1]).max() < 1e-6: x = x[:1]
         for _ in range(4): x = limit(x * 10 ** ((LEVEL[n] - loud(x)) / 20))
-        write(n, x, n == "engine")
+        write(n, x, n in LOOPS)
         s = np.abs(np.fft.rfft(x.mean(0))) ** 2
         print("%-17s %5.2f %6.1f %6.1f %6.1f %6.0f %s" % (n, x.shape[1] / SR, 20 * np.log10(np.abs(x).max()), loud(x), LEVEL[n],
               (s * np.fft.rfftfreq(x.shape[1], 1 / SR)).sum() / s.sum(), "stereo" if len(x) == 2 else ""))

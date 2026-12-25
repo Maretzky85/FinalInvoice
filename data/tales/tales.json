@@ -3,7 +3,7 @@
   {"art": "earth", "cam": [960, 540, 1.25, 960, 520, 1.0], "text": "People used to have wars about land, gods and honour. It was terrible, and nobody kept the receipts."},
   {"art": "tender", "cam": [700, 520, 1.15, 1200, 520, 1.15], "text": "Then somebody put the wars out to tender."},
   {"art": "battle", "cam": [960, 540, 1.0, 960, 540, 1.18], "shake": 1, "text": "Now a war starts on a Monday, ends on budget, and is flown by people who are paid per wreck."},
-  {"art": "parked", "cam": [1150, 560, 1.3, 960, 540, 1.0], "sfx": "rain", "text": "This is you. One ship, second-hand. One gun, third-hand. One leak, your own."},
+  {"art": "parked", "cam": [1150, 560, 1.3, 960, 540, 1.0], "loop": "rain", "text": "This is you. One ship, second-hand. One gun, third-hand. One leak, your own."},
   {"art": "bridge", "cam": [960, 540, 1.0, 960, 520, 1.12], "shake": 2, "flash": true, "sfx": "boom_huge", "text": "Eleven years ago you did a job for a client called ACCOUNTS. One bridge, delivered in small pieces."},
   {"art": "invoice", "cam": [960, 420, 1.0, 960, 470, 1.35], "sfx": "ui_stamp", "text": "You sent one invoice. Payment within thirty days."},
   {"art": "years", "cam": [960, 540, 1.1, 960, 540, 1.0], "text": "You have been very patient."},

@@ -1,6 +1,6 @@
 extends UiScreen
 ## Story scenes: drawn pictures with a slow camera, one line of text each. args: {"tale": id, "to": screen, "args": {}} or {"tale": id, "finale": mission}
-## Data: data/tales. {id, name, music, bpm + bars (pictures change with the music) or neither (by length of text), shots: [{art, cam: [x, y, zoom, x, y, zoom], who, text, sfx, secs, big}]}
+## Data: data/tales. {id, name, music, bpm + bars (pictures change with the music) or neither (by length of text), shots: [{art, cam: [x, y, zoom, x, y, zoom], who, text, sfx, loop, secs, big}]}
 ## Accept = finish the line / next picture, cancel = skip all. Left alone it plays by itself.
 var d := {}
 var shots := []
@@ -12,6 +12,7 @@ var art: Art
 var words: Words
 var white: ColorRect
 var hint := 6.0
+var noise: AudioStreamPlayer      ## "loop" of a shot (rain): ends with the picture
 
 func _init() -> void:
 	d = DB.item("tales", Game.args.tale)
@@ -62,6 +63,12 @@ func dur() -> float:
 	if d.has("bpm"): return float(shots[i].get("bars", 4)) * 240.0 / float(d.bpm)
 	return float(shots[i].get("secs", maxf(4.5, str(shots[i].get("text", "")).length() * 0.065 + 2.6)))
 
+## Where a picture begins in the music.
+func _start(n: int) -> float:
+	var at := 0.0
+	for k in n: at += float(shots[k].get("bars", 4)) * 240.0 / float(d.bpm)
+	return at
+
 func _next(by_hand := false) -> void:
 	if i >= shots.size() - 1:
 		_end()
@@ -72,12 +79,18 @@ func _next(by_hand := false) -> void:
 	blip = 0
 	_show()
 	white.color.a = 1.0 if shots[i].get("flash", false) else 0.0
+	if is_instance_valid(noise): noise.queue_free()
+	noise = null
+	if shots[i].has("loop") and not Sfx.muted:
+		noise = AudioStreamPlayer.new()
+		noise.stream = Sfx._stream("res://audio/%s.wav" % shots[i].loop)
+		noise.bus = "Effects"
+		add_child(noise)
+		noise.play()
 	if shots[i].has("sfx"): Sfx.play(shots[i].sfx)
 	elif i > 0: Sfx.play("tape", -8.0)
 	if by_hand and d.has("bpm") and not Sfx.muted and Sfx.cur_name == music:       # the music jumps along
-		var at := 0.0
-		for k in i: at += float(shots[k].get("bars", 4)) * 240.0 / float(d.bpm)
-		Sfx.music[Sfx.cur].seek(at)
+		Sfx.music[Sfx.cur].seek(_start(i))
 
 func _show() -> void:
 	var s: Dictionary = shots[i]
@@ -89,6 +102,9 @@ func _show() -> void:
 func _process(dt: float) -> void:
 	if i < 0 or leaving: return
 	st += dt
+	if d.has("bpm") and not Sfx.muted and Sfx.cur_name == music and Sfx.music[Sfx.cur].playing:      # follow the music, also when frames are lost
+		var off := Sfx.music[Sfx.cur].get_playback_position() - _start(i) - st
+		if absf(off) > 0.05 and absf(off) < 3.0: st = maxf(0.0, st + off * 0.3)
 	hint -= dt
 	var s: Dictionary = shots[i]
 	var u := clampf(st / dur(), 0.0, 1.0)
@@ -111,7 +127,10 @@ func _process(dt: float) -> void:
 	if words.chars < words.text.length() and words.chars >= blip + 3:
 		blip = words.chars
 		Sfx.play("text_blip", -13.0, 0.8 + float(hash(words.who) % 60) / 100.0)
-	if st >= dur(): _next()
+	if st >= dur():
+		var over := st - dur()            # keeps the pictures on the beat
+		_next()
+		if not leaving: st = minf(over, 0.1)
 
 func on_action(a: String) -> void:
 	if a == "ui_accept":

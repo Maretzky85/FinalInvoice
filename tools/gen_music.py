@@ -132,7 +132,22 @@ def voice(kind, m, d, br=1.0, prev=0, fx=""):
         ph = bend(f, t, .007, 4.6, .3, gl, fx=fx)
         x = np.sin(TAU * ph) + .22 * np.sin(2 * TAU * ph) + .06 * np.sin(3 * TAU * ph)
         return st(x, np.roll(x, 35)) * env(len(t), .04, .25)
+    if kind == "squeeze":  # accordion: two reeds that beat against each other
+        t = T(d + .05)
+        ph = bend(f, t, .004, 5.0, .2, gl, fx=fx)
+        x = lambda r, p: osc(ph * r + p, f, "pulse", 3600 * br, width=.3) + .45 * osc(ph * 2 * r + p, 2 * f, "pulse", 3600 * br, width=.24)
+        return st(x(.9955, 0) + .5 * x(1.0045, .3), x(1.0045, .3) + .5 * x(.9955, 0)) * .6 * (.92 + .08 * np.sin(TAU * 6 * t)) * env(len(t), .014, .045)
+    if kind == "mute":  # trumpet with a plunger: the formant opens on every note
+        t = T(d + .05)
+        ph = bend(f, t, .012, 5.6, .16, gl, .8, fx)
+        w = np.clip(t / .09, 0, 1) * (.75 + .25 * np.exp(-t * 3))
+        lo, hi = (osc(ph, f, "saw", 5000 * br, form=[(c, .3 * c, 1.0), (2.6 * c, .4 * c, .3)]) for c in (750, 1700))
+        return st(np.tanh(1.7 * (lo * (1 - w) + 1.25 * hi * w))) * env(len(t), .01, .05)
     # --- tuned percussion and keys
+    if kind == "steel":  # steel drum: the second and third partials swell a moment after the stroke
+        t = T(d + .45)
+        x = lambda r: np.sin(TAU * f * r * t) * np.exp(-t * 3.6) + .55 * np.sin(TAU * 2.003 * f * r * t) * np.exp(-t * 5) * np.clip(t * 45, 0, 1) + .28 * np.sin(TAU * 3.01 * f * t) * np.exp(-t * 9) * np.clip(t * 60, 0, 1) + .12 * np.sin(TAU * 4.7 * f * t) * np.exp(-t * 40) * (f < 2500)
+        return st(x(.9992), x(1.0008)) * env(len(t), .002, .2)
     if kind == "bell":
         t = T(d + 1.1)
         x = lambda r: np.sin(TAU * f * r * t + 1.8 * br * np.exp(-t * 5) * np.sin(TAU * 3.5 * f * t)) * np.exp(-t * 2.6)
@@ -322,6 +337,12 @@ class Song:
             s.bus[bus][:, i0:i0 + m] += y[:, :m]
             y, i0 = y[:, m:], 0
 
+    def boom(s, bar, g=1.0):
+        """an explosion on the downbeat"""
+        t = T(3.2)
+        fire = np.stack([filt(s.rng.standard_normal(len(t)), 40, 500) * np.exp(-t * 1.5) + .7 * filt(s.rng.standard_normal(len(t)), 300, 5000) * np.exp(-t * 6) for _ in "LR"])
+        s.add("boom", bar * 16, ((np.tanh(2.4 * fire) + np.tanh(2 * sine(30 + 110 * np.exp(-t * 7), t) * np.exp(-t * 2))) * env(len(t), .001, 1)).astype(np.float32), g)
+
     def deg(s, tok, tr=0):
         d = int(tok.strip("+-^v*"))
         return s.key + s.scale[(d - 1) % 7] + 12 * ((d - 1) // 7) + tok.count("+") - tok.count("-") + tr
@@ -466,7 +487,7 @@ class Song:
                         for i in range(ln): s.add("lead" if idx == 0 else "lead2", at + i, voice(v, m, round(s.step * .8, 4)), vel * (1 - .5 * i / ln))
                         prev, pos = m, pos + ln
                         continue
-                    s.add("lead" if idx == 0 else "lead2", at, voice(v, m, dur, 1.0, prev if v in ("saw", "square", "sync", "reed", "sax", "whistle", "upright", "lead8", "flute") and abs(prev - m) < 8 else 0, fx), vel, 0 if idx == 0 else s.cfg.get("pan2", 0))
+                    s.add("lead" if idx == 0 else "lead2", at, voice(v, m, dur, 1.0, prev if v in ("saw", "square", "sync", "reed", "sax", "whistle", "upright", "lead8", "flute", "squeeze", "mute") and abs(prev - m) < 8 else 0, fx), vel, 0 if idx == 0 else s.cfg.get("pan2", 0))
                     if "h" in opt:  # nearest chord tone at least a third below
                         h = max(x for x in range(m - 12, m - 2) if x % 12 in pcs)
                         s.add("harm", at, voice(v if v != "sync" else "saw", h, dur, 1.0, 0, fx if v in ("saw", "square", "lead8", "brass", "reed") else ""), vel)
@@ -479,7 +500,7 @@ class Song:
     def render(s):
         assert s.pos == s.bars, (s.name, s.pos, s.bars)
         beat = 4 * s.step * SR
-        want = dict(kick=-17.5, snare=-19.5, hats=-28.5, perc=-27, fx=-27, bass=-18.5, lead=-19, lead2=-22, harm=-25, arp0=-25, arp1=-28, arp2=-29, stab=-25, chip=-25, pad=-27, gtr=-23)
+        want = dict(kick=-17.5, snare=-19.5, hats=-28.5, perc=-27, fx=-27, bass=-18.5, lead=-19, lead2=-22, harm=-25, arp0=-25, arp1=-28, arp2=-29, boom=-20, stab=-25, chip=-25, pad=-27, gtr=-23)
         want.update(s.cfg.get("want", {}))
         lowcut = dict(lead=180, lead2=150, harm=180, arp0=190, arp1=250, arp2=250, stab=170, chip=220, pad=170, fx=30, hats=4000, perc=60, snare=90, gtr=90)
         for at, size, reps in s.stutters:  # repeat a slice of the machine
@@ -528,7 +549,15 @@ class Song:
         X *= f ** 3 / (f ** 3 + 30.0 ** 3) * 10 ** ((-dipdb * np.exp(-((lf - np.log2(2600)) / .8) ** 2) + s.cfg.get("air", 3.0) * f ** 2 / (f ** 2 + 6500.0 ** 2)) / 20)
         # mono below 120 Hz
         mid, side = (X[0] + X[1]) / 2, (X[0] - X[1]) / 2 * f ** 2 / (f ** 2 + 120.0 ** 2)
-        return np.fft.irfft(np.stack([mid + side, mid - side]), s.n)
+        x = np.fft.irfft(np.stack([mid + side, mid - side]), s.n)
+        auto = s.cfg.get("auto")  # volume curve: (from bar, gain, gain at the end). A step is over just before the downbeat, so the attack is whole
+        if auto:
+            at = [int(a[0] * 4 * beat) for a in auto] + [s.n]
+            w = int(.012 * SR)
+            curve = np.concatenate([np.geomspace(a[1], a[2], at[i + 1] - at[i]) for i, a in enumerate(auto)])
+            c = np.cumsum(np.concatenate([curve, curve[:w]]))
+            x *= (c[w:] - c[:-w]) / w
+        return x
 
 
 # ---------------------------------------------------------------- master
@@ -879,6 +908,209 @@ def map_():
     return s
 
 
+# ---------------------------------------------------------------- story scenes
+def intro():
+    """the comic intro, 140 BPM: 13 pictures of 4 bars, something new on every cut. The volume curve is in cfg "auto"."""
+    s = Song("intro", 140, 62, MINOR, 52, room=2.4, wet=.34, want=dict(lead=-18, fx=-22.5, arp0=-25, gtr=-22, pad=-25),
+             auto=[(0, .38, .55), (4, .55, .66), (8, .9, .9), (12, .5, .45), (16, 1, .85), (20, .85, .85), (24, .85, .7), (28, .7, .74), (32, .76, .86), (36, .6, 1), (40, 1.12, 1.12), (44, .5, .62), (48, 1.15, 1.1), (51, 1.1, .5), (51.75, .5, .12)])
+    ar, q = (WAVE, "neon", 62, 1, .4), dict(fill="", crash=False)
+    # 1 Earth from space
+    s.sec(4, "Dm Dm Bbmaj7 A", "deep:X...............", "0---------------", "dark", seq=[("0-......2-......", "glass", 74, .8, .6)], pad=("choir", 50, 1), **q, mel=[("1:4 5:12|r:4 8:12|10:8 8:8|7+:16", "whistle", 0, .9)])
+    # 2 wars put out to tender: a pulse and a parade drum
+    s.sec(4, "Dm Dm Bb A", "deep:X...x...X...x... crack:g..gg.g.x..gg.gg rim:....x.......x...", "0.0.0.0.0.0.0.0.", "dark", seq=[("0.1.2.1.0.1.2.1.", "strings", 62, 1, .3)], chip=("X-......X-......", 57, .8), mel=[("1:3 1:1 1:4 3:4 1:4|5:3 5:1 5:4 8:8|6:3 6:1 6:4 8:4 6:4|5:3 5:1 7+:4 9:8", "brass", 0, 1)], fill="snr", crash=False, impact=True)
+    # 3 the battlefield
+    s.sec(4, "Dm Eb Dm A", BRK2 + " clap:....x.......x...", ROLL, "growl", gtr="x.xxx.xxx.xx0-2-", chip=("X-.X-.X-X-.X-.X-", 57, 1), seq=[ar], mel=[("8:2 r:1 8:1 10:2 12:2 15^:4 12:4|9-:2 r:1 9-:1 11:2 13:2 16-^:4 13:4|15:2 12:2 10:2 8:2 12:4 8:4|14+:4 12:4 9:4 7+v:4", "sync", 0, 1)], impact=True, fill="")
+    # 4 a parked ship in the rain
+    s.sec(4, "Gm7 C9 Fmaj7 A7", "soft:X.........x..... brush:....x.......x... rim:..............g.", "0------.5---0-3-", "upright", seq=[("0-..1-..2-..3-..", "glass", 74, .7, .6)], stab=("X-----....x-....", "ep", 53, 1), **q, mel=[("r:2 8:2 10:2 11:2 8v:8|r:2 6:2 9:2 11:2 9v:8|r:2 10:1 9:1 7:2 5:2 3v:8|r:4 4:2 2:2 7+v:8", "sax", 0, 1)])
+    # 5 flashback: the big one
+    s.boom(16)
+    s.sec(4, "Dm Ab Dm A", "ind:X.......X.x..... indsn:........X....... anvil:..x..x....x..x.. zap:......x......x..", "0-------0---0---", "reese", gtr="0-------0-------", pad=("choir", 57, 1), chip=("xxxxxxxxxxxxxxxx", 57, .7), mel=[("15^:6 12:2 10:4 8:4|12-^:6 16-:2 12-:8|8:3 10:3 12:2 15:8|14+:4 12:4 9v:8", "sync", 0, 1)], impact=True, fill="")
+    # 6 the invoice on the desk: a clock, and one careful finger
+    s.sec(4, "Dm Dm Gm A7", "rim:X.......X....... blip:....g.......g...", seq=[("0...2...1...2...", "pluck", 62, 1, .3)], **q, mel=[("8:2 r:14|r:8 7+:1 8:1 r:6|11:2 10:2 r:12|r:8 9:2 7+:2 r:4", "bell", 0, 1)])
+    # 7 eleven years: eleven strokes
+    s.sec(4, "Dm9 Bbmaj7 Gm7 A", "rim:g...............", pad=("air", 57, 1), **q, mel=[("15:4 12:4 10:4 9:4|13:4 12:4 10:4 8:4|11:4 8:4 6:8|r:16", "glass", 0, .9), ("1:16|r:16|r:16|5:16", "whistle", 0, .6)])
+    # 8 the agent rings
+    s.sec(4, "Dm7 Dm7 G7 A7", "kick:X..x...x..X..... snare:....X..g....X..g hat:x.xgx.xgx.xgx.xg shaker:..x...x...x...x.", FUNK, "slap", stab=("..X...X.........", "ep", 53, 1), mel=[("15:1 17:1 15:1 17:1 15:1 17:1 15:1 17:1 r:8|r:8 8:2 7:2 5:2 3:2|8:2 r:1 8:1 6+:2 8:2 11^:8|12:2 11:2 9:2 7+:2 5v:8", "lead8", 0, 1)], impact=True, fill="tom")
+    # 9 the answer: the theme starts to form
+    s.sec(4, "Bb C Dm C", EURO, OCT, seq=[ar], chip=("..X-..X-..X-..X-", 57, 1), pad=("pad", 53, 1), mel=[("6:3 8:3 10^:10|7:3 9:3 11^:10|8:3 10:3 12^:10|9:3 11:3 14^:10", "brass", 0, 1, "h")], fill="retrig")
+    # 10 engines
+    s.sec(4, "Gm Gm A A", RISE, "0000000000000000", "acid", seq=[ar, ("0214320143210421", "pluck", 74, .8, .6)], chip=("xxxxxxxxxxxxxxxx", 57, .8), br=(.3, 1.4), fill="snr2", riser=4, impact=True, crash=False, stop=2, mel=[("r:16|r:16|5:3 9:3 12^:10|12*:4 14+*:4 16*:4 r:4", "brass", 0, .9)])
+    # 11 launch
+    s.boom(40, .8)
+    s.sec(4, "Dm Bb F C", EURO + " crack:.......g.g.....g ride:x...x...x...x...", GAL, seq=[ar], chip=("X--.X--.X-X-..X-", 57, 1), pad=("choir", 57, 1), stab=("X-....X-....X-..", "stab", 57, 1), gtr="0-------0-------", mel=[(THEME, "saw", 0, 1, "h"), (THEME, "brass", 0, 1), (THEME, "lead8", 0, .6)], impact=True, fill="")
+    # 12 an eye opens in the dark
+    s.sec(4, "Dm Dm Ab Ab", "deep:X.x............. zap:............g...", "0---------------", "reese", pad=("choir", 45, 1), seq=[("0...............", "ping", 86, 1, 0)], **q, impact=True, riser=1, stop=2, mel=[("1:12 r:4|1:8 2-:4 1:4|5-:12 r:4|3:4 2-:4 1-:8", "growl", -1, 1)])
+    # 13 the logo
+    s.boom(48)
+    s.sec(4, "Dm C Dm Dm", "kick:X.....X...X.....X............... snare:X.....X...X.....X...............", "0-----0---0-----0---------------", seq=[("0123456543210123", "neon", 62, .8, .4)], pad=("choir", 57, 1), gtr="0---------------", mel=[("1:3 5:3 8^:10|11:6 9:2 7:4 9:4|8:16|r:16", "brass", 0, 1, "h"), ("1:3 5:3 8^:10|11:6 9:2 7:4 9:4|15:16|r:16", "saw", 0, 1), ("r:16|r:16|15:4 12:4 8:8|r:16", "bell", 0, .8)], impact=True, fill="")
+    return s
+
+
+def tale():
+    """noir for reading: walking bass, brushes, and the theme asked as a question, 104 BPM"""
+    s = Song("tale", 104, 57, MINOR, 32, swing=.2, level=-20, room=2.2, wet=.5, echo=.4, duck=.15, dip=0, air=1.5, want=dict(kick=-24, snare=-31, perc=-29, bass=-19, lead=-21, lead2=-25, stab=-24, arp0=-28, pad=-29, chip=-34))
+    fl, dr = dict(fill="", crash=False), "soft:X.........x..... brush:....x..g....x.g. rim:......g........."
+    wk = "0---5---o---7---0---3---5---7-5-"
+    A = "Am9 Fmaj7 Dm7 E7 Am9 Fmaj7 Bm7b5 E7"
+    s.sec(8, "Am9 Am9 Fmaj7 E7 Am9 Am9 Dm7 E7", dr, wk, "upright", stab=("......X-....x--.", "ep", 55, 1), seq=[("0-......2-......", "glass", 69, 1, .5)], **fl, mel=[("r:16|r:16|r:16|r:8 5:2 7+:2 5:4|r:16|r:8 9:2 8:2 5:4|r:16|r:16", "flute", 1, .7)])
+    s.sec(8, A, dr, wk, "upright", stab=("X---....x-....x-", "ep", 55, 1), pad=("air", 57, 1), **fl, mel=[("1:3 5:3 8^:10|r:4 7:2 8:2 10:4 8:4|11:6 10:2 8:8|9:3 7+:3 5:10|1:3 5:3 8^:10|r:4 12:4 10:4 8:4|9:4 11:4 8:8|7+:12 r:4", "whistle", 0, 1)])
+    s.sec(8, "Dm7 G7 Cmaj7 Fmaj7 Bm7b5 E7 Am9 Am9", dr + " shaker:..g...g...g...g.", "0-------5---3---0-------5---2---", "upright", stab=("..X---..x-......", "ep", 55, 1), chip=("X-......x-......", 57, 1), pad=("air", 57, 1), **fl, mel=[("r:2 6:2 8:2 11:2 10:4 8:4|9:6 11:2 9:8|r:2 7:2 5:2 7:2 10:8|8:6 10:2 6:8|r:2 9:2 8:2 6:2 9:4 11:4|9:4 7+:4 5:8|8v:12 r:4|r:16", "sax", 0, .9), ("r:16|r:16|r:16|r:16|r:16|r:16|r:4 9:4 8:4 5:4|r:8 3:4 5:4", "bell", 1, .6)])
+    s.sec(8, A, dr, wk, "upright", stab=("......X-....x--.", "ep", 55, 1), seq=[("0-..2-..1-..3-..", "glass", 69, 1, .5)], **fl, mel=[("1:3 5:3 8^:10|r:16|11:6 10:2 8:8|r:16|1:3 5:3 8^:10|r:16|9:4 8:4 6:8|5:12 r:4", "bell", 1, .9), ("r:16|r:4 7:2 8:2 10:8|r:16|r:4 9:4 7+:8|r:16|r:4 12:4 10:8|r:16|r:16", "flute", 1, .6)])
+    return s
+
+
+THEME_MAJ = ("1:3 5:3 8^:6 7:2 8:2|10:6 9:2 8:4 6:4|7:3 5:3 3:6 5:4|9^:8 7:4 4:4|"
+             "1:3 5:3 8^:6 9:2 10:2|10:4 13^:6 12:2 10:4|11:6 10:2 8:4 4:4|9:6 7:2 5v:8")
+THEME2_MAJ = "11:6 10:2 8:4 6:4|9:6 10:2 11:8|10:6 9:2 7:4 5:4|8:4 10:4 13^:8|11:6 10:2 8:4 11:4|12:6 11:2 9:4 7:4|8:3 10:3 12:3 15^:7|15:4 12:2 10:2 8v:8"
+
+
+def ending():
+    """the theme in F major, the relative major: a parade that turns into an evening, 118 BPM"""
+    s = Song("ending", 118, 65, MAJOR, 40, level=-17.5, room=2.6, wet=.4, dip=0, want=dict(lead=-18, kick=-20, snare=-23, pad=-25, hats=-31), auto=[(0, 1, 1), (16, .85, .85), (24, .75, .75), (32, .95, .8)])
+    A, B = "F Dm Am C7 F Dm Bb C", "Bb C7 Am Dm Bb C F F"
+    ar, q = (WAVE, "neon", 65, 1, .4), dict(fill="", crash=False)
+    s.sec(8, A, EURO, GAL, seq=[ar], chip=("X--.X--.X-X-..X-", 57, 1), pad=("choir", 53, 1), mel=[(THEME_MAJ, "brass", 0, 1, "h"), (THEME_MAJ, "saw", 0, .7)], impact=True, fill="tom")
+    s.sec(8, B, EURO + " shaker:x.xxx.xxx.xxx.xx", OCT, seq=[ar], pad=("choir", 53, 1), chip=("..X-..X-..X-..X-", 57, 1), mel=[(THEME2_MAJ, "saw", 0, 1, "h"), (THEME2_MAJ, "brass", 0, .8)], impact=True, fill="bigtom")
+    s.sec(8, "Bbmaj7 C Am7 Dm Bbmaj7 C F C", "soft:X.....x...X..... rim:....x.......x... hat:x.xgx.xgx.xgx.xg shaker:..x...x...x...x.", "0--0--o---0--5--", "slap", stab=("X---..x-....x-..", "ep", 53, 1), pad=("air", 57, 1), crash=True, fill="", mel=[("10:3 8:3 6^:10|9:3 7:3 5:10|7:3 8:3 10:10|8:2 6:2 3:4 6:8|10:3 11:3 13^:10|12:6 11:2 9:8|10:4 8:4 5:8|r:4 9:4 7:4 5:4", "flute", 0, 1), ("r:16|r:16|r:16|r:8 10:2 12:2 13:4|r:16|r:16|r:16|r:16", "bell", 0, .6)])
+    s.sec(8, A, "soft:X.......X....... brush:....x.......x... shaker:..g...g...g...g.", "0-------5-------", "upright", stab=("X-------x---x---", "ep", 53, 1), seq=[("0-..1-..2-..3-..", "glass", 77, .8, .6)], pad=("air", 57, 1), **q, mel=[(THEME_MAJ.replace("^", "").replace("v", ""), "whistle", 0, 1)])
+    s.sec(8, "Bbmaj7 Am7 Gm7 C7 Bbmaj7 Am7 F F", "soft:X...............", "0---------------", "upright", seq=[("0-..2-..1-..3-..", "glass", 65, 1, .5)], pad=("air", 53, 1), stab=("X---------------", "ep", 53, 1), **q, mel=[("1:3 5:3 8:10|r:8 7:4 5:4|1:3 4:3 8:10|r:8 9:4 7:4|3:3 6:3 10:10|7:8 5:8|8:16|r:16", "bell", 0, .8)])
+    return s
+
+
+# ---------------------------------------------------------------- the six small systems
+LOST_A = ("1:3 5:3 8^:4 7:2 5:2 3:2|3:4 6:6 5:2 3:4|4:3 6:3 8:4 6:2 4:4|5:2 4:2 2:4 r:8|"
+          "1:3 5:3 8^:4 9:2 8:2 5:2|6:4 10^:6 8:2 6:4|9:3 8:3 6:2 4:4 6:4|7:3 9:3 7:2 5v:8")
+LOST_B = "8:6 6:2 4:4 6:4|7:6 5:2 9:8|10:3 9:3 7:2 5:4 3:4|6:3 8:3 10:10|8:4 11^:4 10:2 8:2 6:4|9:4 12^:6 11:2 9:4|10:3 8:3 5:2 8:8|5:2 3:2 1v:12"
+
+
+def lost():
+    """LOST & FOUND: a baggage belt that swings. Accordion and pan flute in G major, 138 BPM"""
+    s = Song("lost", 138, 67, MAJOR, 48, swing=.26, want=dict(perc=-24.5, lead=-18.5, chip=-26), room=1.6, dip=2.5, air=2.5)
+    A, B = "G Em C D G Em Am D", "C D Bm Em C D G G"
+    belt = "tight:X...X...X...X... snare:....X..g....X.g. rim:..x..x....x..x.. shaker:x.xxx.xxx.xxx.xx hat:..X...X...X...X."
+    ba, cp = "0.0.5.0.0.0.5.o.", ("..X-..X-..X-..X-", 55, 1)
+    pz = ("0...2...1...2.1.", "pluck", 67, 1, .5)
+    s.sec(8, "G G C C G G D D", belt, ba, "slap", chip=cp, seq=[pz], impact=True, fill="retrig", mel=[("1:1 r:1 1:1 r:1 5:2 3:2 1:4 r:4|r:8 5:1 6:1 5:2 3:4|1:1 r:1 1:1 r:1 6:2 4:2 1:4 r:4|r:8 6:1 8:1 6:2 4:4|1:1 r:1 1:1 r:1 5:2 3:2 8^:4 r:4|r:8 8:1 7:1 5:2 3:4|2:1 r:1 2:1 r:1 5:2 7:2 9^:4 7:4|5*:4 7:4 9v:8", "squeeze", 0, .9)])
+    s.sec(8, A, belt, ba, "slap", chip=cp, seq=[pz], mel=[(LOST_A, "flute", 0, 1)])
+    s.sec(8, A, belt + " clap:....x.......x...", "0-.05-o-0-.05-o-", "slap", chip=cp, seq=[(ZIG, "neon", 67, .9, .4)], stab=("..X...X...X...X.", "ep", 55, 1), mel=[(LOST_A, "squeeze", 0, 1, "h"), ("r:16|r:8 10:2 8:2 6:4|r:16|r:8 9:2 7:2 5:4|r:16|r:16|r:16|r:16", "bell", 0, .6)], fill="retrig")
+    s.sec(8, "C Cm G Em Am7 D7 G G", "soft:X.........x..... rim:....X.......X... shaker:x.x.x.x.x.x.x.x. hat:..x...x...x...x.", "0---5---0---5---", "upright", seq=[("0-..1-..2-..3-..", "glass", 67, 1, .6)], pad=("air", 55, 1), chip=("X---....X---....", 55, 1), mel=[("8:6 6:2 4:8|8:6 6-:2 4:8|5:6 8:2 10:8|6:4 8:4 10:8|8:6 10:2 9:8|9:4 7:4 5:8|8:12 r:4|r:8 5:4 3:4", "whistle", 0, 1)], fill="", impact=True)
+    s.sec(8, B, belt + " ohat:..x...x...x...x.", "0.o.0.o.0.o.0.oo", "synth", seq=[(WAVE, "neon", 67, 1, .4)], pad=("pad", 55, 1), chip=cp, mel=[(LOST_B, "brass", 0, 1, "h"), (LOST_B, "squeeze", 0, .8)], impact=True, fill="bigtom")
+    s.sec(8, A, belt + " clap:....x.......x...", "0-.05-o-0-.05-o-", "slap", tr=2, chip=cp, seq=[(ZIG, "neon", 67, .9, .4)], stab=("..X...X...X...X.", "ep", 55, 1), mel=[(LOST_A, "squeeze", 0, 1, "h"), (LOST_A, "flute", 0, .8)], impact=True, fill="retrig")
+    return s
+
+
+NOFIX_A = ("1:3 1:1 3:2 1:2 5:4 3:4|5:3 5:1 8:2 5:2 3:8|7:3 7:1 9:2 7:2 11:4 9:4|9:3 8:1 7:2 5:2 2:8|"
+           "8:3 8:1 10:2 8:2 12^:4 10:4|12:3 11:1 10:2 9:2 8:8|10:3 10:1 8:2 6:2 10:4 13:4|12:4 9:4 7+:4 5v:4")
+NOFIX_B = "10:4 10:4 13:4 10:4|11:6 9:2 7:8|12:4 10:4 8:4 10:4|8:12 r:4|10:4 10:4 13:4 15:4|14:6 11:2 16^:8|12:3 9:3 7+:2 9:8|12*:8 9:4 7+:4"
+
+
+def nofix():
+    """NO FIXED ADDRESS: a shanty with stolen amplifiers, B minor, 164 BPM"""
+    s = Song("nofix", 164, 59, MINOR, 56, want=dict(gtr=-20.5, kick=-17, perc=-25), room=1.3, dip=2.5, air=2.5)
+    A, B = "Bm Bm A A Bm Bm G F#", "G A Bm Bm G A F# F#"
+    jig = "kick:X..x..X.X..x..X. snare:....X..g....X..g tek:X..x..x.X..x..x. hat:X.x.X.x.X.x.X.x."
+    stomp = "ind:X.......X....... clap:....X.......X... dum:X..x....X..x.... hat:x.x.x.x.x.x.x.x."
+    ba, rf, cp = "0..0..5.0..0..o.", "0-.x..x.0-.x..x.", ("..x...x...x...x.", 54, 1)
+    s.sec(8, "B5 B5 A5 A5 B5 B5 G5 F#5", jig, ba, "growl", gtr="0--0--x.0--0--x.", impact=True, fill="retrig", chip=("X--X--X-X--X--X-", 54, 1), mel=[("8:3 8:3 5:2 8:8|r:8 10:1 9:1 8:2 5:4|7:3 7:3 4:2 7:8|r:8 9:1 8:1 7:2 4:4|8:3 8:3 5:2 8:8|r:8 10:1 12:1 10:2 8:4|6:3 6:3 10:2 13:8|12*:4 9:4 5v:8", "squeeze", 0, .9)])
+    s.sec(8, A, jig, ba, "growl", gtr=rf, chip=cp, mel=[(NOFIX_A, "squeeze", 0, 1)])
+    s.sec(8, A, jig + " ohat:..x...x...x...x.", ba, "growl", gtr=rf, chip=cp, seq=[(ZIG, "neon", 59, 1, .4)], mel=[(NOFIX_A, "square", 0, 1, "h")], fill="retrig")
+    s.sec(8, B, stomp + " ohat:..x...x...x...x.", GAL, "synth", gtr="0-------0-------", chip=cp, pad=("choir", 54, 1), mel=[(NOFIX_B, "choir", 0, .6), (NOFIX_B, "brass", 0, 1, "h")], impact=True, fill="bigtom")
+    s.sec(8, "Em Bm F# Bm Em Bm F# F#", "dum:X.......X....... tek:....x.......x.x. shaker:x..xx..xx..xx..x", "0-----5-0-----5-", "upright", stab=("....X-......X-..", "squeeze", 54, 1), mel=[("11:6 10:2 8:4 6:4|8:4 10:4 12:8|12:3 11:1 9:4 7+:8|8v:12 r:4|11:3 13:3 15^:4 13:2 11:4|12:4 10:4 8:8|9:3 7+:3 9:2 12:8|12v:12 r:4", "reed", 0, 1)], fill="snr", impact=True)
+    s.sec(8, A, jig + " clap:....x.......x...", ROLL, "growl", tr=2, gtr=rf, chip=cp, mel=[("8:1 10:1 12:1 10:1 8:2 12:2 15^:4 12:4|10:1 12:1 10:1 8:1 5:2 8:2 10:8|9:1 11:1 14:1 11:1 9:2 14:2 16^:4 14:4|11:1 9:1 7:1 9:1 11:2 14:2 11:8|15:1 12:1 10:1 12:1 15:2 17:2 15:4 12:4|10:1 12:1 15:1 12:1 10:2 8:2 5:8|13:1 10:1 8:1 10:1 13:2 15:2 17^:4 15:4|16:3 14+:3 12:2 9v:8", "lead8", 0, 1)], impact=True, fill="retrig")
+    s.sec(8, B, stomp + " snare:....X..g....X.gg ohat:..x...x...x...x.", GAL, "synth", tr=2, gtr="0-------0-------", chip=cp, seq=[(ZIG, "neon", 59, 1, .4)], pad=("choir", 54, 1), mel=[(NOFIX_B, "choir", 0, .6), (NOFIX_B, "square", 0, .9, "h"), (NOFIX_B, "squeeze", 0, .8)], impact=True, fill="retrig")
+    return s
+
+
+QUEUE_A = ("8:2 r:2 8:2 r:2 10:2 9:2 8:4|r:16|8:2 r:2 8:2 r:2 10:2 9:2 6:4|r:16|8:2 r:2 8:2 r:2 11:2 10:2 8:4|r:16|9:2 r:2 9:2 r:2 12:4 9:4|7+*:4 9:4 5v:8")
+QUEUE_N = "r:16|12:4 10:12|r:16|13:4 10:12|r:16|11:4 8:12|r:16|r:16"                       # now serving number ...
+HOLD = "10:3 12:3 14:4 12:2 10:4|12:6 10:2 8:8|11:3 13:3 15:4 13:2 11:4|14:4 11:4 9:4 7:4|10:3 12:3 14:4 12:2 10:4|8:6 10:2 12:8|13:3 11:3 8:2 11:8|9:6 8:2 7:8"
+CHANT = "8:4 8:4 8:2 10:2 12:4|11:4 9:4 7:8|10:4 10:4 10:2 8:2 6:4|9:4 7+:4 5:8|8:4 8:4 8:2 10:2 12:4|14:4 11:4 9:8|13:4 13:4 13:2 12:2 10:4|12*:8 9:4 7+:4"
+
+
+def queue():
+    """THE QUEUE: one step, wait, one step, wait. Hold music, and a football crowd. B flat minor, 152 BPM"""
+    s = Song("queue", 152, 58, MINOR, 56, want=dict(chip=-24, perc=-25, lead=-18.5), room=1.8, wet=.3, dip=2.5)
+    A, H, C = "Bbm Bbm Gb Gb Ebm Ebm F F", "Dbmaj7 Bbm7 Ebm7 Ab7 Dbmaj7 Bbm7 Ebm7 Ab7", "Bbm Ab Gb F Bbm Ab Gb F"
+    moto = "kick:X...X...X...X... snare:....X.......X... hat:xxxxxxxxxxxxxxxx rim:......x.......x."
+    ba, cp = "0.0.0.0.0.0.0.0.", ("X.X.X.X.X.X.X.X.", 53, 1)
+    st0 = ("0.0.1.1.2.2.1.1.", "pluck", 58, 1, .4)
+    s.sec(8, A, moto, ba, "dark", chip=cp, seq=[st0], impact=True, fill="", mel=[(QUEUE_N, "bell", 0, 1)], br=(.5, 1.0))
+    s.sec(8, A, moto, ba, "dark", chip=cp, seq=[st0], mel=[(QUEUE_A, "square", 0, 1), (QUEUE_N, "bell", 0, .8)], fill="retrig")
+    s.sec(8, A, moto + " ohat:..x...x...x...x. clap:....x.......x...", OCT, "synth", chip=cp, seq=[(UP, "neon", 58, 1, .4)], mel=[(QUEUE_A, "square", 0, 1, "h"), (QUEUE_N, "lead8", 0, .8)], fill="retrig")
+    s.sec(8, H, "soft:X.....x...X..... rim:x..x...x..x..x.. shaker:x.xxx.xxx.xxx.xx hat:..x...x...x...x.", "0--.5-0-0--.5-o-", "upright", stab=("X-..x-....x-....", "ep", 53, 1), pad=("air", 53, 1), mel=[(HOLD, "flute", 0, 1)], fill="", impact=True)
+    s.sec(8, C, "ind:X...X...X.X.X... clap:X...X...X.X.X... tom3:X.......X....... hat:x.x.x.x.x.x.x.x.", "0---0---0---0---", "growl", gtr="0-------0-------", mel=[(CHANT, "choir", 0, .6), (CHANT, "brass", 0, 1, "o")], impact=True, fill="bigtom")
+    s.sec(8, A, moto + " ohat:..x...x...x...x.", ROLL, "acid", tr=3, chip=cp, seq=[(UP, "neon", 58, 1, .4)], mel=[("8:1 10:1 12:1 10:1 15^:4 12:2 10:2 8:4|r:16|8:1 10:1 13:1 10:1 15^:4 13:2 10:2 8:4|r:16|11:1 13:1 15:1 13:1 18^:4 15:2 13:2 11:4|r:16|9:1 12:1 14+:1 12:1 16^:4 14+:4 12:4|14+*:4 16:4 12v:8", "lead8", 0, 1), (QUEUE_N, "bell", 0, .9)], impact=True, fill="snr")
+    s.sec(8, C, EURO, GAL, "synth", chip=("..X-..X-..X-..X-", 53, 1), seq=[(WAVE, "neon", 58, 1, .4)], pad=("choir", 53, 1), mel=[(CHANT, "brass", 0, 1, "h"), (CHANT, "square", 0, .9)], impact=True, fill="retrig")
+    return s
+
+
+SUN_A = ("8:3 10:1 12:4 10:2 8:2 7:4|6:4 8:2 10:2 11:4 8:4|12:3 12:1 14:4 12:2 10:2 8:4|r:4 5:2 7:2 8:8|"
+         "11:6 10:2 8:4 6-:4|8:4 10:4 13-:8|13-:3 11:3 9:2 11:4 8:4|9:4 7+:4 5v:8")
+SUN_B = ("10:2 10:1 10:1 12:4 10:2 12:2 14:4|12:2 14:2 12:4 10:8|11:2 11:1 11:1 14:4 11:2 14:2 16:4|14:4 11:4 9:8|"
+         "12:2 12:1 12:1 15:4 12:2 10:2 8:4|10:2 12:2 10:4 8:8|9:2 9:1 9:1 12:4 11:2 9:2 7+:4|5:4 7+:4 9:4 12v:4")
+
+
+def sunset():
+    """SUNSET CLAUSE: a big band of old soldiers, F dorian, 148 BPM, hard swing"""
+    s = Song("sunset", 148, 53, DORIAN, 56, swing=.32, want=dict(snare=-20.5, stab=-22.5, hats=-27.5, lead=-18), room=1.5, dip=2.5, air=2.5)
+    A, B = "Fm7 Bb9 Fm7 Fm7 Bbm7 Db Gm7b5 C7", "Ab Ab Eb Eb Fm Fm C7 C7"
+    sw = "kick:X...x...X...x... snare:....X..g..g.X..g ride:X...X.x.X...X.x. hat:....X.......X..."
+    mar = "tight:X...X...X...X... crack:X.xxX.x.X.xxXxxx dum:X.......X....... ride:X...X...X...X..."
+    wk, st0 = "0---3---5---7---o---7---5---3---", ("......X-..X.....", "brass", 53, 1)
+    s.sec(8, "Fm7 Fm7 Fm7 Fm7 Bbm7 Bbm7 C7 C7", mar, "0---5---0---5---", "upright", stab=("X.....X.........", "brass", 53, 1), impact=True, fill="snr", mel=[("r:8 8:2 8:1 8:1 12:4|r:16|r:8 8:2 10:1 8:1 12:4|r:16|r:8 11:2 11:1 11:1 15:4|r:16|r:8 9:2 9:1 11:1 12:4|14+*:4 r:4 12v:8", "mute", 0, 1)])
+    s.sec(8, A, sw, wk, "upright", stab=st0, mel=[(SUN_A, "sax", 0, 1)])
+    s.sec(8, A, sw + " clap:....x.......x...", wk, "upright", stab=("X.....X-..X...X.", "brass", 53, 1), chip=("..X...X...X...X.", 53, 1), mel=[(SUN_A, "sax", 0, 1, "h"), ("r:16|r:16|r:16|r:8 12:1 14:1 15:2 12:4|r:16|r:16|r:16|r:16", "mute", 0, .9)], fill="tom")
+    s.sec(8, B, mar + " snare:....X.......X...", "0.0.5.0.0.0.5.o.", "slap", gtr="0-----x.0-----x.", chip=("..X-..X-..X-..X-", 53, 1), pad=("pad", 53, 1), mel=[(SUN_B, "brass", 0, 1, "h"), (SUN_B, "square", 0, .8)], impact=True, fill="bigtom")
+    s.sec(8, "Abmaj7 Fm7 Bbm7 Eb9 Abmaj7 Dbmaj7 Gm7b5 C7", "soft:X.......x....... brush:....X..g....X..g ride:x...x.x.x...x.x.", "0---5---0---5---", "upright", stab=("X---....x---....", "ep", 53, 1), seq=[("0-..1-..2-..3-..", "glass", 65, .8, .6)], mel=[("12:6 10:2 9:8|10:6 8:2 7:8|8:4 10:4 11:8|9:6 8:2 6-:8|12:6 10:2 9:8|8:4 10:4 12:8|11:4 8:4 6-:8|7+:4 9:4 11:8", "flute", 0, 1)], fill="", impact=True)
+    s.sec(8, A, sw + " tek:..x...x...x...x.", wk, "slap", tr=1, stab=("X.....X-..X...X.", "brass", 53, 1), mel=[("8:1 10:1 12:1 14:1 15:2 14:1 12:1 10:2 8:2 7:4|6:1 8:1 10:1 11:1 13:2 11:2 10*:4 8:4|12:1 14:1 15:1 14:1 12:2 10:2 14^:4 12:4|10:1 9:1 8:1 7:1 5:2 7:2 8*:8|11:1 13-:1 15:1 13-:1 11:2 10:2 8:4 11:4|13-:2 15:2 17^:6 15:2 13-:4|11:1 13-:1 15:1 13-:1 11:2 9:2 8:4 11:4|12:2 14:2 16^:4 14+v:8", "mute", 0, 1)], impact=True, fill="retrig")
+    s.sec(8, B, mar + " snare:....X.......X... ohat:..x...x...x...x.", OCT, "synth", tr=2, gtr="0-----x.0-----x.", stab=("X..X..X.........", "brass", 53, 1), chip=("..X-..X-..X-..X-", 53, 1), pad=("choir", 53, 1), mel=[(SUN_B, "brass", 0, 1, "h"), (SUN_B, "mute", 0, 1)], impact=True, fill="retrig")
+    return s
+
+
+HAVEN_A = ("8:3 10:3 12:4 10:2 8:4|10:3 8:3 6:4 8:2 10:4|11:3 13:3 15^:4 13:2 11:4|12:2 11:2 9:4 7:4 r:4|"
+           "8:3 10:3 12:4 13:2 12:4|13:3 12:3 10:4 8:2 6:4|9:3 11:3 13:4 11:2 9:4|7:3 9:3 12:10")
+HAVEN_B = "13:3 11:3 8:2 11:8|14:3 12:3 9:2 12:8|12:4 10:4 7:4 10:4|13:6 12:2 10:8|11:2 13:2 15^:8 13:4|14:4 16^:8 14:4|15:3 12:3 10:2 8:8|r:8 12:2 13:2 15:4"
+
+
+def haven():
+    """TAX HAVEN: steel drums on a leased beach, A major, 142 BPM"""
+    s = Song("haven", 142, 57, MAJOR, 56, want=dict(perc=-22, lead=-18, stab=-24, bass=-18), room=1.6, wet=.3, dip=2, air=3.5)
+    A, B = "A F#m D E A F#m Bm E", "D E C#m F#m D E A A"
+    sam = "kick:X..xX..xX..xX..x rim:X..X..X...X.X... shaker:XgxgXgxgXgxgXgxg tek:....x..x....x.xx hat:X.xgX.xgX.xgX.xg ohat:..x...x...x...x."
+    ba, mo = "0--0--5-0--0--o-", ("0.21.1.02.1.12.1", "ep", 69, 1, .3)
+    s.sec(8, "A A D E A A D E", sam, ba, "slap", seq=[mo], stab=("X..X..X.........", "brass", 57, .9), impact=True, fill="tom", mel=[("8:2 r:1 8:2 r:1 10:2 12:4 r:4|r:16|11:2 r:1 11:2 r:1 13:2 11:4 r:4|12:3 9:3 7:2 9:8|8:2 r:1 8:2 r:1 10:2 12:4 r:4|r:8 15:2 12:2 10:4|13:3 11:3 8:2 13:8|14*:4 12:4 9v:8", "steel", 0, 1)])
+    s.sec(8, A, sam, ba, "slap", seq=[mo], chip=("..x...x...x...x.", 57, 1), mel=[(HAVEN_A, "steel", 0, 1)])
+    s.sec(8, A, sam + " snare:....X.......X..g", ba, "slap", seq=[mo, (ZIG, "neon", 69, 1, .4)], chip=("..X-..X-..X-..X-", 57, 1), stab=("X..X..X.........", "brass", 57, 1), mel=[(HAVEN_A, "steel", 0, 1, "h"), (HAVEN_A, "flute", 0, .6)], fill="retrig")
+    s.sec(8, B, sam + " snare:....X.......X..g clap:....x.......x...", GAL, "synth", seq=[(WAVE, "neon", 69, 1, .4)], pad=("pad", 57, 1), chip=("X--X--X-X--X--X-", 57, 1), mel=[(HAVEN_B, "brass", 0, 1, "h"), (HAVEN_B, "saw", 0, .7)], impact=True, fill="bigtom")
+    s.sec(8, "F#m F#m D D Bm Bm C# C#", "kick:X...X...X...X... rim:X..X..X...X.X... blip:..x..x..x..x..x. hat:x.x.x.x.x.x.x.x.", "0.0.0.0.0.0.0.0.", "acid", seq=[("0.1.2.1.0.1.2.1.", "pluck", 66, 1, .5)], chip=("xxxxxxxxxxxxxxxx", 57, .8), br=(.4, 1.3), mel=[("6:3 8:3 10:10|r:16|6:3 8:3 11:10|r:16|6:3 9:3 11:10|r:16|5+:3 7:3 10:10|12+:4 10:4 7v:8", "lead8", 0, .9)], fill="snr2", crash=False, impact=True, riser=2)
+    s.sec(8, "D A E F#m D A E E", sam, "0--.5-o-0--.5-o-", "upright", stab=("X--x--x---X-x---", "ep", 57, 1), pad=("air", 57, 1), mel=[("11:3 10:3 8:2 6:8|8:3 10:3 12:10|12:3 11:3 9:2 7:8|8:3 6:3 10:10|11:3 13:3 15^:10|12:3 10:3 8:10|9:3 11:3 12:2 14:8|12*:8 9:4 7:4", "flute", 0, 1), ("r:16|r:8 15:2 12:2 10:4|r:16|r:8 13:2 10:2 8:4|r:16|r:8 15:2 12:2 10:4|r:16|r:16", "steel", 0, .8)], fill="tom", impact=True)
+    s.sec(8, A, sam + " snare:....X.......X..g clap:....x.......x...", GAL, "slap", tr=2, seq=[mo, (WAVE, "neon", 69, 1, .4)], stab=("X..X..X.........", "brass", 57, 1), chip=("..X-..X-..X-..X-", 57, 1), mel=[(HAVEN_A, "steel", 0, 1, "h"), (HAVEN_A, "brass", 0, 1)], impact=True, fill="retrig")
+    return s
+
+
+BETA_A = ("12*:4 r:2 10:2 8:4 r:4|13:3 10:3 8:2 6*:8|10:1 12:1 14:2 r:4 14:4 12:4|11*:4 9:2 7:2 r:8|"
+          "12*:4 r:2 10:2 8:4 15^:4|13:3 15:3 17^:2 15:8|11:2 13:2 15*:4 13:2 11:2 8:4|9:1 9:1 9:1 9:1 7+:4 5v:8")
+BETA_B = "10:6 8:2 13^:8|11:6 9:2 14^:8|12:4 10:4 15:8|10:3 12:3 14^:10|10:6 8:2 13^:8|14:6 11:2 16^:8|12:3 9:3 7+:2 9:8|12*:8 14+*:4 16*:4"
+
+
+def beta():
+    """OPEN BETA: drum and bass with bugs in it. One section is a placeholder. E flat minor, 170 BPM"""
+    s = Song("beta", 170, 63, MINOR, 56, want=dict(bass=-17.5, arp0=-23.5, arp1=-27, perc=-26, chip=-24), room=1.9, wet=.32, echo=.42, duck=.6, air=4)
+    A, B = "Ebm B Gb Db Ebm B Abm Bb", "B Db Ebm Gb B Db Bb Bb"
+    dnb = "tight:X.........X.....X.....X...X..... snare:....X..g.g..X..g....X..g.g..X.gg hat:X.x.X.xxX.x.X.x. blip:......x......x.."
+    ba, cut = "0--0..o-..0-0.o.", [(28, .5, 8), (62, .5, 4), (92, 1, 4), (124, .25, 16)]
+    a0, a1, cp = (ZIG, "neon", 63, 1, .4), ("4.6.5.7.6.8.7.5.", "pluck", 63, 1, .6), ("X.X-..X.X-..X.X-", 58, 1)
+    s.sec(8, "Ebm Ebm Ebm Ebm B B Bb Bb", dnb + " zap:...x......x..x..", ba, "reese", seq=[a0], chip=cp, impact=True, fill="retrig", stut=cut, mel=[("8*:2 r:14|r:12 8*:2 5:2|8*:2 r:14|r:8 8*:4 10*:4|10*:2 r:14|r:12 10*:2 6:2|9*:2 r:14|r:8 7+*:4 5v:4", "sync", 0, 1)])
+    s.sec(8, A, dnb, ba, "reese", seq=[a0], chip=cp, mel=[(BETA_A, "sync", 0, 1)], stut=cut[1:2])
+    s.sec(8, A, dnb + " clap:....x.......x...", ba, "reese", seq=[a0, a1], chip=cp, stab=("X-....X-....X-..", "stab", 58, 1), mel=[(BETA_A, "lead8", 0, 1, "h")], fill="retrig", stut=cut[1:3])
+    # placeholder_melody_02: somebody typed in the scale and went to lunch
+    s.sec(8, "Ebm Ebm Ebm Ebm Em Em Bb Bb", "kick:X...X...X...X... blip:X...x...X...x... hat:..x...x...x...x.", "0.......0.......", "synth", seq=[("0...1...2...1...", "glass", 63, 1, 0)], mel=[("1:2 2:2 3:2 4:2 5:2 6:2 7:2 8:2|8:2 7:2 6:2 5:2 4:2 3:2 2:2 1:2|1:2 2:2 3:2 4:2 5:2 6:2 7:2 8:2|8:2 r:2 8:2 r:2 8:2 r:2 8*:4|2-:2 3-:2 4-:2 5-:2 6-:2 7-:2 8-:2 9-:2|9-:2 r:2 9-:2 r:2 9-*:8|5:2 7+:2 9:2 r:10|r:16", "lead8", 0, .9)], fill="", impact=True, stut=[(112, 1, 8)], crash=False)
+    s.sec(8, B, EURO + " blip:......x......x..", GAL, "synth", seq=[(WAVE, "neon", 63, 1, .4)], pad=("choir", 58, 1), chip=("..X-..X-..X-..X-", 58, 1), mel=[(BETA_B, "saw", 0, 1, "h"), (BETA_B, "choir", 0, .6)], impact=True, fill="bigtom", stut=cut[1:2])
+    s.sec(8, A, dnb + " zap:...x......x..x..", ROLL, "acid", tr=1, seq=[a0], chip=cp, mel=[("8:1 10:1 12:1 15:1 12:1 10:1 8:1 5:1 8*:4 12:4|10:1 13:1 15:1 13:1 10:1 8:1 6:1 8:1 10*:8|14:1 12:1 10:1 12:1 14:1 17:1 14:1 12:1 10*:4 12:4|11:1 9:1 7:1 9:1 11:1 14:1 11:1 9:1 7*:8|15:1 12:1 10:1 12:1 15:1 17:1 15:1 12:1 19^:4 17:4|17:2 15:2 13:2 10:2 13*:8|11:1 13:1 15:1 18:1 15:1 13:1 11:1 8:1 11:4 13:4|14+:2 12:2 9:2 14+:2 12v:8", "sync", 0, 1)], impact=True, fill="retrig", stut=cut)
+    s.sec(8, B, dnb + " ohat:..x...x...x...x. clap:....x.......x...", GAL, "synth", seq=[(WAVE, "neon", 63, 1, .4), a1], pad=("choir", 58, 1), chip=cp, stab=("X-....X-....X-..", "stab", 58, 1), mel=[(BETA_B, "saw", 0, 1, "h"), (BETA_B, "lead8", 0, .8)], impact=True, fill="retrig", stut=cut[1:2])
+    return s
+
+
 # ---- stings: the fanfare once, then a pad that loops (loop_offset is written into the .import file)
 def sting(name, bpm, scale, play, bars, bed_ch, bed_mel):
     a = Song(name, bpm, 62, scale, bars + 5, room=2.0, wet=.35, want=dict(kick=-19, snare=-22, lead=-17))
@@ -909,7 +1141,8 @@ def lose():
     return sting("lose", 112, MINOR, play, 4, "Dm9 Dm9 Bbmaj7 Bbmaj7 Gm9 Gm9 Asus4 A", "r:16|8:4 5:4 1:8|r:16|10:4 8:4 6:8|r:16|6:4 5:4 4:8|r:16|2:8 r:8")
 
 
-TRACKS = dict(title=title, base=base, map=map_, earth=earth, moon=moon, mars=mars, ledger=ledger, boss_mini=boss_mini, boss_earth=boss_earth, boss_moon=boss_moon, boss_mars=boss_mars, boss_ledger=boss_ledger, win=win, lose=lose)
+TRACKS = dict(title=title, base=base, map=map_, earth=earth, moon=moon, mars=mars, ledger=ledger, boss_mini=boss_mini, boss_earth=boss_earth, boss_moon=boss_moon, boss_mars=boss_mars, boss_ledger=boss_ledger, win=win, lose=lose,
+              intro=intro, tale=tale, ending=ending, lost=lost, nofix=nofix, queue=queue, sunset=sunset, haven=haven, beta=beta)
 
 
 def make(name):

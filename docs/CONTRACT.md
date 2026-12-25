@@ -38,7 +38,7 @@ All fields not marked * are optional.
  phases*[]: {until(core hp fraction where the phase ends, last = 0), move{type: sway{amp,speed} | figure8{ax,ay,speed} | charge{every} | hold}, guns[], say(text), adds{enemy,n,every}}
 **regions**: id*, name*, order*, color*, terrain*, music*, boss_music, pool{small[],medium[],large[],ground[],mini[]} (used by contracts), scenes[] (terrain variants)
 **locations**: id*, name*, region* (whose pools, music and story it uses), tech*(1-4), pos*[x,y] (0-1, inside the system view), system* (data/systems), corp, desc*, keeper{name,lines[]} (shopkeeper), look (data/looks + ui/backdrop.gd or ui/skyline.gd), bar*{name, drink{name, cr, line, buff}, tender}, perks{repair, cut (share), no_police, fee{kind: factor}}, loves[goods]. Neighbours come from the jump lanes: Game.neighbours(), core/systems.gd
-**systems** (core/systems.gd): id*, name*, main (one of the four story regions), region, pos*[x,y] (galaxy), star (ui/celestial.gd), color, tagline, desc, only (what it alone has), lanes[{to, hint, open{rumour, chart: credits, rep{corp: n}, done: region}}]; a lane without `open` is always there. A jump costs a day; inside a system an empty hold flies free, cargo costs a day (customs). Encounters and ambushes happen only on flights that cost a day. The story never needs a hidden lane.
+**systems** (core/systems.gd): id*, name*, music (missions flown there; default: the region's), main (one of the four story regions), region, pos*[x,y] (galaxy), star (ui/celestial.gd), color, tagline, desc, only (what it alone has), lanes[{to, hint, open{rumour, chart: credits, rep{corp: n}, done: region}}]; a lane without `open` is always there. A jump costs a day; inside a system an empty hold flies free, cargo costs a day (customs). Encounters and ambushes happen only on flights that cost a day. The story never needs a hidden lane.
 **looks**: id*, wall, trim, glow (colours), roof, folk, prop, signs{jobs, outfit, hangar, market}: how ui/station_art.gd draws a station.
 **people** (core/people.gd, format in its header): who sits in the bar; kinds rumour, fixer, dealer, story, chat, tender. Rumours are always true. Weapons, gear and goods with `only_at`[station ids] are sold only there.
 **goods**: id*, name*, desc*, base*, prices*{location: price} (sold only where listed), swing, illegal, color
@@ -59,8 +59,9 @@ All fields not marked * are optional.
 
 ## Sound names (audio/<name>.wav)
 UI: ui_move ui_ok ui_back ui_buy ui_sell ui_deny ui_equip ui_page ui_travel ui_stamp
-Player: shot_pulse shot_vulcan shot_spread shot_laser shot_plasma shot_missile shot_wave shot_rail shot_lightning shot_mine shot_flame special_bomb special_beam special_emp fury_ready fury_on fury_off hit_shield hit_hull shield_down low_hull player_die engine
-Enemy: eshot_small eshot_big eshot_laser_warn eshot_laser hit_metal hit_armor boom_small boom_mid boom_big boom_huge boom_ground part_break boss_warn boss_enter boss_phase
+Player: shot_pulse shot_vulcan shot_spread shot_laser shot_plasma shot_missile shot_wave shot_rail shot_lightning shot_mine shot_flame shot_scatter shot_ion shot_twinwire shot_autocannon shot_stapler ms_rocket ms_seeker ms_swarm ms_emp ms_torp lock_tick lock_on gun_swap mag_empty mag_ready special_bomb special_beam special_emp fury_ready fury_on fury_off hit_shield hit_hull shield_down low_hull player_die engine
+Enemy: eshot_small eshot_big eshot_laser_warn eshot_laser flank_warn hit_metal hit_armor boom_small boom_mid boom_big boom_huge boom_ground part_break boss_warn boss_enter boss_phase
 Game: coin crate powerup combo_up combo_lost warn go win lose text_blip glitch
+Story: phone typewriter stamp_big rain(4 s loop) power_down tape
 ## Music names (music/<name>.ogg, loops)
-title base map earth moon mars ledger boss_mini boss_earth boss_moon boss_mars boss_ledger win lose
+title base map earth moon mars ledger boss_mini boss_earth boss_moon boss_mars boss_ledger win lose intro(13 pictures of 4 bars, 140 BPM) tale ending lost nofix queue sunset haven beta
