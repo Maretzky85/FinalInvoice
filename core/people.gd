@@ -90,7 +90,7 @@ static func acts(g: Dictionary, loc := "") -> Array:
 static func job(p: Dictionary, loc := "") -> Dictionary:
 	var l: String = loc if loc != "" else str(Game.p.loc)
 	var j: Dictionary = p.job
-	var m := Contracts.make(j.kind, DB.item("locations", l).region, _rng("job" + str(p.id), l, int(Game.p.day)).randi() % 90000, Game.power(), int(j.danger), int(j.get("riders", 0)), j.get("part", false))
+	var m := Contracts.make(j.kind, DB.item("locations", l).get("system", DB.item("locations", l).region), _rng("job" + str(p.id), l, int(Game.p.day)).randi() % 90000, Game.power(), int(j.danger), int(j.get("riders", 0)), j.get("part", false))
 	m.id = "bar_" + str(m.id)
 	m.name = j.name
 	m.text = j.text

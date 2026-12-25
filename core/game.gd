@@ -298,7 +298,7 @@ func travel(to: String) -> Dictionary:
 	changed.emit()
 	save()
 	if int(p.stats.missions) > 0 and randf() < risk:
-		return Contracts.make("ambush", DB.item("locations", to).region, int(p.day), power())
+		return Contracts.make("ambush", DB.item("locations", to).get("system", DB.item("locations", to).region), int(p.day), power())
 	return {}
 
 # ---------- missions ----------

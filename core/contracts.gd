@@ -66,7 +66,7 @@ static func board(loc: Dictionary, day: int, sd: int, power: float) -> Array:
 		if green: d = mini(d, 1 + i)
 		var roll := rng.randf()
 		var n := 0 if green or roll < [0.65, 0.4, 0.3, 0.25][i] else (1 if roll < 0.84 else 2)
-		var m := make(k, loc.region, rng.randi() % 100000, power, d, n, not green and rng.randf() < 0.22)
+		var m := make(k, loc.get("system", loc.region), rng.randi() % 100000, power, d, n, not green and rng.randf() < 0.22)
 		if k == "courier":
 			m.deliver = open[rng.randi() % open.size()]
 			m.text += " Destination: %s." % str(DB.item("locations", m.deliver).name).capitalize()
@@ -76,9 +76,12 @@ static func board(loc: Dictionary, day: int, sd: int, power: float) -> Array:
 
 ## riders: how many, or a list of ids.
 static func make(kind: String, region: String, sd: int, power: float, danger := 2, riders = 0, in_kind := false) -> Dictionary:
+	var place := region                  # an independent system: pay and strength of its parent region, own enemies and scenery if data/pools has them
+	if DB.has("systems", place): region = DB.item("systems", place).region
+	var own: bool = place != region and DB.has("pools", place)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%s%s%d" % [kind, region, sd])
-	var pool: Dictionary = DB.item("pools", region)
+	var pool: Dictionary = DB.item("pools", place if own else region)
 	var reg: Dictionary = DB.item("regions", region)
 	var scale := clampf(1.0 + (power - EXPECT.get(region, 0.5)) * 1.6, 0.8, 2.2) * (0.76 + 0.14 * danger)
 	var scenes: Array = pool.get("scenes", reg.get("scenes", ["default"]))
@@ -87,6 +90,7 @@ static func make(kind: String, region: String, sd: int, power: float, danger := 
 		"name": K.names[rng.randi() % K.names.size()], "text": K.texts[rng.randi() % K.texts.size()], "goal": K.goal,
 		"scene": scenes[rng.randi() % scenes.size()], "speed": float(K.get("speed", 7.0)), "hp": scale,
 		"reward": int(PAY.get(region, 1000) * float(K.fee) * (0.7 + 0.22 * danger) / 10.0) * 10, "events": []}
+	if own: m.terrain = place            # terrain/<system>.gd
 	m.riders = riders if riders is Array else pick_riders(rng, kind, int(riders))
 	if in_kind:
 		m.part = roll_part(rng, region, danger)
