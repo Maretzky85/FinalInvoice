@@ -353,7 +353,7 @@ func _farms(n: Node3D, r: RandomNumberGenerator, i: int) -> void:
 			var x0: float = xs[a] + .35; var x1: float = xs[a + 1] - .35
 			var z0: float = cuts[b + 1] + .35; var z1: float = cuts[b] - .35
 			var c: Color = soil[r.randi() % soil.size()]
-			if (a + b * 3 + i * 5) % 17 == 0:
+			if (a + b * 3 + i * 5) % 23 == 0:
 				grid(g, x0, x1, z0, z1, .06, 1.6)
 				continue
 			rect(g, x0, x1, z0, z1, .05, c)

@@ -84,7 +84,7 @@ void fragment() {
 	float z = q.z * 0.19634954 * 4.0;
 	float a = sin(z + TIME * 1.3 + sin(q.x * 2.3 + TIME * 0.5) * 1.2) + sin(z * 3.0 + q.x * 3.1 + TIME * 2.1) * 0.6 + sin(q.x * 5.0 - z * 2.0) * 0.4;
 	float b = smoothstep(-0.2, 0.1, a) * 0.5 + smoothstep(0.9, 1.1, a) * 0.5;
-	ALBEDO = mix(vec3(0.17, 0.05, 0.07), mix(vec3(0.42, 0.11, 0.07), vec3(0.62, 0.24, 0.10), step(0.75, b)), b) * COLOR.rgb;
+	ALBEDO = mix(vec3(0.17, 0.05, 0.07), mix(vec3(0.42, 0.11, 0.07), vec3(0.48, 0.16, 0.09), step(0.75, b)), b) * COLOR.rgb;
 }"""
 		_slag = ShaderMaterial.new()
 		_slag.shader = s
