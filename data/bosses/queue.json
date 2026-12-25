@@ -1,0 +1,12 @@
+[
+ {"id": "queue_first", "name": "The First In Line", "title": "Was here before you. Was here before the queue.", "model": "queue/first", "hp": 1950, "r": 2.2, "hits": [[0, -3.0, 1.8], [0, 2.4, 1.7]], "enter": [0, -6.6], "pay": 760, "collide": 30, "color": "5a4a6a",
+  "parts": [
+   {"id": "thermos", "name": "Thermos, Still Hot", "model": "queue/first_thermos", "turret": true, "at": [-3.7, 0.2], "height": 0.5, "hp": 430, "r": 1.1, "pay": 90, "guns": [{"type": "aimed", "every": 2.6, "delay": 1.0, "burst": 5, "gap": 0.13, "speed": 9.5, "dmg": 11, "size": 0.36, "at": [0, 1.0]}]},
+   {"id": "parasol", "name": "Parasol, Indoors", "model": "queue/first_parasol", "at": [4.1, -2.2], "height": 0.8, "hp": 460, "r": 1.7, "pay": 90, "guns": [{"type": "ring", "every": 3.0, "delay": 2.0, "count": 10, "speed": 7, "dmg": 11, "size": 0.36, "color": "ff4a08", "at": [0, 0]}]},
+   {"id": "lunch", "name": "Egg Sandwiches, Vintage", "model": "queue/first_lunch", "at": [3.6, 1.7], "height": 0.3, "hp": 400, "r": 1.1, "pay": 80, "guns": [{"type": "mine", "every": 3.8, "delay": 2.6, "count": 2, "speed": 8, "dmg": 22, "at": [0, 1]}]},
+   {"id": "sl", "name": "Left Slipper", "model": "queue/first_slipper", "at": [-0.95, 4.6], "height": 0.5, "hp": 310, "r": 1.0, "pay": 70, "guns": [{"type": "fan", "every": 2.2, "delay": 1.2, "count": 3, "spread": 30, "speed": 8, "dmg": 11, "size": 0.36, "at": [0, 1.8]}]},
+   {"id": "sr", "name": "Also Left Slipper", "model": "queue/first_slipper", "at": [0.95, 4.6], "height": 0.5, "hp": 310, "r": 1.0, "pay": 70, "guns": [{"type": "fan", "every": 2.2, "delay": 2.3, "count": 3, "spread": 30, "speed": 8, "dmg": 11, "size": 0.36, "at": [0, 1.8]}]}],
+  "phases": [
+   {"until": 0.5, "move": {"type": "sway", "amp": 5.5, "speed": 0.55}, "guns": [{"type": "aimed", "every": 3.0, "delay": 2.0, "count": 5, "spread": 60, "speed": 8, "dmg": 11, "size": 0.36, "at": [0, -1.5]}], "say": "Forty years I have been first. There is a system here, young mercenary. You go BEHIND me."},
+   {"until": 0, "move": {"type": "charge", "every": 6.0, "amp": 6, "speed": 0.9}, "guns": [{"type": "spiral", "every": 0.2, "count": 2, "spin": -110, "speed": 7.5, "dmg": 11, "size": 0.36}, {"type": "ring", "every": 2.8, "delay": 1.4, "count": 12, "speed": 7, "dmg": 11, "size": 0.38, "color": "ff4a08"}], "adds": {"enemy": "queue_jumper", "n": 3, "every": 7}, "say": "They called my number? NOW? But I am not ready! I do not have the form! And who are all these people pushing in?"}]}
+]

@@ -1,0 +1,1 @@
+{"id": "queue", "small": ["queue_ticket", "queue_jumper", "queue_stamp"], "medium": ["queue_rope", "queue_window"], "large": ["queue_panel"], "ground": ["queue_booth", "moon_o2", "moon_buggy"], "mini": ["queue_first"], "scenes": ["barriers", "matchday"]}
