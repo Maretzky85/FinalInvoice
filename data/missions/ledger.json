@@ -1,5 +1,5 @@
 [
- {"id": "ledger_1", "region": "ledger", "order": 1, "name": "Login Attempt", "story": true, "scene": "grid", "reward": 9800, "brief": [{"who": "handler", "text": "So. You traced your unpaid invoice to its source. It is not an office. It is not even a building."}, {"who": "you", "text": "It is a machine the size of a moon and it smells of toner."}, {"who": "accounts", "text": "Dear contractor. The Ledger is not open to the public. Neither will you be, shortly. Kind regards, Accounts."}, {"who": "handler", "text": "Password is probably 'password'. If not, you know what to do. My ten percent has always believed in you."}], "outro": "Access granted. Three hundred cookies were accepted on your behalf.", "speed": 8, "events": [
+ {"id": "ledger_1", "region": "ledger", "order": 1, "name": "Login Attempt", "story": true, "scene": "grid", "reward": 9800, "brief": [{"who": "handler", "text": "So. You traced your unpaid invoice to its source. It is not an office. It is not even a building."}, {"who": "you", "text": "It is a machine the size of a moon and it smells of toner."}, {"who": "accounts", "text": "DEAR CONTRACTOR. THE LEDGER IS NOT OPEN TO THE PUBLIC. NEITHER WILL YOU BE, SHORTLY. KIND REGARDS, ACCOUNTS."}, {"who": "handler", "text": "Password is probably 'password'. If not, you know what to do. My ten percent has always believed in you."}], "outro": "Access granted. Three hundred cookies were accepted on your behalf.", "speed": 8, "events": [
    {"t": 1, "spawn": "ledger_cursor", "n": 5, "form": "v", "hp": 1.15},
    {"t": 2.5, "say": "Welcome. To prove you are human, please destroy all squares containing cursors.", "who": "captcha"},
    {"t": 4.5, "spawn": "ledger_cursor", "n": 5, "form": "col", "x": -9, "gap": 0.35, "move": {"type": "path", "dur": 6.5, "points": [[-10, -17], [-11, -9], [0, -7], [11, -5], [0, -1], [-11, 2], [-6, 8], [-6, 16]], "mirror": true}, "hp": 1.15},
@@ -54,7 +54,7 @@
    {"t": 92, "spawn": "ledger_lancer", "n": 5, "form": "arc", "hp": 1.15},
    {"t": 95, "spawn": "ledger_cursor", "n": 7, "form": "wall", "hp": 1.15},
    {"t": 97.5, "spawn": "ledger_cursor", "n": 7, "form": "v", "hp": 1.15},
-   {"t": 101, "say": "Dear contractor. Thank you for visiting our premises. Nobody visits our premises. Please leave.", "who": "accounts"},
+   {"t": 101, "say": "DEAR CONTRACTOR. THANK YOU FOR VISITING OUR PREMISES. NOBODY VISITS OUR PREMISES. PLEASE LEAVE.", "who": "accounts"},
    {"t": 101, "spawn": "ledger_lancer", "n": 5, "form": "wall", "hp": 1.15},
    {"t": 103.6, "spawn": "ledger_tank", "n": 6, "form": "line", "hp": 1.15},
    {"t": 106, "spawn": "ledger_printer", "n": 2, "form": "pair", "x": 7, "hp": 1.15},
@@ -138,7 +138,7 @@
    {"t": 72, "spawn": "ledger_tank", "n": 5, "form": "col", "x": -8, "gap": 0.25, "hp": 1.2},
    {"t": 72, "spawn": "ledger_tank", "n": 5, "form": "col", "x": 8, "gap": 0.25, "hp": 1.2},
    {"t": 75, "spawn": "ledger_lancer", "n": 5, "form": "v", "hp": 1.2},
-   {"t": 77, "say": "Your vehicle was photographed doing 900 in a 50 zone. A fine has been deducted from money we do not owe you.", "who": "accounts"},
+   {"t": 77, "say": "YOUR VEHICLE WAS PHOTOGRAPHED DOING 900 IN A 50 ZONE. A FINE HAS BEEN DEDUCTED FROM MONEY WE DO NOT OWE YOU.", "who": "accounts"},
    {"t": 77, "spawn": "ledger_cursor", "n": 8, "form": "col", "x": -9, "gap": 0.22, "move": {"type": "path", "dur": 6.5, "points": [[-10, -17], [-11, -9], [0, -7], [11, -5], [0, -1], [-11, 2], [-6, 8], [-6, 16]], "mirror": true}, "hp": 1.2},
    {"t": 81, "spawn": "ledger_tank", "n": 5, "form": "line", "hp": 1.2},
    {"t": 82, "warn": "OVERSIZED LOAD"},
@@ -235,7 +235,7 @@
    {"t": 96, "spawn": "ledger_cube", "n": 3, "form": "wall", "hp": 1.1},
    {"t": 98, "spawn": "ledger_spinner", "n": 1, "form": "line", "hp": 1.1},
    {"t": 100.6, "spawn": "ledger_bit", "n": 6, "form": "v", "hp": 1.1},
-   {"t": 103, "say": "Dear contractor. You are standing in the pension fund. Please stop shooting the pension fund.", "who": "accounts"},
+   {"t": 103, "say": "DEAR CONTRACTOR. YOU ARE STANDING IN THE PENSION FUND. PLEASE STOP SHOOTING THE PENSION FUND.", "who": "accounts"},
    {"t": 103.5, "spawn": "ledger_bit", "n": 5, "form": "arc", "hp": 1.1},
    {"t": 104, "spawn": "ledger_tank", "n": 10, "form": "rand", "hp": 1.1},
    {"t": 105.2, "spawn": "ledger_bit", "n": 5, "form": "v", "hp": 1.1},
@@ -294,7 +294,7 @@
    {"t": 25.3, "spawn": "ledger_cursor", "n": 5, "form": "arc", "hp": 1.35},
    {"t": 28, "spawn": "ledger_tank", "n": 6, "form": "line", "hp": 1.35},
    {"t": 28.1, "spawn": "ledger_bit", "n": 5, "form": "v", "hp": 1.35},
-   {"t": 30, "say": "Dear duplicate. We found an original of you in our records. Please delete yourself at your convenience.", "who": "accounts"},
+   {"t": 30, "say": "DEAR DUPLICATE. WE FOUND AN ORIGINAL OF YOU IN OUR RECORDS. PLEASE DELETE YOURSELF AT YOUR CONVENIENCE.", "who": "accounts"},
    {"t": 30, "spawn": "ledger_spinner", "n": 2, "form": "pair", "x": 8, "hp": 1.35},
    {"t": 31, "spawn": "ledger_tank", "n": 8, "form": "rand", "hp": 1.35},
    {"t": 34, "spawn": "ledger_lancer", "n": 6, "form": "v", "hp": 1.35},

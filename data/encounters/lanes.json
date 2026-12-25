@@ -212,7 +212,7 @@
 
 {"id":"overpaid","name":"AN OVERPAYMENT","art":{"model":"ledger/gate","sign":"REFUND"},"once":true,"if":{"missions_min":3},
  "text":"A cheque arrives by drone. It is large, valid and clearly somebody's mistake.",
- "who":"accounts","say":"Dear Contractor. We have paid you too much. Please confirm that you noticed.",
+ "who":"accounts","say":"DEAR CONTRACTOR. WE HAVE PAID YOU TOO MUCH. PLEASE CONFIRM THAT YOU NOTICED.",
  "choices":[
   {"t":"KEEP IT","hint":"You noticed nothing","out":[{"text":"The money is yours. Somewhere a small light turns on and starts to blink.","fx":{"cr":3,"flag":["overpaid"]}}]},
   {"t":"RETURN HALF","hint":"Half honest is a kind of honest","out":[{"text":"They thank you for half of your honesty, and invoice you for postage. You are still up.","fx":{"cr":1.2,"rep":{"legal":3}}}]},
@@ -220,7 +220,7 @@
 
 {"id":"interest","name":"INTEREST","art":{"model":"ledger/gate","sign":"OVERDUE"},"once":true,"weight":8,"if":{"flag":"overpaid"},
  "text":"The small blinking light has found you. It has brought a larger blinking light.",
- "who":"accounts","say":"Dear Contractor. You kept three. You owe one and a half. Or an explanation, in triplicate.",
+ "who":"accounts","say":"DEAR CONTRACTOR. YOU KEPT THREE. YOU OWE ONE AND A HALF. OR AN EXPLANATION, IN TRIPLICATE.",
  "choices":[
   {"t":"PAY IT BACK","hint":"You are still ahead. Slightly.","cost":{"cr":1.5},"out":[{"text":"The light turns green. It waits for a moment, as if it wanted to say something. Then it bills you for the moment.","fx":{"unflag":["overpaid"]}}]},
   {"t":"EXPLAIN, IN TRIPLICATE","hint":"Needs blank forms","cost":{"goods":{"forms":1}},"out":[{"text":"Three pages of nonsense, correctly stamped. Accounts approves it and asks if you want a career.","fx":{"unflag":["overpaid"],"cr":0.5}}]},

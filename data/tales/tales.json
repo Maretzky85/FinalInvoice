@@ -25,7 +25,7 @@
   {"art": "rig", "cam": [1100, 540, 1.1, 800, 540, 1.1], "text": "Baron Escrow left the Moon the way his tenants always did: quickly, and without the deposit."},
   {"art": "bills", "cam": [960, 520, 1.25, 960, 380, 1.0], "sfx": "ui_page", "text": "He had rented the battlefields to both sides. Both sides paid on time, from the same bank account."},
   {"art": "cabin", "who": "you", "text": "So who was the enemy?"},
-  {"art": "phone", "who": "handler", "text": "Whoever is late with the paperwork, dear. Do keep up. And do not say that name on the phone."},
+  {"art": "phone", "who": "handler", "text": "Whoever is late with the paperwork, dear. This month it was the Baron. Do keep up."},
   {"art": "way_mars", "cam": [800, 540, 1.0, 1000, 540, 1.1], "text": "The account was opened on Mars, where they write the books on red paper. It hides the stains."}
  ]},
  {"id": "to_ledger", "name": "AFTER MARS", "after": "mars_5", "music": "tale", "shots": [
@@ -42,7 +42,7 @@
   {"art": "worlds", "cam": [960, 540, 1.1, 960, 540, 1.0], "secs": 10, "sfx": "power_down", "text": "Then, with nothing left to count, it switched itself off. On three worlds the shooting stopped, because nobody was approving the ammunition."},
   {"art": "phone", "secs": 8, "who": "handler", "text": "Peace, dear. I have worked it out. Ten percent of peace is a long weekend."},
   {"art": "cabin_paid", "secs": 6, "who": "you", "text": "Did the money arrive?"},
-  {"art": "phone", "secs": 8, "who": "handler", "text": "One bridge, eleven years ago, minus tax, fees and ten percent. You can afford a coffee. Not a large one."},
-  {"art": "sunset", "cam": [960, 540, 1.15, 960, 540, 1.0], "secs": 12, "text": "You kept the receipt."}
+  {"art": "phone", "secs": 8, "who": "handler", "text": "One bridge, eleven years late, minus tax and fees. I did not take my ten percent, dear. If you tell anyone, I will deny it."},
+  {"art": "sunset", "cam": [960, 540, 1.15, 960, 540, 1.0], "secs": 12, "text": "You bought two small coffees. You kept the receipt."}
  ]}
 ]

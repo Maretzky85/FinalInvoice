@@ -18,11 +18,11 @@
  {"id":"moon_base","corp":"legal","order":3,"name":"TRANQUILITY STORAGE","region":"moon","tech":2,"pos":[0.32, 0.62],"bar":{"name": "LOCKER 12", "drink": {"name": "Water, Stored", "cr": 0.1, "line": "Bottled in 1987 and forgotten. It has developed opinions."}},"look":"dome",
   "desc":"Humanity's first self-storage on another world. First month free, then forever.",
   "keeper":{"id":"unit7","name":"UNIT 7B","lines":[
-   "GREETINGS, VALUED CUSTOMER NUMBER: ERROR.",
-   "MY EMPATHY MODULE IS IN LOCKER 418. PAYMENT IS OVERDUE.",
-   "PLEASE RATE YOUR SURVIVAL FROM ONE TO FIVE.",
-   "I AM NOT PROGRAMMED TO LAUGH. THAT WAS A COOLING FAULT.",
-   "ITEMS LEFT UNATTENDED WILL BE PROMOTED TO MANAGEMENT."]}},
+   "Greetings, valued customer number: ERROR.",
+   "My empathy module is in locker 418. Payment is overdue.",
+   "Please rate your survival from one to five.",
+   "I am not programmed to laugh. That was a cooling fault.",
+   "Items left unattended will be promoted to management."]}},
  {"id":"moon_casino","corp":"wellness","order":4,"name":"THE LOW-GRAVITY CASINO","region":"moon","tech":3,"pos":[0.68, 0.32],"bar":{"name": "THE COAT RACK", "drink": {"name": "Double or Nothing", "cr": 1.2, "line": "The glass spins for a while and comes up double. Your shield feels lucky.", "buff": "overcharge"}},"look":"casino",
   "desc":"The dice never land. The house considers this a win.",
   "keeper":{"id":"variance","name":"LADY VARIANCE","lines":[

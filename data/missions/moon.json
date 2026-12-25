@@ -1,5 +1,5 @@
 [
- {"id": "moon_1", "region": "moon", "order": 1, "name": "Air Rights", "story": true, "scene": "craters", "reward": 2200, "speed": 7, "brief": [{"who": "handler", "text": "Welcome to the Moon. Every crater is private property, and so is the vacuum above it. You are trespassing by existing."}, {"who": "escrow", "text": "I am Baron Escrow. I own everything here that has no air. Breathing is billed in blocks of six."}, {"who": "you", "text": "What does he charge for gravity?"}, {"who": "handler", "text": "One sixth. The rest is a paid extra. Accounts wants his fences flattened. Bill per fence."}], "outro": "Eleven property lines erased. The Baron has filed a complaint, a lawsuit and a small flag.", "events": [
+ {"id": "moon_1", "region": "moon", "order": 1, "name": "Air Rights", "story": true, "scene": "craters", "reward": 2200, "speed": 7, "brief": [{"who": "handler", "text": "Welcome to the Moon. Every crater is private property, and so is the vacuum above it. You are trespassing by existing."}, {"who": "escrow", "text": "I am Baron Escrow. I own everything here that has no air. Breathing is billed in blocks of six."}, {"who": "you", "text": "What does he charge for gravity?"}, {"who": "handler", "text": "One sixth. The rest is a paid extra. Those bridge bills were posted from his land. Flatten his fences until he feels like talking."}], "outro": "Eleven property lines erased. The Baron has filed a complaint, a lawsuit and a small flag.", "events": [
   {"t": 1.5, "spawn": "moon_hopper", "n": 3, "form": "v"},
   {"t": 4.5, "spawn": "moon_hopper", "n": 4, "form": "col", "x": -7, "gap": 0.4},
   {"t": 6.5, "spawn": "moon_hopper", "n": 4, "form": "col", "x": 7, "gap": 0.4},
@@ -101,7 +101,7 @@
   {"t": 166, "spawn": "moon_miner", "n": 3, "form": "wall"},
   {"t": 168.2, "spawn": "moon_hopper", "n": 7, "form": "arc"}
  ]},
- {"id": "moon_2", "region": "moon", "order": 2, "name": "The 09:15 Helium Express", "story": true, "scene": "colony", "reward": 2400, "speed": 8, "brief": [{"who": "accounts", "text": "LINE ITEM 2: the Sunset Crater Retirement Community. Outstanding balance: one train. Collect."}, {"who": "handler", "text": "Pensioners live down there, so mind the domes. The security is armed, and frankly so are the pensioners."}, {"who": "unit7", "text": "The Helium Express runs on two tracks and explodes on both. Please stand clear of the closing lawsuit."}], "outro": "The Express is running approximately forever late. Passengers are advised to become helium.", "events": [
+ {"id": "moon_2", "region": "moon", "order": 2, "name": "The 09:15 Helium Express", "story": true, "scene": "colony", "reward": 2400, "speed": 8, "brief": [{"who": "accounts", "text": "LINE ITEM 2: THE SUNSET CRATER RETIREMENT COMMUNITY. OUTSTANDING BALANCE: ONE TRAIN. COLLECT."}, {"who": "handler", "text": "Pensioners live down there, so mind the domes. The security is armed, and frankly so are the pensioners."}, {"who": "unit7", "text": "The Helium Express runs on two tracks and explodes on both. Please stand clear of the closing lawsuit."}], "outro": "The Express is running approximately forever late. Passengers are advised to become helium.", "events": [
   {"t": 1.5, "spawn": "moon_buggy", "n": 4, "form": "wall"},
   {"t": 4, "spawn": "moon_hopper", "n": 5, "form": "arc"},
   {"t": 5, "say": "Mobility buggies. Top speed eleven. Top grudge unlimited.", "who": "handler"},
@@ -275,7 +275,7 @@
   {"t": 141.8, "speed": 5.5},
   {"t": 141.9, "boss": "moon_care", "mini": true}
  ]},
- {"id": "moon_4", "region": "moon", "order": 4, "name": "Dark Side Rates", "story": true, "scene": "colony", "reward": 2300, "speed": 7.5, "brief": [{"who": "variance", "text": "Darling, the dark side is cheap at night. Night lasts fourteen days. Do the maths, then lose the maths at my tables."}, {"who": "handler", "text": "The Baron did not pay his power bill. Neither did anyone he owns. Expect a blackout and a minefield."}, {"who": "accounts", "text": "LINE ITEM 4: one (1) night manager. Condition: billable."}], "outro": "Lights out. The dark side is under new management: none.", "events": [
+ {"id": "moon_4", "region": "moon", "order": 4, "name": "Dark Side Rates", "story": true, "scene": "colony", "reward": 2300, "speed": 7.5, "brief": [{"who": "variance", "text": "Darling, the dark side is cheap at night. Night lasts fourteen days. Do the maths, then lose the maths at my tables."}, {"who": "handler", "text": "The Baron did not pay his power bill. Neither did anyone he owns. Expect a blackout and a minefield."}, {"who": "accounts", "text": "LINE ITEM 4: ONE (1) NIGHT MANAGER. CONDITION: BILLABLE."}], "outro": "Lights out. The dark side is under new management: none.", "events": [
   {"t": 1.5, "spawn": "moon_hopper", "n": 5, "form": "arc"},
   {"t": 4, "spawn": "moon_dome", "n": 2, "form": "pair", "x": 6},
   {"t": 6, "spawn": "moon_loco", "n": 1, "form": "col", "x": 12.2},
@@ -362,7 +362,7 @@
   {"t": 149.8, "speed": 5.5},
   {"t": 149.9, "boss": "moon_night", "mini": true}
  ]},
- {"id": "moon_5", "region": "moon", "order": 5, "name": "Exit Interview", "story": true, "scene": "darkside", "reward": 2300, "speed": 9, "brief": [{"who": "escrow", "text": "You broke my fences, my train, my dead and my night shift. I would like to see you in my office."}, {"who": "handler", "text": "His office is a mining rig with legs. It drills for helium. This week it drills for freelancers."}, {"who": "accounts", "text": "LINE ITEM 5: Baron Escrow. Write off in full. Then proceed to MARS."}, {"who": "you", "text": "Does \"in full\" include the tie?"}], "outro": "The Moon is vacant. Accounts has forwarded your mail to Mars. You never told them you were going to Mars.", "unlocks": "mars", "events": [
+ {"id": "moon_5", "region": "moon", "order": 5, "name": "Exit Interview", "story": true, "scene": "darkside", "reward": 2300, "speed": 9, "brief": [{"who": "escrow", "text": "You broke my fences, my train, my dead and my night shift. I would like to see you in my office."}, {"who": "handler", "text": "His office is a mining rig with legs. It drills for helium. This week it drills for freelancers."}, {"who": "accounts", "text": "LINE ITEM 5: BARON ESCROW. WRITE OFF IN FULL. THEN PROCEED TO MARS."}, {"who": "you", "text": "First I ask him who sends the bills. Then I write him off."}], "outro": "The Moon is vacant. Accounts has forwarded your mail to Mars. You never told them you were going to Mars.", "unlocks": "mars", "events": [
   {"t": 0.8, "spawn": "moon_slip", "n": 4, "form": "arc"},
   {"t": 1, "speed": 11},
   {"t": 1.5, "spawn": "moon_slip", "n": 5, "form": "v"},
