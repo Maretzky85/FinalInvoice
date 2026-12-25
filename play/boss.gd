@@ -44,7 +44,7 @@ func shielded() -> bool:
 		if parts.has(id) and not parts[id].dead: return true
 	return false
 
-func hurt(d: float, p := Vector2.ZERO, knock := 0.0) -> void:
+func hurt(d: float, p := Vector2.ZERO, knock := 0.0, cls := "") -> void:
 	if entering or dying > 0.0: return
 	if shielded():
 		if flash < -0.06:
@@ -52,7 +52,7 @@ func hurt(d: float, p := Vector2.ZERO, knock := 0.0) -> void:
 			m.fx.p(Fx.RING, m.v3(p, 1.0), Vector3.ZERO, 0.2, 1.1, 0.25, Color("ff9a3a"))
 			flash = 0.05
 		return
-	super(d, p, knock)
+	super(d, p, knock, cls)
 
 func step(dt: float) -> void:
 	t += dt

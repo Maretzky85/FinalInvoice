@@ -430,11 +430,11 @@ func break_combo(timeout := false) -> void:
 	combo_t = 3.6
 
 ## Splash damage around a point.
-func blast(p: Vector2, rad: float, dmg: float, skip: Enemy, col: Color) -> void:
+func blast(p: Vector2, rad: float, dmg: float, skip: Enemy, col: Color, cls := "explosive") -> void:
 	fx.p(Fx.RING, v3(p, 0.3), Vector3.ZERO, rad * 0.3, rad, 0.3, col)
 	fx.p(Fx.FIRE, v3(p, 0.3), Vector3.ZERO, rad * 0.4, rad * 0.75, 0.35, col)
 	for e in enemies:
-		if e != skip and not e.dead and not e.off and e.pos.distance_to(p) < rad + e.r: e.hurt(dmg, p)
+		if e != skip and not e.dead and not e.off and e.pos.distance_to(p) < rad + e.r: e.hurt(dmg, p, 0.0, cls)
 
 ## Chain reactions: neighbours explode a moment later.
 func chain(src: Enemy, p: Vector2, rad: float, dmg: float) -> void:
@@ -534,6 +534,16 @@ func white(a: float, c: Color) -> void:
 	if hud: hud.flash(a, c)
 func hurt_flash(a: float) -> void:
 	if hud: hud.hurt = maxf(hud.hurt, a)
+## Explains shields and armour once per career, the first time the wrong kind of gun hits them.
+const LESSONS := {"ward": "Blue bubble means a shield. Your slugs hate those. Energy weapons eat them for breakfast.", "plate": "Steel corners mean armour. Energy just warms it up. Bring something kinetic."}
+var taught := {}
+func teach(what: String) -> void:
+	if taught.has(what): return
+	taught[what] = true
+	if preview or state != "play" or Game.p.get("flags", {}).get("taught_" + what, false): return
+	Game.p.flags["taught_" + what] = true
+	say(LESSONS[what])
+
 func say(text: String, who := "handler", nm := "") -> void:
 	if hud: hud.say(text, who, nm)
 func comic(text: String, p: Vector2, size := 1.0, col := Color.WHITE) -> void:

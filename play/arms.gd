@@ -6,7 +6,19 @@ static func stats(id: String, lvl: int) -> Dictionary:
 	var s := b.duplicate()
 	var ls: Array = b.get("levels", [])
 	for i in mini(lvl, ls.size()): s.merge(ls[i], true)
+	if s.has("mag"): s.energy = 0.0        # magazines instead of generator power
 	return s
+
+## Damage type: energy (shields x1.5, armour x0.75), kinetic (shields x0.5, armour x1.25, magazine), explosive (even), ion (shields x3, everything else x0.6). See Enemy.hurt.
+static func cls(s: Dictionary) -> String:
+	if s.has("class"): return s.class
+	return {"orbit": "kinetic", "homing": "explosive", "mine": "explosive", "bomb": ""}.get(s.get("kind", ""), "energy")
+
+## Share of the time a gun with a magazine really fires.
+static func uptime(s: Dictionary) -> float:
+	if not s.has("mag"): return 1.0
+	var t := float(s.mag) / float(s.rate)
+	return t / (t + float(s.reload))
 
 ## Stats of an owned part {id, lvl, clause}: clauses are riders on found parts (data/clauses): mul and add per field.
 static func of(part: Dictionary) -> Dictionary:
@@ -46,7 +58,7 @@ static func dps_of(part: Dictionary) -> float:
 	var m := 0.0
 	for sh in s.get("shots", [[0, 0, 1]]): m += float(sh[2]) if sh.size() > 2 else 1.0
 	if s.kind == "orbit": m *= 0.2      # a blade touches a target only part of its circle
-	return float(s.dmg) * float(s.rate) * m
+	return float(s.dmg) * float(s.rate) * m * uptime(s)
 
 static func drain(id: String, lvl: int) -> float: return drain_of({"id": id, "lvl": lvl})
 

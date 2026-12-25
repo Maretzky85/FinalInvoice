@@ -11,6 +11,10 @@ class B:
 	var t := 0.0
 	var life := 4.0
 	var shape := 0
+	var skin := 0           ## picture, see Skins; 0 = draw the shape
+	var trail := ""
+	var cls := ""          ## damage type, see Arms.cls
+	var hit := ""           ## impact effect
 	var col := Color.CYAN
 	var pierce := 0
 	var splash := 0.0
@@ -77,7 +81,7 @@ func _pool(prio: int) -> MultiMesh:
 	return mm
 
 # ---------- enemy fire ----------
-func shoot(pos: Vector2, dir: float, speed: float, dmg: float, size: float, col: Color, shape := 1, accel := 0.0) -> B:
+func shoot(pos: Vector2, dir: float, speed: float, dmg: float, size: float, col: Color, shape := 1, accel := 0.0, skin := 0) -> B:
 	if foe.size() > 420: return null
 	var b := B.new()
 	b.pos = pos
@@ -90,6 +94,11 @@ func shoot(pos: Vector2, dir: float, speed: float, dmg: float, size: float, col:
 	b.col = col
 	b.shape = shape
 	b.accel = accel
+	b.sd = randf()
+	b.skin = skin
+	if Skins.FOE.has(skin):
+		b.len = size * 2.0 * Skins.FOE[skin][0]
+		b.wid = size * 2.0 * Skins.FOE[skin][1]
 	b.life = 9.0
 	foe.append(b)
 	return b
@@ -139,6 +148,7 @@ func _mine(dt: float) -> void:
 				if to.length() < 1.3 or b.t > 5.0: alive = false
 		if b.shape == 4: b.vel = b.vel.move_toward(Vector2.ZERO, b.spd * dt)
 		b.pos += b.vel * dt
+		if b.trail != "" and randf() < dt * 45.0: _trail(b)
 		if b.grow > 0.0:
 			b.wid += b.grow * dt
 			b.len += b.grow * 0.35 * dt
@@ -164,9 +174,9 @@ func _mine(dt: float) -> void:
 				if b.hits.has(en) and (b.shape != 6 or m.clock - b.hits[en] < 0.2): continue
 				if not en.touches(b.pos, b.r): continue
 				b.hits[en] = m.clock
-				if b.splash > 0.0: m.blast(b.pos, b.splash, b.dmg * (1.0 if b.shape == 4 else 0.5), en, b.col)
-				en.hurt(b.dmg, b.pos, b.knock)
-				m.fx.sparks(m.v3(b.pos, 0.6), 2, 9.0, b.col, Vector3(0, 0.3, 0.5))
+				if b.splash > 0.0: m.blast(b.pos, b.splash, b.dmg * (1.0 if b.shape == 4 else 0.5), en, b.col, b.cls)
+				en.hurt(b.dmg, b.pos, b.knock, b.cls)
+				_impact(b)
 				if int(b.w.get("split", 0)) > 0 and not b.did_split: _split(b)
 				if b.pierce <= 0:
 					alive = false
@@ -175,6 +185,28 @@ func _mine(dt: float) -> void:
 		if alive: keep.append(b)
 		elif b.shape == 4 and b.life <= 0.0 and b.splash > 0.0: m.blast(b.pos, b.splash, b.dmg, null, b.col)
 	mine = keep
+
+func _trail(b: B) -> void:
+	var p := m.v3(b.pos - b.vel.normalized() * b.len * 0.4, 0.2)
+	match b.trail:
+		"smoke": m.fx.p(Fx.SMOKE, p, Vector3(randf_range(-1, 1), 0, 2), b.wid * 0.25, b.wid * 0.7, 0.4, Color(0.55, 0.6, 0.72, 0.4), 0.0, 1.5)
+		"ember": m.fx.p(Fx.VOXEL, p, Vector3(randf_range(-2, 2), 0, randf_range(0, 3)), 0.14, 0.03, 0.4, b.col, 0.0, 1.0, 0.0, 6.0)
+		"rail": m.fx.p(Fx.RING, p, Vector3.ZERO, 0.1, 0.55, 0.28, b.col)
+
+## Every kind of shot lands differently. Few particles: fast guns hit thirty times a second.
+func _impact(b: B) -> void:
+	var p := m.v3(b.pos, 0.6)
+	match b.hit:
+		"chip": m.fx.sparks(p, 1, 13.0, Color(1, 0.95, 0.75), Vector3(0, 0.2, 0.9), 0.05)
+		"shard":
+			for k in 2: m.fx.p(Fx.VOXEL, p, Fx.rnd3() * 8.0 + Vector3(0, 0, 3), 0.2, 0.04, 0.32, b.col, 0.0, 3.0, 0.0, randf_range(-14, 14))
+		"ring":
+			m.fx.p(Fx.RING, p, Vector3.ZERO, 0.15, 0.5 + b.r * 1.6, 0.24, b.col)
+			m.fx.sparks(p, 1, 9.0, b.col)
+		"splash":
+			m.fx.p(Fx.FLASH, p, Vector3.ZERO, 0.3, 0.6 + b.r * 1.8, 0.1, b.col.lerp(Color.WHITE, 0.4))
+			m.fx.sparks(p, 4, 11.0, b.col)
+		_: m.fx.sparks(p, 2, 9.0, b.col, Vector3(0, 0.3, 0.5))
 
 func _split(b: B) -> void:
 	b.did_split = true
@@ -194,6 +226,9 @@ func _split(b: B) -> void:
 		c.dmg = b.dmg * 0.45
 		c.col = b.col
 		c.shape = 0
+		c.skin = Skins.ID.shard if b.skin else 0
+		c.hit = "shard"
+		c.cls = b.cls
 		c.life = 0.5
 		c.hits = b.hits.duplicate()
 		c.sd = randf()
@@ -265,9 +300,17 @@ func _seg(mm: MultiMesh, p: Vector2, q: Vector2, w: float, shape: int, col: Colo
 
 func draw() -> void:
 	_n = 0
+	for en in m.enemies:         # enemy shields and armour plating, visible at a glance
+		if en.dead or en.off: continue
+		en.ward_hit -= get_process_delta_time()
+		var at := Vector2(en.position.x, en.position.z)
+		if en.ward > 0.0:
+			var f: float = en.ward / en.ward_max
+			_put(a, at, 0.0, en.r * 2.9, en.r * 2.9, 60, Color(Color("6aa8ff"), 0.35 + 0.65 * f), m.clock, 1.0 if en.ward_hit > 0.0 else 0.0, en.position.y)
+		elif en.plate: _put(a, at, 0.0, en.r * 2.7, en.r * 2.7, 61, Color("ffd9a0"), m.clock, 0.0, en.position.y)
 	for b in mine:
 		if b.shape == 3: _put(a, b.pos, b.ang, b.len, b.wid, 3, b.col, b.t, b.sd)
-		else: _put(a, b.pos, b.vel.angle() if b.shape in [0, 2] and b.vel != Vector2.ZERO else b.ang, b.len, b.wid, b.shape, b.col, b.t, b.sd)
+		else: _put(a, b.pos, b.vel.angle() if b.shape in [0, 2] and b.vel != Vector2.ZERO else b.ang, b.len, b.wid, b.skin if b.skin else b.shape, b.col, b.t, b.sd)
 	for x in beams: _seg(a, x[0], x[1], x[2], 7, x[3], m.t)
 	for x in arcs:
 		var p: Vector2 = x[0]
@@ -289,5 +332,5 @@ func draw() -> void:
 		else:
 			var f := minf(1.0, minf((l.t - l.warn) * 10.0, (l.warn + l.dur - l.t) * 6.0))
 			_seg(e, from, to, l.width * 1.7 * f, 7, l.col, l.t)
-	for b in foe: _put(e, b.pos, b.ang, b.len, b.wid, b.shape, b.col, b.t)
+	for b in foe: _put(e, b.pos, b.ang, b.len, b.wid, b.skin if b.skin else b.shape, b.col, b.t, b.sd)
 	e.visible_instance_count = _n

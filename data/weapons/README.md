@@ -31,3 +31,18 @@ Specials: one use = one volley, costs 1 `ammo`, no energy, then `cooldown` s.
 - `curl`: k. Shots curve back over the ship's axis and meet about 2 / k seconds away.
 - `tug`: {r, pull}. The projectile drags enemies along (small fully, medium 45%, large and bosses not).
 - `stop`: s. For kind bomb: time stands still for everything but the player; frozen enemy bullets are pocketed as coins.
+
+## Damage types (`class`; default by kind, see Arms.cls)
+| class | shields | armour (`plate`) | feeds on |
+|---|---|---|---|
+| energy | x1.5 | x0.75 | generator |
+| kinetic | x0.5 | x1.25, ignores flat `armor` | magazine: `mag` volleys, `reload` s, no energy (orbits still use energy) |
+| explosive | x1 | x1 | generator |
+| ion | x3 | x0.5 (bare hull x0.6) | generator |
+
+Nominal DPS of magazine guns includes the reload pauses (Arms.uptime). A gun also reloads after 0.7 s without firing; Overtime reloads three times as fast.
+Enemies: `"shield": 0.35` = that share of the hp is a shield (blue bubble); `"plate": true` = armour (steel corners; default for `armor` > 0). Rivals: `shield` in points.
+
+## Looks
+`skin` = projectile picture, trail and impact (play/skins.gd, play/shot.gdshader). Purely visual: hits use `size`. Enemy guns take the look of their world (Skins.HOUSE) unless the gun has its own `skin`.
+Colours: energy cyan to violet, kinetic brass and white, enemies warm with a dark outline.

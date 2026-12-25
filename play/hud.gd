@@ -249,6 +249,12 @@ func _draw_ship(p: Player, W: float, H: float, blink: bool) -> void:
 	var low := p.starved < 0.4
 	txt(Vector2(bx, y + 162), "NO POWER!" if low and blink else "ENERGY", 24, Color("ff4a4a") if low else Color("b98aff"))
 	bar(Rect2(bx, y + 170, bw, 14), p.energy / p.store, Color("b98aff"))
+	var mags := p.guns.filter(func(q): return q.w.has("mag"))
+	for i in mags.size():      # magazines: brass while loaded, blinking while reloading
+		var q: Dictionary = mags[i]
+		var mw := bw / mags.size()
+		var re: bool = q.rl > 0.0
+		bar(Rect2(bx + mw * i, y + 186, mw - (5.0 if i < mags.size() - 1 else 0.0), 7), 1.0 - q.rl / float(q.w.reload) if re else float(q.mag) / float(q.w.mag), Color(1, 1, 1, 0.5 if blink else 0.25) if re else Color("ffcf70"))
 	var full := p.fury >= 100.0
 	txt(Vector2(bx, y + 218), ("OVERTIME! %.0f" % ceil(p.fury_t)) if p.fury_t > 0.0 else ("OVERTIME: " + Pad.glyph("fury") if full else "OVERTIME"), 24, Color.WHITE if full and blink else Color("ffd23a"))
 	bar(Rect2(bx, y + 226, bw, 18), p.fury_t / p.fury_max if p.fury_t > 0.0 else p.fury / 100.0, Color.WHITE if full and blink else Color("ffd23a"))

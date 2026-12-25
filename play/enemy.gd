@@ -27,6 +27,10 @@ var turret: Node3D
 var flash := -1.0
 var side := 1.0
 var armor := 0.0
+var plate := false          ## armour plating: kinetic x1.25, energy x0.75
+var ward := 0.0             ## shield points, a share of the hp (data: "shield": 0.35)
+var ward_max := 0.0
+var ward_hit := 0.0
 var boss: Boss = null       ## set for boss parts
 var at := Vector2.ZERO
 var bank := 0.0
@@ -50,6 +54,12 @@ func setup(mission: Mission, d: Dictionary, p: Vector2, hpm := 1.0) -> void:
 	extra = d.get("hits", [])
 	for c in extra: reach = maxf(reach, Vector2(c[0], c[1]).length() + float(c[2]))
 	armor = float(d.get("armor", 0.0))
+	plate = d.get("plate", armor > 0.0)
+	var share := float(d.get("shield", 0.0))
+	ward_max = hp_max * share if share < 1.0 else 0.0        # rivals have shields of their own, in points
+	ward = ward_max
+	hp_max -= ward_max
+	hp = hp_max
 	mv = d.get("move", {"type": "straight", "speed": 6})
 	ground = d.get("ground", false) or str(mv.type).begins_with("ground")
 	pos = p
@@ -234,29 +244,31 @@ func _fire(g: Dictionary, i: int, _b: Array) -> void:
 	var sp := float(g.get("speed", 9.0))
 	var dmg := float(g.get("dmg", 8.0)) * float(m.diff.dmg)
 	var sz := float(g.get("size", 0.36))
-	var col := Color(g.get("color", "ff4f7b"))
+	var who := str(def.get("id", ""))
+	var col := Skins.foe_col(g, who)
+	var sk := Skins.foe(g, who)
 	var sh := 10 if g.get("shape", "") == "dart" else 1
 	var ac := float(g.get("accel", 0.0))
 	var spread := deg_to_rad(float(g.get("spread", 30.0)))
 	var snd := "eshot_small" if sz < 0.5 else "eshot_big"
 	match g.type:
 		"aimed":
-			for k in n: m.bullets.shoot(p, aim + (0.0 if n == 1 else (float(k) / (n - 1) - 0.5) * spread), sp, dmg, sz, col, sh, ac)
+			for k in n: m.bullets.shoot(p, aim + (0.0 if n == 1 else (float(k) / (n - 1) - 0.5) * spread), sp, dmg, sz, col, sh, ac, sk)
 		"fan":
 			var c := PI / 2.0 + deg_to_rad(float(g.get("angle", 0.0)) + gphase[i])
-			for k in n: m.bullets.shoot(p, c + (0.0 if n == 1 else (float(k) / (n - 1) - 0.5) * spread), sp, dmg, sz, col, sh, ac)
+			for k in n: m.bullets.shoot(p, c + (0.0 if n == 1 else (float(k) / (n - 1) - 0.5) * spread), sp, dmg, sz, col, sh, ac, sk)
 		"ring", "spiral":
 			var c := deg_to_rad(gphase[i]) + (seed_t if g.type == "ring" else 0.0)
-			for k in n: m.bullets.shoot(p, c + TAU * k / n, sp, dmg, sz, col, sh, ac)
+			for k in n: m.bullets.shoot(p, c + TAU * k / n, sp, dmg, sz, col, sh, ac, sk)
 			if g.type == "ring": gphase[i] += 180.0 / maxf(1, n)
 		"rain":
-			for k in n: m.bullets.shoot(p + Vector2(randf_range(-0.5, 0.5) * float(g.get("width", 6.0)), 0), PI / 2.0 + randf_range(-0.5, 0.5) * spread, sp * randf_range(0.8, 1.2), dmg, sz, col, sh, ac)
+			for k in n: m.bullets.shoot(p + Vector2(randf_range(-0.5, 0.5) * float(g.get("width", 6.0)), 0), PI / 2.0 + randf_range(-0.5, 0.5) * spread, sp * randf_range(0.8, 1.2), dmg, sz, col, sh, ac, sk)
 		"wall":   # a row with one gap
 			var w := float(g.get("width", 28.0))
 			var hole := randi_range(1, maxi(1, n - 3))
 			for k in n:
 				if k == hole or k == hole + 1: continue
-				m.bullets.shoot(Vector2(p.x * 0.0 + (float(k) / (n - 1) - 0.5) * w, p.y), PI / 2.0, sp, dmg, sz, col, sh, ac)
+				m.bullets.shoot(Vector2(p.x * 0.0 + (float(k) / (n - 1) - 0.5) * w, p.y), PI / 2.0, sp, dmg, sz, col, sh, ac, sk)
 		"homing":
 			for k in n:
 				var b := m.bullets.shoot(p, PI / 2.0 + (k - (n - 1) / 2.0) * 0.6, sp, dmg, maxf(sz, 0.45), Color("ff2a4a"), 12, ac)
@@ -287,9 +299,27 @@ func _fire(g: Dictionary, i: int, _b: Array) -> void:
 	m.fx.p(Fx.FLASH, m.v3(p, 0.4), Vector3.ZERO, sz * 1.5, sz * 3.5, 0.1, col)
 
 # ---------- damage ----------
-func hurt(d: float, _p := Vector2.ZERO, knock := 0.0) -> void:
+func hurt(d: float, _p := Vector2.ZERO, knock := 0.0, cls := "") -> void:
 	if dead or off: return
-	d = maxf(d * 0.4, d - armor)
+	if ward > 0.0:
+		var k: float = WARD.get(cls, 1.0)
+		m.dealt += minf(ward, d * k)
+		ward -= d * k
+		if ward_hit <= 0.0: Sfx.play("hit_armor", -16.0, 1.7)
+		ward_hit = 0.12
+		if cls == "kinetic": m.teach("ward")
+		if ward > 0.0: return
+		d = -ward / k
+		ward = 0.0
+		m.fx.p(Fx.RING, m.v3(pos, 0.6), Vector3.ZERO, r * 0.8, r * 2.0 + 0.6, 0.35, Color("7ab8ff"))
+		for i in 8: m.fx.p(Fx.VOXEL, m.v3(pos, 0.6), Fx.rnd3() * 9.0, 0.26, 0.05, 0.5, Color("9accff"), 0.0, 2.5, 0.0, randf_range(-9, 9))
+		Sfx.play("hit_armor", -6.0, 0.7)
+		if d <= 0.0: return
+	if cls != "kinetic": d = maxf(d * 0.4, d - armor)
+	if plate:
+		d *= PLATE.get(cls, 1.0)
+		if cls == "energy": m.teach("plate")
+	elif cls == "ion": d *= 0.6
 	hp -= d
 	m.dealt += d
 	if hp > 0.0: Sfx.play("hit_metal", -14.0)
@@ -306,6 +336,8 @@ func hurt(d: float, _p := Vector2.ZERO, knock := 0.0) -> void:
 	if knock > 0.0 and boss == null and not ground: pos.y -= knock * 0.1
 	if hp <= 0.0: die()
 
+const WARD := {"energy": 1.5, "kinetic": 0.5, "ion": 3.0}
+const PLATE := {"energy": 0.75, "kinetic": 1.25, "ion": 0.5}
 func size_n() -> float:
 	return {"s": 1.0, "m": 2.0, "l": 3.6}.get(def.get("size", "s"), 1.0)
 

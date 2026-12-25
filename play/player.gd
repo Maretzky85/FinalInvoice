@@ -63,7 +63,7 @@ func setup(mission: Mission, ship_id: String, lo: Dictionary) -> void:
 	for sl in ["front", "rear", "left", "right"]:
 		if lo.get(sl) == null or not Game.has_slot(sl, ship_id): continue
 		var w := Arms.of(lo[sl])
-		guns.append({"w": w, "sl": sl, "cd": 0.2, "ang": 0.0, "x": -2.3 if sl == "left" else (2.3 if sl == "right" else 0.0), "tick": {}})
+		guns.append({"w": w, "sl": sl, "cd": 0.2, "ang": 0.0, "x": -2.3 if sl == "left" else (2.3 if sl == "right" else 0.0), "tick": {}, "mag": int(w.get("mag", 0)), "rl": 0.0, "idle": 0.0})
 		if sl in ["left", "right"]:
 			var pod := Kit.model(w.get("model", "pods/side_drone"))
 			add_child(pod)
@@ -186,6 +186,18 @@ func _gun(g: Dictionary, dt: float) -> void:
 				n = can
 			if starved > 0.1 or n > 0: _beam(w, g.x, dt, n)
 		return
+	if w.has("mag"):
+		if g.rl > 0.0:
+			g.rl -= dt * (3.0 if fury_t > 0.0 else 1.0)
+			if g.rl > 0.0: return
+			g.mag = int(w.mag)
+			g.cd = 0.0
+			if g.sl == "front": Sfx.play("hit_metal", -10.0, 0.6)
+		g.idle = 0.0 if firing else g.idle + dt
+		if g.mag <= 0 or (g.idle > 0.7 and g.mag < int(w.mag)):      # empty, or a pause in the shooting: reload
+			g.rl = float(w.reload)
+			g.idle = 0.0
+			return
 	if not firing or g.cd > 0.0: return
 	var e := float(w.energy)
 	if fury_t <= 0.0:
@@ -195,6 +207,9 @@ func _gun(g: Dictionary, dt: float) -> void:
 			return
 		energy -= e
 	g.cd = 1.0 / float(w.rate) if g.cd < -0.1 else g.cd + 1.0 / float(w.rate)
+	if w.has("mag"):
+		g.mag -= 1
+		if g.sl == "front" or randf() < 0.35: m.fx.chunk(Vector3(pos.x + g.x, 0.5, pos.y), Vector3(randf_range(3, 6) * (1.0 if randf() < 0.5 else -1.0), 5.0, randf_range(1, 4)), 0.13, 0.6, Color("e0a83a"), 14.0)
 	_volley(w, g.x)
 	if g.sl == "front": m.fx.p(Fx.FLASH, Vector3(pos.x, 0.3, pos.y - 1.5), Vector3(0, 0, -4), 0.3, 0.9, 0.07, Color(w.color))
 
@@ -218,6 +233,7 @@ func _volley(w: Dictionary, x: float) -> void:
 func _shot(w: Dictionary, p: Vector2, deg: float, mult: float, col: Color) -> void:
 	var b := Bullets.B.new()
 	b.w = w
+	b.cls = Arms.cls(w)
 	b.pos = p
 	b.ang = deg_to_rad(deg - 90.0)
 	b.spd = float(w.get("speed", 28.0))
@@ -264,6 +280,13 @@ func _shot(w: Dictionary, p: Vector2, deg: float, mult: float, col: Color) -> vo
 			elif sz >= 0.6:
 				b.len = sz * 2.6
 				b.wid = sz * 2.0
+	var sk: Array = Skins.MINE.get(w.get("skin", ""), [])
+	if not sk.is_empty():
+		b.skin = Skins.ID[w.skin]
+		b.wid = sz * 2.0 * float(sk[1])
+		b.len = b.wid * float(sk[0])
+		b.trail = sk[2]
+		b.hit = sk[3]
 	if w.has("tug") or w.has("curl"): m.gravity()
 	m.bullets.mine.append(b)
 
@@ -288,7 +311,7 @@ func _zap(from: Vector2, deg: float, w: Dictionary, dmg: float, col: Color) -> v
 		seen[best] = true
 		p = best.pos
 		m.fx.sparks(m.v3(p, 0.8), 2, 8.0, col)
-		best.hurt(dmg, p)
+		best.hurt(dmg, p, 0.0, "energy")
 		dmg *= 0.8
 		best = null
 		bd = 6.0
@@ -318,7 +341,7 @@ func _beam(w: Dictionary, x: float, _dt: float, n: int) -> void:
 				var cr := float(c[2])
 				var q: Vector2 = e.pos + Vector2(c[0], c[1]) - p
 				if q.dot(d) > -cr and absf(q.cross(d)) < hw + cr * 0.9:
-					e.hurt(float(w.dmg) * float(s[2]) * n * dmg_mul(), p + d * q.dot(d))
+					e.hurt(float(w.dmg) * float(s[2]) * n * dmg_mul(), p + d * q.dot(d), 0.0, "energy")
 					m.fx.sparks(m.v3(p + d * maxf(0.0, q.dot(d) - cr * 0.5), 0.6), 1, 9.0, col)
 					break
 	if n > 0: Sfx.play(w.get("sfx", "shot_laser"), -13.0)
@@ -343,7 +366,7 @@ func _orbit(w: Dictionary, key: String, dt: float) -> void:
 		for s in w.shots:
 			var q := c + Vector2.from_angle(deg_to_rad(base + float(s[1]))) * float(s[0])
 			if e.touches(q, sz * 1.2):
-				e.hurt(float(w.dmg) * float(s[2]) * n * dmg_mul(), q)
+				e.hurt(float(w.dmg) * float(s[2]) * n * dmg_mul(), q, 0.0, "kinetic")
 				m.fx.sparks(m.v3(q, 0.5), 2, 9.0, col)
 
 # ---------- special and fury ----------

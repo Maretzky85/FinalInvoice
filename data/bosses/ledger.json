@@ -8,7 +8,7 @@
    {"until": 0.6, "move": {"type": "sway", "amp": 4, "speed": 0.6}, "guns": [{"type": "ring", "every": 3.36, "delay": 2.5, "count": 14, "speed": 6, "dmg": 17, "color": "ff5a34"}], "say": "She takes. I give. It nets to zero. So do you."},
    {"until": 0, "move": {"type": "charge", "every": 5, "amp": 7, "speed": 0.9}, "guns": [{"type": "spiral", "every": 0.136, "count": 3, "spin": 150, "speed": 7.5, "dmg": 17}, {"type": "ring", "every": 2.24, "count": 18, "speed": 9, "dmg": 17, "color": "ff4a08"}], "say": "UNBALANCED. UNBALANCED. Somebody will have to be written off."}
   ]},
- {"id": "ledger_compound", "name": "Compound Interest", "title": "It grows. That is all it does.", "who": "depreciator", "model": "ledger/compound", "hp": 11500, "r": 3.2, "enter": [0, -5.5], "pay": 3000, "color": "56427a",
+ {"id": "ledger_compound", "plate": true, "name": "Compound Interest", "title": "It grows. That is all it does.", "who": "depreciator", "model": "ledger/compound", "hp": 11500, "r": 3.2, "enter": [0, -5.5], "pay": 3000, "color": "56427a",
   "parts": [
    {"id": "p0", "name": "9% APR", "model": "ledger/percent", "at": [-6, -3], "hp": 1500, "r": 1.1, "pay": 190, "height": 1.0, "guns": [{"type": "aimed", "every": 2.08, "delay": 0.6, "speed": 10, "dmg": 17, "size": 0.42, "color": "ff4a08"}]},
    {"id": "p1", "name": "19% APR", "model": "ledger/percent", "at": [6, -3], "hp": 1500, "r": 1.1, "pay": 190, "height": 1.0, "guns": [{"type": "aimed", "every": 2.08, "delay": 1.2, "speed": 10, "dmg": 17, "size": 0.42, "color": "ff4a08"}]},

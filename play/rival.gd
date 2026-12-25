@@ -21,11 +21,12 @@ func start(mission: Mission, d: Dictionary, is_mini: bool, hpm := 1.0) -> void:
 	sh = sh_max
 	hits_seen = m.hits
 
-func hurt(d: float, p := Vector2.ZERO, knock := 0.0) -> void:
+func hurt(d: float, p := Vector2.ZERO, knock := 0.0, cls := "") -> void:
 	if entering or dying > 0.0: return
 	quiet = 0.0
 	if roll_t > 0.0: d *= 0.35
 	if sh > 0.0:
+		d *= Enemy.WARD.get(cls, 1.0)
 		sh -= d
 		m.dealt += d
 		if flash < -0.06:
@@ -39,7 +40,7 @@ func hurt(d: float, p := Vector2.ZERO, knock := 0.0) -> void:
 			m.comic("SHIELD DOWN!", pos, 1.0, Color("28e6ff"))
 			line("shield")
 		return
-	super(d, p, knock)
+	super(d, p, knock, cls)
 
 func line(k: String) -> void:
 	var l = def.get("talk", {}).get(k)

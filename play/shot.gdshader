@@ -5,10 +5,70 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, depth_test_disabled,
 varying flat vec4 c; varying flat vec4 q;
 void vertex() { c = COLOR; q = INSTANCE_CUSTOM; UV = VERTEX.xz * 2.0; }
 float h(float n) { return fract(sin(n * 127.1) * 43758.5); }
+mat2 rot(float a) { float si = sin(a); float co = cos(a); return mat2(vec2(co, si), vec2(-si, co)); }
+float box(vec2 p, vec2 b) { vec2 d = abs(p) / b; return max(d.x, d.y); }
+// Pictures of enemy shots: rgb + coverage. All have a dark rim and a white core.
+vec4 foe(float s, vec2 u, vec3 tint, float t, float sd) {
+	vec3 rim = vec3(0.1, 0.0, 0.05); vec3 fill = tint * 1.3; vec3 w = vec3(1.0);
+	float r = length(u); float d = r; float hot = step(r, 0.42 + 0.08 * sin(t * 22.0)); float edge = 0.76;
+	if (s == 20.0) { d = u.x > 0.1 ? length(vec2((u.x - 0.1) / 0.9, u.y)) : box(u - vec2(-0.4, 0.0), vec2(0.6, 1.0)); hot = step(abs(u.y), 0.38) * step(-0.1, u.x) * step(u.x, 0.6); if (u.x < -0.35) fill *= 0.55; }
+	else if (s == 21.0) { vec2 p = rot(t * 5.0) * u; float bite = length(p - vec2(0.42, 0.0)) / 0.62; d = max(r, 1.76 - bite); hot = step(d, 0.8) * step(r, 0.72) * step(p.x, -0.25); edge = 0.84; }
+	else if (s == 22.0) { vec2 p = rot(t * 9.0) * u; float an = atan(p.y, p.x); d = r / (0.62 + 0.38 * cos(an * 4.0)); hot = step(r, 0.3); edge = 0.7; }
+	else if (s == 23.0) { d = box(u, vec2(0.92)); hot = fract(sd * 7.0) > 0.5 ? step(box(u, vec2(0.2, 0.5)), 1.0) : step(box(u, vec2(0.46, 0.56)), 1.0) * step(1.0, box(u, vec2(0.18, 0.28))); }
+	else if (s == 24.0) { float an = atan(u.y, u.x) - t * 9.0 + r * 5.0; hot = step(0.35, sin(an * 2.0)) * step(r, 0.74); hot = max(hot, step(r, 0.24)); }
+	else if (s == 25.0) { vec2 p = rot(sin(t * 6.0) * 0.35) * u; d = box(p, vec2(0.95, 0.85)) + 0.16 * step(0.0, sin(p.x * 16.0)) * step(0.66, abs(p.y)); hot = step(box(p - vec2(0.0, 0.2), vec2(0.5, 0.12)), 1.0) + step(box(p + vec2(0.0, 0.2), vec2(0.5, 0.12)), 1.0); edge = 0.8; }
+	else if (s == 26.0) { vec2 p = vec2(u.y, -u.x); p.y = -p.y; hot = step(length(p - vec2(0.0, -0.1)), 0.62) + step(box(p - vec2(0.0, 0.45), vec2(0.3, 0.26)), 1.0); hot = min(hot, 1.0) * step(0.2, length(vec2(abs(p.x) - 0.26, p.y + 0.08))); if (length(p) < 0.6) fill = rim; }
+	else if (s == 27.0) { vec2 p = rot(t * 3.0) * u; hot = step(r, 0.6) * step(0.13, length(abs(p) - vec2(0.21))); if (r < 0.6) fill = rim; edge = 0.82; }
+	else if (s == 28.0) { vec2 p = rot(t * 4.0) * u; hot = step(r, 0.46); if (r < 0.32 && abs(p.x + 0.06) < 0.07) { hot = 0.0; fill = rim; } if (abs(p.y) > 0.62) hot = 1.0; hot *= step(r, 0.76); }
+	else if (s == 29.0) { d = box(u, vec2(0.95, 0.9)); hot = step(box(u, vec2(0.7, 0.62)), 1.0); float fold = abs(abs(u.y) * 0.62 - (u.x + 0.6) * 0.6); if (fold < 0.09 && u.x < 0.0) { hot = 0.0; } }
+	else if (s == 30.0) { d = box(u, vec2(0.92)); vec2 sq = step(vec2(0.0), u); hot = 0.0; if (abs(sq.x - sq.y) > 0.5) fill = rim * 0.5; hot = step(box(u, vec2(0.26)), 1.0); }
+	else if (s == 31.0) { float hw = u.x > 0.35 ? sqrt(max(0.0, 1.0 - pow((u.x - 0.35) / 0.65, 2.0))) : (u.x + 1.0) / 1.35; d = u.x < -0.98 ? 2.0 : abs(u.y) / max(hw, 0.001); if (hw < 0.35) d = max(d, 0.0); d = max(d, u.x > 0.35 ? length(vec2((u.x - 0.35) / 0.65, u.y)) : 0.0); hot = step(length(vec2((u.x - 0.35) * 1.5, u.y)), 0.42); edge = 0.7; }
+	else if (s == 32.0) { d = box(u, vec2(0.9, 0.96)); hot = step(0.0, sin((u.y + u.x * 0.6 - t * 1.5) * 9.0)) * step(d, 0.72); edge = 0.8; }
+	else { d = max(abs(u.y) + (u.x) * 0.95, -u.x * 1.1 - 0.05 + (0.55 - abs(u.y)) * 0.75); hot = step(d, 0.4); edge = 0.74; }
+	float a = step(d, 0.97); vec3 col = d > edge ? rim : mix(fill, w, clamp(hot, 0.0, 1.0));
+	return vec4(col, a);
+}
+// Pictures of your shots: x = coverage, y = how white, z = brightness of the colour.
+vec3 own(float s, vec2 u, float asp, float t, float sd) {
+	float r = length(u); float a = 0.0; float hot = 0.0; float k = 1.0;
+	if (s == 40.0) { float d = abs(u.x - 0.45 + abs(u.y) * 0.75); a = smoothstep(0.42, 0.2, d) * smoothstep(1.0, 0.8, abs(u.y)); hot = smoothstep(0.2, 0.05, d) * a; float e = abs(u.x + 0.25 + abs(u.y) * 0.75); a = max(a, 0.6 * smoothstep(0.25, 0.1, e) * smoothstep(0.75, 0.6, abs(u.y))); }
+	else if (s == 41.0) { float w = (u.x + 1.0) * 0.5; a = smoothstep(1.0, 0.3, abs(u.y) / max(w, 0.02)) * w * smoothstep(1.0, 0.94, u.x); hot = smoothstep(0.55, 0.85, u.x) * a; }
+	else if (s == 42.0) { float d = abs(u.x) + abs(u.y); a = step(d, 0.95); k = u.y > 0.0 ? 1.15 : 0.6; hot = step(d, 0.95) * step(0.78, d) * 0.7 + step(abs(u.y), 0.08) * step(d, 0.8) * 0.8; }
+	else if (s == 43.0) { float ph = u.x * asp * 1.6 - t * 30.0; float f = smoothstep(1.0, 0.7, abs(u.x)); a = smoothstep(0.24, 0.08, abs(u.y)); hot = a; a = max(a, smoothstep(0.24, 0.08, abs(u.y - 0.7 * sin(ph)))); a = max(a, smoothstep(0.24, 0.08, abs(u.y + 0.7 * sin(ph)))); a *= f; hot *= f; }
+	else if (s == 44.0) { float an = atan(u.y, u.x); float e = 0.84 + 0.1 * sin(an * 5.0 + t * 14.0) + 0.05 * sin(an * 9.0 - t * 21.0); a = smoothstep(e, e - 0.12, r); k = 0.55 + 0.6 * step(0.2, sin(an * 3.0 - t * 12.0 + r * 7.0)); hot = smoothstep(0.42, 0.25, r); }
+	else if (s == 45.0) { float f = abs(u.y) < 0.33 ? 0.0 : 0.62; float yy = abs(u.y) - f; float x = u.x + f * 0.7; float d = length(vec2(max(abs(x) - 0.3, 0.0), yy) / vec2(0.32, 0.3)); a = smoothstep(1.0, 0.7, d); hot = smoothstep(0.6, 0.3, d); }
+	else if (s == 46.0) { vec2 p = rot(t * 7.0) * u; float b = box(p, vec2(0.86, 0.6)); a = step(b, 1.0) + step(box(p - vec2(0.0, -0.7), vec2(0.28, 0.16)), 1.0); a = min(a, 1.0); k = b > 0.82 ? 0.45 : 0.95; hot = step(abs(abs(p.x) - 0.45), 0.08) * step(b, 0.82) * 0.8; }
+	else if (s == 47.0) { a = smoothstep(1.0, 0.9, r) * smoothstep(0.55, 0.72, r); hot = smoothstep(0.7, 0.8, r) * smoothstep(0.95, 0.85, r); a = max(a, 0.22 * step(r, 0.9)); float g = smoothstep(0.24, 0.1, length(u - vec2(0.3, -0.3))); a = max(a, g); hot = max(hot, g); }
+	else if (s == 48.0) { vec2 p = rot(t * 6.0) * u; p = abs(p); float d = max(p.x * 0.866 + p.y * 0.5, p.y) / 0.88; a = step(d, 1.0); k = d > 0.7 ? 1.25 : 0.4; hot = step(d, 0.34) + step(0.88, d) * 0.6; }
+	else if (s == 49.0) { float w = (u.x + 1.0) * 0.5; float head = length(vec2((u.x - 0.7) * asp, u.y)); a = max(smoothstep(1.0, 0.6, head), 0.8 * smoothstep(1.0, 0.2, abs(u.y) / max(w, 0.02)) * w * step(u.x, 0.7) * (0.7 + 0.3 * sin(u.x * 18.0 + t * 40.0))); hot = smoothstep(0.7, 0.3, head); }
+	else if (s == 50.0) { float an = atan(u.y, u.x) + t * 11.0; float e = 0.55 + 0.42 * pow(abs(cos(an * 4.0)), 3.0); a = step(r, e); k = r > 0.45 ? 1.1 : 0.55; hot = step(r, 0.24); }
+	else if (s == 51.0) { vec2 o = vec2(cos(t * 14.0), sin(t * 14.0)) * 0.7; float d = min(length(u - o), length(u + o)); float core = smoothstep(0.42, 0.28, r); a = max(core, smoothstep(0.27, 0.15, d)); a = max(a, 0.3 * smoothstep(0.1, 0.02, abs(r - 0.7))); hot = max(smoothstep(0.28, 0.12, r), smoothstep(0.15, 0.05, d)); }
+	else if (s == 52.0) { float an = atan(u.y, u.x) + t * 8.0 - 2.5 / (r + 0.25); a = step(r, 0.96); k = r < 0.45 ? 0.0 : 0.35 + 0.9 * step(0.0, sin(an * 3.0)); hot = smoothstep(0.08, 0.02, abs(r - 0.5)); }
+	else if (s == 53.0) { vec2 g = floor((u * 0.5 + 0.5) * vec2(5.0, 3.0)); a = step(0.42, h(g.x + g.y * 7.0 + floor(t * 14.0) * 3.0 + sd * 50.0)) * step(abs(u.x), 0.99) * step(abs(u.y), 0.99); hot = step(3.0, g.x) * a * 0.8; }
+	else if (s == 54.0) { float body = step(abs(u.y), 0.5 * (1.0 - max(0.0, u.x - 0.35) * 1.45)) * step(-0.45, u.x); float fin = step(abs(u.y), 0.9) * step(-0.55, u.x) * step(u.x, -0.15 - abs(u.y) * 0.25); float fl = step(abs(u.y), 0.5 * (u.x + 1.0) * (0.8 + 0.3 * sin(t * 60.0))) * step(u.x, -0.5); a = max(max(body, fin), fl); hot = max(fl * 0.8, body * step(abs(u.y + 0.15), 0.1) * step(u.x, 0.5)); k = fin > body ? 0.6 : 1.0; }
+	else if (s == 56.0) { a = step(r, 0.96); k = r > 0.74 ? 0.35 : 1.0; hot = smoothstep(0.45, 0.3, length(u - vec2(0.2, -0.2))); }
+	else if (s == 57.0) { float d = u.x > 0.2 ? length(vec2((u.x - 0.2) / 0.8, u.y)) : box(u - vec2(-0.4, 0.0), vec2(0.6, 1.0)); a = step(d, 0.97); k = d > 0.76 ? 0.3 : (u.x < -0.35 ? 0.65 : 1.0); hot = step(abs(u.y + 0.3), 0.14) * step(d, 0.7); }
+	else if (s == 58.0) { float bar = step(0.45, u.x) * step(abs(u.y), 0.95); float leg = step(0.62, abs(u.y)) * step(abs(u.y), 0.95); a = max(bar, leg) * step(abs(u.x), 0.96); k = 0.95; hot = step(0.72, u.x) * a * 0.8; }
+	else if (s == 59.0) { float e = 0.12 * sin(atan(u.y, u.x) * 7.0 + t * 30.0); a = smoothstep(0.98, 0.86, r + e) * smoothstep(0.42, 0.6, r + e); a = max(a, 0.18 * step(r, 0.8)); hot = smoothstep(0.62, 0.72, r + e) * smoothstep(0.86, 0.76, r + e); }
+	else { float d = length(vec2(max(abs(u.x) - 0.5, 0.0) * 2.0, abs(abs(u.y) - 0.6) * 2.7)); a = smoothstep(1.0, 0.6, d); hot = smoothstep(0.6, 0.2, d); }
+	return vec3(clamp(a, 0.0, 1.0), clamp(hot, 0.0, 1.0), k);
+}
 void fragment() {
 	vec2 u = UV; float s = floor(q.x + 0.5); float a = 0.0; float hot = 0.0; float add = 0.6; vec3 col = c.rgb;
 	float r = length(u);
-	if (s == 0.0) { // capsule bolt, x = forward
+	if (s == 60.0) { // enemy shield: rim, honeycomb glint, flash when hit
+		float an = atan(u.y, u.x); vec2 g = abs(fract(u * 3.0 + vec2(0.0, 0.5 * step(0.5, fract(u.x * 1.5)))) - 0.5);
+		a = smoothstep(1.0, 0.94, r) * smoothstep(0.8, 0.96, r) * (0.75 + 0.25 * sin(an * 3.0 + q.y * 3.0));
+		a = max(a, step(r, 0.95) * (0.08 + 0.35 * q.w + step(0.42, max(g.x, g.y)) * (0.1 + 0.4 * q.w)) * smoothstep(0.1, 0.9, r + q.w * 0.5));
+		hot = q.w * 0.5 + 0.35 * smoothstep(0.93, 0.97, r); a *= c.a; add = 0.5;
+	} else if (s == 61.0) { // armour: four riveted corner plates
+		vec2 p = abs(u); float cor = step(0.62, min(p.x, p.y)) * step(max(p.x, p.y), 0.98) * step(1.38, p.x + p.y);
+		float ins = step(0.68, min(p.x, p.y)) * step(max(p.x, p.y), 0.92) * step(1.5, p.x + p.y); a = cor; col = ins > 0.5 ? c.rgb * (u.y < 0.0 ? 1.0 : 0.7) : vec3(0.08, 0.05, 0.06); add = 0.0;
+	} else if (s >= 40.0) {
+		vec3 o = own(s, u, q.z, q.y, q.w); a = o.x; hot = o.y; col = c.rgb * o.z; add = 0.35;
+	} else if (s >= 20.0) {
+		vec4 o = foe(s, u, c.rgb, q.y, q.w); col = o.rgb; a = o.a; add = 0.0;
+	} else if (s == 0.0) { // capsule bolt, x = forward
 		vec2 p = vec2(u.x * q.z, u.y); p.x = max(abs(p.x) - (q.z - 1.0), 0.0); float d = length(p);
 		a = smoothstep(1.0, 0.45, d); hot = smoothstep(0.5, 0.1, d) * 0.85;
 	} else if (s == 1.0) { // orb: dark rim, colour, pulsing white core. Must be readable on anything.

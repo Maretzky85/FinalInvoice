@@ -267,6 +267,7 @@ func _draw_info(c: Control) -> void:
 			Ui.text(c, Vector2(w - 240 - tw, y - 6), Ui.dec(v), 34, Ui.TEXT, {"title": true, "w": 200.0, "al": 2})
 			Ui.bar(c, Rect2(x + 2, y + 36, w - x - 48.0, 16), v / top, c.edge, o / top if not same else -1.0, up)
 			y += 72.0
+		Ui.para(c, Vector2(x, y + 2), UiEcon.rule(cand), w - x - 36.0, 25, Ui.TEXT)
 	_draw_budget(c, Vector2(34, c.size.y - 142), w - 70.0)
 
 func _draw_budget(c: Control, at: Vector2, w: float) -> void:

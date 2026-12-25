@@ -23,3 +23,10 @@ Added since v1: streak levels, encounters, corporations, news, contracts 2.0 wit
 Checks at this point: test.tscn OK, campaign 20/20 won, ui_nav clean, careers seeds 1-3 finished with 6/4/4 deaths and 325-400k earned.
 Nobody has tested yet: a person playing, gamepad, mouse, Steam Deck, real-GPU frame rate (./bench.sh), sound and music by ear, reputation lines on the invoice.
 Possible later: own scenery for the independent systems, fewer HUD draw calls, coins as MultiMesh, distinct colour for enemy homing missiles, preloading a mission's second return to a scene.
+
+## Version 3 (2026-12-25, evening)
+- Own scenery (2 scenes each), enemies and mini-boss for lost, nofix, queue, sunset, haven, beta: data/pools/<system>.json + terrain/<system>.gd, used by Contracts.make.
+- Energy, kinetic, explosive and ion weapons; enemy shields and armour; magazines; five new guns (scatter, ion, twinwire, autocannon, side_stapler). See data/weapons/README.md.
+- Every world throws its own projectiles; own look, trail and impact per player gun; brass casings; red enemy missiles; coins in one draw call; slimmer beams.
+- Later ideas: a second main gun with a swap button (energy/kinetic in flight), own music and own rival per small system.
+- Untested by a person: all of it. Watch: is the swap between gun types worth it, can bullets be read on every ground.

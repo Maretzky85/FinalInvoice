@@ -34,10 +34,18 @@ static func stats(part: Dictionary) -> Array:
 			return [["DAMAGE PER USE", hit, true], ["USES PER JOB", float(s.get("ammo", 1)), true], ["COOLDOWN", float(s.get("cooldown", 3)), false]]
 	return [["DAMAGE / S", Arms.dps_of(part), true], ["ENERGY / S", Arms.drain_of(part), false], ["SHOTS / S", float(s.rate), true]]
 
+## What the damage type means, for the detail panel.
+static func rule(part: Dictionary) -> String:
+	var s := Arms.of(part)
+	if s.slot == "special" or not s.has("kind"): return ""
+	var t: String = {"energy": "Strong on shields, weak on armour.", "kinetic": "Strong on armour, weak on shields.", "explosive": "Works the same on shields and armour.", "ion": "Eats shields. Tickles everything else."}[Arms.cls(s)]
+	return t + (" %d rounds, %s s reload." % [int(s.mag), Ui.dec(float(s.reload))] if s.has("mag") else "")
+
 ## Short traits of a weapon, for the detail panel.
 static func traits(part: Dictionary) -> String:
 	var s := Arms.of(part)
 	var a := PackedStringArray()
+	if s.slot != "special" and s.has("kind"): a.append(Arms.cls(s).to_upper())
 	if s.has("kind"): a.append({"bullet": "Projectile", "homing": "Homing", "beam": "Beam", "lightning": "Chain lightning", "wave": "Wave", "mine": "Mines", "orbit": "Orbiting blade", "bomb": "Bomb"}.get(s.kind, str(s.kind).capitalize()))
 	if int(s.get("pierce", 0)) > 0 and s.kind != "lightning": a.append("pierces %d" % int(s.pierce) if int(s.pierce) < 20 else "pierces everything")
 	elif s.get("kind", "") == "lightning": a.append("%d jumps" % int(s.get("pierce", 0)))
