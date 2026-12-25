@@ -28,5 +28,12 @@ Possible later: own scenery for the independent systems, fewer HUD draw calls, c
 - Own scenery (2 scenes each), enemies and mini-boss for lost, nofix, queue, sunset, haven, beta: data/pools/<system>.json + terrain/<system>.gd, used by Contracts.make.
 - Energy, kinetic, explosive and ion weapons; enemy shields and armour; magazines; five new guns (scatter, ion, twinwire, autocannon, side_stapler). See data/weapons/README.md.
 - Every world throws its own projectiles; own look, trail and impact per player gun; brass casings; red enemy missiles; coins in one draw call; slimmer beams.
-- Later ideas: a second main gun with a swap button (energy/kinetic in flight), own music and own rival per small system.
+- Later ideas: own music and own rival per small system.
 - Untested by a person: all of it. Watch: is the swap between gun types worth it, can bullets be read on every ground.
+
+## Version 4 (2026-12-25, night)
+Second main gun with swap, missile racks with lock (7 types, tubes refill, no ammunition: Maro's wish), 20 weapon modifications at gun levels 3/5/7, enemy shots with behaviours, mixed shot types per enemy and boss. Details in data/weapons/README.md.
+Controls: Z / LB / B swap, V / RB missile, X / LT special, C / Y overtime.
+Untested by a person: all of it, especially button layout on a pad and whether swapping feels worth it.
+- Enemies from every side: core/flanks.gd turns about 20% of the small flying waves into side entries and 12% into attacks from behind (sides from the second mission, behind from the third), with warning arrows. Event keys `side`, `flank`.
+- Balance after the new arsenal: Normal hp 1.34, dmg 1.32 (Hard 1.7/1.6, Easy 0.88/0.65); each lost story try -12% damage, -8% hp, up to 4. Six bot careers: 0-7 deaths, average 2.7, none stuck.

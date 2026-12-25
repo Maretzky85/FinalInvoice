@@ -59,10 +59,15 @@ var grav: Gravity = null      ## wells, slopes, frozen time (play/gravity.gd); s
 
 func _ready() -> void:
 	if def.is_empty(): def = Game.args.get("mission", {})
+	if not preview and not def.get("events", []).is_empty() and def.get("flanks", true):
+		var story: bool = def.get("story", false)
+		var nr := int(def.get("order", 9)) if def.get("region", "") == "earth" and story else 9
+		def = def.duplicate()                # the first mission is all from the front, the second adds the sides, then from behind too
+		def.events = Flanks.mix(def.events, str(def.get("id", "")), 0.0 if nr < 2 else 0.2, 0.0 if nr < 3 else (0.0 if def.get("kind", "") == "escort" else 0.12))
 	diff = (Game.diff() if not Game.p.is_empty() else Game.DIFF.normal).duplicate()
 	var tries := Game.mercy(def)          # each lost try at a story mission makes the next a little easier
-	diff.dmg = float(diff.dmg) * (1.0 - 0.09 * tries)
-	diff.hp = float(diff.hp) * (1.0 - 0.06 * tries)
+	diff.dmg = float(diff.dmg) * (1.0 - 0.12 * tries)
+	diff.hp = float(diff.hp) * (1.0 - 0.08 * tries)
 	if Duty.wanted(def) and not preview:
 		duty = Duty.new()
 		duty.start(self)
@@ -93,6 +98,9 @@ func _ready() -> void:
 	Sfx.play_music(def.get("music", reg.get("music", "earth")))
 	Sfx.play("go")
 	if not manual and int(Game.p.stats.missions) == 0: hud.hints = ["MOVE: " + ("STICK" if Pad.using_pad else "ARROWS OR WASD") + "      FIRE: HOLD " + Pad.glyph("fire"), "GRAB COINS. KEEP THE COMBO ALIVE: MORE PAY, AND A BONUS AT 10, 30, 60, 100 AND 150 WRECKS", "MISSILE: %s. WAIT FOR THE RED BRACKETS: A FULL LOCK HITS HARDER" % Pad.glyph("missile"), "SHOOT THE FUEL. THE NEIGHBOURS WILL UNDERSTAND"]
+	if not manual and not Game.p.flags.get("taught_swap", false) and not player.gun("front").is_empty() and not player.gun("front2").is_empty():
+		Game.p.flags["taught_swap"] = true
+		hud.hints.append("TWO MAIN GUNS: %s SWAPS THEM. THE SPARE ONE RELOADS BY ITSELF" % Pad.glyph("swap"))
 	hud.banner(str(def.get("name", "")).to_upper(), 2.4, Color("28e6ff"))
 
 ## Builds every model and landscape of this mission now, so nothing stutters in flight.
@@ -260,6 +268,8 @@ func step(dt: float) -> void:
 		"dead":
 			if st > 2.6: finish(false)
 	if state == "done": return
+	for q in alerts: q.t += dt
+	alerts = alerts.filter(func(q): return q.t < Flanks.WARN)
 	for q in pending: q[0] -= dt
 	for q in pending.filter(func(q): return q[0] <= 0.0): q[1].call()
 	pending = pending.filter(func(q): return q[0] > 0.0)
@@ -365,6 +375,12 @@ func spawn(e: Dictionary) -> void:
 	var r := float(d.get("r", 1.0))
 	var w := maxf(r * 2.4, 2.4)
 	var side: String = e.get("side", "")
+	var lead := 0.0
+	if e.get("flank", false):
+		lead = Flanks.WARN
+		for s in (["left", "right"] if side == "cross" else [side]): alerts.append({"side": s, "at": cx if s == "back" else float(e.get("y", -6.0)), "t": 0.0})
+		Sfx.play("eshot_laser_warn", -8.0, 0.8)
+		if side == "back": teach("back")
 	for i in n:
 		var u := i - (n - 1) / 2.0
 		var p := Vector2(cx + u * w, -20.0)
@@ -380,8 +396,12 @@ func spawn(e: Dictionary) -> void:
 			"sides": p = Vector2((-1.0 if i % 2 else 1.0) * (12.5 - (i / 2) * w), -20.0 - (i / 2) * 1.5)
 			"wall": p.x = lerpf(-13.0, 13.0, 0.5 if n == 1 else float(i) / (n - 1))
 		if d.get("move", {}).get("type", "") == "strafe" and side == "": side = "left" if cx <= 0.0 else "right"
-		if side in ["left", "right"]:
-			p = Vector2(-20.0 if side == "left" else 20.0, float(e.get("y", d.get("move", {}).get("y", -7))))
+		var from := side
+		if side == "cross": from = "left" if i % 2 else "right"
+		if e.get("flank", false): delay = lead + i * 0.42
+		if side == "back": p = Vector2(clampf(cx + (0.9 if i % 2 else -0.9), -13.5, 13.5), 13.0 + r)
+		elif from in ["left", "right"]:
+			p = Vector2(-20.0 if from == "left" else 20.0, float(e.get("y", d.get("move", {}).get("y", -7))))
 			if delay == 0.0: delay = i * 0.5
 		elif not (d.get("ground", false) and e.get("form", "") == "rand"): p.x = clampf(p.x, -14.0, 14.0)
 		var make := func():
@@ -537,7 +557,8 @@ func white(a: float, c: Color) -> void:
 func hurt_flash(a: float) -> void:
 	if hud: hud.hurt = maxf(hud.hurt, a)
 ## Explains shields and armour once per career, the first time the wrong kind of gun hits them.
-const LESSONS := {"ward": "Blue bubble means a shield. Your slugs hate those. Energy weapons eat them for breakfast.", "plate": "Steel corners mean armour. Energy just warms it up. Bring something kinetic."}
+var alerts := []           ## warning arrows at the edge: {side, at, t}
+const LESSONS := {"power": "Your generator is empty. Swap to the other gun, that one runs on bullets.", "back": "Somebody is coming up behind you. This is what rear guns are for.", "ward": "Blue bubble means a shield. Your slugs hate those. Energy weapons eat them for breakfast.", "plate": "Steel corners mean armour. Energy just warms it up. Bring something kinetic."}
 var taught := {}
 func teach(what: String) -> void:
 	if taught.has(what): return

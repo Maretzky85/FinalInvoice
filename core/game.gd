@@ -13,9 +13,9 @@ const SCREENS := {
 const SLOTS := ["front", "front2", "rear", "left", "right", "missile", "special", "shield", "generator"]
 const MAX_LEVEL := 7
 const DIFF := {
-	"easy": {"name": "UNPAID INTERN", "hp": 0.75, "dmg": 0.6, "pay": 0.9, "fire": 0.8},
-	"normal": {"name": "FREELANCER", "hp": 1.0, "dmg": 1.12, "pay": 1.0, "fire": 1.0},
-	"hard": {"name": "SENIOR PARTNER", "hp": 1.35, "dmg": 1.45, "pay": 1.25, "fire": 1.25},
+	"easy": {"name": "UNPAID INTERN", "hp": 0.88, "dmg": 0.65, "pay": 0.9, "fire": 0.8},
+	"normal": {"name": "FREELANCER", "hp": 1.34, "dmg": 1.32, "pay": 1.0, "fire": 1.0},
+	"hard": {"name": "SENIOR PARTNER", "hp": 1.7, "dmg": 1.6, "pay": 1.25, "fire": 1.25},
 }
 
 signal changed              ## profile changed (credits, loadout, cargo...)
@@ -338,9 +338,9 @@ func start_mission(def: Dictionary) -> void:
 	def = Encounters.prepare(def)
 	goto("brief" if def.has("brief") else "mission", {"mission": def})
 
-## Lost tries in a row at this story mission, 0 to 3.
+## Lost tries in a row at this story mission, 0 to 4.
 func mercy(def: Dictionary) -> int:
-	return mini(3, int(p.get("flags", {}).get("tries", {}).get(def.get("id", ""), 0))) if def.get("story", false) else 0
+	return mini(4, int(p.get("flags", {}).get("tries", {}).get(def.get("id", ""), 0))) if def.get("story", false) else 0
 
 ## Called by the mission when it ends. r: {win, money, kills, total, best_combo, time, loot: [part ids], crates: {good: n}, bosses, secrets}
 ## Fills in r.lines ([text, amount]) and r.total_pay, applies everything to the profile and saves.

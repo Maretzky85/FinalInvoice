@@ -46,3 +46,12 @@ Enemies: `"shield": 0.35` = that share of the hp is a shield (blue bubble); `"pl
 ## Looks
 `skin` = projectile picture, trail and impact (play/skins.gd, play/shot.gdshader). Purely visual: hits use `size`. Enemy guns take the look of their world (Skins.HOUSE) unless the gun has its own `skin`.
 Colours: energy cyan to violet, kinetic brass and white, enemies warm with a dark outline.
+
+## Main guns, modifications, missiles
+- Slots `front` and `front2` both take front guns; only `Player.active` fires, the other one reloads (Player._holster). Pay and strength count the stronger one only.
+- data/mods: `tier` 3/5/7, `mul`/`add`/`set` on weapon fields, filters `kinds`, `classes`, `mag`. Arms.mods_for picks the same three per gun and tier; stored in the part as `mods: {"3": id}`; free to change.
+  Extra fields: `crit` chance of triple damage, `again` strength of an echo volley, `vamp` share of damage returned as shield, `adapter` no weak side.
+- Slot `missile` (missile.json): `rack` tubes, each refills in `reload` s, no ammunition. `lock` s until full lock (x1.5 damage), `spray` = one target per missile, `accel`/`top` speed, `turn`, `stun` s within `splash`.
+
+## Enemy shots
+The picture decides the behaviour (Skins.WAY): shell, dart, skull go partly through shields; moon and swirl curve; star hangs back, then hurries; bit: one in eight stops and darts at you; stamp stop and go; button bounces off the sides; bingo weaves; letter slows the ship; checker may split; arrow is worse for shields, better for hull. Per gun: `skin`, or `way` for another behaviour ("" = plain).

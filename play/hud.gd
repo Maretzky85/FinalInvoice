@@ -212,6 +212,7 @@ func _draw() -> void:
 				for k in 4: draw_arc(s, rr, k * TAU / 4 + m.clock, k * TAU / 4 + m.clock + 0.9, 10, Color("ffd23a"), 5.0, true)
 			if e.hp < e.hp_max: bar(Rect2(s.x - 34, s.y - e.r * 24 - 26, 68, 7), e.hp / e.hp_max, Color("ffb35a"))
 	# banners
+	_draw_alerts(W, H)
 	if warn_t > 0.0:
 		var a := minf(1.0, minf(warn_t * 3.0, (2.6 - warn_t) * 6.0))
 		var hh := 190.0 * a
@@ -267,6 +268,26 @@ func _draw_ship(p: Player, W: float, H: float, blink: bool) -> void:
 		if p.sp_cd > 0.0: draw_rect(Rect2(bx, y + 328, bw * (1.0 - clampf(p.sp_cd / float(p.special.cooldown), 0, 1)), 5), Color(p.special.color))
 		txt(Vector2(bx, y + 358), "[%s]" % Pad.glyph("special"), 24, Color(1, 1, 1, 0.6))
 	else: txt(Vector2(bx, y + 300), "NO SPECIAL FITTED", 24, Color(1, 1, 1, 0.3))
+
+## Arrows at the edge where somebody is about to come in.
+func _draw_alerts(W: float, H: float) -> void:
+	for q in m.alerts:
+		if fmod(q.t, 0.26) > 0.17: continue
+		var w := Vector2(q.at, 7.5) if q.side == "back" else Vector2(-13.0 if q.side == "left" else 13.0, q.at)
+		var s: Vector2 = m.cam.unproject_position(m.v3(w)) * size / Vector2(get_viewport().get_visible_rect().size)
+		var d := Vector2.UP if q.side == "back" else (Vector2.RIGHT if q.side == "left" else Vector2.LEFT)
+		s = Vector2(clampf(s.x, 60, W - 60), clampf(s.y, 80, H - 70))
+		if q.side == "back": s.y = H - 70.0
+		elif q.side == "left": s.x = 60.0
+		else: s.x = W - 60.0
+		var o := d.orthogonal()
+		for k in 2:
+			var c := s + d * (k * 30.0 + 14.0 * fmod(q.t * 2.0, 1.0))
+			var pts := PackedVector2Array([c + d * 24.0, c + o * 30.0 - d * 8.0, c + o * 30.0 - d * 24.0, c + d * 6.0, c - o * 30.0 - d * 24.0, c - o * 30.0 - d * 8.0])
+			var back := PackedVector2Array()
+			for v in pts: back.append(c + (v - c) * 1.22)
+			draw_colored_polygon(back, Color(0.06, 0.0, 0.04))
+			draw_colored_polygon(pts, Color("ff4a5a"))
 
 ## Main guns (the one in use is lit) and the missile rack.
 func _draw_arms(p: Player, x: float, y: float) -> void:

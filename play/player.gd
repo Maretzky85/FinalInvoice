@@ -223,6 +223,7 @@ func _gun(g: Dictionary, dt: float) -> void:
 	if fury_t <= 0.0:
 		if energy < e:
 			starved = 0.0
+			if g.sl == active and gun("front2" if active == "front" else "front").get("w", {}).has("mag"): m.teach("power")
 			g.cd = 0.06
 			return
 		energy -= e

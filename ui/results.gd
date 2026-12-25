@@ -36,7 +36,7 @@ func _init() -> void:
 	lines.append(["Best combo", "x%d" % int(r.get("best_combo", 0)), "s"])
 	lines.append(["Time billed", "%d:%02d" % [int(r.get("time", 0)) / 60, int(r.get("time", 0)) % 60], "s"])
 	for l in r.lines: lines.append([l[0], int(l[1]), "m"])
-	if r.has("mercy"): lines.append(["Sympathy discount, next try", "-%d%% DAMAGE" % (9 * int(r.mercy)), "s"])
+	if r.has("mercy"): lines.append(["Sympathy discount, next try", "-%d%% DAMAGE" % (12 * int(r.mercy)), "s"])
 	for c in r.get("rep", {}):
 		if int(r.rep[c]) != 0: lines.append(["Opinion of you at %s" % str(DB.item("corps", c).get("name", c)).capitalize(), "%+d" % int(r.rep[c]), "s"])
 	total_chars = 0

@@ -113,10 +113,11 @@ func step(dt: float) -> void:
 		if randf() < dt * 12.0: m.arc(pos + Vector2(randf_range(-r, r), randf_range(-r, r)), pos, Color("9fd8ff"))
 	if stun <= 0.0 or ground: _move(dt)
 	if dt > 0.0: vel = (pos - old) / dt
-	off = pos.y < -16.0 or absf(pos.x) > 19.0
+	var rising: bool = mv.type == "rise" and at.y == 0.0
+	off = pos.y < -16.0 or absf(pos.x) > 19.0 or (rising and pos.y > 11.0)
 	_looks(dt)
 	if stun <= 0.0 and not off and pos.y < 6.5 and m.shooting_allowed: _guns(dt)
-	if (pos.y > 13.0 + reach or absf(pos.x) > 25.0) and t > 1.0: leave()
+	if ((pos.y > 13.0 + reach and not rising) or absf(pos.x) > 25.0) and t > 1.0: leave()
 
 func leave() -> void:
 	dead = true
@@ -137,7 +138,7 @@ func _looks(dt: float) -> void:
 	if not ground and boss == null:
 		bank = lerpf(bank, clampf(-vel.x * 0.06, -0.6, 0.6), minf(1.0, dt * 5.0))
 		body.rotation.z = bank
-		if mv.type in ["chase", "kamikaze", "path", "swoop"] and vel.length() > 1.0:
+		if mv.type in ["chase", "kamikaze", "path", "swoop", "flyby", "rise"] and vel.length() > 1.0:
 			body.rotation.y = lerp_angle(body.rotation.y, PI / 2.0 - vel.angle(), minf(1.0, dt * 8.0))
 	if (elite or gilded) and randf() < dt * 14.0:
 		m.fx.p(Fx.VOXEL, position + Vector3(randf_range(-r, r), 0.5, randf_range(-r, r)), Vector3(0, 2, -3), 0.16, 0.05, 0.6, Color("ffd23a"), 0.0, 1.0, 0.0, 4.0)
@@ -214,6 +215,18 @@ func _move(dt: float) -> void:
 				var q = pts[clampi(k, 0, pts.size() - 1)]
 				return Vector2(float(q[0]) * (side if mv.get("mirror", false) else 1.0), q[1])
 			pos = g.call(i).cubic_interpolate(g.call(i + 1), g.call(i - 1), g.call(i + 2), u - i)
+		"flyby":       # across the screen from the side
+			pos.x += side * sp * dt
+			pos.y = float(mv.get("y", -6.0)) + sin(t * 1.7 + home.x) * 1.4
+		"rise":        # from behind: overtakes, turns round, comes back from the front
+			if at.y == 0.0:
+				pos.y -= sp * dt * clampf((pos.y - float(mv.y)) * 0.4 + 0.15, 0.15, 1.0)
+				pos.x += sin(t * 3.0) * 1.2 * dt
+				if pos.y < float(mv.y) + 0.4: at.y = 1.0
+			else:
+				at.y = minf(3.0, at.y + dt)
+				pos.y += sp * 0.75 * (at.y - 1.0) * 0.5 * dt
+				pos.x = move_toward(pos.x, mark().x, 1.5 * dt)
 		"hold": pass
 		_: pos.y += sp * dt
 

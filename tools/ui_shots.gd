@@ -130,6 +130,19 @@ func run() -> void:
 				await shot("base_outfitter_3", 1.2)
 				await press("alt")
 				await shot("base_outfitter_4", 0.4)
+	if want("mods"):
+		sample()
+		Game.p.loadout.front = {"id": "vulcan", "lvl": 5, "mods": {"3": Arms.mods_for("vulcan", 3)[0].id}}
+		Game.goto("base")
+		await get_tree().create_timer(0.8).timeout
+		await press("tab_next")
+		await press("tab_next")
+		await press("ui_right")
+		await press("ui_down")
+		await press("ui_down")
+		await shot("mods_list", 0.8)
+		await press("ui_accept")
+		await shot("mods_pick", 0.8)
 	if want("dock"):                                      # every station; names like dock_mars_dig
 		for l in DB.all("locations"):
 			if not want("dock_" + l.id): continue

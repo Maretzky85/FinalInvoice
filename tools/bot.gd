@@ -19,7 +19,9 @@ func think(m: Mission) -> void:
 	i.missile = p.tubes > 0 and (p.lock_t >= 1.0 or (not p.ms.has("lock") and p.ms_cd < -1.0 and m.enemies.size() > 2))
 	var near: Enemy = null
 	for e in m.enemies: if not e.dead and not e.off and e.pos.y < p.pos.y and absf(e.pos.x - p.pos.x) < 4.0 and (near == null or e.size_n() > near.size_n()): near = e
-	if near and not p.gun("front").is_empty() and not p.gun("front2").is_empty():       # shield: energy, armour: kinetic, empty magazine: the other one
+	var spare := p.gun("front2" if p.active == "front" else "front")
+	if p.starved < 0.4 and not spare.is_empty() and spare.w.has("mag") and not p.gun().w.has("mag"): i.swap = true       # out of power: the gun with bullets
+	elif near and not spare.is_empty() and not p.gun().is_empty() and not (spare.w.has("mag") == false and p.energy < p.store * 0.3):       # shield: energy, armour: kinetic, empty magazine: the other one
 		var now := Arms.cls_raw(p.gun().w)
 		if near.ward > 0.0 and now == "kinetic" or near.ward <= 0.0 and near.plate and now == "energy" or p.gun().rl > 0.3 and p.gun().w.has("mag"): i.swap = true
 	var tx := 0.0
@@ -32,11 +34,13 @@ func think(m: Mission) -> void:
 			tx = e.pos.x + e.vel.x * 0.4
 	for c in m.pickups.list:
 		if c.pos.distance_to(p.pos) < 7.0 and best < 2.0: tx = c.pos.x
+	var gw: Dictionary = p.gun().get("w", {})        # short-range guns: fly closer
+	var home_y := 4.5 if gw.is_empty() or not gw.has("life") or gw.get("return", false) or float(gw.life) * float(gw.get("speed", 30.0)) > 20.0 else -0.5
 	var bd := 1e9
 	var dir := Vector2.ZERO
 	for k in 9:
 		var d := Vector2.ZERO if k == 8 else Vector2.from_angle(k * TAU / 8)
-		var cost := absf(p.pos.x + d.x * 3.0 - tx) * 0.5 + absf(p.pos.y + d.y * 3.0 - 4.5) * 0.35
+		var cost := absf(p.pos.x + d.x * 3.0 - tx) * 0.5 + absf(p.pos.y + d.y * 3.0 - home_y) * 0.35
 		for h in [0.12, 0.28, 0.5]:
 			var q: Vector2 = p.pos + d * float(p.ship.speed) * h * 0.8
 			if absf(q.x) > 14.4 or q.y > 7.6: cost += 2.0

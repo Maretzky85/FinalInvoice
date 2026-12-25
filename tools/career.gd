@@ -26,9 +26,10 @@ func _ready() -> void:
 			var hull: int = r.hull
 			r = Game.finish_mission(def, r)
 			print("%-22s %-4s hull %3d%% hits %3d  %s %3d/%3d  t=%3.0f  pay %6d  purse %6d | %s dps %.0f shield %d" % [def.id, "WIN" if r.win else "DIED", hull, r.hits, r.grade, r.kills, r.total, r.time, r.total_pay, Game.p.credits, Game.p.ship, dps(), shield()])
+			if float(r.time) > 470.0: print("TIMEOUT ", def.id, " ", JSON.stringify(Game.p.loadout))
 			fails = 0 if r.win else fails + 1
 			if fails >= int(a.tries):
-				print("STUCK at ", def.id)
+				print("STUCK at ", def.id, " with ", JSON.stringify(Game.p.loadout))
 				done()
 				return
 	print("CAREER DONE deaths=%d time=%.0f min earned=%d" % [Game.p.stats.deaths, clock / 60.0, Game.p.stats.earned])
