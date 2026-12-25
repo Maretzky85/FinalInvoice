@@ -80,7 +80,7 @@ func _process(_dt: float) -> void:
 	if a.has("shots") and m.clock > next_shot:
 		next_shot += float(a.every)
 		await RenderingServer.frame_post_draw
-		if m: get_viewport().get_texture().get_image().save_png("%s/%s_%03d.png" % [a.shots, m.def.id, int(m.clock)])
+		if m: get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [a.shots, m.def.id, ("%05.1f" % m.clock) if float(a.every) < 1.0 else ("%03d" % int(m.clock))])
 	if m and (m.state == "done" or m.clock > float(a.max)):
 		var r: Dictionary = m.get_meta("result", {"win": "TIMEOUT", "money": m.money, "kills": m.kills, "total": m.total})
 		var pay := int(r.money) + (int(m.def.get("reward", 0)) if r.win is bool and r.win else 0)

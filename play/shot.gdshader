@@ -10,7 +10,7 @@ void fragment() {
 	float r = length(u);
 	if (s == 0.0) { // capsule bolt, x = forward
 		vec2 p = vec2(u.x * q.z, u.y); p.x = max(abs(p.x) - (q.z - 1.0), 0.0); float d = length(p);
-		a = smoothstep(1.0, 0.45, d); hot = smoothstep(0.6, 0.25, d);
+		a = smoothstep(1.0, 0.45, d); hot = smoothstep(0.5, 0.1, d) * 0.85;
 	} else if (s == 1.0) { // orb: dark rim, colour, pulsing white core. Must be readable on anything.
 		float pul = 0.42 + 0.1 * sin(q.y * 22.0);
 		a = step(r, 0.96); col = r > 0.8 ? vec3(0.1, 0.0, 0.05) : c.rgb * 1.3; hot = step(r, pul); add = 0.0;

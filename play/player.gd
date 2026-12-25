@@ -230,7 +230,7 @@ func _shot(w: Dictionary, p: Vector2, deg: float, mult: float, col: Color) -> vo
 	var sz := float(w.get("size", 0.3))
 	b.r = sz * 0.8 + 0.08
 	b.wid = sz * 1.9
-	b.len = b.wid * 3.2
+	b.len = maxf(b.wid * 3.2, 1.5)
 	match w.kind:
 		"homing":
 			b.turn = 5.5
