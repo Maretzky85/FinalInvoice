@@ -310,7 +310,7 @@ func _beam(w: Dictionary, x: float, _dt: float, n: int) -> void:
 		if m.grav and m.grav.bends():
 			m.grav.beam(w, p, d, float(s[2]), n, col)
 			continue
-		m.bullets.beams.append([p, p + d * 26.0, hw * 2.6, col])
+		m.bullets.beams.append([p, p + d * 26.0, hw * 1.7, col])
 		if n <= 0: continue
 		for e in m.enemies:
 			if e.dead or e.off: continue

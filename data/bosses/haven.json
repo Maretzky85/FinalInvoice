@@ -1,0 +1,9 @@
+[
+ {"id": "haven_sun", "name": "The Leased Sun", "title": "Shines from nine to four. Nights are billed separately.", "model": "haven/sun", "who": "nominee", "hp": 4400, "r": 2.8, "enter": [0, -6.6], "pay": 1600, "color": "dc8c20", "shielded_by": ["meter"], "parts": [
+  {"id": "meter", "name": "Sun Meter", "model": "haven/meter", "at": [0, 4.5], "hp": 1300, "r": 1.2, "pay": 130, "height": 0.4, "guns": [{"type": "aimed", "every": 2.2, "delay": 1.0, "count": 3, "spread": 22, "speed": 9, "dmg": 16}]},
+  {"id": "crane_l", "name": "Hired Crane", "model": "haven/crane_l", "at": [-5.9, -0.3], "hp": 950, "r": 1.4, "pay": 95, "height": 0.2, "guns": [{"type": "aimed", "every": 2.8, "delay": 1.4, "burst": 2, "gap": 0.3, "speed": 8.5, "dmg": 30, "size": 0.6, "color": "ff4a08"}]},
+  {"id": "crane_r", "name": "Other Hired Crane", "model": "haven/crane_r", "at": [5.9, -0.3], "hp": 950, "r": 1.4, "pay": 95, "height": 0.2, "guns": [{"type": "aimed", "every": 2.8, "delay": 2.8, "burst": 2, "gap": 0.3, "speed": 8.5, "dmg": 30, "size": 0.6, "color": "ff4a08"}]}],
+  "phases": [
+   {"until": 0.5, "move": {"type": "sway", "amp": 5, "speed": 0.5}, "guns": [{"type": "ring", "every": 2.6, "delay": 1.8, "count": 14, "speed": 6.5, "dmg": 16, "color": "ff4a08"}], "say": "This sun is leased. Your shadow is an unlicensed copy. Kindly stop casting it."},
+   {"until": 0, "move": {"type": "sway", "amp": 7, "speed": 0.75}, "guns": [{"type": "laser", "every": 5.0, "delay": 1.4, "warn": 1.1, "dur": 1.7, "width": 0.8, "angle": -30, "sweep": 20, "dmg": 40}, {"type": "laser", "every": 5.0, "delay": 1.4, "warn": 1.1, "dur": 1.7, "width": 0.8, "angle": 30, "sweep": -20, "dmg": 40}, {"type": "spiral", "every": 0.27, "delay": 0.5, "count": 3, "spin": 55, "speed": 6.5, "dmg": 16}], "say": "It is four o'clock. The lease is over. The sun will now be returned, at full speed, to the lowest address."}]}
+]

@@ -36,6 +36,7 @@ void fragment() {
 		float n = h(floor((u.x + q.w * 9.0) * 5.0) + floor((u.y + q.w * 7.0) * 5.0) * 17.0); a = step(r + n * 0.35, 1.0); col = mix(vec3(1.0, 0.9, 0.4), c.rgb, clamp(q.y * 3.0 + r * 0.5, 0.0, 1.0)) * 1.3; a *= clamp(1.6 - q.y * 2.6, 0.0, 1.0); add = 0.7;
 	} else if (s == 7.0 || s == 11.0) {
 		float w = abs(u.y) * (1.0 + 0.12 * sin(u.x * q.z * 1.5 - q.y * 50.0)); a = smoothstep(1.0, 0.5, w); hot = smoothstep(0.6, 0.3, w);
+		if (s == 7.0) { a *= 0.75; hot = smoothstep(0.4, 0.08, w) * 0.8; }
 		if (s == 11.0) { a *= 1.0 - q.y; hot *= 1.0 - q.y; }
 	} else if (s == 8.0) {
 		a = smoothstep(1.0, 0.1, abs(u.y)); hot = smoothstep(0.45, 0.1, abs(u.y)); a *= c.a; hot *= c.a;

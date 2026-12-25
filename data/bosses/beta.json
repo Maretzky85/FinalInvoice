@@ -1,0 +1,9 @@
+[
+ {"id": "beta_default", "name": "The Default Cube", "title": "Everybody deletes it first. It remembers.", "model": "beta/default", "who": "npc", "hp": 9000, "r": 3.0, "hits": [[-1.8, 1.8, 1.0], [1.8, 1.8, 1.0], [-1.8, -1.8, 1.0], [1.8, -1.8, 1.0]], "enter": [0, -6.6], "pay": 2700, "color": "75727e", "shielded_by": ["camera", "light"], "parts": [
+  {"id": "camera", "name": "The Camera", "model": "beta/camera", "at": [-5.6, 0], "hp": 2300, "r": 1.4, "pay": 180, "height": 0.4, "turret": true, "guns": [{"type": "laser", "every": 4.4, "delay": 1.6, "warn": 1.1, "dur": 0.9, "width": 0.9, "aimed": true, "dmg": 55}]},
+  {"id": "light", "name": "The Light", "model": "beta/light", "at": [5.6, 0], "hp": 2300, "r": 1.4, "pay": 180, "height": 0.4, "guns": [{"type": "ring", "every": 2.0, "delay": 1.0, "count": 16, "speed": 7, "dmg": 16, "color": "ff4a08"}]},
+  {"id": "hpbar", "name": "Health Bar", "model": "beta/hpbar", "at": [0, 4.2], "hp": 1700, "r": 1.0, "hits": [[-1.5, 0, 0.8], [1.5, 0, 0.8]], "pay": 150, "height": 0.6, "guns": [{"type": "aimed", "every": 2.0, "delay": 0.8, "count": 5, "spread": 44, "speed": 9, "dmg": 16}]}],
+  "phases": [
+   {"until": 0.5, "move": {"type": "sway", "amp": 5, "speed": 0.55}, "guns": [{"type": "aimed", "every": 2.8, "delay": 1.8, "burst": 3, "gap": 0.2, "speed": 10, "dmg": 34, "size": 0.6, "color": "ff4a08"}], "say": "[Boss says something threatening here. Ask a writer. Deadline: the player is already reading this.]"},
+   {"until": 0, "move": {"type": "figure8", "ax": 7, "ay": 1.6, "speed": 0.8}, "guns": [{"type": "spiral", "every": 0.2, "delay": 0.6, "count": 4, "spin": 65, "speed": 7, "dmg": 16}, {"type": "wall", "every": 3.4, "delay": 1.8, "count": 15, "width": 28, "speed": 7.5, "dmg": 16, "size": 0.42, "color": "ff4a08"}], "adds": {"enemy": "beta_cube", "n": 2, "every": 7}, "say": "Error: attack for phase two not found. Using every other attack. Have a nice [TIME_OF_DAY]."}]}
+]
