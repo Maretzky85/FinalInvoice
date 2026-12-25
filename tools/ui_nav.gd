@@ -20,6 +20,7 @@ func _ready() -> void:
 	seed(int(a[1]) if a.size() > 1 else 77)
 	await tour()
 	await chapters()
+	await controls()
 	await monkey()
 	Game.settings = keep
 	Game.save_settings()
@@ -63,6 +64,83 @@ func hits(s: String) -> void:
 		await hit({"l": "ui_left", "r": "ui_right", "u": "ui_up", "d": "ui_down", "ok": "ui_accept", "no": "ui_cancel", "<": "tab_prev", ">": "tab_next", "x": "alt"}.get(a, a))
 
 func focus() -> Control: return get_viewport().gui_get_focus_owner()
+
+func press_key(k: int) -> void:
+	for down in [true, false]:
+		var e := InputEventKey.new()
+		e.physical_keycode = k as Key
+		e.pressed = down
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+
+func press_pad(b: int) -> void:
+	for down in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = b as JoyButton
+		e.pressed = down
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+
+func trigger(axis: int) -> void:
+	for v in [0.4, 1.0, 0.0]:
+		var e := InputEventJoypadMotion.new()
+		e.axis = axis as JoyAxis
+		e.axis_value = v
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+
+func held(k: InputEvent, a: String) -> bool: return InputMap.event_is_action(k, a)
+
+## Remapping with real presses: keys, buttons, triggers, swaps, giving up, saving, defaults.
+func controls() -> void:
+	pad = false
+	Pad.reset()
+	Game.goto("title")
+	await wait(0.6)
+	Game.screen.show_options()
+	var c := UiControls.open(Game.screen.stage)
+	await wait(0.3)
+	check(focus() == c.btns[0], "controls: focus on the first row")
+	await hits("d ok")                                    # fire, keyboard
+	check(c.catching == ["fire", false], "controls: waits for a key, is " + str(c.catching))
+	await wait(0.3)
+	await press_key(KEY_X)
+	check(Pad.keys_of("fire") == [KEY_X] and not KEY_X in Pad.keys_of("special") and not Pad.keys_of("special").is_empty(), "controls: X fires now, special keeps other keys")
+	await wait(0.4)
+	check(is_instance_valid(c) and focus() == c.btns[1], "controls: the new key did not press anything in the menu")
+	await hits("r ok")                                    # fire, gamepad: a trigger
+	await wait(0.3)
+	await trigger(JOY_AXIS_TRIGGER_LEFT)
+	check(Pad.pads_of("fire") == ["a4"] and Pad.pads_of("special") == ["b2"], "controls: left trigger fires, is %s, special %s" % [Pad.pads_of("fire"), Pad.pads_of("special")])
+	await wait(0.4)
+	await hits("d d ok")                                  # missile, gamepad: Y belongs to overtime
+	await wait(0.3)
+	await press_pad(JOY_BUTTON_Y)
+	check(Pad.pads_of("missile") == ["b3"] and Pad.pads_of("fury") == ["b10"], "controls: Y and RB change places")
+	await wait(0.4)
+	await hits("ok")
+	await wait(0.3)
+	await press_pad(JOY_BUTTON_START)
+	check(not c.catching.is_empty(), "controls: Start cannot be given away")
+	await press_key(KEY_ESCAPE)
+	await wait(0.4)
+	check(c.catching.is_empty() and is_instance_valid(c) and Pad.pads_of("missile") == ["b3"], "controls: Esc gives up and stays on the page")
+	for a in Pad.FLIGHT: check(not Pad.keys_of(a).is_empty() and not Pad.pads_of(a).is_empty(), "controls: %s still has inputs" % a)
+	var disk = JSON.parse_string(FileAccess.get_file_as_string("user://settings.json"))
+	Game.settings.merge(disk, true)
+	Pad.apply()
+	var e := InputEventKey.new()
+	e.physical_keycode = KEY_X
+	check(held(e, "fire") and not held(e, "special") and Pad.keys_of("fire") == [KEY_X], "controls: survives saving and loading")
+	Pad.bind("special", KEY_X, false)
+	check(Pad.keys_of("special") == [KEY_X] and not Pad.keys_of("fire").is_empty(), "controls: changing places works after loading")
+	Game.settings.pad = "8bitdo"
+	check(Pad.label("b0") == "B" and Pad.guess("Nintendo Switch Pro Controller", 0x057e, true) == "8bitdo" and Pad.guess("Steam Deck", 0x28de, false) == "deck" and Pad.guess("Xbox 360 Controller", 0x045e, false) == "xbox", "controls: pad labels")
+	Game.settings.erase("pad")
+	Pad.reset()
+	check(Pad.keys_of("fire") == Pad.KEYS.fire and Pad.pads_of("swap") == ["b9", "b1"], "controls: defaults come back")
+	await hits("no")
+	check(not is_instance_valid(c) or c.is_queued_for_deletion(), "controls: Esc closes")
 
 ## Boss -> invoice -> story scene -> next screen, for every chapter.
 func chapters() -> void:

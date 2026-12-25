@@ -43,3 +43,4 @@ Untested by a person: all of it, especially button layout on a pad and whether s
 - Plot: one unpaid bridge, eleven years ago; everybody was billed for it once a year; the one line that keeps the Ledger from balancing.
 - `data/people/story_chats.json`: bar guests who follow the plot, conditions `done` / `not_done` (story mission ids).
 - Music: intro, tale, ending and one track for each small system (`music` in data/systems, chosen by `Mission.tune()`). New sounds for missiles, lock, swap, magazines, flank warning.
+- Controls: `ui/controls.gd` (Options > CONTROLS), `Pad.bind/apply/reset`, saved in settings.json (`keys`, `pads`, `pad`). Buttons are numbered by position; `Pad.LABELS` holds what is printed on Xbox, Steam Deck and 8BitDo/Switch pads. Tested with simulated presses only, no real pad yet.

@@ -16,7 +16,7 @@ static func open(parent: Control) -> UiOptions:
 
 func _ready() -> void:
 	var w := 900.0
-	var h := 150.0 + 9 * 78.0
+	var h := 150.0 + 10 * 78.0
 	var box := UiPanel.make(self, Rect2((size.x - w) * 0.5, (size.y - h) * 0.5, w, h), Ui.CYAN, func(c):
 		Ui.text(c, Vector2(50, 26), "OPTIONS", 60, Ui.CYAN, {"title": true})
 		Ui.text(c, Vector2(320, 48), "Complaints are not among them.", 26, Ui.DIM))
@@ -39,6 +39,8 @@ func _ready() -> void:
 				Ui.text(c, Vector2(x, 14), "ON" if on else "OFF", 32, ink if heat > 0.5 else (Ui.GREEN if on else Ui.DIM), {"title": true, "w": 230.0, "al": 1})
 		btns.append(b)
 		y += 78.0
+	btns.append(UiBtn.at(box, Rect2(44, y, w - 88, 72), "CONTROLS", func(): UiControls.open(self)))
+	y += 78.0
 	btns.append(UiBtn.at(box, Rect2(44, y, w - 88, 72), "DONE", close, {"center": true, "accent": Ui.GOLD, "snd": "ui_back"}))
 	Ui.chain(btns)
 	Ui.grab(btns[0])

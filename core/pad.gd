@@ -10,7 +10,7 @@ const KEYS := {
 	"ui_left": [KEY_LEFT, KEY_A], "ui_right": [KEY_RIGHT, KEY_D], "ui_up": [KEY_UP, KEY_W], "ui_down": [KEY_DOWN, KEY_S]}
 const BUTTONS := {
 	"left": [JOY_BUTTON_DPAD_LEFT], "right": [JOY_BUTTON_DPAD_RIGHT], "up": [JOY_BUTTON_DPAD_UP], "down": [JOY_BUTTON_DPAD_DOWN],
-	"fire": [JOY_BUTTON_A], "special": [JOY_BUTTON_X], "fury": [JOY_BUTTON_Y], "swap": [JOY_BUTTON_B, JOY_BUTTON_LEFT_SHOULDER], "missile": [JOY_BUTTON_RIGHT_SHOULDER],
+	"fire": [JOY_BUTTON_A], "special": [JOY_BUTTON_X], "fury": [JOY_BUTTON_Y], "swap": [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_B], "missile": [JOY_BUTTON_RIGHT_SHOULDER],
 	"pause": [JOY_BUTTON_START], "tab_prev": [JOY_BUTTON_LEFT_SHOULDER], "tab_next": [JOY_BUTTON_RIGHT_SHOULDER], "alt": [JOY_BUTTON_X],
 	"ui_accept": [JOY_BUTTON_A], "ui_cancel": [JOY_BUTTON_B],
 	"ui_left": [JOY_BUTTON_DPAD_LEFT], "ui_right": [JOY_BUTTON_DPAD_RIGHT], "ui_up": [JOY_BUTTON_DPAD_UP], "ui_down": [JOY_BUTTON_DPAD_DOWN]}
@@ -19,31 +19,112 @@ const AXES := {
 	"fire": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "special": [JOY_AXIS_TRIGGER_LEFT, 1.0],
 	"ui_left": [JOY_AXIS_LEFT_X, -1.0], "ui_right": [JOY_AXIS_LEFT_X, 1.0], "ui_up": [JOY_AXIS_LEFT_Y, -1.0], "ui_down": [JOY_AXIS_LEFT_Y, 1.0]}
 
+## Actions the player may change (ui/controls.gd). Changes live in Game.settings: "keys" {action: [physical keycodes]}, "pads" {action: ["b0", "a5"]}.
+## Menus, sticks, d-pad, Esc and Start always keep working, so nobody can lock themselves out.
+const FLIGHT := ["fire", "swap", "missile", "special", "fury", "up", "down", "left", "right"]
+## What is printed on the pad. Godot numbers buttons by POSITION: button 0 is the lower one, whatever letter it carries.
+const LABELS := {
+	"xbox": {"b0": "A", "b1": "B", "b2": "X", "b3": "Y", "b9": "LB", "b10": "RB", "a4": "LT", "a5": "RT", "b4": "VIEW", "b6": "START"},
+	"deck": {"b0": "A", "b1": "B", "b2": "X", "b3": "Y", "b9": "L1", "b10": "R1", "a4": "L2", "a5": "R2", "b4": "VIEW", "b6": "MENU"},
+	"8bitdo": {"b0": "B", "b1": "A", "b2": "Y", "b3": "X", "b9": "L", "b10": "R", "a4": "L2", "a5": "R2", "b4": "-", "b6": "+"}}
+const COMMON := {"b7": "L3", "b8": "R3", "b16": "P1", "b17": "P2", "b18": "P3", "b19": "P4", "b11": "D-UP", "b12": "D-DOWN", "b13": "D-LEFT", "b14": "D-RIGHT", "b5": "HOME", "b15": "EXTRA"}
+var dev := 0                ## the pad used last
+var pad_at := -99999        ## when, in ms
+
 func _enter_tree() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+
+func _ready() -> void: apply()
+
+## Builds the input map from the defaults and the player's changes.
+func apply() -> void:
 	for a in KEYS:
 		if InputMap.has_action(a): InputMap.erase_action(a)
 		InputMap.add_action(a, 0.5 if a.begins_with("ui_") else 0.2)
-		for k in KEYS[a]:
+		for k in keys_of(a):
 			var e := InputEventKey.new()
-			e.physical_keycode = k
+			e.physical_keycode = int(k)
 			InputMap.action_add_event(a, e)
-		for b in BUTTONS.get(a, []):
-			var e := InputEventJoypadButton.new()
-			e.button_index = b
-			e.device = -1
-			InputMap.action_add_event(a, e)
-		if AXES.has(a):
-			var e := InputEventJoypadMotion.new()
-			e.axis = AXES[a][0]
-			e.axis_value = AXES[a][1]
-			e.device = -1
-			InputMap.action_add_event(a, e)
+		for b in pads_of(a) + (_codes(a) if a in ["up", "down", "left", "right"] else []):
+			var e := event_of(b)
+			if not InputMap.action_has_event(a, e): InputMap.action_add_event(a, e)
+	device_changed.emit()
+
+func keys_of(a: String) -> Array:
+	return Game.settings.get("keys", {}).get(a, KEYS[a]).map(func(k): return int(k)) if a in FLIGHT else KEYS[a]      # JSON knows only decimals
+
+func pads_of(a: String) -> Array:
+	return Game.settings.get("pads", {}).get(a, _codes(a)) if a in FLIGHT else _codes(a)
+
+static func _codes(a: String) -> Array:
+	var o: Array = BUTTONS.get(a, []).map(func(b): return "b%d" % b)
+	if AXES.has(a): o.append(("a%d" if AXES[a][1] > 0.0 else "n%d") % AXES[a][0])
+	return o
+
+static func event_of(c: String) -> InputEvent:
+	if c[0] == "b":
+		var e := InputEventJoypadButton.new()
+		e.button_index = int(c.substr(1)) as JoyButton
+		e.device = -1
+		return e
+	var m := InputEventJoypadMotion.new()
+	m.axis = int(c.substr(1)) as JoyAxis
+	m.axis_value = 1.0 if c[0] == "a" else -1.0
+	m.device = -1
+	return m
+
+## Gives an input to an action. Whoever had it loses it; an action left with nothing gets what this one had before.
+func bind(a: String, code, on_pad: bool) -> void:
+	var name_of := "pads" if on_pad else "keys"
+	var now := {}
+	for q in FLIGHT: now[q] = (pads_of(q) if on_pad else keys_of(q)).duplicate()
+	var old: Array = now[a].duplicate()
+	old.erase(code)
+	for q in FLIGHT:
+		if q == a or not code in now[q]: continue
+		now[q].erase(code)
+		if now[q].is_empty() and not old.is_empty(): now[q] = [old[0]]
+	now[a] = [code]
+	Game.settings[name_of] = now
+	Game.save_settings()
+	apply()
+
+func reset() -> void:
+	Game.settings.erase("keys")
+	Game.settings.erase("pads")
+	Game.save_settings()
+	apply()
+
+## "xbox", "deck" or "8bitdo". On automatic: the name of the pad, then the machine. Steam hides pads behind its own one, so the player can choose.
+func model() -> String:
+	var want: String = Game.settings.get("pad", "auto")
+	return want if LABELS.has(want) else guess(Input.get_joy_name(dev), int(Input.get_joy_info(dev).get("vendor_id", 0)), OS.get_environment("SteamDeck") == "1")
+
+static func guess(pad_name: String, vendor: int, on_deck: bool) -> String:
+	var n := pad_name.to_lower()
+	if vendor == 0x057e or "nintendo" in n or "switch" in n or "pro controller" in n: return "8bitdo"      # over Bluetooth the 8BitDo Ultimate speaks Switch
+	if "steam deck" in n or on_deck: return "deck"
+	return "xbox"
+
+func label(c: String) -> String: return LABELS[model()].get(c, COMMON.get(c, "BUTTON " + c.substr(1)))
+
+static func key_name(k: int) -> String:
+	var here := k
+	if DisplayServer.get_name() != "headless": here = DisplayServer.keyboard_get_keycode_from_physical(k as Key)       # as printed on this keyboard
+	var s := OS.get_keycode_string(here if here != 0 else k).to_upper()
+	return {"ESCAPE": "ESC", "KP ENTER": "ENTER"}.get(s, s)
 
 func _input(e: InputEvent) -> void:
 	var p := using_pad
-	if e is InputEventKey or e is InputEventMouseButton: p = false
-	elif e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.5): p = true
+	var ms := Time.get_ticks_msec()
+	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.5):
+		p = true
+		pad_at = ms
+		if e.device != dev:
+			dev = e.device
+			device_changed.emit()
+	# Steam can turn the back buttons into keys: a key in the middle of flying with the pad does not mean a keyboard
+	elif e is InputEventMouseButton or (e is InputEventKey and (ms - pad_at > 1500 or not using_pad)): p = false
 	if p != using_pad:
 		using_pad = p
 		device_changed.emit()
@@ -51,9 +132,11 @@ func _input(e: InputEvent) -> void:
 ## Button name to print in prompts.
 func glyph(action: String) -> String:
 	if using_pad:
-		return {"fire": "A", "special": "X", "fury": "Y", "swap": "LB", "missile": "RB", "pause": "START", "tab_prev": "LB", "tab_next": "RB", "alt": "X", "ui_accept": "A", "ui_cancel": "B"}.get(action, action)
-	return {"fire": "SPACE", "special": "X", "fury": "C", "swap": "Z", "missile": "V", "pause": "ESC", "tab_prev": "Q", "tab_next": "E", "alt": "F", "ui_accept": "ENTER", "ui_cancel": "ESC"}.get(action, action)
+		var b := pads_of(action) if KEYS.has(action) else []
+		return label(b[0]) if not b.is_empty() else "-"
+	var k := keys_of(action) if KEYS.has(action) else []
+	return key_name(int(k[0])) if not k.is_empty() else "-"
 
 func rumble(weak: float, strong: float, secs: float) -> void:
 	if using_pad and Game.settings.get("rumble", true):
-		for d in Input.get_connected_joypads(): Input.start_joy_vibration(d, weak, strong, secs)
+		Input.start_joy_vibration(dev, weak, strong, secs)      # only the one in your hands

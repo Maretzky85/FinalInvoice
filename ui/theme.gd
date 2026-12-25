@@ -254,8 +254,8 @@ static func key(ci: CanvasItem, pos: Vector2, s: String, size := 24) -> float:
 	var f := body_font()
 	var w := maxf(38.0, f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 20.0)
 	var col := TEXT
-	if Pad.using_pad: col = {"A": GREEN, "B": RED, "X": Color("6fb0ff"), "Y": GOLD}.get(s, TEXT)
-	var round_btn := Pad.using_pad and s.length() == 1
+	if Pad.using_pad and Pad.model() != "8bitdo": col = {"A": GREEN, "B": RED, "X": Color("6fb0ff"), "Y": GOLD}.get(s, TEXT)
+	var round_btn := Pad.using_pad and s in ["A", "B", "X", "Y"]
 	if round_btn:
 		ci.draw_circle(pos + Vector2(19, 21), 20, INK, true, -1.0, true)
 		ci.draw_circle(pos + Vector2(19, 19), 18, col, true, -1.0, true)
