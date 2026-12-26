@@ -141,6 +141,19 @@ func run() -> void:
 				await shot("base_outfit_3", 1.2)
 				await press("alt")
 				await shot("base_outfit_4", 0.4)
+	if want("extras"):                                    # module bay and co-pilot, open and in use
+		sample()
+		Game.p.credits = 11000
+		Game.p.regions = ["earth", "moon", "mars"]
+		Game.p.flags.modules = ["magnet"]
+		Game.p.flags.module = "magnet"
+		Game.p.flags.crew = "gran"
+		Game.goto("base", {"tab": "extras"})
+		await shot("extras_module", 1.2)
+		for i in 7: await press("ui_down", 0.1)
+		await shot("extras_crew", 0.6)
+		Game.goto("base", {"tab": "news"})
+		await shot("extras_news", 1.2)
 	if want("mods"):
 		sample()
 		Game.p.loadout.front = {"id": "vulcan", "lvl": 5, "mods": {"3": Arms.mods_for("vulcan", 3)[0].id}}

@@ -1,24 +1,30 @@
 extends UiPage
-## Things that are neither guns nor ships: the module in the bay, and how a combo pays. One choice each.
+## Things that are neither guns nor ships: the module in the bay, who sits next to you, and how a combo pays. One choice each.
 var list: UiList
 var info: UiPanel
+var face: UiPortrait
 var tell := {}             ## what the sheet on the right is about: {title, text, small, col}
 
 func open() -> void:
 	list = UiList.make(self, Rect2(0, 0, 860, size.y))
 	info = UiPanel.make(self, Rect2(890, 10, size.x - 890, size.y - 16), Ui.CYAN, _draw_info)
+	face = UiPortrait.make(info, Rect2(info.size.x - 290, info.size.y - 300, 250, 270), "goose")
+	face.hide()
 	_fill()
 	base.prompts([["move", "Choose"], ["ui_accept", "OK"], ["tabs", "Switch page"], ["ui_cancel", "Dock"]])
 
 func _fill() -> void:
 	list.clear()
 	_modules()
+	_crew()
 	_scheme()
 	list.done()
 
 func _add(key: String, b: UiBtn, about: Dictionary) -> void:
 	b.focus_entered.connect(func():
 		tell = about
+		face.visible = about.has("who")
+		if about.has("who"): face.set_who(about.who)
 		info.edge = about.col
 		info.queue_redraw())
 	list.row(key, b)
@@ -46,6 +52,20 @@ func _fit(d: Dictionary) -> void:
 	Sfx.play("ui_equip" if had else "ui_buy")
 	Game.save()
 	base.say("Out it comes. The hole stays." if Module.fitted() == "" else "Fitted. Ignore the smell, it is new.")
+
+func _crew() -> void:
+	list.heading("CO-PILOT", Ui.PINK, "One seat. Works alone, takes a cut of your pay." if Crew.is_open() else "Opens after two wars on the Moon.")
+	if not Crew.is_open(): return
+	for d in DB.all("crew"):
+		var on: bool = Crew.aboard() == d.id
+		_add(d.id, UiBtn.make(d.name, _hire.bind(d), {"icon": "star", "h": 78.0, "font_size": 32, "snd": "", "accent": Ui.GREEN if on else Ui.PINK, "sub": d.desc, "right": "ABOARD" if on else "HIRE", "right_col": Ui.GREEN if on else Ui.GOLD, "right_sub": "%d%% of your pay" % int(round(float(d.cut) * 100.0))}),
+			{"title": str(d.name).to_upper(), "text": d.desc, "joke": d.text, "small": ("Aboard. Choose again to send them home." if on else "Costs nothing now. Takes %d%% of what each flight earns." % int(round(float(d.cut) * 100.0))), "col": Ui.GREEN if on else Ui.PINK, "who": d.who})
+
+func _hire(d: Dictionary) -> void:
+	Crew.hire(d.id)
+	Sfx.play("ui_equip")
+	Game.save()
+	base.say("The seat is empty again. It is quieter now." if Crew.aboard() == "" else "%s is aboard. No refunds, no returns." % d.name)
 
 func _scheme() -> void:
 	list.heading("BONUS SCHEME", Ui.GOLD, "Rewards for wrecks in a row.")

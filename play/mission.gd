@@ -52,6 +52,7 @@ var bot = null              ## tools: object with think(mission)
 var manual := false         ## tools call step() themselves
 var pause_ui: Control
 var lessons := Lessons.new()
+var mate: Copilot              ## null = the seat is empty
 var lab: DevFlight            ## only in the test lab
 var resumed := -9           ## frame in which the pause menu was closed
 var grav: Gravity = null      ## wells, slopes, frozen time (play/gravity.gd); see gravity()
@@ -83,6 +84,7 @@ func _ready() -> void:
 	Input.joy_connection_changed.connect(_pad_changed)
 	player.setup(self, Game.p.ship, duty.loadout(Game.p.loadout) if duty else Game.p.loadout)
 	if duty: duty.begin()
+	mate = Copilot.of(self)
 	if def.get("kind", "") == "rift": gravity()
 	Warmup.mission(self)
 	if pows: pows.add("m", Vector2(0, 4), 0.06, -1.6, "ABCDEFGHIKLMNOPRSTUVWYZ!-")      # too small to see: shader and letters are ready before the first wreck
@@ -245,6 +247,7 @@ func step(dt: float) -> void:
 	pending = _run_due(pending, dt)
 	later = _run_due(later, dt)
 	player.step(dt)
+	if mate: mate.step(dt)
 	if duty: duty.step(dt)
 	surprise.step(dt)
 	scan.step(dt)

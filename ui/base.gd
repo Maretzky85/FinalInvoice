@@ -280,5 +280,5 @@ class UiTab extends Control:
 			Ui.halftone(self, q, Color(1, 1, 1, 0.35), 0.8)
 			draw_polyline(Ui.closed(q), Ui.INK, 6.0, true)
 			Ui.neon(self, Ui.closed(q), Color.WHITE, 2.0, 0.8)
-		Ui.text(self, Vector2(0, (size.y - fs * 1.45) * 0.5 - 1.0), text, fs, Ui.INK if on else (Ui.TEXT if hover else (Ui.DIM if not shut else Color(Ui.DIM, 0.28))), {"title": true, "w": size.x, "al": 1})
+		Ui.text(self, Vector2(0, (size.y - fs * 1.45) * 0.5 + 4.0), text, fs, Ui.INK if on else (Ui.TEXT if hover else (Ui.DIM if not shut else Color(Ui.DIM, 0.28))), {"title": true, "w": size.x, "al": 1})
 		if mark: Ui.icon(self, "up", Vector2(size.x - 24, size.y * 0.5), 9, Ui.INK if on else Ui.GREEN)

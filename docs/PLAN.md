@@ -186,3 +186,9 @@ New, each in a class of its own:
 - Balance walk: `core/tuning.gd` (one strength per story war, moved by answers, step halves when the direction changes), `Dev.walk()` (typical pilot, no cheats), questions in `ui/results.gd`. `tools/tune.py` = report, `check` (bots before and after, 70 s), `keep` (into data/tuning for the next build).
 - Measured with tools/career.gd (real purse, 6 to 8 careers): a pilot who shops well has 370 dps at the Earth boss, 710 at the Moon's, 1330 on Mars, 1865 at the end; `Region.dps` says 55, 140, 300, 600. The bot wins all 20 wars at the first try with no death. That is why the story feels easy. Not changed yet: the walk decides.
 - Mission recipes and language models: `core/recipe.gd`, `core/muse.gd`, docs/RECIPES.md. Tried with a local Qwen 27B: 33 to 47 s per mission, corrects itself after the checker's answer.
+
+## v26 (branch port-menu)
+- Port in four sections: `ui/port.gd` (UiPort) is the only list of pages; pages are known by id. New: `page_paint`, `page_extras`, `page_news`; `page_jobs` serves "story" and "jobs". Dock: town, ship, keeper, next job, nothing else. Below a page is one thing: a tip or the keeper (`base._below()`).
+- Module bay: `core/module.gd`, data/modules, `Player.can()`. Co-pilot: `core/crew.gd`, `play/copilot.gd`, data/crew. One choice each, no button, no levels. Keep it that way.
+- `tools/extras.py`: bots with each of them, wars 40% stronger: 12 to 18 of 20 won, 15 with nothing. All small helps, differences are within the noise.
+- `./build.sh NAME` builds next to the real one.

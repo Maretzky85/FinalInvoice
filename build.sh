@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 mkdir -p build
 touch build/.gdignore
-OUT="$PWD/build/FinalInvoice.x86_64"; NEW="$PWD/build/FinalInvoice.next"
+OUT="$PWD/build/${1:-FinalInvoice}.x86_64"          # a name as argument: a test build next to the real one; NEW="$PWD/build/FinalInvoice.next"
 rm -f "$NEW"
 timeout 120 godot --headless --path . --import
 timeout 300 godot --headless --path . --export-release "Linux" "$NEW"

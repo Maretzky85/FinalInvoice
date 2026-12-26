@@ -55,10 +55,14 @@ const PAGES := [
 		["star", "ff9a2a", "LEGENDARY", "Orange. Each breaks a rule. Six cases without one, and the seventh is orange."],
 		["arrow", "ff4a5a", "SURPRISES", "Shoot down the audit. Rob the convoy. Stop the looter. All three pay."],
 		["skull", "ff4a5a", "SECOND FORM", "Big bosses change at half health. They drop a repair and a shield then."],
-		["check", "ffd23a", "BOUNTY BOARD", "On the jobs page: three goals that count in every job. Paid in parts."],
+		["check", "ffd23a", "BOUNTY BOARD", "Under SIDE JOBS: three goals that count in every job. Paid in parts."],
 		["special", "c45cff", "THE ENDLESS SHIFT", "Open after Earth. It gets harder until you drop. Every shift leaves a better briefcase."],
-		["up", "4dff9a", "ANOTHER YEAR", "After the ending: the story again, with your guns and tougher enemies."],
-		["ship", "ff7ac0", "PAINT SHOP", "Under SHIP, then PAINT. Some paint is for sale, some is worn by elites, one waits at the ending."]]],
+		["up", "4dff9a", "ANOTHER YEAR", "After the ending: the story again, with your guns and tougher enemies."]]],
+	["MORE FOR YOUR SHIP", "Under SHIP in the port: EXTRAS and PAINT.", [
+		["special", "28e6ff", "MODULE BAY", "Opens when Earth is done. One slot, for a talent of another ship."],
+		["star", "ff7ac0", "CO-PILOT", "Opens after two wars on the Moon. One seat. Works alone, takes a cut of your pay."],
+		["star", "ffd23a", "BONUS SCHEME", "What a combo gives you, step by step. You choose, for free."],
+		["ship", "ff7ac0", "PAINT SHOP", "Changes only the looks. Some paint is for sale, some is worn by elites, one waits at the ending."]]],
 	["STRANGE THINGS", "The shops sell them. Nobody asked why.", [
 		["star", "4dff9a", "MODIFICATIONS", "At levels 3, 5 and 7 you choose one, free. The last ones in the list are strange: other ammunition, fire, frost, viruses."],
 		["special", "ff8a2e", "FIRE AND POISON", "Keep working after the hit. Fire is orange, poison is green."],
