@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "forms", "bounties", "new_year", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars"]
+const GROUPS := ["scripts", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -317,6 +317,24 @@ func bounties() -> void:
 	Game.p.flags.bounties_paid = 4
 	Game.p.flags.bounties = []
 	ok(Bounties.board().filter(func(q): return Rarity.of(q.part) == 4).size() >= 1, "the fifth one is legendary")
+
+func paints() -> void:
+	Game.p = Game.new_profile()
+	Game.p.credits = 3000
+	ok(Paint.current() == "factory" and Paint.wear("miami") and int(Game.p.credits) == 1500 and Paint.current() == "miami", "buy paint")
+	ok(Paint.wear("factory") and Paint.wear("miami") and int(Game.p.credits) == 1500, "paid once")
+	ok(not Paint.wear("cycle") and not Paint.wear("purple") and not Paint.wear("gold"), "too dear, to be found, to be earned")
+	var got := 0
+	for i in 200: if Paint.find({"win": true, "feats": {"elite": 1}}) != "": got += 1
+	ok(got == 3 and Paint.owned("purple"), "three can be found")
+	for s in DB.all("ships"):
+		var b := Kit.model(s.model)
+		Paint.apply(b, "miami")
+		ok(b.find_children("*", "MeshInstance3D", true, false).any(func(n): return n.get_surface_override_material(0) != null), s.id + " takes paint")
+		b.free()
+	ok(UiCoach.open_now("outfit") and not UiCoach.open_now("bar") and not UiCoach.open_now("jobs"), "a new pilot sees two places")
+	Game.p.stats.missions = 5
+	for k in UiCoach.PLACES: ok(UiCoach.open_now(k), k + " is open later")
 
 func new_year() -> void:
 	Game.p = Game.new_profile()

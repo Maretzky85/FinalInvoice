@@ -107,3 +107,6 @@ Surprises in the middle of missions (audit, convoy, looter) and second forms for
 
 ## 14. Version 20
 Bounty board, better loot and records in The Endless Shift, New Game+ ("Another Year").
+
+## 15. Version 21
+Twelve paint jobs named after 80s films and shows, and shops that open one at a time for new pilots.

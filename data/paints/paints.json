@@ -1,0 +1,15 @@
+[
+{"id": "factory", "name": "Factory Finish", "desc": "The colour it had when you signed. Nobody remembers choosing it.", "price": 0},
+{"id": "miami", "name": "Miami Write-Off", "desc": "No socks, no tie, no receipts. Best seen at sunset with a synthesizer running.", "price": 1500, "main": "ff7ac0", "second": "3fe0d0", "glow": "5ff5ff", "pattern": 1},
+{"id": "knight", "name": "Knight Rate", "desc": "Black, quiet, and it talks back. A shadowy flight into the world of billable hours.", "price": 2500, "main": "3a3d4c", "second": "24262f", "glow": "ff3a2a", "pattern": 0},
+{"id": "ateam", "name": "The A-Team Building", "desc": "If you have a problem, if no one else can help, and if you can find the meeting room.", "price": 2500, "main": "454a55", "second": "c8202a", "glow": "ffb04a", "pattern": 2},
+{"id": "ecto", "name": "Ecto-1099", "desc": "White, red fins, and a form for every ghost on the payroll.", "price": 4000, "main": "f0f0ea", "second": "d02a2a", "glow": "7dffb0", "pattern": 5},
+{"id": "bee", "name": "Bumble Fee", "desc": "Floats like a butterfly, bills like a bee.", "price": 4000, "main": "f2c21a", "second": "1c1a18", "glow": "ffe14a", "pattern": 3},
+{"id": "predator", "name": "Predatory Camo", "desc": "If it bills, we can charge it.", "price": 6000, "main": "5a7a3a", "second": "2c3f24", "glow": "b8ff5a", "pattern": 4},
+{"id": "delorean", "name": "Back to the Invoice", "desc": "Stainless steel. At 88 it arrives before the reminder does.", "price": 9000, "main": "aeb6c0", "second": "8a929e", "glow": "ff9a3a", "pattern": 5},
+{"id": "cycle", "name": "Light Cycle Count", "desc": "Greetings, programs. Inventory starts now.", "price": 12000, "main": "343a52", "second": "4a5270", "glow": "ff8a1a", "pattern": 0},
+{"id": "purple", "name": "Purple Gain", "desc": "Dearly beloved, we are gathered here today to get through this thing called tax.", "price": 0, "how": "found", "main": "7a2ac0", "second": "4a1580", "glow": "ffd0ff", "pattern": 2},
+{"id": "flames", "name": "Flaming Assets", "desc": "Adds nothing to the speed. Everybody knows it does.", "price": 0, "how": "found", "main": "383844", "second": "ff6a1a", "glow": "ffd23a", "pattern": 6},
+{"id": "tiger", "name": "Eye of the Auditor", "desc": "Rising up, back on the street, did its time, took its chances, kept the receipts.", "price": 0, "how": "found", "main": "e8761a", "second": "20140c", "glow": "fff0a0", "pattern": 3},
+{"id": "gold", "name": "Golden Handcuffs", "desc": "Twenty-four carats and a two-year notice period. For those who finished the story.", "price": 0, "how": "finale", "main": "e8b020", "second": "a87210", "glow": "fff6c8", "pattern": 1}
+]

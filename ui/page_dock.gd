@@ -44,7 +44,7 @@ func open() -> void:
 		var b: Building = spots[k]
 		if k in dark:
 			b.off = 1.0
-			b.note = "Lights out. You may still knock."
+			b.note = "Opens %s." % UiCoach.opens(k)
 		elif not k in lit and k != "outfit":
 			if not (UiCoach.rookie() and int(Game.p.stats.missions) > 0): b.fresh = -1.0
 			else:
@@ -75,15 +75,7 @@ func open() -> void:
 	folk.sort_custom(func(a, b): return a[1] < b[1])
 
 ## A new pilot sees the outfitter and the job on the board. The rest of the port switches its lights on when it becomes useful.
-func _open_now(k: String) -> bool:
-	var n := int(Game.p.stats.missions)
-	if n >= 5: return true
-	match k:
-		"jobs": return n >= 1
-		"market": return n >= 2 or Game.cargo_used() > 0
-		"hangar": return n >= 3 or Game.ship_stock().any(func(s): return not s.id in Game.p.ships and int(s.price) <= int(Game.p.credits))
-		"bar": return n >= 4
-	return true
+func _open_now(k: String) -> bool: return UiCoach.open_now(k)
 
 func _nb(c: Control, l: Control, r: Control, u: Control, d: Control) -> void:
 	c.focus_neighbor_left = c.get_path_to(l)
@@ -161,7 +153,7 @@ func _pad(h: float) -> void:
 	pad = UiBtn.at(self, Rect2(m - 270, h - 76, 540, 76), "", func(): base.leave("map"), {"accent": Ui.PURPLE, "snd": "ui_travel"})
 	var v := UiModel.make(self, Rect2(m - 330, h - 346, 660, 320))
 	v.tilt = 24.0
-	v.show_model(s.model, Game.p.loadout)
+	v.show_model(s.model, Game.p.loadout, Paint.current())
 	move_child(pad, -1)
 	pad.painter = func(c: UiBtn, _heat: float, ink: Color):
 		Ui.icon(c, "arrow", Vector2(46, 37), 17, Ui.TEXT)

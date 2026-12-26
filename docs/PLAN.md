@@ -147,3 +147,8 @@ tools/demo.gd can now fit found guns: front=ID:LEVEL:CLAUSE:MOD3:MOD5:MOD7.
 - `core/bounties.gd`, `data/bounties`: three standing goals on the job board, counted in every job that is survived, paid with a part shown beforehand (rare or better, every fifth legendary). One swap a day. `Tally.feat(name)` counts things in flight.
 - The Endless Shift: the boss of each shift drops a better briefcase, every fifth shift a legendary one; elites and surprises per shift; the record is shown while flying.
 - New Game+: `Game.new_year()`, `Contracts.year_scale(def)`: health and damage follow the pilot's real strength, pay like at the Ledger, luck +0.2 per year. Demo: `year=1`.
+
+## Version 21 (2026-12-26): paint and a simpler start
+- `core/paint.gd`, `data/paints`, `models/paint.gdshader`: 12 paint jobs, one for all ships. Eight for sale, three found on elites (20% per won mission with an elite), one for the ending. Seven patterns.
+- Shops open one at a time for new pilots: `UiCoach.open_now(place)`: jobs after 1 flight, exchange 2, ship dealer 3, bar 4. Tabs, buildings and Q/E follow the same rule.
+- Idea 13 (balance pass) is open: it waits for feedback on missions 4 and 5.

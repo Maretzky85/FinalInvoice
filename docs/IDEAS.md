@@ -19,6 +19,6 @@ Maro likes all of these (2026-12-26). Tick them off when they are in a version.
 - [x] 10. Bounty board: short goals ("sink 3 trains without a hit"), paid in loot. (version 20)
 
 ## Look and polish
-- [ ] 11. Paint jobs for ships, bought or found.
-- [ ] 12. Simpler start: shops and tabs open one at a time.
+- [x] 11. Paint jobs for ships, bought or found. (version 21: twelve, in the hangar)
+- [x] 12. Simpler start: shops and tabs open one at a time. (version 21)
 - [ ] 13. Balance pass, after feedback on missions 4 and 5.

@@ -50,6 +50,7 @@ func build() -> void:
 		c.position = Vector2(x, 20)
 		c.size = Vector2(w, 66)
 		c.pick.connect(show_tab.bind(i))
+		c.shut = not UiCoach.open_now(UiCoach.PLACES[i])
 		stage.add_child(c)
 		tab_btns.append(c)
 		x += w + 4.0
@@ -63,6 +64,11 @@ func build() -> void:
 
 func show_tab(i: int, first := false) -> void:
 	if i == tab and not first: return
+	if not first and not UiCoach.open_now(UiCoach.PLACES[i]):
+		Sfx.play("ui_deny")
+		say("Closed. It opens %s." % UiCoach.opens(UiCoach.PLACES[i]))
+		toast("%s OPENS %s" % [TABS[i][0], UiCoach.opens(UiCoach.PLACES[i]).to_upper()], Ui.GOLD)
+		return
 	if not first: Sfx.play("ui_page")
 	if not first: UiCoach.done(coach.id)              # the page was seen, the tip was read
 	tab = posmod(i, TABS.size())
@@ -163,10 +169,16 @@ func _welcome() -> void:
 
 func on_action(a: String) -> void:
 	match a:
-		"tab_prev": show_tab(posmod(tab - 1, TABS.size()))
-		"tab_next": show_tab(posmod(tab + 1, TABS.size()))
+		"tab_prev": _step_tab(-1)
+		"tab_next": _step_tab(1)
 		"alt": page.alt()
 		"pause": menu()
+
+## The next tab that is open.
+func _step_tab(d: int) -> void:
+	var i := posmod(tab + d, TABS.size())
+	while not UiCoach.open_now(UiCoach.PLACES[i]): i = posmod(i + d, TABS.size())
+	show_tab(i)
 
 func refocus() -> void: page.grab()
 
@@ -185,6 +197,7 @@ class UiTab extends Control:
 	signal pick
 	var text := ""
 	var on := false
+	var shut := false
 	var hover := false
 	func _init() -> void:
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -200,4 +213,4 @@ class UiTab extends Control:
 			Ui.halftone(self, q, Color(1, 1, 1, 0.35), 0.8)
 			draw_polyline(Ui.closed(q), Ui.INK, 6.0, true)
 			Ui.neon(self, Ui.closed(q), Color.WHITE, 2.0, 0.8)
-		Ui.text(self, Vector2(0, 9), text, 34, Ui.INK if on else (Ui.TEXT if hover else Ui.DIM), {"title": true, "w": size.x, "al": 1})
+		Ui.text(self, Vector2(0, 9), text, 34, Ui.INK if on else (Ui.TEXT if hover else (Ui.DIM if not shut else Color(Ui.DIM, 0.28))), {"title": true, "w": size.x, "al": 1})

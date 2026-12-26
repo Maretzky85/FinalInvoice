@@ -405,6 +405,8 @@ func finish_mission(def: Dictionary, r: Dictionary) -> Dictionary:
 	Encounters.settle(def, r)
 	Rifts.settle(def, r)
 	r.bounties = Bounties.settle(def, r)
+	var paint := Paint.find(r)
+	if paint != "" and not r.has("note"): r.note = "Found on a wreck: the paint job \"%s\". It waits in the hangar." % paint
 	r.got = p.stash.slice(had)                    # the very parts that came aboard, for the loot screen
 	r.total_pay = 0
 	for l in r.lines: r.total_pay += int(l[1])

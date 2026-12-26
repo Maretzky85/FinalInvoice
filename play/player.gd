@@ -51,6 +51,8 @@ func setup(mission: Mission, ship_id: String, lo: Dictionary) -> void:
 	hull_max = float(ship.hull)
 	hull = hull_max
 	body = Kit.model(ship.model)
+	Paint.apply(body, Paint.current())
+	trail_col = Paint.glow(Paint.current())
 	Mounts.dress(body, lo)
 	worn = Mounts.wear(body)
 	add_child(body)

@@ -10,6 +10,22 @@ var at_top := true
 var side := false          ## card on the left: the bar, where the guest is on the right
 var t := 0.0
 
+## Shops open one at a time in the first flights, so that nobody has to learn everything at once.
+const PLACES := ["dock", "jobs", "outfit", "hangar", "market", "bar"]        ## by tab
+static func open_now(k: String) -> bool:
+	var n := int(Game.p.stats.missions)
+	if n >= 5 or Game.year() > 0: return true
+	match k:
+		"jobs": return n >= 1
+		"market": return n >= 2 or Game.cargo_used() > 0
+		"hangar": return n >= 3 or Game.ship_stock().any(func(s): return not s.id in Game.p.ships and int(s.price) <= int(Game.p.credits))
+		"bar": return n >= 4
+	return true
+
+static func opens(k: String) -> String:
+	var left: int = {"jobs": 1, "market": 2, "hangar": 3, "bar": 4}.get(k, 0) - int(Game.p.stats.missions)
+	return "after your next flight" if left <= 1 else "in %d flights" % left
+
 static func seen(q: String) -> bool: return Game.p.flags.get("tips", {}).get(q, false)
 
 static func done(q: String) -> void:

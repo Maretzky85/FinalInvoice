@@ -65,14 +65,15 @@ func _ready() -> void:
 	ring.material_override = m
 	vp.add_child(ring)
 
-## lo = a loadout: the guns are bolted on.
-func show_model(i: String, lo := {}) -> void:
-	var look := "%s %s" % [i, lo]
+## lo = a loadout: the guns are bolted on. paint = id of a paint job.
+func show_model(i: String, lo := {}, paint := "") -> void:
+	var look := "%s %s %s" % [i, lo, paint]
 	if look == shown or i == "": return
 	shown = look
 	id = i
 	if model: model.queue_free()
 	model = Kit.model(i)
+	if paint != "": Paint.apply(model, paint)
 	if not lo.is_empty(): Mounts.dress(model, lo)
 	pivot.add_child(model)
 	var box := AABB()

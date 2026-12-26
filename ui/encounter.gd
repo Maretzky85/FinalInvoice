@@ -53,7 +53,7 @@ func _scene(r: Rect2) -> void:
 	var mine := UiModel.make(box, Rect2(10, r.size.y - 270, 340, 260))
 	mine.fly = true
 	mine.tilt = 48.0
-	mine.show_model(DB.item("ships", Game.p.ship).model, Game.p.loadout)
+	mine.show_model(DB.item("ships", Game.p.ship).model, Game.p.loadout, Paint.current())
 	var id: String = art.get("model", "pickups/crate")
 	if id == "player": id = DB.item("ships", Game.p.ship).model
 	if art.has("figure"):                                                                       # somebody floating outside, not a ship

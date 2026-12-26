@@ -193,8 +193,10 @@ func tour() -> void:
 		check(at() == "base", n + ": the intro ends in base, is " + at())
 		check(Game.screen.coach.id == "gun1" and Game.screen.coach.visible, n + ": Dolores points at the outfitter, is " + Game.screen.coach.id)
 		await hits("> ")
-		check(Game.screen.tab == 1, n + ": tab_next goes to jobs")
-		await hits(">")
+		check(Game.screen.tab == 2, n + ": before the first flight the next tab is the outfitter")
+		Game.screen.show_tab(5)
+		check(Game.screen.tab == 2, n + ": the bar is still closed")
+		Game.p.stats.missions = 5                                     # from here on a pilot who may go everywhere
 		await wait(0.1)
 		var up := Game.upgrade_cost("pulse", 1)
 		var c := int(Game.p.credits)
