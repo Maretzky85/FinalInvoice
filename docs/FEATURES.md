@@ -119,3 +119,7 @@ Close calls, your own small print on any job, three optional goals per story mis
 
 ## 18. Version 24
 Nine strange modifications (energy rounds for kinetic guns, kinetic rounds for energy guns, fire, frost, three viruses, homing scraps, a lottery) and eleven odd guns sold in ordinary shops: popcorn, bowling balls, bananas, paper planes and worse. Handbook page "Strange things".
+
+## 19. Version 25
+Test lab (F12: any part, any flight, any start, immortality, damage meter), Dolores answers "What should I do now?" in every port, a handbook page that explains the whole game, and a flight log for balancing.
+Balance walk: fly a war with a typical ship, answer two questions, and the war adjusts until it is right. Crazy missions: by your own language model, by paste from any chat, or by dice.

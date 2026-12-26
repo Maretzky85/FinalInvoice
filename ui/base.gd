@@ -35,6 +35,9 @@ func _ready() -> void:
 	super()
 	Game.changed.connect(_changed)
 	if arriving: _welcome()
+	if Game.args.get("lab", false):
+		Game.args.erase("lab")
+		UiDev.open.call_deferred(stage)
 	if not fresh.is_empty(): toast("NEW LANE: %s TO %s" % [Systems.info(fresh[0].a).name, Systems.info(fresh[0].b).name], Ui.GREEN)
 
 func backdrop() -> void: scene = UiBackdrop.make(self, loc.get("look", "port"), 0.0)
@@ -193,9 +196,26 @@ func on_cancel() -> void:
 	else: menu()
 
 func menu() -> void:
-	UiModal.ask(stage, "COFFEE BREAK", "Progress is saved. It always is. We keep records.", [["BACK TO WORK", Callable()], ["HANDBOOK", func(): UiHandbook.open.call_deferred(stage), {"accent": Ui.GOLD}], ["OPTIONS", func(): UiOptions.open.call_deferred(stage)], ["LEAVE TO TITLE", func():
+	var o := [["BACK TO WORK", Callable()], ["WHAT SHOULD I DO NOW?", advise.bind(), {"accent": Ui.GREEN}], ["HANDBOOK", func(): UiHandbook.open.call_deferred(stage), {"accent": Ui.GOLD}], ["OPTIONS", func(): UiOptions.open.call_deferred(stage)]]
+	if Dev.on(): o.append(["TEST LAB", func(): UiDev.open.call_deferred(stage), {"accent": Ui.GREEN}])
+	o.append(["LEAVE TO TITLE", func():
 		Game.save()
-		leave("title"), {"accent": Ui.RED}]])
+		leave("title"), {"accent": Ui.RED}])
+	UiModal.ask(stage, "COFFEE BREAK", "Progress is saved. It always is. We keep records.", o)
+
+## The next sensible steps, each one press away (core/advice.gd).
+func advise() -> void:
+	var o := Advice.steps().map(func(q): return [q.title, _take.bind(q.go), {"sub": q.text, "h": 96.0, "accent": Ui.GOLD if q.go == "story" else Ui.CYAN}])
+	o.append(["I WILL THINK ABOUT IT", Callable()])
+	UiModal.ask.call_deferred(stage, "DOLORES, WHAT NOW?", "%d of 20 wars done. First things first, dear:" % Advice.done(), o, Ui.GOLD, 0, 1300.0)
+
+func _take(go: String) -> void:
+	match go:
+		"story":
+			show_tab(0)
+			page.grab.call_deferred()
+		"jobs": show_tab(1)
+		"outfit": show_tab(2)
 
 class UiTab extends Control:
 	signal pick

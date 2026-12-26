@@ -25,6 +25,7 @@ func _ready() -> void:
 		UiBtn.at(box, Rect2(80, 288, 640, 88), "HANDBOOK", func(): UiHandbook.open(root), {"center": true, "accent": Ui.GOLD, "font_size": 42}),
 		UiBtn.at(box, Rect2(80, 386, 640, 88), "OPTIONS", func(): UiOptions.open(root), {"center": true, "font_size": 42}),
 		UiBtn.at(box, Rect2(80, 484, 640, 88), "ABANDON CONTRACT", _ask, {"center": true, "accent": Ui.RED, "font_size": 42})]
+	if Dev.on(): btns.append(UiBtn.at(root, Rect2(1400, vs.y * 0.5 - 319, 420, 84), "TEST LAB", func(): UiDev.open(root, Game.screen), {"center": true, "accent": Ui.GREEN, "font_size": 38}))
 	Ui.chain(btns)
 	_goals(vs)
 	footer = UiFooter.new()

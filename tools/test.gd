@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars"]
+const GROUPS := ["scripts", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "lab", "advice", "recipes", "walk", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -522,6 +522,125 @@ func odd_mods() -> void:
 	m.plague.touch({"virus": "bug"}, b, b.hp_max)
 	ok(not b.hired and b.mute <= 0.0, "bosses stay bosses")
 	m.free()
+
+## The test lab never writes to the player's files.
+func lab() -> void:
+	var was := Game.slot
+	Game.start_new(0, "normal")
+	Game.p.credits = 777
+	Game.save()
+	var before := FileAccess.get_file_as_string(Game.save_path(0))
+	Dev.enter()
+	ok(Dev.on() and Game.p.regions == ["earth", "moon"], "a pilot at the Moon")
+	for i in Dev.STARTS.size():
+		Dev.start(i)
+		ok(int(Game.p.stats.missions) >= 0 and Game.p.loadout.front != null, "start %d" % i)
+		ok(Systems.story_stop() != "" or i == 5, "start %d: a war is waiting" % i)
+	for w in DB.all("weapons") + DB.all("gear"): ok(Dev.fit(w.id) and Game.SLOTS.any(func(sl): return Game.p.loadout[sl] != null and Game.p.loadout[sl].id == w.id), w.id + " fits")
+	Dev.open_all()
+	ok(Game.p.ships.size() == DB.all("ships").size() and Paint.owned("gold"), "ships and paint")
+	ok(Dev.borrow(0) and Dev.on() and int(Game.p.credits) == 777, "a copy of file 1")
+	Game.p.credits = 5
+	Game.save()
+	ok(FileAccess.get_file_as_string(Game.save_path(0)) == before, "file 1 is untouched")
+	for d in DB.all("missions"):
+		var c := Dev.cut(d)
+		if Dev.boss_time(d) > 0.0: ok(c.events.size() < d.events.size() and c.events.any(func(e): return e.has("boss")) and c.whole == d, d.id + ": from the boss")
+		else: ok(c == d, d.id + ": nothing to cut")
+	Dev.start(2)
+	var n := 0 if not FileAccess.file_exists(Logbook.PATH) else FileAccess.get_file_as_string(Logbook.PATH).count("\n")
+	Game.finish_mission(DB.item("missions", "moon_1"), {"win": true, "money": 100, "kills": 5, "total": 10, "best_combo": 4, "time": 60.0, "hits": 1})
+	ok(FileAccess.get_file_as_string(Logbook.PATH).count("\n") == n + (2 if n == 0 else 1), "one line per flight")
+	ok(Logbook.line(DB.item("missions", "moon_1"), {"win": true, "money": 1, "kills": 1, "total": 1}).size() == Logbook.HEAD.size(), "as many fields as headlines")
+	Game.slot = was
+
+func advice() -> void:
+	Game.p = Game.new_profile()
+	ok(DB.all("missions").filter(func(m): return m.get("story", true)).size() == 20, "twenty wars")
+	ok(Advice.steps().any(func(q): return q.go == "story"), "the way through")
+	Dev.start(2)
+	Dev.outfit(Dev.KITS[0])
+	Game.p.credits = 0
+	ok(Advice.steps()[0].go == "jobs", "weak and poor: a job first, is %s" % Advice.steps()[0].title)
+	Game.p.credits = 90000
+	ok(Advice.steps()[0].go == "outfit", "weak and rich: shopping first, is %s" % Advice.steps()[0].title)
+	Dev.outfit(Dev.KITS[2])
+	ok(Advice.steps()[0].go == "story", "strong: the war first, is %s" % Advice.steps()[0].title)
+	Dev.start(5)
+	ok(Advice.steps()[0].title == "THE STORY IS DONE", "after the end")
+	for i in 6:
+		Dev.start(i)
+		print("ADVICE %s: %s" % [Dev.STARTS[i], ", ".join(Advice.steps().map(func(q): return q.title))])
+
+func recipes() -> void:
+	Game.p = Game.new_profile()
+	Dev.start(3)
+	var good := {"name": "Test", "pitch": "x", "world": "moon", "danger": 3, "cast": {"small": ["earth_drone", "ledger_bit"]}, "twists": ["bigheads"], "beats": ["hello", {"swarm": "mars_saw", "n": 6, "form": "arc", "move": "orbit", "fire": "ring"}, {"gravity": [3, 0]}, {"hole": "white", "x": 4}, {"say": "Hi", "who": "goose"}, "breather", {"boss": "earth_harvester"}]}
+	ok(Recipe.check(good) == [], "a good one: %s" % [Recipe.check(good)])
+	var bad := {"world": "venus", "twists": ["bigheads", "downsized"], "colour": 1, "beats": ["helo", {"swarm": "mars_sow", "move": "fly"}, {"say": 3}, {"boss": "gus"}, 7, {"swarm": "earth_tank", "move": "dive"}]}
+	var says := "\n".join(Recipe.check(bad))
+	for w in ["name", "venus", "colour", "do not go together", "hello", "mars_saw", "fly", "say", "rival_gus", "Beat 5", "ground"]: ok(says.contains(w), "tells about %s: %s" % [w, says])
+	for x in [null, [], "x", {}, {"beats": {}}, {"name": 3, "world": [], "cast": [], "twists": 1, "beats": [null, [], {}]}, {"name": "a", "world": "earth", "danger": "x", "cast": {"small": "x"}, "beats": [{"swarm": ["a"]}, {"gravity": 1}, {"hole": 1}, {"scene": 4}]}]: ok(not Recipe.check(x).is_empty(), "nonsense: %s" % [x])
+	ok(Recipe.read("<think>{a}</think>Sure!\n```json\n{\"name\": \"A\"}\n```") == {"name": "A"}, "finds the object")
+	ok(Muse.kit().length() < 14000, "the instructions stay short: %d" % Muse.kit().length())
+	# strength: an enemy of any world needs about the same time
+	var d := Recipe.build({"name": "a", "world": "earth", "beats": [{"swarm": "earth_heli", "n": 1}, {"swarm": "ledger_cube", "n": 1}]})
+	var hp: Array = d.events.map(func(e): return float(e.hp) * float(DB.item("enemies", e.spawn).hp))
+	ok(hp[0] / hp[1] > 0.3 and hp[0] / hp[1] < 3.0, "comparable: %s" % [hp])
+	# all of the blocks fly
+	for beat in Recipe.SCENES.keys().map(func(q): return q) + [{"rapture": 5}, {"stop": 2}, {"ghost": "foe"}, {"hole": "black"}, {"speed": 15}, {"drop": "fury"}, {"warn": "X"}]: ok(Recipe.check({"name": "b", "world": "beta", "beats": ["hello", beat]}).is_empty(), "beat %s" % [beat])
+	var rng := RandomNumberGenerator.new()
+	for i in 200:
+		rng.seed = i
+		var r := Recipe.surprise(rng)
+		ok(Recipe.check(r).is_empty(), "dice %d: %s" % [i, Recipe.check(r)])
+	for i in 6:
+		rng.seed = i
+		var m := Mission.new()
+		m.manual = true
+		m.def = Recipe.build(Recipe.surprise(rng))
+		add_child(m)
+		m.god = true
+		m.bot = Bot.new()
+		for k in 60 * 90:
+			m.bot.think(m)
+			m.step(1.0 / 60)
+			if m.state == "done": break
+		ok(m.tally.kills > 10, "dice %d flies: %d wrecks" % [i, m.tally.kills])
+		m.free()
+	Recipe.keep(good)
+	ok(Recipe.mine().any(func(q): return q.recipe.name == "Test" and q.bad.is_empty()), "kept")
+
+func walk() -> void:
+	for m in Tuning.wars(): Tuning.forget(m.id)
+	ok(Tuning.wars().size() == 20 and Tuning.next().id == "earth_1", "starts at the start")
+	var was: float = Tuning.of("earth_2").k
+	# somebody who finds everything below 1.5 too easy and above 1.7 too hard
+	var n := 0
+	while not Tuning.of("earth_2").ok and n < 20:
+		var k: float = Tuning.of("earth_2").k
+		Tuning.answer("earth_2", 3, -1 if k < 1.5 else (1 if k > 1.7 else 0))
+		n += 1
+	ok(Tuning.of("earth_2").k > 1.45 and Tuning.of("earth_2").k < 1.75 and n < 9, "settles: %s after %d" % [Tuning.of("earth_2").k, n])
+	Tuning._read = false
+	ok(Tuning.of("earth_2").ok and Tuning.settled() >= 1, "remembered")
+	var q := {"dmg": 1.0, "hp": 1.0, "fire": 1.0}
+	Tuning.apply(q, DB.item("missions", "earth_2"))
+	ok(q.dmg > q.hp and q.hp > 1.0, "more pressure than health: %s" % q)
+	Tuning.forget("earth_2")
+	ok(is_equal_approx(Tuning.of("earth_2").k, was), "forgotten")
+	var last := 0.0
+	var told := ""
+	for m in Tuning.wars():
+		Dev.pilot(m)
+		var dps: float = Contracts.strength().dps
+		told += "%s %d, " % [m.id, int(dps)]
+		ok(dps >= last * 0.95 and Game.next_story(m.region).id == m.id, "%s: a pilot for it, %d dps" % [m.id, int(dps)])
+		last = dps
+	print("PILOTS ", told)
+	Logbook.write(DB.item("missions", "earth_1"), {"win": true, "money": 1, "kills": 1, "total": 1})
+	Logbook.rate(4, -1)
+	ok(FileAccess.get_file_as_string(Logbook.PATH).strip_edges().ends_with(",4,-1"), "the answer is in the log")
 
 ## Every big boss changes at half health, and nothing of it is left when it dies.
 func forms() -> void:

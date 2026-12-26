@@ -3,6 +3,13 @@ extends Control
 ## The rules, page by page, open at any time (menu in the base, pause in flight). Shots are drawn by the code of play/shot.gdshader, so they look exactly as in flight.
 ## A row: [icon name or picture number, colour, headline, text]. {fire} and the like become the player's own button.
 const PAGES := [
+	["HOW THIS GAME WORKS", "You are a mercenary. Fly, get paid, buy a bigger gun, fly again.", [
+		["star", "ffd23a", "1. THE WAY THROUGH", "20 story wars: 5 each on Earth, the Moon, Mars and at the Ledger. The gold NEXT JOB plate in the port starts the next one."],
+		["coin", "ffd23a", "2. MONEY", "Wrecks and the fee pay. Fee in full from about half of all wrecks. Losing costs a repair bill, never your ship or your guns."],
+		["up", "4dff9a", "3. GET STRONGER", "The OUTFITTER, after every flight or two. Main gun first, then shield and generator, then sidekicks. Selling pays everything back."],
+		["skull", "ff4a5a", "4. STUCK?", "Fly an extra job with one or two skulls, upgrade, try again. A lost war gets a little easier each time."],
+		["ship", "c45cff", "5. ALL THE REST IS OPTIONAL", "Trading, the bar, companies, other systems, black holes. More money, odd parts, good stories. You can finish without them."],
+		["check", "28e6ff", "LOST THE THREAD?", "In any port: open the menu and ask WHAT SHOULD I DO NOW? Dolores looks at your ship and your money and tells you."]]],
 	["FLYING", "Six things you need. The rest is optional.", [
 		["ship", "28e6ff", "FLY AND SHOOT", "Hold {fire} to fire. Only the middle of your ship can be hit, so narrow gaps are fine."],
 		["shield", "28e6ff", "SHIELD", "The blue bar on the left edge. Takes the hits first. Leave it alone for a moment and it fills up again."],

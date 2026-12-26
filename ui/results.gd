@@ -25,6 +25,8 @@ var comment := ""
 var last_line := -1
 var keeps := true          ## loot was kept (always, unless it ended in a crash)
 
+var rated := false
+
 func _init() -> void:
 	m = Game.args.mission
 	r = Game.args.result
@@ -298,8 +300,40 @@ func on_action(a: String) -> void:
 		else: _dock()
 	else: _dock()
 
+## Two quick questions for the flight log (core/logbook.gd): was it fun, was it too hard?
+func _rate() -> void:
+	var hard := func(fun: int):
+		var o := [["TOO EASY", -1, Ui.CYAN], ["JUST RIGHT", 0, Ui.GREEN], ["TOO HARD", 1, Ui.RED]].map(func(q): return [q[0], func():
+			Logbook.rate(fun, q[1])
+			if m.get("walk", false):
+				Tuning.answer(m.id, fun, q[1])
+				_walk_on()
+			else: _dock(), {"accent": q[2]}])
+		_second.call_deferred(o)
+	var o := [["GREAT, AGAIN!", 4, Ui.GOLD], ["GOOD", 3, Ui.GREEN], ["IT WAS OK", 2, Ui.CYAN], ["BORING", 1, Ui.DIM]].map(func(q): return [q[0], hard.bind(q[1]), {"accent": q[2]}])
+	o.push_front(["DO NOT COUNT THIS ONE", _walk_on.bind() if m.get("walk", false) else _dock])          # preselected: somebody hammering Enter must not balance the game
+	UiModal.ask(stage, "WAS IT FUN?", "For the flight log. It stays on this computer.", o, Ui.GOLD).on_cancel = _dock
+
+## The balance walk goes on: the same war once more, or the next one.
+func _walk_on() -> void: _offer.call_deferred()          # the question is still closing
+
+func _offer() -> void:
+	var o := []
+	var nx := Tuning.next(m.id)
+	var fly := func(q: Dictionary): leave_by(func(): Dev.walk(q))
+	if not Tuning.of(m.id).ok: o.append(["AGAIN", fly.bind(DB.item("missions", m.id)), {"accent": Ui.GREEN, "h": 92.0, "sub": "So far: %s." % Tuning.state(m.id).to_lower()}])
+	if not nx.is_empty() and nx.id != m.id: o.append(["NEXT: %s" % str(nx.name).to_upper(), fly.bind(nx), {"accent": Ui.GOLD}])
+	o.append(["ENOUGH FOR TODAY", func(): leave("base", {"lab": true})])
+	UiModal.ask(stage, "%d OF 20 ARE RIGHT" % Tuning.settled(), "", o, Ui.GOLD).on_cancel = func(): leave("base", {"lab": true})
+
+func _second(o: Array) -> void: UiModal.ask(stage, "AND HOW HARD?", "", o, Ui.GOLD, 1).on_cancel = _dock
+
 ## To the dock, past the loot if there is some.
 func _dock() -> void:
+	if Logbook.asks() and not rated:
+		rated = true
+		_rate()
+		return
 	var finds: Array = r.get("got", []) if keeps else []
 	if finds.is_empty(): leave("base")
 	else: leave("loot", {"parts": finds, "to": "base"})

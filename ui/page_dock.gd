@@ -68,7 +68,7 @@ func open() -> void:
 	_nb(pad, plate, plate, spots.hangar, corp)
 	_nb(plate, pad, pad, spots.outfit, corp)
 	_nb(corp, corp, corp, plate, spots.market)
-	base.prompts([["move", "Choose"], ["ui_accept", "OK"], ["tabs", "Switch tab"], ["ui_cancel", "Menu"]])
+	base.prompts([["move", "Choose"], ["ui_accept", "OK"], ["tabs", "Switch tab"], ["ui_cancel", "Menu: what now?"]])
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(base.loc.id)
 	for i in 9: folk.append([rng.randf_range(0, size.x), ground + rng.randf_range(30, 48) + (i % 2) * 14.0, rng.randf_range(38, 80) * (1.0 if i % 2 else -1.0), i + rng.randi() % 40, rng.randf() * 9.0, rng.randf() * 20.0])

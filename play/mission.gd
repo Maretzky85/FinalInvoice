@@ -52,6 +52,7 @@ var bot = null              ## tools: object with think(mission)
 var manual := false         ## tools call step() themselves
 var pause_ui: Control
 var lessons := Lessons.new()
+var lab: DevFlight            ## only in the test lab
 var resumed := -9           ## frame in which the pause menu was closed
 var grav: Gravity = null      ## wells, slopes, frozen time (play/gravity.gd); see gravity()
 
@@ -93,6 +94,9 @@ func _ready() -> void:
 	add_child(layer)
 	layer.add_child(hud)
 	if duty: layer.add_child(duty)
+	if Dev.on() and not manual:
+		lab = DevFlight.new(self)
+		add_child(lab)
 	Sfx.play_music(band.tune())
 	Sfx.play("go")
 	hud.banner(str(def.get("name", "")).to_upper(), 2.4, Color("28e6ff"))
@@ -112,6 +116,7 @@ func _set_strength() -> void:
 	diff.dmg = float(diff.dmg) * (1.0 - 0.12 * tries)
 	diff.hp = float(diff.hp) * (1.0 - 0.08 * tries)
 	for k in def.get("foe", {}): diff[k] = float(diff[k]) * float(def.foe[k])          # this mission's own strength
+	Tuning.apply(diff, def)
 	if Duty.wanted(def) and not preview:
 		duty = Duty.new()
 		duty.start(self)

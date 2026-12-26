@@ -1,0 +1,44 @@
+class_name UiAsk
+extends Control
+## One line of text from the player: UiAsk.open(parent, title, example, start, func(s)). Enter = done, Escape = never mind.
+var back: Control
+var line: LineEdit
+var cb: Callable
+
+static func open(parent: Control, title: String, hint: String, start: String, then: Callable) -> UiAsk:
+	var o := UiAsk.new()
+	o.cb = then
+	o.back = parent.get_viewport().gui_get_focus_owner()
+	o.size = parent.size
+	o.z_index = 5
+	parent.add_child(o)
+	var w := 1300.0
+	var box := UiPanel.make(o, Rect2((o.size.x - w) * 0.5, o.size.y * 0.5 - 130, w, 240), Ui.GOLD, func(c):
+		Ui.text(c, Vector2(44, 24), title, 50, Ui.GOLD, {"title": true})
+		Ui.text(c, Vector2(46, 88), hint, 26, Ui.DIM, {"w": w - 90.0}), {"fill": Ui.INK})
+	o.line = LineEdit.new()
+	o.line.position = Vector2(44, 138)
+	o.line.size = Vector2(w - 88, 64)
+	o.line.add_theme_font_size_override("font_size", 32)
+	o.line.text = start
+	o.line.max_length = 300
+	box.add_child(o.line)
+	o.line.text_submitted.connect(o._done)
+	o.line.grab_focus()
+	o.line.caret_column = start.length()
+	return o
+
+func _done(s: String) -> void:
+	_shut()
+	cb.call(s)
+
+func _shut() -> void:
+	queue_free()
+	if back and is_instance_valid(back): Ui.grab(back)
+
+func _input(e: InputEvent) -> void:
+	if e.is_action_pressed("ui_cancel") and not (e is InputEventKey and e.keycode != KEY_ESCAPE):
+		get_viewport().set_input_as_handled()
+		_shut()
+
+func _draw() -> void: draw_rect(Rect2(Vector2(-900, 0), size + Vector2(1800, 0)), Color(Ui.INK, 0.7))

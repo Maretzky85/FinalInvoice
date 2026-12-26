@@ -3,6 +3,7 @@ extends Node
 ##  mission=ID | contract=KIND:REGION:DANGER[:RIDER+RIDER] (n=how many) | contract=founder[::again] | contract=overtime:LAST_REGION | all=REGION     kit=0..5 (loadout strength)  speed=N (steps per frame; headless)  skill=0.8
 ##  shots=DIR every=SECS (needs a display, e.g. xvfb-run)  god=1  diff=easy|normal|hard  from=SECS (skip the timeline ahead)  max=SECS  ship=ID
 ##  seed=N  flies the same mission every time and prints a fingerprint of the flight (tools/same.sh compares two versions of the code with it)
+##  walk=1  a typical pilot for each story mission (Dev.pilot), as in the balance walk
 ##  or an explicit loadout: front=ID:LVL rear=ID:LVL left=.. right=.. special=.. shield=.. generator=..
 var a := {"kit": "0", "speed": "1", "skill": "0.8", "every": "5", "max": "420", "diff": "normal"}
 var m: Mission
@@ -12,14 +13,6 @@ var n := 0
 var wall := 0
 var peak := 0.0
 var trace := 0              ## fingerprint of everything that happened so far, with seed=N
-## Typical purchases by region progress.
-const KITS := [
-	{"ship": "sparrow", "front": ["pulse", 1], "shield": ["shield_1", 1], "generator": ["gen_1", 1]},
-	{"ship": "sparrow", "front": ["spread", 3], "front2": ["vulcan", 2], "missile": ["ms_dumb", 2], "left": ["side_drone", 2], "right": ["side_drone", 2], "special": ["sp_bomb", 1], "shield": ["shield_1", 3], "generator": ["gen_2", 2]},
-	{"ship": "pickpocket", "front": ["wave", 3], "front2": ["scatter", 3], "missile": ["ms_heat", 2], "rear": ["rear_flank", 2], "left": ["side_missile", 3], "right": ["side_missile", 3], "special": ["sp_bomb", 2], "shield": ["shield_3", 2], "generator": ["gen_3", 2]},
-	{"ship": "mule", "front": ["plasma", 3], "front2": ["autocannon", 2], "missile": ["ms_swarm", 3], "rear": ["rear_flak", 3], "left": ["side_gatling", 4], "right": ["side_gatling", 4], "special": ["sp_emp", 2], "shield": ["shield_3", 4], "generator": ["gen_4", 3]},
-	{"ship": "stiletto", "front": ["lightning", 5], "front2": ["autocannon", 4], "missile": ["ms_torp", 3], "rear": ["rear_swarm", 3], "left": ["side_rocket", 4], "right": ["side_rocket", 4], "special": ["sp_beam", 2], "shield": ["shield_4", 5], "generator": ["gen_5", 3]},
-	{"ship": "bottomline", "front": ["beam", 6], "front2": ["splitter", 5], "missile": ["ms_board", 4], "rear": ["rear_halo", 5], "left": ["side_lance", 5], "right": ["side_lance", 5], "special": ["sp_hole", 4], "shield": ["shield_5", 5], "generator": ["gen_5", 7]}]
 
 func _ready() -> void:
 	for s in OS.get_cmdline_user_args():
@@ -30,7 +23,7 @@ func _ready() -> void:
 	Game.host = self
 	Game.p = Game.new_profile(a.diff)
 	if a.has("year"): Game.p.flags.year = int(a.year)          # New Game+
-	var k: Dictionary = KITS[int(a.kit)]
+	var k: Dictionary = Dev.KITS[int(a.kit)]
 	Game.p.ship = a.get("ship", k.ship)
 	for sl in Game.SLOTS:
 		var it = k.get(sl)
@@ -76,6 +69,9 @@ func next() -> void:
 	trace = 0
 	m = Mission.new()
 	m.def = queue.pop_front()
+	if a.has("walk"):
+		Dev.pilot(m.def)
+		Game.slot = 99
 	if a.has("contraband"):
 		m.def = m.def.duplicate(true)
 		m.def.scan = true

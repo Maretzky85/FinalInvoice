@@ -178,3 +178,11 @@ New, each in a class of its own:
 - `data/weapons/odd.json`: eleven ordinary guns (tiers 1 to 4, in shops and briefcases) with a rule each: soak, pop, return, strike, lucky, virus, chill, burn, pyramid. `odd` is the text on the card. Rules in `play/quirks.gd`.
 - Balance: measured with tools/range.gd, index 0.8 to 1.2 like the ordinary guns (the banana gun is lower at high levels, it lays traps).
 - `tools/same.sh` against v23: 36 of 36 the same without odd.json. With it, only flights that open a briefcase differ, because the loot pool is bigger.
+
+## Version 25 (2026-12-26): test lab, flight log, "what now?"
+- Test lab: `core/dev.gd` (state and rules), `ui/dev_sheet.gd` (menu), `play/dev_flight.gd` (switches and damage meter in flight). F12 or the button on the title. Its pilot lives in `save_90.json`; files 1 to 3 are only read. Loadout kits moved here from tools/demo.gd.
+- `core/logbook.gd`: one line per finished flight in `user://flights.csv` (mission, result, time, hits, lowest hull, loadout). Lab flights are marked. For the balance pass. Nothing leaves the computer.
+- `core/advice.gd`: up to four next steps for the pilot, compared with `Region.dps`. Port menu: WHAT SHOULD I DO NOW? Handbook page 1: HOW THIS GAME WORKS.
+- Balance walk: `core/tuning.gd` (one strength per story war, moved by answers, step halves when the direction changes), `Dev.walk()` (typical pilot, no cheats), questions in `ui/results.gd`. `tools/tune.py` = report, `check` (bots before and after, 70 s), `keep` (into data/tuning for the next build).
+- Measured with tools/career.gd (real purse, 6 to 8 careers): a pilot who shops well has 370 dps at the Earth boss, 710 at the Moon's, 1330 on Mars, 1865 at the end; `Region.dps` says 55, 140, 300, 600. The bot wins all 20 wars at the first try with no death. That is why the story feels easy. Not changed yet: the walk decides.
+- Mission recipes and language models: `core/recipe.gd`, `core/muse.gd`, docs/RECIPES.md. Tried with a local Qwen 27B: 33 to 47 s per mission, corrects itself after the checker's answer.

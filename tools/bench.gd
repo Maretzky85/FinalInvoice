@@ -13,7 +13,7 @@ func _ready() -> void:
 	var demo = load("res://tools/demo.gd")
 	for r in RUNS:
 		Game.p = Game.new_profile()
-		var k: Dictionary = demo.KITS[r[1]]
+		var k: Dictionary = Dev.KITS[r[1]]
 		Game.p.ship = k.ship
 		for sl in Game.SLOTS: Game.p.loadout[sl] = {"id": k[sl][0], "lvl": k[sl][1]} if k.has(sl) and Game.has_slot(sl) else null
 		var m := Mission.new()

@@ -22,3 +22,8 @@ Maro likes all of these (2026-12-26). Tick them off when they are in a version.
 - [x] 11. Paint jobs for ships, bought or found. (version 21: twelve, in the hangar)
 - [x] 12. Simpler start: shops and tabs open one at a time. (version 21)
 - [ ] 13. Balance pass, after feedback on missions 4 and 5.
+
+## Ship systems, inspired by Breachway (proposed, waiting for Maro)
+- [ ] 14. Reactor: shift power between guns, shield and engine in flight, one button; too much shifting makes heat.
+- [ ] 15. Module bay: two small slots per ship for passive modules with synergies.
+- [ ] 16. Crew: hire one guest from the bar as co-pilot with one ability.

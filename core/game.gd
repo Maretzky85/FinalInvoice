@@ -390,6 +390,7 @@ func finish_mission(def: Dictionary, r: Dictionary) -> Dictionary:
 	_statistics(r)
 	var had: int = p.stash.size()
 	p.day = int(p.day) + 1
+	Logbook.write(def, r)
 	r.first = false
 	r.unlocked = ""
 	r.lines = [["Wrecks, itemised", int(r.money * diff().pay)]]
