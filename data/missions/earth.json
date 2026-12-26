@@ -109,7 +109,7 @@
   {"t": 168, "spawn": "earth_drone", "n": 9, "form": "wall", "move": {"speed": 5, "amp": 0.8}},
   {"t": 171, "spawn": "earth_wasp", "n": 3, "form": "pair", "x": 5}
  ]},
- {"id": "earth_2", "order": 2, "name": "Crop Insurance", "scene": "farms", "speed": 7, "reward": 820, "brief": [{"who": "handler", "text": "A farmer insured his fields against locusts, hail and mercenaries. He would like to make a claim."}, {"who": "you", "text": "On which one?"}, {"who": "handler", "text": "On you. Fly low, hit the convoy, and leave him something flat to photograph."}, {"who": "overhead", "text": "Intruder! That farm is a strategic farm! The turnips are classified!"}], "outro": "The Harvester has been harvested. The turnips remain classified.", "region": "earth", "story": true, "events": [
+ {"id": "earth_2", "foe": {"hp": 1.8, "dmg": 1.25, "fire": 1.4}, "order": 2, "name": "Crop Insurance", "scene": "farms", "speed": 7, "reward": 820, "brief": [{"who": "handler", "text": "A farmer insured his fields against locusts, hail and mercenaries. He would like to make a claim."}, {"who": "you", "text": "On which one?"}, {"who": "handler", "text": "On you. Fly low, hit the convoy, and leave him something flat to photograph."}, {"who": "overhead", "text": "Intruder! That farm is a strategic farm! The turnips are classified!"}], "outro": "The Harvester has been harvested. The turnips remain classified.", "region": "earth", "story": true, "events": [
   {"t": 0.8, "spawn": "earth_dart", "n": 5, "form": "wall"},
   {"t": 1, "say": "The army is hiding its trucks on a farm road. Bold, for a road with one lane.", "who": "handler"},
   {"t": 1.5, "spawn": "earth_truck", "n": 5, "form": "col", "x": 3.15, "gap": 0.7},
@@ -187,7 +187,7 @@
   {"t": 123.3, "speed": 5.5},
   {"t": 123.4, "boss": "earth_harvester", "mini": true}
  ]},
- {"id": "earth_3", "order": 3, "name": "Rush Hour", "scene": "city", "speed": 7, "reward": 950, "brief": [{"who": "handler", "text": "The General is moving ammunition through downtown, at rush hour, because he saves on road tolls."}, {"who": "you", "text": "There are civilians down there."}, {"who": "handler", "text": "There are commuters down there. They have been praying for this since Monday."}, {"who": "accounts", "text": "REMINDER: BILLBOARDS ARE BILLABLE."}], "outro": "Traffic is down 40 percent. The mayor sends flowers, and a parking fine.", "region": "earth", "story": true, "events": [
+ {"id": "earth_3", "foe": {"hp": 1.6, "dmg": 1.25, "fire": 1.25}, "order": 3, "name": "Rush Hour", "scene": "city", "speed": 7, "reward": 950, "brief": [{"who": "handler", "text": "The General is moving ammunition through downtown, at rush hour, because he saves on road tolls."}, {"who": "you", "text": "There are civilians down there."}, {"who": "handler", "text": "There are commuters down there. They have been praying for this since Monday."}, {"who": "accounts", "text": "REMINDER: BILLBOARDS ARE BILLABLE."}], "outro": "Traffic is down 40 percent. The mayor sends flowers, and a parking fine.", "region": "earth", "story": true, "events": [
   {"t": 1, "say": "Downtown, rush hour. If anyone asks, you are a traffic report.", "who": "handler"},
   {"t": 1.5, "spawn": "earth_cam", "n": 3, "form": "line", "x": -1, "gap": 0.6},
   {"t": 4, "spawn": "earth_truck", "n": 5, "form": "col", "gap": 0.6},
@@ -281,7 +281,7 @@
   {"t": 174, "spawn": "earth_truck", "n": 8, "form": "col", "gap": 0.3},
   {"t": 175, "spawn": "earth_dart", "n": 7, "form": "wall"}
  ]},
- {"id": "earth_4", "order": 4, "name": "Supply Chain", "scene": "base", "speed": 10, "reward": 1000, "brief": [{"who": "handler", "text": "An army marches on its stomach. Today you shoot the stomach."}, {"who": "overhead", "text": "My base is impregnable! We have a fence! It has a sign on it!"}, {"who": "handler", "text": "Chase the convoy. Whatever is painted red wants to explode. Support its dream."}, {"who": "you", "text": "And the thing with the bow on it?"}], "outro": "Every link in the chain has been processed. The fence survived. Strange: the crates had the same return address as your pay.", "region": "earth", "story": true, "events": [
+ {"id": "earth_4", "foe": {"hp": 1.7, "dmg": 1.3, "fire": 1.3}, "order": 4, "name": "Supply Chain", "scene": "base", "speed": 10, "reward": 1000, "brief": [{"who": "handler", "text": "An army marches on its stomach. Today you shoot the stomach."}, {"who": "overhead", "text": "My base is impregnable! We have a fence! It has a sign on it!"}, {"who": "handler", "text": "Chase the convoy. Whatever is painted red wants to explode. Support its dream."}, {"who": "you", "text": "And the thing with the bow on it?"}], "outro": "Every link in the chain has been processed. The fence survived. Strange: the crates had the same return address as your pay.", "region": "earth", "story": true, "events": [
   {"t": 0.8, "spawn": "earth_dart", "n": 5, "form": "wall"},
   {"t": 1, "say": "The supply convoy has seen you. It is escaping in reverse, because forwards would be an admission of guilt.", "who": "handler"},
   {"t": 1.5, "spawn": "earth_truck", "n": 4, "form": "col", "x": 9.1, "move": {"vy": -5}, "gap": 0.6},
@@ -367,7 +367,7 @@
   {"t": 139.3, "speed": 5.5},
   {"t": 139.4, "boss": "earth_severance", "mini": true}
  ]},
- {"id": "earth_5", "order": 5, "name": "Meet the General Public", "scene": "storm", "speed": 8, "reward": 1200, "unlocks": "moon", "brief": [{"who": "overhead", "text": "I speak for the General Public! It is nine decks long and it is above your house!"}, {"who": "handler", "text": "He named his flagship so that every newspaper would report the General Public is behind him."}, {"who": "you", "text": "Where do I shoot it?"}, {"who": "handler", "text": "Popular opinion keeps it in the air. Take out the two fans first. Then the cigar, on health grounds."}], "outro": "General Overhead has been cut. His safe survived. There are eleven bills in it, and you know that bridge.", "region": "earth", "story": true, "events": [
+ {"id": "earth_5", "foe": {"hp": 1.45, "dmg": 1.2, "fire": 1.15}, "order": 5, "name": "Meet the General Public", "scene": "storm", "speed": 8, "reward": 1200, "unlocks": "moon", "brief": [{"who": "overhead", "text": "I speak for the General Public! It is nine decks long and it is above your house!"}, {"who": "handler", "text": "He named his flagship so that every newspaper would report the General Public is behind him."}, {"who": "you", "text": "Where do I shoot it?"}, {"who": "handler", "text": "Popular opinion keeps it in the air. Take out the two fans first. Then the cigar, on health grounds."}], "outro": "General Overhead has been cut. His safe survived. There are eleven bills in it, and you know that bridge.", "region": "earth", "story": true, "events": [
   {"t": 1, "say": "Weather report: thunder, lightning and a grid of glowing lines under the sea. That last one is new.", "who": "handler"},
   {"t": 1.5, "spawn": "earth_drone", "n": 7, "form": "wall"},
   {"t": 4.5, "spawn": "earth_paper", "n": 4, "form": "v"},

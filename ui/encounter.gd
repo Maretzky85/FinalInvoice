@@ -144,7 +144,7 @@ func _build_choices(y: float) -> void:
 		var why := Encounters.blocked(q)
 		var cost := Encounters.cost_text(q)
 		var b := UiBtn.at(stage, Rect2(60 if _who() == "" else 566, y + i * 112, W - 120 if _who() == "" else W - 626, 106), q.t, _pick.bind(i),
-			{"sub": q.get("hint", ""), "right": cost if why == "" else why, "right_col": Ui.RED if why != "" else Ui.GOLD, "dull": why != "", "font_size": 40, "accent": Ui.CYAN, "icon": "arrow", "snd": "ui_stamp"})
+			{"sub": q.get("hint", ""), "right": cost if why == "" else why, "right_col": Ui.ORANGE if why != "" else Ui.RED, "money": cost != "" and why == "", "dull": why != "", "font_size": 40, "accent": Ui.CYAN, "icon": "arrow", "snd": "ui_stamp"})
 		btns.append(b)
 		if age < 0.1: Ui.pop(b, 0.25 + 0.08 * i, Vector2(90, 0))
 	Ui.chain(btns)
@@ -207,7 +207,7 @@ func _process(dt: float) -> void:
 	var was := age
 	age += dt
 	var full: String = _said()
-	if age > 0.6: Sfx.talk(_who(), full, int((was - 0.6) * 60.0), int((age - 0.6) * 60.0), -5.0)
+	if age > 0.6: Sfx.talk(_who(), full, int((was - 0.6) * 60.0), int((age - 0.6) * 60.0))
 
 func refocus() -> void:
 	if res.is_empty(): _first()

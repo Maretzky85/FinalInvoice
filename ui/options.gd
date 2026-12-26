@@ -2,7 +2,7 @@ class_name UiOptions
 extends Control
 ## Settings panel, used by the title and the pause menu. Emits closed.
 signal closed
-const ROWS := [["music", "MUSIC", "s"], ["sfx", "SOUND EFFECTS", "s"], ["shake", "SCREEN SHAKE", "s"], ["autofire", "AUTOFIRE", "b"], ["rumble", "RUMBLE", "b"], ["fullscreen", "FULLSCREEN", "b"], ["quality", "GRAPHICS", "c"], ["fps", "SHOW FPS", "b"]]
+const ROWS := [["music", "MUSIC", "s"], ["sfx", "SOUND EFFECTS", "s"], ["voice", "VOICES", "s"], ["shake", "SCREEN SHAKE", "s"], ["autofire", "AUTOFIRE", "b"], ["rumble", "RUMBLE", "b"], ["fullscreen", "FULLSCREEN", "b"], ["quality", "GRAPHICS", "c"], ["fps", "SHOW FPS", "b"]]
 var back: Control
 var btns := []
 
@@ -16,7 +16,7 @@ static func open(parent: Control) -> UiOptions:
 
 func _ready() -> void:
 	var w := 900.0
-	var h := 150.0 + 10 * 78.0
+	var h := 136.0 + 11 * 78.0
 	var box := UiPanel.make(self, Rect2((size.x - w) * 0.5, (size.y - h) * 0.5, w, h), Ui.CYAN, func(c):
 		Ui.text(c, Vector2(50, 26), "OPTIONS", 60, Ui.CYAN, {"title": true})
 		Ui.text(c, Vector2(320, 48), "Complaints are not among them.", 26, Ui.DIM))
@@ -59,7 +59,8 @@ func _change(key: String, d: int, wrap_it: bool) -> void:
 	if key == "fullscreen": Ui.apply_window()
 	if key in ["quality", "fps"]: Gfx.apply()
 	if key == "rumble" and v: Pad.rumble(0.5, 0.5, 0.2)
-	Sfx.play("ui_move")
+	if key == "voice": Sfx.talk("handler", "a", 0, 1)
+	else: Sfx.play("ui_move")
 	for b in btns: b.queue_redraw()
 
 func close() -> void:

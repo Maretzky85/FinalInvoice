@@ -135,7 +135,7 @@ func _process(dt: float) -> void:
 	words.wait = not d.has("bpm") and words.chars >= words.text.length()
 	words.queue_redraw()
 	if words.chars < words.text.length() and words.chars > blip:
-		if words.who != "": Sfx.talk(words.who, words.text, blip, words.chars, -5.0)
+		if words.who != "": Sfx.talk(words.who, words.text, blip, words.chars)
 		elif words.chars / 3 != blip / 3: Sfx.play("text_blip", -13.0, 0.9)
 		blip = words.chars
 	if st >= dur() and d.has("bpm"):      # without a beat the reader decides

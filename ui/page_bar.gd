@@ -81,11 +81,11 @@ func _fill() -> void:
 		var d := People.drink()
 		var why := People.drink_blocked()
 		var fx: String = "Next mission: %s" % DB.item("buffs", d.buff).name if d.has("buff") else "Does nothing. Honest about it."
-		rows.append([d.name, {"sub": fx if why == "" else why, "right": Ui.cr(Encounters.money(d.cr)), "dull": why != "", "icon": "special"}, _drink])
+		rows.append([d.name, {"sub": fx if why == "" else why, "price": -Encounters.money(d.cr), "dull": why != "", "icon": "special"}, _drink])
 		for l in People.charts():
 			var far := Systems.info(Systems.other(l, Systems.of()) if Systems.of() in [l.a, l.b] else l.b)
 			var poor: bool = int(Game.p.credits) < int(l.open.chart)
-			rows.append(["Chart of a hidden lane", {"sub": ("To: %s" % str(far.name).capitalize()) if not poor else "Not enough credits", "right": Ui.cr(int(l.open.chart)), "dull": poor, "icon": "arrow", "accent": Ui.PURPLE}, _chart.bind(l)])
+			rows.append(["Chart of a hidden lane", {"sub": ("To: %s" % str(far.name).capitalize()) if not poor else "Not enough credits", "price": -int(l.open.chart), "dull": poor, "icon": "arrow", "accent": Ui.PURPLE}, _chart.bind(l)])
 	elif not seats[who].g.used:
 		var g: Dictionary = seats[who].g
 		var list := People.acts(g)
@@ -93,7 +93,7 @@ func _fill() -> void:
 			var a: Dictionary = list[i]
 			var why := People.blocked(a)
 			var cost: String = Ui.cr(int(a.price)) if a.has("price") else Encounters.cost_text(a)
-			rows.append([a.t, {"sub": why if why != "" else str(a.get("hint", "")), "right": cost, "dull": why != "", "accent": Ui.GOLD if a.has("job") else Ui.CYAN, "snd": "go" if a.has("job") else "ui_stamp", "icon": "ship" if a.has("job") else ""}, _act.bind(i)])
+			rows.append([a.t, {"sub": why if why != "" else str(a.get("hint", "")), "right": cost, "right_col": Ui.RED, "money": cost != "", "dull": why != "", "accent": Ui.GOLD if a.has("job") else Ui.CYAN, "snd": "go" if a.has("job") else "ui_stamp", "icon": "ship" if a.has("job") else ""}, _act.bind(i)])
 	var y := size.y - 22.0 - rows.size() * 98.0
 	for r in rows:
 		r[1].font_size = 32
@@ -245,7 +245,7 @@ func _draw_panel(c: UiPanel) -> void:
 		for i in 5:
 			if i < int(job.get("danger", 1)): Ui.icon(c, "skull", Vector2(50 + i * 36, y + 66), 13, Ui.RED)
 			else: c.draw_circle(Vector2(50 + i * 36, y + 66), 4, Color(Ui.DIM, 0.6))
-		Ui.text(c, Vector2(240, y + 48), "Pays %s" % Ui.cr(int(job.reward * float(Game.diff().pay))), 30, Ui.GOLD, {"title": true})
+		Ui.text(c, Vector2(240, y + 48), "Pays %s" % Ui.cr(int(job.reward * float(Game.diff().pay))), 30, Ui.GREEN, {"title": true})
 		var more := ""
 		if job.has("part"): more = "And a part: %s" % Arms.title(job.part)
 		elif job.has("deliver"): more = "To: %s" % str(DB.item("locations", job.deliver).name).capitalize()

@@ -112,9 +112,9 @@ static func blocked(c: Dictionary) -> String:
 static func cost_text(c: Dictionary) -> String:
 	var k: Dictionary = c.get("cost", {})
 	var a := PackedStringArray()
-	if k.has("cr"): a.append("-%s" % Ui.cr(money(k.cr)))
-	if k.has("any"): a.append("-%d cargo" % int(k.any))
-	for g in k.get("goods", {}): a.append("-%d %s" % [int(k.goods[g]), str(DB.item("goods", g).name).get_slice(" ", str(DB.item("goods", g).name).get_slice_count(" ") - 1)])
+	if k.has("cr"): a.append(Ui.cr(money(k.cr)))
+	if k.has("any"): a.append("%d cargo" % int(k.any))
+	for g in k.get("goods", {}): a.append("%d %s" % [int(k.goods[g]), str(DB.item("goods", g).name).get_slice(" ", str(DB.item("goods", g).name).get_slice_count(" ") - 1)])
 	return ", ".join(a)
 
 # ---------- consequences ----------
@@ -172,7 +172,7 @@ static func apply(fx: Dictionary, chips: Array) -> Dictionary:
 				var n := maxi(money(v), -int(Game.p.credits))
 				Game.p.credits = int(Game.p.credits) + n
 				if n > 0: Game.p.stats.earned = int(Game.p.stats.earned) + n
-				if n != 0: chips.append([Ui.cr(n, true), signi(n)])
+				if n != 0: chips.append([("Received " if n > 0 else "Paid ") + Ui.cr(n), signi(n)])
 			"goods":
 				for g in v:
 					var have := int(Game.p.cargo.get(g, 0))

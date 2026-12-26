@@ -57,7 +57,7 @@ func _ask(e: Dictionary) -> void:
 	if v >= 40: why = "It likes you too much for gifts. From here on only jobs help."
 	elif int(Game.p.credits) < price: why = "You cannot afford a gift."
 	var o := [["CLOSE", Callable(), {"sub": "Costs nothing"}]]
-	if _can(e.id): o.append(["SEND A GIFT", _gift.bind(str(e.id)), {"right": Ui.cr(-price), "sub": why, "accent": Ui.GOLD, "h": 96.0, "snd": ""}])
+	if _can(e.id): o.append(["SEND A GIFT", _gift.bind(str(e.id)), {"price": -price, "sub": why, "accent": Ui.GOLD, "h": 96.0, "snd": ""}])
 	UiModal.ask(self, str(e.name), "%s Its opinion of you: %s, %s. At %s and above you have %s: %s%s" % [e.desc, UiCorp.signed(v), Corps.standing(e.id).to_lower(), UiCorp.signed(Corps.PERK_AT), str(e.perk).capitalize(), e.perk_desc,
 		"" if _can(e.id) else "\n" + why], o, Color(e.color), 0, 1100.0)
 

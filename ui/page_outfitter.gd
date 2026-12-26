@@ -114,8 +114,8 @@ func _fill() -> void:
 		list.heading("FITTED: " + Arms.title(it).to_upper(), UiEcon.part_color(it))
 		if lv < Game.max_level(it.id):
 			var c := Game.upgrade_cost(it.id, lv)
-			opt.call("up", "UPGRADE TO LEVEL %d" % (lv + 1), _upgrade, {"icon": "up", "accent": Ui.GREEN, "right": Ui.cr(-c), "dull": c > int(Game.p.credits), "snd": "", "h": 70.0}, _at_level(it, lv + 1), "Level %d" % (lv + 1), "Upgrade")
-		if lv > int(it.get("lvl0", 1)): opt.call("down", "DOWNGRADE TO LEVEL %d" % (lv - 1), _downgrade, {"icon": "down", "accent": Ui.ORANGE, "right": Ui.cr(Game.upgrade_cost(it.id, lv - 1), true), "right_col": Ui.GREEN, "snd": "", "h": 70.0}, _at_level(it, lv - 1), "Level %d" % (lv - 1), "Downgrade")
+			opt.call("up", "UPGRADE TO LEVEL %d" % (lv + 1), _upgrade, {"icon": "up", "accent": Ui.GREEN, "price": -c, "dull": c > int(Game.p.credits), "snd": "", "h": 70.0}, _at_level(it, lv + 1), "Level %d" % (lv + 1), "Upgrade")
+		if lv > int(it.get("lvl0", 1)): opt.call("down", "DOWNGRADE TO LEVEL %d" % (lv - 1), _downgrade, {"icon": "down", "accent": Ui.ORANGE, "price": Game.upgrade_cost(it.id, lv - 1), "snd": "", "h": 70.0}, _at_level(it, lv - 1), "Level %d" % (lv - 1), "Downgrade")
 		for t in Arms.TIERS:
 			var ms := Arms.mods_for(it.id, t)
 			if ms.is_empty(): continue
@@ -127,7 +127,7 @@ func _fill() -> void:
 		if not slot in ["front", "shield", "generator"] and UiEcon.irreplaceable(it):
 			opt.call("off", "PUT IT IN THE STASH", _stow, {"icon": "cross", "accent": Ui.RED, "snd": "", "h": 70.0}, null, "It stays yours. Nobody else would understand it.", "Take off")
 		elif not slot in ["front", "shield", "generator"]:
-			opt.call("off", "TAKE IT OFF", _sell_fitted, {"icon": "cross", "accent": Ui.RED, "right": Ui.cr(Game.value(it), true), "right_col": Ui.GREEN, "snd": "", "h": 70.0, "on_alt": _stow}, null, "Sold for everything you paid.", "Sell", "Put in stash")
+			opt.call("off", "TAKE IT OFF", _sell_fitted, {"icon": "cross", "accent": Ui.RED, "price": Game.value(it), "snd": "", "h": 70.0, "on_alt": _stow}, null, "Sold for everything you paid.", "Sell", "Put in stash")
 	var stash := []
 	for i in Game.p.stash.size():
 		if Game.fits(Game.p.stash[i].id, slot): stash.append(i)
@@ -136,18 +136,18 @@ func _fill() -> void:
 		for i in stash:
 			var s: Dictionary = Game.p.stash[i]
 			var p := DB.part(s.id)
-			opt.call("st%s%d%s" % [s.id, int(s.lvl), s.get("clause", "")], Arms.title(s), _fit.bind(i), {"icon": slot, "accent": UiEcon.part_color(s), "pips": Vector2i(int(s.lvl), Game.max_level(s.id)), "right": "FIT", "right_sub": UiEcon.sale_text(s), "h": 84.0, "snd": "", "on_alt": _sell_stash.bind(i)}, s, "From your stash", "Fit", ("Sell, %s" % Ui.cr(Game.value(s), true)) if Game.value(s) > 0 else "Throw it away")
-	list.heading("ON SALE", Ui.GOLD, Corps.discount_note() if Corps.discount_note() != "" else "100% refund on anything bought. Our lawyer quit.")
+			opt.call("st%s%d%s" % [s.id, int(s.lvl), s.get("clause", "")], Arms.title(s), _fit.bind(i), {"icon": slot, "accent": UiEcon.part_color(s), "pips": Vector2i(int(s.lvl), Game.max_level(s.id)), "right": "FIT", "right_sub": UiEcon.sale_text(s), "h": 84.0, "snd": "", "on_alt": _sell_stash.bind(i)}, s, "From your stash", "Fit", ("Sell, %s" % Ui.cr(Game.value(s))) if Game.value(s) > 0 else "Throw it away")
+	list.heading("BUY NEW", Ui.GOLD, Corps.discount_note() if Corps.discount_note() != "" else "100% refund on anything bought. Our lawyer quit.")
 	var had := false
 	for w in Game.stock(slot):
 		had = true
 		var dear := Game.part_price(w.id) > int(Game.p.credits)
-		var b_o := {"icon": slot, "accent": Ui.col_of(w), "right": Ui.cr(Game.part_price(w.id)), "right_col": Ui.GOLD if not dear else Ui.DIM, "dull": dear, "h": 84.0, "snd": "", "sub": UiEcon.traits({"id": w.id, "lvl": 1}) if w.has("kind") else _gear_line(w), "badge": ""}
+		var b_o := {"icon": slot, "accent": Ui.col_of(w), "price": -Game.part_price(w.id), "dull": dear, "h": 84.0, "snd": "", "sub": UiEcon.traits({"id": w.id, "lvl": 1}) if w.has("kind") else _gear_line(w), "badge": ""}
 		var x := ""
 		if it != null and it.id != w.id and not UiEcon.irreplaceable(it):
 			var net := Game.part_price(w.id) - Game.value(it)
 			b_o.on_alt = _trade.bind(str(w.id))
-			x = "Trade in the old one, %s" % (Ui.cr(-net, true))
+			x = "Trade in the old one, you %s %s" % ["pay" if net >= 0 else "get", Ui.cr(net)]
 			if dear and net <= int(Game.p.credits): b_o.right_sub = "trade-in: %s" % Ui.num(net)
 		if dear and not b_o.has("right_sub"): b_o.right_sub = "%s short" % Ui.num(Game.part_price(w.id) - int(Game.p.credits))
 		if it != null and it.id == w.id: b_o.right_sub = "same as fitted"
@@ -215,7 +215,7 @@ func _sell_stash(i: int) -> void:
 		[["KEEP IT", Callable()], ["SELL FOR SCRAP" if v > 0 else "THROW IT AWAY", func():
 			var k: int = Game.p.stash.find(s)
 			if k >= 0: Game.sell_stash(k)
-			_did(k >= 0, "ui_sell", ["I'll put it with the other things people regret selling."]), {"accent": Ui.RED, "right": Ui.cr(v, true) if v > 0 else ""}]], Ui.GOLD)
+			_did(k >= 0, "ui_sell", ["I'll put it with the other things people regret selling."]), {"accent": Ui.RED, "price": v} if v > 0 else {"accent": Ui.RED}]], Ui.GOLD)
 
 func _sell_fitted() -> void:
 	if Game.unequip(slot): _sell_stash(Game.p.stash.size() - 1)

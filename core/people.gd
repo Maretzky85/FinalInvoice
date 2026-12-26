@@ -129,7 +129,7 @@ static func act(g: Dictionary, i: int, pick_out := -1) -> Dictionary:
 	if a.has("part"):
 		Game.pay(-int(a.price), DB.part(a.part.id).name)
 		Game.give_part(a.part)
-		chips = [[Ui.cr(-int(a.price)), -1], [Arms.title(a.part), 1]]
+		chips = [["Paid " + Ui.cr(int(a.price)), -1], [Arms.title(a.part), 1]]
 	var k: Dictionary = a.get("cost", {})
 	if k.has("cr"):
 		Encounters.apply({"cr": -float(k.cr)}, chips)

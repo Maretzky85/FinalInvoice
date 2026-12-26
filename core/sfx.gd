@@ -6,6 +6,7 @@ var last := {}
 var pool: Array[AudioStreamPlayer] = []
 var music: Array[AudioStreamPlayer] = []
 var alerts: Array[AudioStreamPlayer] = []      ## what happens to YOUR ship: never dropped, everything else steps back
+var mouths: Array[AudioStreamPlayer] = []     ## voices: own players and volume, so explosions cannot crowd them out
 var duck: Tween
 var cur := 0
 var fades := []
@@ -25,7 +26,7 @@ const VOICE := {"you": ["man", 1.12], "handler": ["woman", 0.86], "accounts": ["
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	muted = DisplayServer.get_name() == "headless"
-	for b in ["Music", "Effects", "Alerts"]:
+	for b in ["Music", "Effects", "Alerts", "Voices"]:
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
 		AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
@@ -43,14 +44,23 @@ func _ready() -> void:
 		alerts.append(p)
 	for i in 2:
 		var p := AudioStreamPlayer.new()
+		p.bus = "Voices"
+		add_child(p)
+		mouths.append(p)
+	for i in 2:
+		var p := AudioStreamPlayer.new()
 		p.bus = "Music"
 		add_child(p)
 		music.append(p)
 	apply_volumes()
 
+## [bus, setting, default, extra dB, dB less during an alert, dB less while somebody speaks]
+const BUSES := [["Music", "music", 0.7, 0.0, 4.0, 5.0], ["Effects", "sfx", 0.8, 0.0, 8.0, 7.0], ["Alerts", "sfx", 0.8, 0.0, 0.0, 0.0], ["Voices", "voice", 0.9, 7.0, 0.0, 0.0]]
+var alarm := 0.0            ## 1 = an alert is sounding
+var speech := 0.0           ## 1 = somebody speaks
+var spoke := -9999          ## time of the last syllable, ms
 func apply_volumes() -> void:
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(maxf(0.0001, float(Game.settings.get("music", 0.7)))))
-	for b in ["Effects", "Alerts"]: AudioServer.set_bus_volume_db(AudioServer.get_bus_index(b), linear_to_db(maxf(0.0001, float(Game.settings.get("sfx", 0.8)))))
+	for b in BUSES: AudioServer.set_bus_volume_db(AudioServer.get_bus_index(b[0]), linear_to_db(maxf(0.0001, float(Game.settings.get(b[1], b[2])))) + b[3] - maxf(b[4] * alarm, b[5] * speech))
 
 func _stream(path: String) -> AudioStream:
 	if not streams.has(path): streams[path] = load(path) if ResourceLoader.exists(path) else null
@@ -90,11 +100,11 @@ func alert(n: String, vol := 0.0, push := true) -> void:
 	duck.tween_method(_duck, 1.0, 0.0, 0.35)
 
 func _duck(k: float) -> void:
-	for b in [["Music", "music", 0.7, -4.0], ["Effects", "sfx", 0.8, -8.0]]:
-		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(b[0]), linear_to_db(maxf(0.0001, float(Game.settings.get(b[1], b[2])))) + b[3] * k)
+	alarm = k
+	apply_volumes()
 
 ## Radio mumble: one syllable per vowel that was just typed (letters from..to of the text), so pauses and speed follow the words.
-func talk(who: String, text: String, from: int, to: int, vol := -8.0) -> void:
+func talk(who: String, text: String, from: int, to: int) -> void:
 	if muted or hush: return
 	var now := Time.get_ticks_msec()
 	if now - int(blah.get(who, -999)) < 88: return
@@ -106,7 +116,11 @@ func talk(who: String, text: String, from: int, to: int, vol := -8.0) -> void:
 		blah[who] = now
 		var left := text.length() - i
 		var tune: float = v[1] * (1.0 + 0.07 * sin(i * 0.9) + (0.16 if text.ends_with("?") and left < 8 else (-0.08 if left < 6 else 0.0)))
-		play("vox_%s_%s" % [v[0], "i" if c == "y" else c], vol, tune)
+		spoke = now
+		var p := mouths[0] if not mouths[0].playing else mouths[1]
+		p.stream = _stream("res://audio/vox_%s_%s.wav" % [v[0], "i" if c == "y" else c])
+		p.pitch_scale = tune * dice.randf_range(0.97, 1.03)
+		p.play()
 		return
 
 ## The fight sets the music: tune = share of the melody, heat = share of the overtime layer. Only tracks that come in layers care.
@@ -114,6 +128,10 @@ func drive(tune: float, heat: float) -> void: mood = [clampf(tune, 0.0, 1.0), cl
 
 func _process(dt: float) -> void:
 	if muted: return
+	var talking := 1.0 if Time.get_ticks_msec() - spoke < 350 else 0.0
+	if speech != talking:
+		speech = move_toward(speech, talking, dt * (8.0 if talking > 0.0 else 2.5))
+		apply_volumes()
 	heard[0] = move_toward(heard[0], mood[0], dt * (0.5 if mood[0] > heard[0] else 0.12))
 	heard[1] = move_toward(heard[1], mood[1], dt * (3.0 if mood[1] > heard[1] else 0.8))
 	var s := music[cur].stream as AudioStreamSynchronized

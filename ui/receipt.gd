@@ -33,7 +33,7 @@ func _process(dt: float) -> void:
 	elif t < 0.5 or t > SHOWN - 0.5: queue_redraw()
 
 func _draw() -> void:
-	var col := Ui.GOLD if amount < 0 else Ui.GREEN
+	var col := Ui.cash(amount)
 	var verb := "PAID" if amount < 0 else "RECEIVED"
 	var sum := "%s %s" % [verb, Ui.cr(absi(amount))]
 	var a := Ui.title_font().get_string_size(sum, 0, -1, 32).x

@@ -86,3 +86,9 @@ Feature list for Maro: docs/FEATURES.md. Structure: end of docs/CONTRACT.md.
 - Maro did not understand the companies, what Enter paid for, or overtime: receipts (`Game.receipt`, ui/receipt.gd), gifts ask first (ui/corp_list.gd), `Mission.LESSONS` for overtime, special and combo.
 - Next clean-ups if wanted: Enemy._move into movement classes, starmap split, Moon loading time (0.4-0.7 s per scene).
 - Left alone because it changes difficulty: "swoop" enemies turn differently depending on their side.
+
+## Version 10: after Maro's second play (2026-12-26)
+- Money has no signs: red = you pay, green = you get. `UiBtn.price` (below 0 = pay), `Ui.cash()`. "ON SALE" is now "BUY NEW".
+- Lessons stop the flight: play/lessons.gd (texts), ui/lesson.gd (card). Text on the radio during a fight is flavour only: never put anything there that the player must read.
+- Voices have their own bus, players and slider; everything else gets quieter while somebody speaks. They were 20 dB below the explosions before. `Sfx.BUSES`.
+- Earth 2-5 have `foe` {hp, dmg, fire} in data/missions/earth.json: mission 2 was easier than mission 1. Everything else in the balance is untouched.

@@ -22,8 +22,9 @@ func _fill() -> void:
 		var flying: bool = s.id == Game.p.ship
 		var dear: bool = not mine and int(s.price) > int(Game.p.credits)
 		var o := {"icon": "ship", "h": 92.0, "snd": "", "accent": Ui.GREEN if flying else (Ui.CYAN if mine else Ui.GOLD), "font_size": 36,
-			"right": "FLYING" if flying else ("BOARD" if mine else Ui.cr(int(s.price))), "right_col": Ui.GREEN if mine else (Ui.GOLD if not dear else Ui.DIM),
+			"right": "FLYING" if flying else ("BOARD" if mine else ""), "right_col": Ui.GREEN if mine else (Ui.GOLD if not dear else Ui.DIM),
 			"sub": "Owned" if mine else ("Tier %d" % int(s.tier)), "dull": dear}
+		if not mine: o.price = -int(s.price)
 		if dear: o.right_sub = "%s short" % Ui.num(int(s.price) - int(Game.p.credits))
 		var b := UiBtn.make(s.name, _go.bind(s), o)
 		b.focus_entered.connect(_select.bind(s))

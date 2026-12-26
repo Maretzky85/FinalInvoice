@@ -46,8 +46,9 @@ static func num(n: int) -> String:
 		s = s.left(-3)
 	return ("-" if n < 0 else "") + s + out
 
-static func cr(n: int, sign := false) -> String:
-	return ("+" if sign and n > 0 else "") + num(n) + " cr"
+## Money. Never a sign: red = you pay, green = you get.
+static func cr(n: int) -> String: return num(absi(n)) + " cr"
+static func cash(n: int) -> Color: return RED if n < 0 else GREEN
 
 static func dec(v: float) -> String:
 	return str(int(round(v))) if absf(v) >= 20.0 or is_equal_approx(v, round(v)) else "%.1f" % v

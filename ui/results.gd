@@ -212,7 +212,7 @@ func _draw_paper(c: Control) -> void:
 		var big: bool = l[2] == "h"
 		Ui.text(c, Vector2(56, y), part, 36 if big else 30, ink, {"title": big, "w": w - 340.0 if not big else w - 112.0})
 		if left > -6 and not big:
-			var v := str(l[1]) if l[1] is String else (Ui.cr(l[1], true) if l[1] != 0 else "gone")
+			var v := str(l[1]) if l[1] is String else (Ui.cr(l[1]) if l[1] != 0 else "gone")
 			Ui.text(c, Vector2(w - 316, y - 3), v, 34, ink if l[1] is String else (Color("b3122e") if int(l[1]) <= 0 else Color("0d6b3f")), {"title": true, "w": 260.0, "al": 2})
 			var x := 70.0 + Ui.body_font().get_string_size(s, 0, -1, 30).x
 			while x < w - 300.0:
@@ -224,7 +224,7 @@ func _draw_paper(c: Control) -> void:
 		c.draw_line(Vector2(56, ty), Vector2(w - 56, ty), ink, 4.0)
 		c.draw_line(Vector2(56, ty + 8), Vector2(w - 56, ty + 8), ink, 2.0)
 		Ui.text(c, Vector2(56, ty + 22), "TOTAL", 66, ink, {"title": true})
-		Ui.text(c, Vector2(w - 616, ty + 16), Ui.cr(int(count), true), 78, Color("b3122e") if count < 0 else Color("0d6b3f"), {"title": true, "w": 560.0, "al": 2})
+		Ui.text(c, Vector2(w - 616, ty + 16), Ui.cr(int(count)), 78, Color("b3122e") if count < 0 else Color("0d6b3f"), {"title": true, "w": 560.0, "al": 2})
 		Ui.text(c, Vector2(56, ty + 116), "Errors in your favour will be corrected at gunpoint.", 24, Color(ink, 0.65))
 	if stamped:
 		var k := lerpf(2.6, 1.0, ease(clampf(stamp_t / 0.13, 0.0, 1.0), 2.0))

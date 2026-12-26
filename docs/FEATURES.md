@@ -1,5 +1,5 @@
 # Final Invoice: everything you asked for, and what became of it
-State: version 9, 2026-12-25. IN = done, CHANGED = done differently, OUT = dropped, OPEN = waiting.
+State: version 10, 2026-12-26. IN = done, CHANGED = done differently, OUT = dropped, OPEN = waiting.
 
 ## 1. Your requests, in order
 | You asked for | Result |
@@ -33,7 +33,7 @@ State: version 9, 2026-12-25. IN = done, CHANGED = done differently, OUT = dropp
 | Intro too fast | CHANGED. A third of the words; the later scenes wait for a button |
 | Remapping buttons, Steam Deck, 8BitDo | IN. OPEN: never tested on a real pad or Deck |
 | Dock too full at first | CHANGED. Lights come on one building at a time; everything is open anyway |
-| Weak at the start | OPEN. Untouched, you asked me not to change balance yet |
+| Mission 2 too easy after upgrades | CHANGED in version 10. Earth missions 2 to 5 are stronger; the first mission and the other worlds are untouched |
 | Tutorial, explanations | IN. Tips from Dolores, six-page handbook, lessons on the radio |
 | Readable HUD, shield as a whole-screen bar | IN. Shield = left edge, hull = right edge |
 | Sounds for shield down and hull hit, like Tyrian | IN. They are never drowned out |
@@ -71,9 +71,12 @@ State: version 9, 2026-12-25. IN = done, CHANGED = done differently, OUT = dropp
 **Difficulty:** easy, normal, hard. **Graphics:** three levels, lowered automatically if the picture stutters.
 
 ## 4. Never done, or waiting
-- Balance: weak start, first job board with a very hard job on it, all waiting for your verdict.
+- Balance outside Earth 2 to 5; the first job board with a very hard job on it, all waiting for your verdict.
 - Real pad, Steam Deck, text size on the Deck, frame rate on a real graphics card.
 - Pay for destroyed buildings.
 - "Swoop" enemies fly slightly differently depending on the side they come from. Fixing it changes difficulty, so it stayed.
 - A scene on the Moon still takes about half a second to load.
 - The largest remaining classes in the code (enemy movement, star map) work but could be split further.
+
+## 5. Version 10
+Prices without signs (red = pay, green = get), "BUY NEW" instead of "ON SALE", lesson cards that stop the game, radio voices you can hear (with their own volume), stronger Earth missions 2 to 5.

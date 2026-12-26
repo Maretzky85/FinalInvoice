@@ -75,7 +75,7 @@ func _process(dt: float) -> void:
 	p.chars = int(typed)
 	p.talking = p.chars < full
 	if p.talking and p.chars > last_blip:
-		Sfx.talk(p.who, p.text, last_blip, p.chars, -4.0)
+		Sfx.talk(p.who, p.text, last_blip, p.chars)
 		last_blip = p.chars
 
 func on_action(a: String) -> void:

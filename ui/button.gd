@@ -7,6 +7,13 @@ var title := ""
 var sub := ""
 var right := ""            ## text on the right side (prices)
 var right_sub := ""
+var money := false         ## the right side is a price: keeps its colour when chosen
+var price := 0:            ## money: below 0 = the player pays (red), above 0 = the player gets it (green)
+	set(v):
+		price = v
+		right = Ui.cr(v)
+		right_col = Ui.cash(v)
+		money = true
 var right_col := Ui.GOLD
 var accent := Ui.CYAN
 var icon := ""
@@ -109,8 +116,12 @@ func _draw() -> void:
 		x += 52.0
 	var rw := 0.0
 	if right != "":
-		var rc := right_col if heat <= 0.5 else Ui.INK
+		var rc := right_col if heat <= 0.5 or money else Ui.INK
+		if money and dull: rc = Ui.DIM
 		var ry := size.y * 0.5 - 21.0 if right_sub == "" else size.y * 0.5 - 34.0
+		if money and heat > 0.5:            # red on a bright button cannot be read: dark plate
+			var pw := Ui.title_font().get_string_size(right, 0, -1, 32).x
+			draw_rect(Rect2(size.x - 40 - pw, ry - 1, pw + 20, 42), Ui.INK)
 		rw = Ui.text(self, Vector2(size.x - 330, ry), right, 32, rc, {"title": true, "w": 300.0, "al": 2})
 		if right_sub != "": rw = maxf(rw, Ui.text(self, Vector2(size.x - 330, size.y * 0.5 + 2), right_sub, 24, ink if heat > 0.5 else Ui.DIM, {"w": 300.0, "al": 2}))
 		rw += 24.0

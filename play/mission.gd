@@ -44,10 +44,12 @@ var preview := false
 var bot = null              ## tools: object with think(mission)
 var manual := false         ## tools call step() themselves
 var pause_ui: Control
+var lessons := Lessons.new()
 var resumed := -9           ## frame in which the pause menu was closed
 var grav: Gravity = null      ## wells, slopes, frozen time (play/gravity.gd); see gravity()
 
 func _ready() -> void:
+	lessons.m = self
 	if def.is_empty(): def = Game.args.get("mission", {})
 	if not preview and not def.get("events", []).is_empty() and def.get("flanks", true):
 		var story: bool = def.get("story", false)
@@ -58,6 +60,7 @@ func _ready() -> void:
 	var tries := Game.mercy(def)          # each lost try at a story mission makes the next a little easier
 	diff.dmg = float(diff.dmg) * (1.0 - 0.12 * tries)
 	diff.hp = float(diff.hp) * (1.0 - 0.08 * tries)
+	for k in def.get("foe", {}): diff[k] = float(diff[k]) * float(def.foe[k])          # this mission's own strength
 	if Duty.wanted(def) and not preview:
 		duty = Duty.new()
 		duty.start(self)
@@ -93,10 +96,6 @@ func _ready() -> void:
 	if duty: layer.add_child(duty)
 	Sfx.play_music(band.tune())
 	Sfx.play("go")
-	if not manual and int(Game.p.stats.missions) == 0: hud.hints = ["MOVE: " + ("STICK" if Pad.using_pad else "ARROWS OR WASD") + "      FIRE: HOLD " + Pad.glyph("fire"), "GRAB COINS. KEEP THE COMBO ALIVE: MORE PAY, AND A BONUS AT 10, 30, 60, 100 AND 150 WRECKS", "MISSILE: %s. WAIT FOR THE RED BRACKETS: A FULL LOCK HITS HARDER" % Pad.glyph("missile"), "SHOOT THE FUEL. THE NEIGHBOURS WILL UNDERSTAND"]
-	if not manual and not Game.p.flags.get("taught_swap", false) and not player.guns.at("front").is_empty() and not player.guns.at("front2").is_empty():
-		Game.p.flags["taught_swap"] = true
-		hud.hints.append("TWO MAIN GUNS: %s SWAPS THEM. THE SPARE ONE RELOADS BY ITSELF" % Pad.glyph("swap"))
 	hud.banner(str(def.get("name", "")).to_upper(), 2.4, Color("28e6ff"))
 
 ## Builds every model and landscape of this mission now, so nothing stutters in flight.
@@ -194,7 +193,19 @@ func pause() -> void:
 		get_tree().paused = false
 		finish(false))
 
+## Stops the flight until a card has been read. If it was closed with the button it explains, that button works at once.
+func hold(card: UiLesson) -> void:
+	get_tree().paused = true
+	card.done.connect(func(a: String):
+		card.queue_free()
+		resumed = Engine.get_process_frames()
+		get_tree().paused = false
+		if a == "fury": player.use_fury()
+		elif a == "special": player.special.use()
+		elif a == "swap": player.guns.swap())
+
 func step(dt: float) -> void:
+	lessons.step()
 	clock += dt
 	st += dt
 	blades.clear()
@@ -207,6 +218,8 @@ func step(dt: float) -> void:
 			if st > 1.3:
 				state = "play"
 				player.control = true
+				if not manual and int(Game.p.stats.missions) == 0: teach("start")
+				if not manual and not player.guns.at("front").is_empty() and not player.guns.at("front2").is_empty(): teach("swap")
 		"play":
 			if bosses.is_empty(): t += dt
 			_timeline()
@@ -467,15 +480,7 @@ func white(a: float, c: Color) -> void:
 func hurt_flash(a: float) -> void:
 	if hud: hud.hurt = maxf(hud.hurt, a)
 var alerts := []           ## warning arrows at the edge: {side, at, t}
-const LESSONS := {"fury": "Yellow bar full: that is overtime. Press {fury}. All bullets vanish, and your guns go wild for six seconds. Save it for something large.", "special": "That hurt. You have a special for days like this. Press {special}. You only get a few per flight.", "combo": "Ten wrecks in a row: a bonus, listed on the left. Next one at thirty. A hit on the hull takes one away.", "shield": "Shield gone. Keep away from bullets for a moment and it comes back. The hull does not.", "energy": "Your generator cannot keep up. Every gun you add drinks from it. The outfitter upgrades it.", "power": "Your generator is empty. Swap to the other gun, that one runs on bullets.", "back": "Somebody is coming up behind you. This is what rear guns are for.", "ward": "Blue bubble means a shield. Your slugs hate those. Energy weapons eat them for breakfast.", "plate": "Steel corners mean armour. Energy just warms it up. Bring something kinetic."}
-var taught := {}
-## Dolores explains a thing on the radio the first time it matters, once per career.
-func teach(what: String) -> void:
-	if taught.has(what): return
-	taught[what] = true
-	if preview or state != "play" or Game.p.get("flags", {}).get("taught_" + what, false): return
-	Game.p.flags["taught_" + what] = true
-	say(UiHandbook.words(LESSONS[what]))
+func teach(what: String) -> void: lessons.teach(what)
 
 func say(text: String, who := "handler", nm := "") -> void:
 	if hud: hud.radio.say(text, who, nm)

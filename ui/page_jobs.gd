@@ -64,7 +64,7 @@ func _row(m: Dictionary, story: bool, key := "") -> void:
 		if kind == "overtime":
 			var t := int(m.records.get("time", 0))
 			Ui.text(c, Vector2(c.size.x - 270, mid - 27), "BEST %d:%02d" % [t / 60, t % 60] if t > 0 else "NO RECORD", 32, ink if hot else Ui.CYAN, {"title": true, "w": 235.0, "al": 2})
-		elif kind != "sealed": Ui.text(c, Vector2(c.size.x - 270, mid - (42 if small else 27)), Ui.cr(fee(m)), 38, ink if hot else Ui.GOLD, {"title": true, "w": 235.0, "al": 2})
+		elif kind != "sealed": Ui.text(c, Vector2(c.size.x - 270, mid - (42 if small else 27)), Ui.cr(fee(m)), 38, ink if hot else Ui.GREEN, {"title": true, "w": 235.0, "al": 2})
 		if small:       # fine print: one tag per rider, one for a part
 			var y := mid + 10.0
 			var rx := c.size.x - 36.0
@@ -130,13 +130,13 @@ func _draw_info(c: Control) -> void:
 			rows.append(["LONGEST SHIFT", "%d:%02d" % [t / 60, t % 60] if t > 0 else "Not yet recorded", Ui.CYAN])
 			if t > 0:
 				rows.append(["MOST WRECKS", Ui.num(int(q.kills)), Ui.CYAN])
-				rows.append(["MOST MONEY", Ui.cr(int(q.money)), Ui.GOLD])
+				rows.append(["MOST MONEY", Ui.cr(int(q.money)), Ui.GREEN])
 				rows.append(["SHIFTS WORKED", "%d, all of them your last" % int(q.runs), Ui.TEXT])
 			rows.append(["FEE", "None. You keep the wreckage.", Ui.GOLD])
 		"sealed":
 			var names := ["SIGNATURES", "ONE BREATH"]
 			for n in Contracts.founder_needs(): rows.append([names.pop_front(), "%d of %d" % [mini(n[1], n[2]), n[2]], Ui.GREEN if n[1] >= n[2] else Ui.GOLD])
-		_: rows.append(["FEE", Ui.cr(fee(sel)) + (", wreckage, and a part:" if sel.has("part") else ", plus wreckage"), Ui.GOLD])
+		_: rows.append(["FEE", Ui.cr(fee(sel)) + (", wreckage, and a part:" if sel.has("part") else ", plus wreckage"), Ui.GREEN])
 	if story and sel.id in Game.p.done: rows.append(["NOTE", "Done before. Pays 40%.", Ui.TEXT])
 	for r in rows:
 		Ui.text(c, Vector2(40, y), r[0], 28, Ui.DIM, {"title": true})
