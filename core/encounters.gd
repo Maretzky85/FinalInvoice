@@ -109,6 +109,12 @@ static func blocked(c: Dictionary) -> String:
 		if int(Game.p.cargo.get(g, 0)) < int(k.goods[g]): return "Needs %d %s" % [int(k.goods[g]), DB.item("goods", g).name]
 	return ""
 
+## Look of a cost on a button: a price tag for plain credits, text when goods are part of it.
+static func cost_look(c: Dictionary) -> Dictionary:
+	var k: Dictionary = c.get("cost", {})
+	if k.size() == 1 and k.has("cr") and money(k.cr) > 0: return {"price": -money(k.cr)}
+	return {"right": cost_text(c), "right_col": Ui.RED}
+
 static func cost_text(c: Dictionary) -> String:
 	var k: Dictionary = c.get("cost", {})
 	var a := PackedStringArray()

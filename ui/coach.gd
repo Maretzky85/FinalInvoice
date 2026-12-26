@@ -34,7 +34,7 @@ static func for_tab(tab: int, page: Control) -> Array:
 			if int(Game.p.stats.missions) > 1: o.append(["companies", "This company owns the port and pays for some of the jobs. Work for it and it likes you: cheaper parts, better tips. You can ignore it for now.", page.corp])
 		1: o.append(["skulls", "The skulls show the danger. Take one or two for now. Three or more is for pilots with better guns, or worse luck.", page.list])
 		2:
-			if can_up: o.append(["up%d" % int(gun.lvl), "This is your main gun. Press %s to upgrade it for %s. If you do not like it, a downgrade pays the money back." % [Pad.glyph("alt"), Ui.cr(up)], page.slots.front])
+			if can_up: o.append(["up%d" % int(gun.lvl), "This is your main gun. Press %s to upgrade it for %s. If you do not like it, you can sell the level again for the same money." % [Pad.glyph("alt"), Ui.cr(up)], page.slots.front])
 			o.append(["colours", "Two kinds of guns. ENERGY eats blue shields. KINETIC breaks steel plates and reloads. Later you want one of each.", page.slots.get("front2")])
 			o.append(["rear", "This one shoots backwards. Remember it when somebody comes from behind.", page.slots.get("rear")])
 		3: o.append(["ships", "Ships. Too dear for now, dear. Each one has a trick of its own, so have a look and save up.", null])

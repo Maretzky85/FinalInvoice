@@ -115,3 +115,8 @@ tools/demo.gd can now fit found guns: front=ID:LEVEL:CLAUSE:MOD3:MOD5:MOD7.
 ## Version 14 (2026-12-26)
 - Outfitter: tenth row YOUR STASH lists every stored part and the cargo; Enter fits a part (asks where if two slots are taken), alt sells it. Slots show a crate and a number when stored parts fit them.
 - Radio voices are off by default (Maro: more annoying than fun). Options > VOICES turns them on.
+
+## Version 15 (2026-12-26)
+- Prices: no arrow icons any more (Maro did not like them). `Ui.price_tag`: solid red PAY or green GET, number, wallet coin; grey when too expensive. Same tag in shops, bar, encounters, market and the receipt (PAID / GOT).
+- As in Borderlands, buying and selling are separate: the outfitter list ends with a SELL section (downgrade, sell the part), the market has a red BUY half and a green SELL half.
+- After selling a fitted part the focus returns to its slot, so a second OK buys nothing.

@@ -89,3 +89,6 @@ Pay and get icons next to every price, and free gun modifications that open dire
 
 ## 8. Version 14
 Radio voices are off by default (annoying). The outfitter has a YOUR STASH row with every stored part and the cargo.
+
+## 9. Version 15
+Price tags with a word (PAY / GET) instead of icons, and separate BUY and SELL sections.

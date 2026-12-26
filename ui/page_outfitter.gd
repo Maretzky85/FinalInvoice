@@ -136,7 +136,6 @@ func _fill() -> void:
 		if lv < Game.max_level(it.id):
 			var c := Game.upgrade_cost(it.id, lv)
 			opt.call("up", "UPGRADE TO LEVEL %d" % (lv + 1), _upgrade, {"icon": "up", "accent": Ui.GREEN, "price": -c, "dull": c > int(Game.p.credits), "snd": "", "h": 70.0}, _at_level(it, lv + 1), "Level %d" % (lv + 1), "Upgrade")
-		if lv > int(it.get("lvl0", 1)): opt.call("down", "DOWNGRADE TO LEVEL %d" % (lv - 1), _downgrade, {"icon": "down", "accent": Ui.ORANGE, "price": Game.upgrade_cost(it.id, lv - 1), "snd": "", "h": 70.0}, _at_level(it, lv - 1), "Level %d" % (lv - 1), "Downgrade")
 		if slot == "missile":
 			var on := Rack.auto()
 			opt.call("auto", "AUTOFIRE", _auto_missile, {"icon": "missile", "accent": Ui.CYAN, "sub": "Fires with your guns, when it will hit." if on else "You fire it yourself with %s." % Pad.glyph("missile"), "right": "ON" if on else "OFF", "right_col": Ui.GREEN if on else Ui.DIM, "snd": "ui_equip", "h": 76.0}, it, "Missiles", "Switch")
@@ -150,8 +149,6 @@ func _fill() -> void:
 			opt.call("mod%d" % t, DB.item("mods", got).name if got != "" else "CHOOSE A MODIFICATION", _pick_mod.bind(t), {"icon": "star", "accent": Ui.GOLD if got == "" else Ui.CYAN, "sub": DB.item("mods", got).desc if got != "" else "Free extra for this gun. Change it whenever you like.", "right": "LEVEL %d" % t, "snd": "", "h": 76.0}, it, "Modification", "Choose")
 		if not slot in ["front", "shield", "generator"] and UiEcon.irreplaceable(it):
 			opt.call("off", "PUT IT IN THE STASH", _stow, {"icon": "cross", "accent": Ui.RED, "snd": "", "h": 70.0}, null, "It stays yours. Nobody else would understand it.", "Take off")
-		elif not slot in ["front", "shield", "generator"]:
-			opt.call("off", "TAKE IT OFF", _sell_fitted, {"icon": "cross", "accent": Ui.RED, "price": Game.value(it), "snd": "", "h": 70.0, "on_alt": _stow}, null, "Sold for everything you paid.", "Sell", "Put in stash")
 	var stash := []
 	for i in Game.p.stash.size():
 		if Game.fits(Game.p.stash[i].id, slot): stash.append(i)
@@ -174,6 +171,12 @@ func _fill() -> void:
 		if it != null and it.id == w.id: b_o.right_sub = "same as fitted"
 		opt.call("buy" + str(w.id), w.name, _buy.bind(str(w.id)), b_o, {"id": w.id, "lvl": 1}, "New, level 1", "Buy and fit", x)
 	if not had: list.heading("Nothing for this slot here.", Ui.DIM)
+	if it != null:                                  # selling has its own section, away from everything that costs money
+		var lv := int(it.lvl)
+		var whole: bool = not slot in ["front", "shield", "generator"] and not UiEcon.irreplaceable(it)
+		if whole or lv > int(it.get("lvl0", 1)): list.heading("SELL", Ui.GREEN, "You get back all you paid.")
+		if lv > int(it.get("lvl0", 1)): opt.call("down", "DOWNGRADE TO LEVEL %d" % (lv - 1), _downgrade, {"icon": "down", "accent": Ui.ORANGE, "price": Game.upgrade_cost(it.id, lv - 1), "snd": "", "h": 70.0}, _at_level(it, lv - 1), "Level %d" % (lv - 1), "Downgrade")
+		if whole: opt.call("off", "SELL " + str(DB.part(it.id).name).to_upper(), _sell_fitted, {"icon": slot, "accent": Ui.GREEN, "price": Game.value(it), "snd": "", "h": 70.0, "on_alt": _stow}, null, "Sold for everything you paid.", "Sell", "Put in stash")
 	_link()
 
 func _link() -> void:
@@ -191,6 +194,7 @@ func refresh() -> void:
 	_fill()
 	for sl in slots: slots[sl].queue_redraw()
 	if i < 0: _slot_focus(slot)
+	elif key == "off" and not key in list.keys: Ui.grab(slots[slot])       # sold: a second Enter must not buy something
 	elif not list.grab(key, i): Ui.grab(slots[slot])
 	info.queue_redraw()
 

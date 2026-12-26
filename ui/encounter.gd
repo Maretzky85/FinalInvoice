@@ -142,9 +142,9 @@ func _build_choices(y: float) -> void:
 	for i in e.choices.size():
 		var q: Dictionary = e.choices[i]
 		var why := Encounters.blocked(q)
-		var cost := Encounters.cost_text(q)
+		var look := Encounters.cost_look(q) if why == "" else {"right": why, "right_col": Ui.ORANGE}
 		var b := UiBtn.at(stage, Rect2(60 if _who() == "" else 566, y + i * 112, W - 120 if _who() == "" else W - 626, 106), q.t, _pick.bind(i),
-			{"sub": q.get("hint", ""), "right": cost if why == "" else why, "right_col": Ui.ORANGE if why != "" else Ui.RED, "money": cost != "" and why == "", "dull": why != "", "font_size": 40, "accent": Ui.CYAN, "icon": "arrow", "snd": "ui_stamp"})
+			{"sub": q.get("hint", ""), "dull": why != "", "font_size": 40, "accent": Ui.CYAN, "icon": "arrow", "snd": "ui_stamp"}.merged(look))
 		btns.append(b)
 		if age < 0.1: Ui.pop(b, 0.25 + 0.08 * i, Vector2(90, 0))
 	Ui.chain(btns)

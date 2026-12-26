@@ -280,17 +280,22 @@ static func level_pips(ci: CanvasItem, pos: Vector2, lvl: int, mx: int, col := C
 		ci.draw_colored_polygon(q, col if i < lvl else (Color(GREEN, 0.9) if next and i == lvl else Color("3a3464")))
 
 ## Small ink icons drawn in a box of radius r around c.
-## Red coin with an arrow leaving it = you pay. Green coin with an arrow coming in = you get. c: centre; about 3.2 r wide.
-static func cash_icon(ci: CanvasItem, c: Vector2, r: float, pays: bool, col := Color.TRANSPARENT) -> void:
-	if col.a == 0.0: col = RED if pays else GREEN
-	var coin := c + Vector2(-0.75 if pays else 0.75, 0) * r
-	ci.draw_circle(coin, r, INK, true, -1.0, true)
-	ci.draw_circle(coin, r * 0.86, col, true, -1.0, true)
-	ci.draw_arc(coin, r * 0.5, 0, TAU, 18, Color(INK, 0.6), r * 0.16, true)
-	var x := c.x + (0.45 if pays else -1.75) * r          # the arrow always points right: out of the coin, or into it
-	var pts := PackedVector2Array()
-	for q in [[0, -.26], [.62, -.26], [.62, -.72], [1.35, 0], [.62, .72], [.62, .26], [0, .26]]: pts.append(Vector2(x, c.y) + Vector2(q[0], q[1]) * r)
-	ink_poly(ci, pts, col, maxf(2.0, r * 0.2))
+## A price: a word on solid colour (red PAY, green GET), the number and the coin of the wallet. right = right edge, y = top. Returns the width.
+static func price_tag(ci: CanvasItem, right: float, y: float, n: int, dull := false, word := "") -> float:
+	var col := DIM if dull else (RED if n < 0 else GREEN)
+	if word == "": word = "PAY" if n < 0 else "GET"
+	if n == 0: word = "FREE"
+	var f := title_font()
+	var a := f.get_string_size(word, 0, -1, 26).x + 26.0
+	var b := f.get_string_size(num(absi(n)), 0, -1, 32).x + 62.0 if n != 0 else 0.0
+	var x := right - a - b
+	ci.draw_colored_polygon(PackedVector2Array([Vector2(x + 5, y - 2), Vector2(right + 5, y - 2), Vector2(right - 3, y + 42), Vector2(x - 3, y + 42)]), INK)
+	ci.draw_colored_polygon(PackedVector2Array([Vector2(x + 7, y + 1), Vector2(x + a + 4, y + 1), Vector2(x + a - 3, y + 39), Vector2(x, y + 39)]), col)
+	text(ci, Vector2(x + 14, y + 4), word, 26, INK, {"title": true})
+	if n != 0:
+		var w := text(ci, Vector2(x + a + 12, y), num(absi(n)), 32, col, {"title": true})
+		icon(ci, "coin", Vector2(x + a + 32 + w, y + 20), 13, GOLD if not dull else DIM)
+	return a + b
 
 static func icon(ci: CanvasItem, n: String, c: Vector2, r: float, col := CYAN) -> void:
 	var P := func(a: Array) -> PackedVector2Array:

@@ -92,8 +92,8 @@ func _fill() -> void:
 		for i in list.size():
 			var a: Dictionary = list[i]
 			var why := People.blocked(a)
-			var cost: String = Ui.cr(int(a.price)) if a.has("price") else Encounters.cost_text(a)
-			rows.append([a.t, {"sub": why if why != "" else str(a.get("hint", "")), "right": cost, "right_col": Ui.RED, "money": cost != "", "dull": why != "", "accent": Ui.GOLD if a.has("job") else Ui.CYAN, "snd": "go" if a.has("job") else "ui_stamp", "icon": "ship" if a.has("job") else ""}, _act.bind(i)])
+			var look := {"price": -int(a.price)} if a.has("price") else Encounters.cost_look(a)
+			rows.append([a.t, {"sub": why if why != "" else str(a.get("hint", "")), "dull": why != "", "accent": Ui.GOLD if a.has("job") else Ui.CYAN, "snd": "go" if a.has("job") else "ui_stamp", "icon": "ship" if a.has("job") else ""}.merged(look), _act.bind(i)])
 	var y := size.y - 22.0 - rows.size() * 98.0
 	for r in rows:
 		r[1].font_size = 32
