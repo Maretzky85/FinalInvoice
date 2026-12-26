@@ -16,7 +16,7 @@ var energy := 40.0
 var store := 40.0
 var power := 14.0
 var starved := 0.0           ## seconds since a gun could not fire at full speed
-var perk := ""
+var perks := []              ## the talent of the ship and that of the module
 var guns := Guns.new()
 var rack: Rack              ## null without missiles
 var special := Special.new()
@@ -47,7 +47,7 @@ func setup(mission: Mission, ship_id: String, lo: Dictionary) -> void:
 	m = mission
 	ship = DB.item("ships", ship_id)
 	loadout = lo
-	perk = ship.get("perk", "")
+	perks = [str(ship.get("perk", "")), Module.fitted()]
 	hull_max = float(ship.hull)
 	hull = hull_max
 	body = Kit.model(ship.model)
@@ -56,7 +56,7 @@ func setup(mission: Mission, ship_id: String, lo: Dictionary) -> void:
 	Mounts.dress(body, lo)
 	worn = Mounts.wear(body)
 	add_child(body)
-	fury_max = 9.0 if perk == "fury_plus" else 6.0
+	fury_max = 9.0 if can("fury_plus") else 6.0
 	if lo.get("generator") != null:
 		var g := Arms.of(lo.generator)
 		power = float(g.power) * float(ship.get("energy", 1.0))
@@ -93,6 +93,8 @@ func setup(mission: Mission, ship_id: String, lo: Dictionary) -> void:
 	add_child(bubble)
 	position = Vector3(pos.x, 0, pos.y)
 	Encounters.boost(self)
+
+func can(perk: String) -> bool: return perk in perks
 
 # ---------- update ----------
 func step(dt: float) -> void:
@@ -227,7 +229,7 @@ func hurt(d: float, from: Vector2, steady := false, leak := 0.0) -> void:
 		burn_t = m.clock
 		Sfx.alert("hit_hull", -5.0)
 	if hull <= 0.0:
-		if perk == "second_wind" and wind:
+		if can("second_wind") and wind:
 			wind = false
 			hull = hull_max * 0.25
 			safe = 2.0

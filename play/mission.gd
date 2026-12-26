@@ -354,7 +354,7 @@ func _ram(dt: float) -> void:
 	if player.dead or not player.control: return
 	for e in enemies:
 		if e.dead or e.off or e.ground or e.hired or (e is Boss and e.dying > 0.0) or not e.touches(player.pos, player.r + 0.15): continue
-		if player.perk == "ram":
+		if player.can("ram"):
 			e.hurt(((60.0 + player.hull_max * 0.3) * 60.0 if e.lone() else 540.0) * dt, player.pos)
 			if player.iframe <= 0.0:
 				player.iframe = 0.15

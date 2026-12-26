@@ -9,7 +9,7 @@ const CARDS := {
 	"special": ["YOUR SPECIAL", "That hurt. Press {special} on days like this: it clears some room.\nYou only get a few per flight."],
 	"combo": ["COMBO BONUS", "Ten wrecks in a row earn you a bonus. It is listed on the left. The next one comes at 30.\nA hit on the hull takes one away."],
 	"shield": ["SHIELD GONE", "The blue bar on the left comes back if nothing hits you for a moment.\nThe orange bar on the right is your hull. That one does not come back."],
-	"energy": ["OUT OF ENERGY", "Every gun you add drinks from the same generator, and yours cannot keep up.\nThe outfitter upgrades it."],
+	"energy": ["OUT OF ENERGY", "Every gun you add drinks from the same generator, and yours cannot keep up.\nBetter ones are under UPGRADES."],
 	"power": ["OUT OF ENERGY", "Press {swap} for the other gun. That one runs on bullets, so your generator can recover."],
 	"back": ["BEHIND YOU", "Enemies also come from the sides and from behind. An arrow at the edge shows where.\nRear guns are made for this."],
 	"ward": ["BLUE BUBBLE = SHIELD", "Your bullets hardly scratch it. Energy weapons eat it for breakfast."],

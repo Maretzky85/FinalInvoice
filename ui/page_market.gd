@@ -32,7 +32,7 @@ func open() -> void:
 			b.focus_neighbor_left = b.get_path_to(cells[i][posmod(j - 1, 6)])
 			b.focus_neighbor_right = b.get_path_to(cells[i][(j + 1) % 6])
 	refresh()
-	base.prompts([["move", "Good and amount"], ["ui_accept", "Trade"], ["tabs", "Switch tab"], ["ui_cancel", "Dock"]])
+	base.prompts([["move", "Good and amount"], ["ui_accept", "Trade"], ["tabs", "Switch page"], ["ui_cancel", "Dock"]])
 
 func grab() -> void:
 	if not cells.is_empty(): Ui.grab(cells[mini(row, cells.size() - 1)][col])

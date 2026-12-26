@@ -48,7 +48,7 @@ func wreck() -> void:
 	best_combo = maxi(best_combo, combo)
 
 func break_combo(timeout := false) -> void:
-	if not timeout and (m.player.perk == "combo_keep" or m.streak.v("tenure") > 0.0): return
+	if not timeout and (m.player.can("combo_keep") or m.streak.v("tenure") > 0.0): return
 	if combo >= 15:
 		Sfx.play("combo_lost", -4.0)
 		if not timeout: m.comic("STREAK CUT", m.player.pos + Vector2(0, 3), 0.8, Color("ff5a6a"))

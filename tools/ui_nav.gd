@@ -192,10 +192,10 @@ func tour() -> void:
 		await wait(0.7)
 		check(at() == "base", n + ": the intro ends in base, is " + at())
 		check(Game.screen.coach.id == "gun1" and Game.screen.coach.visible, n + ": Dolores points at the outfitter, is " + Game.screen.coach.id)
-		await hits("> ")
-		check(Game.screen.tab == 2, n + ": before the first flight the next tab is the outfitter")
-		Game.screen.show_tab(5)
-		check(Game.screen.tab == 2, n + ": the bar is still closed")
+		await hits("> >")
+		check(Game.screen.tab == "outfit", n + ": before the first flight there is only the story and the outfitter")
+		Game.screen.show_tab("bar")
+		check(Game.screen.tab == "outfit", n + ": the bar is still closed")
 		Game.p.stats.missions = 5                                     # from here on a pilot who may go everywhere
 		await wait(0.1)
 		var up := Game.upgrade_cost("pulse", 1)
@@ -212,8 +212,9 @@ func tour() -> void:
 		await hits("d d d r ok")
 		check(Game.p.loadout.left != null, n + ": buy a sidekick")
 		await hits("no >")
-		check(Game.screen.tab == 3, n + ": hangar")
-		await hits("d ok u >")
+		check(Game.screen.tab == "hangar", n + ": hangar")
+		await hits("d ok u > > >")
+		check(Game.screen.tab == "market", n + ": extras, paint, market, is " + Game.screen.tab)
 		await wait(0.1)
 		var had := Game.cargo_used()
 		await hits("d r ok")
@@ -221,11 +222,11 @@ func tour() -> void:
 		await hits("r r ok")
 		check(Game.cargo_used() == had + 0 or Game.cargo_used() < 8, n + ": market sells")
 		await hits("no")
-		check(Game.screen.tab == 0, n + ": cancel goes to the dock")
+		check(Game.screen.tab == "dock", n + ": cancel goes to the dock")
 		check(focus() == Game.screen.page.plate, n + ": the dock starts on the story job")
 		await hits("u l l l l ok")                                    # outfitter, exchange, dealer, jobs, bar
 		await wait(0.2)
-		check(Game.screen.tab == 5, n + ": the bar opens from the dock")
+		check(Game.screen.tab == "bar", n + ": the bar opens from the dock")
 		var seats: Array = Game.screen.page.seats
 		check(seats.size() > 1 and focus() == seats[1], n + ": a guest has the focus")
 		await hits("l")
@@ -238,7 +239,7 @@ func tour() -> void:
 			await hits("ok ok")
 			check(not Game.screen.page.out.is_empty() and focus() == seats[1], n + ": a guest talks")
 		await hits("no")
-		check(Game.screen.tab == 0, n + ": cancel leaves the bar")
+		check(Game.screen.tab == "dock", n + ": cancel leaves the bar")
 		await hits("l ok")                                            # the pad: star map
 		await wait(0.8)
 		check(at() == "starmap", n + ": star map opens, is " + at())
@@ -314,7 +315,8 @@ func tour() -> void:
 		if at() == "loot": await hits("no"); await wait(0.8)
 		await loot(n)
 		check(at() == "base", n + ": results lead to base, is " + at())
-		await hits("u u ok")                                          # the client list: opens, sends a gift, closes
+		Game.screen.show_tab("news")
+		await hits("ok")                                              # the client list: opens, sends a gift, closes
 		check(Game.screen.find_children("*", "UiCorpList", true, false).size() == 1, n + ": client list opens")
 		var rep := Corps.rep("parcel")
 		Game.p.credits = int(Game.p.credits) + 5000

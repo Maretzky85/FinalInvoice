@@ -6,7 +6,7 @@ const PAGES := [
 	["HOW THIS GAME WORKS", "You are a mercenary. Fly, get paid, buy a bigger gun, fly again.", [
 		["star", "ffd23a", "1. THE WAY THROUGH", "20 story wars: 5 each on Earth, the Moon, Mars and at the Ledger. The gold NEXT JOB plate in the port starts the next one."],
 		["coin", "ffd23a", "2. MONEY", "Wrecks and the fee pay. Fee in full from about half of all wrecks. Losing costs a repair bill, never your ship or your guns."],
-		["up", "4dff9a", "3. GET STRONGER", "The OUTFITTER, after every flight or two. Main gun first, then shield and generator, then sidekicks. Selling pays everything back."],
+		["up", "4dff9a", "3. GET STRONGER", "SHIP, then UPGRADES, after every flight or two. Main gun first, then shield and generator, then sidekicks. Selling pays everything back."],
 		["skull", "ff4a5a", "4. STUCK?", "Fly an extra job with one or two skulls, upgrade, try again. A lost war gets a little easier each time."],
 		["ship", "c45cff", "5. ALL THE REST IS OPTIONAL", "Trading, the bar, companies, other systems, black holes. More money, odd parts, good stories. You can finish without them."],
 		["check", "28e6ff", "LOST THE THREAD?", "In any port: open the menu and ask WHAT SHOULD I DO NOW? Dolores looks at your ship and your money and tells you."]]],
@@ -22,7 +22,7 @@ const PAGES := [
 		["front", "ffb35a", "KINETIC", "Breaks steel plates. Weak against blue shields. Has a magazine and reloads."],
 		["front", "4dff9a", "TWO MAIN GUNS", "{swap} swaps them. The one you do not use reloads by itself. Best is one of each kind."],
 		["missile", "ff7a3c", "MISSILES", "{missile} fires. The tubes fill up again for free. Wait for the red brackets: a full lock hits harder."],
-		["special", "ff5fa8", "SPECIAL", "{special} fires. Few shots, big effect. Some also wipe away enemy bullets. Buy one at the outfitter."],
+		["special", "ff5fa8", "SPECIAL", "{special} fires. Few shots, big effect. Some also wipe away enemy bullets. Buy one under UPGRADES."],
 		["star", "ffd23a", "OVERTIME", "Wrecks fill the yellow bar. When full, press {fury}: all bullets vanish, and for 6 seconds you fire faster and harder, for free, and take half damage."]]],
 	["THEIR SHOTS", "The picture tells you what it does.", [
 		[20, "ff4f7b", "SHELL, SKULL, DART", "A third of the damage goes through your shield."],
@@ -46,7 +46,7 @@ const PAGES := [
 		["star", "ffd23a", "STORY JOBS", "The big yellow sign in the dock. They open new worlds."],
 		["crate", "ff5fa8", "EXTRA JOBS", "A new list after every flight. The skulls show the danger. One or two at the start."],
 		["up", "4dff9a", "UPGRADES", "The first levels are the cheapest. You can sell them back for the same money, so try things."],
-		["front", "28e6ff", "LEVELS 3, 5 AND 7", "A gun gets one free modification at each. In the outfitter, choose the gun and press OK. You can change it any time."],
+		["front", "28e6ff", "LEVELS 3, 5 AND 7", "A gun gets one free modification at each. Under UPGRADES, choose the gun and press OK. You can change it any time."],
 		["crate", "ffb35a", "TRADE", "Optional. Buy where it is cheap and sell where it is dear."],
 		["skull", "ff4a5a", "WHEN YOU CRASH", "You lose some money, never your ship or guns. A story job gets a little easier with every try."]]],
 	["LOOT AND EXTRAS", "Found, not bought. Usually not returned either.", [
@@ -58,7 +58,7 @@ const PAGES := [
 		["check", "ffd23a", "BOUNTY BOARD", "On the jobs page: three goals that count in every job. Paid in parts."],
 		["special", "c45cff", "THE ENDLESS SHIFT", "Open after Earth. It gets harder until you drop. Every shift leaves a better briefcase."],
 		["up", "4dff9a", "ANOTHER YEAR", "After the ending: the story again, with your guns and tougher enemies."],
-		["ship", "ff7ac0", "PAINT SHOP", "In the hangar. Some paint is for sale, some is worn by elites, one waits at the ending."]]],
+		["ship", "ff7ac0", "PAINT SHOP", "Under SHIP, then PAINT. Some paint is for sale, some is worn by elites, one waits at the ending."]]],
 	["STRANGE THINGS", "The shops sell them. Nobody asked why.", [
 		["star", "4dff9a", "MODIFICATIONS", "At levels 3, 5 and 7 you choose one, free. The last ones in the list are strange: other ammunition, fire, frost, viruses."],
 		["special", "ff8a2e", "FIRE AND POISON", "Keep working after the hit. Fire is orange, poison is green."],

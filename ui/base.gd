@@ -1,9 +1,9 @@
 extends UiScreen
-## A station: header with tabs, one page (dock, jobs, outfitter, hangar, market, bar), keeper strip with the next temptation.
-## args: {"tab": index}
-const TABS := [["DOCK", "res://ui/page_dock.gd"], ["JOBS", "res://ui/page_jobs.gd"], ["OUTFITTER", "res://ui/page_outfitter.gd"], ["HANGAR", "res://ui/page_hangar.gd"], ["MARKET", "res://ui/page_market.gd"], ["BAR", "res://ui/page_bar.gd"]]
+## A station: header with four sections and their pages (UiPort), one page, the keeper below.
+## args: {"tab": page id}
+const MID := 990.0            ## middle of the header tabs
 var loc := {}
-var tab := 0
+var tab := "dock"
 var page: UiPage
 var header: UiPanel
 var strip: UiPanel
@@ -11,7 +11,9 @@ var face: UiPortrait
 var line := ""
 var line_t := 0.0
 var shown_credits := 0.0
+var sec_btns := []
 var tab_btns := []
+var said := 99.0             ## since the keeper answered something
 var tempt := {}
 var arriving := false
 var fresh := []            ## jump lanes that opened just now
@@ -21,7 +23,7 @@ var coach: UiCoach
 func _init() -> void:
 	music = "base"
 	loc = DB.item("locations", Game.p.loc)
-	tab = int(Game.args.get("tab", 0))
+	tab = str(Game.args.get("tab", "dock"))
 	shown_credits = float(Game.p.credits)
 	line = loc.keeper.lines.pick_random()
 	fresh = Systems.update()
@@ -45,19 +47,17 @@ func backdrop() -> void: scene = UiBackdrop.make(self, loc.get("look", "port"), 
 func build() -> void:
 	tempt = UiEcon.temptation()
 	header = UiPanel.make(stage, Rect2(0, 0, W, 104), Ui.CYAN, _draw_header, {"frame": false})
-	tab_btns.clear()
-	var x := 566.0
-	for i in TABS.size():
-		var w := Ui.title_font().get_string_size(TABS[i][0], 0, -1, 34).x + 44.0
+	sec_btns.clear()
+	var x := MID - UiPort.SECTIONS.size() * 95.0
+	for i in UiPort.SECTIONS.size():
 		var c := UiTab.new()
-		c.text = TABS[i][0]
-		c.position = Vector2(x, 20)
-		c.size = Vector2(w, 66)
-		c.pick.connect(show_tab.bind(i))
-		c.shut = not UiCoach.open_now(UiCoach.PLACES[i])
+		c.text = UiPort.SECTIONS[i]
+		c.fs = 27
+		c.position = Vector2(x + i * 190.0, 5)
+		c.size = Vector2(186, 42)
+		c.pick.connect(func(): if not UiPort.open_in(i).is_empty(): show_tab(UiPort.open_in(i)[0]))
 		stage.add_child(c)
-		tab_btns.append(c)
-		x += w + 4.0
+		sec_btns.append(c)
 	strip = UiPanel.make(stage, Rect2(40, H - 60 - 146, W - 80, 134), Ui.color_loc(loc), _draw_strip, {"skew": 8.0})
 	face = UiPortrait.make(strip, Rect2(18, 8, 118, 118), loc.keeper.id)
 	face.talk(line.length() * 0.05)
@@ -66,47 +66,89 @@ func build() -> void:
 	stage.add_child(coach)
 	show_tab(tab, true)
 
-func show_tab(i: int, first := false) -> void:
-	if i == tab and not first: return
-	if not first and not UiCoach.open_now(UiCoach.PLACES[i]):
+## The pages of this section, in the middle of the header.
+func _page_tabs() -> void:
+	for b in tab_btns: b.queue_free()
+	tab_btns.clear()
+	var ids := UiPort.in_section(UiPort.section(tab))
+	var wide := func(k): return Ui.title_font().get_string_size(UiPort.title(k), 0, -1, 34).x + 44.0
+	var x: float = MID - ids.reduce(func(a, k): return a + wide.call(k) + 4.0, 0.0) * 0.5
+	for k in ids:
+		var c := UiTab.new()
+		c.text = UiPort.title(k)
+		c.on = k == tab
+		c.shut = not UiCoach.open_now(k)
+		c.position = Vector2(x, 43)
+		c.size = Vector2(wide.call(k), 58)
+		c.pick.connect(show_tab.bind(k))
+		c.set_meta("id", k)
+		stage.add_child(c)
+		stage.move_child(c, header.get_index() + 1)
+		tab_btns.append(c)
+		x += c.size.x + 4.0
+	for i in sec_btns.size():
+		sec_btns[i].on = i == UiPort.section(tab)
+		sec_btns[i].shut = UiPort.open_in(i).is_empty()
+		sec_btns[i].mark = i == 2 and tempt.can > 0
+		sec_btns[i].queue_redraw()
+	header.queue_redraw()
+
+func show_tab(id: String, first := false) -> void:
+	if id == tab and not first: return
+	if not first and not UiCoach.open_now(id):
 		Sfx.play("ui_deny")
-		say("Closed. It opens %s." % UiCoach.opens(UiCoach.PLACES[i]))
-		toast("%s OPENS %s" % [TABS[i][0], UiCoach.opens(UiCoach.PLACES[i]).to_upper()], Ui.GOLD)
+		say("Closed. It opens %s." % UiCoach.opens(id))
+		toast("%s OPENS %s" % [UiPort.title(id), UiCoach.opens(id).to_upper()], Ui.GOLD)
 		return
-	if not first: Sfx.play("ui_page")
-	if not first: UiCoach.done(coach.id)              # the page was seen, the tip was read
-	tab = posmod(i, TABS.size())
+	if not first:
+		Sfx.play("ui_page")
+		UiCoach.done(coach.id)              # the page was seen, the tip was read
+	tab = id
+	said = 99.0
 	if page:                     # never free() here: one of its buttons may be the one being pressed
 		page.hide()
 		page.queue_free()
-	page = load(TABS[tab][1]).new()
+	page = load(UiPort.PAGES[id][2]).new()
 	page.base = self
+	page.id = id
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var dock := tab in [0, 5]                 # full height, no keeper strip
-	strip.visible = not dock
-	scene.dim = 0.0 if tab == 0 else 0.45
+	var tall := _tall()
+	scene.dim = 0.0 if id == "dock" else 0.45
 	scene.queue_redraw()
 	page.position = Vector2(40, 112)
-	page.size = Vector2(W - 80, H - 112 - 60 - (12.0 if dock else 160.0))
+	page.size = Vector2(W - 80, H - 112 - 60 - (12.0 if tall else 160.0))
 	stage.add_child(page)
 	stage.move_child(page, 1)
 	page.open()
 	page.grab()
-	for j in tab_btns.size():
-		tab_btns[j].on = j == tab
-		tab_btns[j].queue_redraw()
+	_page_tabs()
 	if not first: Ui.pop(page, 0.0, Vector2(36, 0))
-	coach.at_top = dock
-	coach.side = tab == 5
-	coach.show_tip(UiCoach.for_tab(tab, page))
+	coach.at_top = id == "dock"
+	coach.side = id == "bar"
+	coach.show_tip(UiCoach.for_page(page))
+	_below()
+	strip.queue_redraw()
+
+func _tall() -> bool: return tab in ["dock", "bar"]                 # full height, no keeper below
+
+## Below a page there is one thing: Dolores with a tip, or the keeper (for a while when he answers, always without a tip).
+func _below() -> void:
+	var answer := said < 5.0 and not _tall()
+	coach.visible = coach.id != "" and not answer
+	strip.visible = not _tall() and not coach.visible
 
 func say(s: String) -> void:
 	line = s
 	line_t = 0.0
+	said = 0.0
+	_below()
 	face.talk(s.length() * 0.05)
 	strip.queue_redraw()
 
 func _process(dt: float) -> void:
+	if said < 5.0:
+		said += dt
+		if said >= 5.0: _below()
 	var want := float(Game.p.credits)
 	if absf(shown_credits - want) > 0.5:
 		shown_credits = lerpf(shown_credits, want, 1.0 - exp(-dt * 9.0))
@@ -120,14 +162,17 @@ func _changed() -> void:
 	if leaving or not is_inside_tree(): return
 	Game.save.call_deferred()
 	tempt = UiEcon.temptation()
-	for i in tab_btns.size():
-		tab_btns[i].shut = not UiCoach.open_now(UiCoach.PLACES[i])
-		tab_btns[i].queue_redraw()
+	for b in tab_btns: b.shut = not UiCoach.open_now(b.get_meta("id"))
+	for b in tab_btns: b.queue_redraw()
+	sec_btns[2].mark = tempt.can > 0
+	for i in sec_btns.size(): sec_btns[i].shut = UiPort.open_in(i).is_empty()
+	for b in sec_btns: b.queue_redraw()
 	header.queue_redraw()
 	strip.queue_redraw()
 	page.refresh()
-	var tip := UiCoach.for_tab(tab, page)              # an upgrade done: on to the next tip
+	var tip := UiCoach.for_page(page)              # an upgrade done: on to the next tip
 	if tip.is_empty() or tip[0] != coach.id: coach.show_tip(tip)
+	_below()
 
 func _draw_header(c: Control) -> void:
 	c.draw_rect(Rect2(-600, 0, W + 1200, 98), Color(Ui.INK, 0.88))
@@ -138,14 +183,15 @@ func _draw_header(c: Control) -> void:
 	var diff := float(Game.p.credits) - shown_credits
 	var col := Ui.GOLD if absf(diff) < 1.0 else (Ui.GREEN if diff > 0 else Ui.RED)
 	Ui.text(c, Vector2(W - 400, 18), Ui.num(int(round(shown_credits))), 56, col, {"title": true, "w": 300.0, "al": 2})
+	if tab_btns.is_empty(): return
 	if not Pad.device_changed.is_connected(c.queue_redraw): Pad.device_changed.connect(c.queue_redraw)
-	Ui.key(c, Vector2(tab_btns[0].position.x - 50, 32), Pad.glyph("tab_prev"))
-	Ui.key(c, Vector2(tab_btns[-1].position.x + tab_btns[-1].size.x + 12, 32), Pad.glyph("tab_next"))
+	Ui.key(c, Vector2(tab_btns[0].position.x - 50, 52), Pad.glyph("tab_prev"))
+	Ui.key(c, Vector2(tab_btns[-1].position.x + tab_btns[-1].size.x + 12, 52), Pad.glyph("tab_next"))
 
 func _draw_strip(c: Control) -> void:
 	Ui.text(c, Vector2(156, 10), loc.keeper.name, 26, Ui.color_loc(loc), {"title": true})
-	Ui.para(c, Vector2(156, 44), line, 860.0, 28, Ui.TEXT, {"chars": int(line_t * 55.0)})
-	draw_temptation(c, Vector2(1080, 12), 720.0)
+	Ui.para(c, Vector2(156, 44), line, 860.0 if UiPort.section(tab) == 2 else 1600.0, 28, Ui.TEXT, {"chars": int(line_t * 55.0)})
+	if UiPort.section(tab) == 2: draw_temptation(c, Vector2(1080, 12), 720.0)
 
 func draw_temptation(c: Control, at: Vector2, w: float) -> void:
 	var n: Dictionary = tempt.next
@@ -181,18 +227,14 @@ func on_action(a: String) -> void:
 		"alt": page.alt()
 		"pause": menu()
 
-## The next tab that is open.
-func _step_tab(d: int) -> void:
-	var i := posmod(tab + d, TABS.size())
-	while not UiCoach.open_now(UiCoach.PLACES[i]): i = posmod(i + d, TABS.size())
-	show_tab(i)
+func _step_tab(d: int) -> void: show_tab(UiPort.step(tab, d))
 
 func refocus() -> void: page.grab()
 
 func on_cancel() -> void:
 	if page.back(): return
 	Sfx.play("ui_back")
-	if tab != 0: show_tab(0)
+	if tab != "dock": show_tab("dock")
 	else: menu()
 
 func menu() -> void:
@@ -212,10 +254,9 @@ func advise() -> void:
 func _take(go: String) -> void:
 	match go:
 		"story":
-			show_tab(0)
+			show_tab("dock")
 			page.grab.call_deferred()
-		"jobs": show_tab(1)
-		"outfit": show_tab(2)
+		"jobs", "outfit": show_tab(go)
 
 class UiTab extends Control:
 	signal pick
@@ -223,6 +264,8 @@ class UiTab extends Control:
 	var on := false
 	var shut := false
 	var hover := false
+	var fs := 34
+	var mark := false                ## something can be bought in there
 	func _init() -> void:
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		mouse_entered.connect(func(): hover = true; queue_redraw())
@@ -237,4 +280,5 @@ class UiTab extends Control:
 			Ui.halftone(self, q, Color(1, 1, 1, 0.35), 0.8)
 			draw_polyline(Ui.closed(q), Ui.INK, 6.0, true)
 			Ui.neon(self, Ui.closed(q), Color.WHITE, 2.0, 0.8)
-		Ui.text(self, Vector2(0, 9), text, 34, Ui.INK if on else (Ui.TEXT if hover else (Ui.DIM if not shut else Color(Ui.DIM, 0.28))), {"title": true, "w": size.x, "al": 1})
+		Ui.text(self, Vector2(0, (size.y - fs * 1.45) * 0.5 - 1.0), text, fs, Ui.INK if on else (Ui.TEXT if hover else (Ui.DIM if not shut else Color(Ui.DIM, 0.28))), {"title": true, "w": size.x, "al": 1})
+		if mark: Ui.icon(self, "up", Vector2(size.x - 24, size.y * 0.5), 9, Ui.INK if on else Ui.GREEN)
