@@ -92,7 +92,8 @@ func _gun(g: Dictionary, dt: float) -> void:
 		var q := w.duplicate()
 		q.dmg = float(w.dmg) * float(w.again)
 		m.later.append([0.09, func(): if not pl.dead: volley(q, g.x)])
-	if g.sl.begins_with("front"): m.fx.p(Fx.FLASH, Vector3(pl.pos.x, 0.3, pl.pos.y - 1.5), Vector3(0, 0, -4), 0.3, 0.9, 0.07, Color(w.color))
+	if g.sl.begins_with("front"): m.flair.muzzle(w, pl.pos + Vector2(0, -0.9), 1.0)
+	else: m.flair.muzzle(w, pl.pos + Vector2(g.x, 0.4 if g.x != 0.0 else 0.0), 0.6)
 
 ## Whole damage ticks due in this step for a continuous weapon.
 func tick(key: String, w: Dictionary, dt: float) -> int:
@@ -234,7 +235,7 @@ func _zap(from: Vector2, deg: float, w: Dictionary, dmg: float, col: Color) -> v
 		m.arc(p, best.pos, col)
 		seen[best] = true
 		p = best.pos
-		m.fx.sparks(m.v3(p, 0.8), 2, 8.0, col)
+		m.flair.hit(Flair.landing(w), m.v3(p, 0.8), Vector3(0, 0, 1), 0.9, col)
 		_mark(w, best, dmg)
 		best.hurt(dmg, p, 0.0, Arms.cls(w))
 		if w.has("chill"): m.plague.chill(w, best, dmg)
@@ -276,9 +277,11 @@ func beam(w: Dictionary, x: float, _dt: float, n: int) -> void:
 					e.hurt(float(w.dmg) * float(s[2]) * n * dmg_mul(), p + d * q.dot(d), 0.0, Arms.cls(w))
 					if w.has("chill"): m.plague.chill(w, e, float(w.dmg) * float(s[2]) * n)
 					if w.has("vamp"): feed(w, float(w.dmg) * float(s[2]) * n)
-					m.fx.sparks(m.v3(p + d * maxf(0.0, q.dot(d) - cr * 0.5), 0.6), 1, 9.0, col)
+					m.flair.hit(Flair.landing(w), m.v3(p + d * maxf(0.0, q.dot(d) - cr * 0.5), 0.6), m.v3(-d), 0.6 + hw, col)
 					break
-	if n > 0: Sfx.play(w.get("sfx", "shot_laser"), -13.0)
+	if n > 0:
+		m.flair.lens(m.v3(o, 0.3), col)
+		Sfx.play(w.get("sfx", "shot_laser"), -13.0)
 
 func _mark(w: Dictionary, e: Enemy, d: float) -> void: if Plague.carries(w): m.plague.touch(w, e, d)
 
@@ -306,4 +309,4 @@ func orbit(w: Dictionary, key: String, dt: float) -> void:
 				_mark(w, e, float(w.dmg) * float(s[2]) * n * dmg_mul())
 				e.hurt(float(w.dmg) * float(s[2]) * n * dmg_mul(), q, 0.0, Arms.cls(w))
 				if w.has("chill"): m.plague.chill(w, e, float(w.dmg) * float(s[2]) * n)
-				m.fx.sparks(m.v3(q, 0.5), 2, 9.0, col)
+				m.flair.hit(Flair.landing(w), m.v3(q, 0.5), m.v3((q - c).normalized()), 0.8, col)

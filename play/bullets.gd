@@ -175,6 +175,7 @@ func _mine(dt: float) -> void:
 		if b.w.has("wrap") and b.pos.y < -15.5 and b.bounces > 0: m.player.guns.quirks.wrap(b)
 		if b.w.has("soak") and not foe.is_empty(): m.player.guns.quirks.soak(b)
 		if b.trail != "" and Fx.dice.randf() < dt * 45.0: _trail(b)
+		m.flair.trail(b, dt)
 		if b.grow > 0.0:
 			b.wid += b.grow * dt
 			b.len += b.grow * 0.35 * dt
@@ -203,7 +204,7 @@ func _mine(dt: float) -> void:
 				if b.splash > 0.0: m.blast(b.pos, b.splash, b.dmg * (1.0 if b.shape == 4 else 0.5), en, b.col, b.cls)
 				if Plague.carries(b.w): m.plague.touch(b.w, en, b.dmg)
 				en.hurt(b.dmg, b.pos, b.knock, b.cls)
-				_impact(b)
+				m.flair.impact(b)
 				if b.w.has("legend") or b.w.has("chill"): m.player.guns.quirks.hit(b, en)
 				if b.w.has("strike"): m.player.guns.quirks.strike(b)
 				if b.w.has("pyramid"): m.player.guns.quirks.recruit(b, en)
@@ -226,21 +227,6 @@ func _trail(b: B) -> void:
 		"smoke": m.fx.p(Fx.SMOKE, p, Vector3(Fx.dice.randf_range(-1, 1), 0, 2), b.wid * 0.25, b.wid * 0.7, 0.4, Color(0.55, 0.6, 0.72, 0.4), 0.0, 1.5)
 		"ember": m.fx.p(Fx.VOXEL, p, Vector3(Fx.dice.randf_range(-2, 2), 0, Fx.dice.randf_range(0, 3)), 0.14, 0.03, 0.4, b.col, 0.0, 1.0, 0.0, 6.0)
 		"rail": m.fx.p(Fx.RING, p, Vector3.ZERO, 0.1, 0.55, 0.28, b.col)
-
-## Every kind of shot lands differently. Few particles: fast guns hit thirty times a second.
-func _impact(b: B) -> void:
-	var p := m.v3(b.pos, 0.6)
-	match b.hit:
-		"chip": m.fx.sparks(p, 1, 13.0, Color(1, 0.95, 0.75), Vector3(0, 0.2, 0.9), 0.05)
-		"shard":
-			for k in 2: m.fx.p(Fx.VOXEL, p, Fx.rnd3() * 8.0 + Vector3(0, 0, 3), 0.2, 0.04, 0.32, b.col, 0.0, 3.0, 0.0, Fx.dice.randf_range(-14, 14))
-		"ring":
-			m.fx.p(Fx.RING, p, Vector3.ZERO, 0.15, 0.5 + b.r * 1.6, 0.24, b.col)
-			m.fx.sparks(p, 1, 9.0, b.col)
-		"splash":
-			m.fx.p(Fx.FLASH, p, Vector3.ZERO, 0.3, 0.6 + b.r * 1.8, 0.1, b.col.lerp(Color.WHITE, 0.4))
-			m.fx.sparks(p, 4, 11.0, b.col)
-		_: m.fx.sparks(p, 2, 9.0, b.col, Vector3(0, 0.3, 0.5))
 
 func _split(b: B) -> void:
 	b.did_split = true

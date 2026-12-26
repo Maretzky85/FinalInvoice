@@ -123,3 +123,6 @@ Nine strange modifications (energy rounds for kinetic guns, kinetic rounds for e
 ## 19. Version 25
 Test lab (F12: any part, any flight, any start, immortality, damage meter), Dolores answers "What should I do now?" in every port, a handbook page that explains the whole game, and a flight log for balancing.
 Balance walk: fly a war with a typical ship, answer two questions, and the war adjusts until it is right. Crazy missions: by your own language model, by paste from any chat, or by dice.
+
+## 20. Version 27
+Every kind of gun has its own flash, trail and impact. Five rock tracks with guitars (four worlds and the mini-bosses) play in every second story mission and about half of the jobs; OPTIONS → MUSIC STYLE: mixed, synth or rock. (Version 26, the new menu, waits on its own branch.)

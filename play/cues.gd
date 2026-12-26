@@ -43,7 +43,7 @@ func _boss(e: Dictionary) -> void:
 		m.omen.start(m, d.model)
 	Sfx.play("boss_warn")
 	var reg: Dictionary = DB.item("regions", m.def.get("region", "earth"))
-	Sfx.play_music(d.get("music", "boss_mini" if mini else reg.get("boss_music", "boss_earth")))
+	Sfx.play_music(m.band.styled(d.get("music", "boss_mini" if mini else reg.get("boss_music", "boss_earth"))))
 	m.bosses.append(null)
 	m.pending.append([2.2, func():
 		var b := Boss.new()

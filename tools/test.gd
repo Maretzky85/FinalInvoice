@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "lab", "advice", "recipes", "walk", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars"]
+const GROUPS := ["scripts", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "lab", "advice", "recipes", "walk", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -349,7 +349,7 @@ func pact() -> void:
 		Game.p.flags.pact = {"job": job.id, "ids": ["uninsured", "quarter"]}
 		var had: int = Game.p.stash.size()
 		var r := Game.finish_mission(Pact.sign_job(Contracts.make("patrol", "earth", 3, 0.2)), res.duplicate(true))
-		ok(Rarity.of(r.own_part) >= 3 and Game.p.stash.size() == had + 1, "the part is purple at least")
+		ok(Rarity.of(r.own_part) >= 3 and Game.p.stash.size() > had and Game.p.stash.any(func(q): return Arms.key(q) == Arms.key(r.own_part)), "the part is purple at least")
 		ok(Rarity.of(r.own_part) != 3 or r.own_part.get("clause", "") != "", "and has its bonus")
 	ok(Pact.mine(job).is_empty(), "gone after a win")
 	# a story mission with every single line flies
@@ -423,6 +423,25 @@ func scan() -> void:
 		ok({"dumped": money == 0, "seized": money < 0, "lost": money > 0, "shot": money > 0}[way], "%s: money %d" % [way, money])
 
 ## Every odd gun does what its card says.
+## Every gun has a family of effects, the effects stay within their budget, and the music style is obeyed.
+func looks() -> void:
+	var known := Flair.FAMILY.values() + Flair.KIND.values() + Flair.AMMO.values() + ["ice", "digital", "party"]
+	for w in DB.all("weapons"): ok(Flair.family(w) in known, w.id + ": unknown effects " + Flair.family(w))
+	var m := _flight()
+	for f in known:
+		m.flair.step()
+		var most := m.flair.left
+		for i in 60: m.flair.hit(f, Vector3.ZERO, Vector3.BACK, 1.0, Color.CYAN)
+		ok(m.flair.left >= 0 and m.flair.left < most, f + ": budget")
+		for i in 3: m.flair.muzzle({"fx": f, "color": "#ffffff", "shots": [[0, 0, 1], [0, 20, 1]]}, Vector2.ZERO, 1.0)
+	var was: String = Game.settings.get("band", "mixed")
+	for x in [["synth", "earth", "earth"], ["rock", "earth_rock", "earth_rock"], ["mixed", "earth", "earth_rock"]]:
+		Game.settings.band = x[0]
+		ok(m.band.styled("earth", 0) == x[1] and m.band.styled("earth", 1) == x[2], "music style " + x[0])
+		ok(m.band.styled("queue", 1) == "queue", "no rock version")
+	Game.settings.band = was
+	m.free()
+
 func odd() -> void:
 	var all := DB.all("weapons").filter(func(w): return w.has("odd"))
 	ok(all.size() == 11, "eleven odd guns: %d" % all.size())

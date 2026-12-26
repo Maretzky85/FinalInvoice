@@ -81,7 +81,7 @@ func _next_shift() -> void:
 			Gfx.mission(m)
 		m.white(1.0, Color.WHITE)
 		Sfx.play("glitch")
-	Sfx.play_music(DB.item("regions", duty.region).get("music", "earth"))
+	Sfx.play_music(m.band.styled(DB.item("regions", duty.region).get("music", "earth"), n))
 	Sfx.play("combo_up")
 	m.hud.banner("SHIFT %d: %s" % [n + 1, str(DB.item("regions", duty.region).name)], 2.6, Color("ffd23a"))
 	var p := m.player

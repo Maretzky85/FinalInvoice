@@ -186,3 +186,12 @@ New, each in a class of its own:
 - Balance walk: `core/tuning.gd` (one strength per story war, moved by answers, step halves when the direction changes), `Dev.walk()` (typical pilot, no cheats), questions in `ui/results.gd`. `tools/tune.py` = report, `check` (bots before and after, 70 s), `keep` (into data/tuning for the next build).
 - Measured with tools/career.gd (real purse, 6 to 8 careers): a pilot who shops well has 370 dps at the Earth boss, 710 at the Moon's, 1330 on Mars, 1865 at the end; `Region.dps` says 55, 140, 300, 600. The bot wins all 20 wars at the first try with no death. That is why the story feels easy. Not changed yet: the walk decides.
 - Mission recipes and language models: `core/recipe.gd`, `core/muse.gd`, docs/RECIPES.md. Tried with a local Qwen 27B: 33 to 47 s per mission, corrects itself after the checker's answer.
+
+## Version 27 (2026-12-26): guns that look different, and a rock band
+Version 26 is the new menu on the branch `port-menu`; it is not merged yet.
+- `play/flair.gd`: muzzle flash, trail and impact for 20 families of guns. The family comes from the projectile picture, or from `fx` in the data. Ammunition (chill, burn, volt, venom, virus) changes the impact. Budget per step: 44 / 28 / 14 particles at high / medium / low graphics. Seven new particle shapes in play/fx.gdshader.
+- `Fx.dice`: effects have their own random numbers. `tools/same.sh` proves that looks do not change a flight (36 of 36 the same before and after flair).
+- Rule: no pink or orange in effects that fly about on their own; those colours belong to enemy shots.
+- Music: five tracks with guitars (`<name>_rock`: earth, moon, mars, ledger, boss_mini) next to the old ones, chosen by `Band.styled`, setting `band` = mixed / synth / rock. tools/gen_music.py: voices solo, power, palm, organ, pick; `rockkit()`. The old tracks are untouched.
+- tools/test.sh skipped the groups added since version 23; it runs all of them now (five processes). `tools/preview_shots.tscn -- DIR ids` shows chosen guns close up.
+- Not heard by anybody yet: the rock tracks were only measured (loudness, balance of bass and treble, notes against chords).
