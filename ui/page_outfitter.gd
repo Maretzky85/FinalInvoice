@@ -57,7 +57,7 @@ func _draw_slot(c: UiBtn, heat: float, ink: Color, sl: String) -> void:
 		if int(it.lvl) < Game.max_level(it.id) and Game.upgrade_cost(it.id, int(it.lvl)) <= int(Game.p.credits):
 			Ui.icon(c, "up", Vector2(c.size.x - 44, cy + 20), 12, Ui.GREEN if not hot else Ui.INK)
 		if UiEcon.irreplaceable(it): Ui.icon(c, "star", Vector2(104 + Game.max_level(it.id) * 17, cy + 25), 9, Ui.GOLD if not hot else Ui.INK)
-	if not Arms.open_mods(it).is_empty(): Ui.text(c, Vector2(c.size.x - 190, cy - 34), "PICK A MOD", 20, Ui.GOLD if not hot else Ui.INK, {"title": true, "w": 130.0, "al": 2})
+	if not Arms.open_mods(it).is_empty(): Ui.text(c, Vector2(c.size.x - 230, cy - 34), "FREE MOD: %s" % Pad.glyph("ui_accept") if hot else "FREE MOD", 20, Ui.GOLD if not hot else Ui.INK, {"title": true, "w": 190.0, "al": 2})
 	if cur: Ui.icon(c, "arrow", Vector2(c.size.x - 36, cy - 8), 16, Ui.GOLD)
 
 func _slot_focus(sl: String) -> void:
@@ -69,6 +69,13 @@ func _slot_focus(sl: String) -> void:
 	_prompts()
 
 func _enter() -> void:
+	var open_mods := Arms.open_mods(Game.p.loadout[slot])
+	if not open_mods.is_empty():
+		_pick_mod(open_mods[0])
+		return
+	_browse()
+
+func _browse() -> void:
 	if not list.grab(): base.say("That slot is welded shut. Buy a ship with more holes.")
 
 func _quick() -> void:
@@ -86,8 +93,8 @@ func alt() -> void: Sfx.play("ui_deny")
 
 func _prompts(ok := "", x := "") -> void:
 	if not in_list:
-		var a := [["move", "Slot"], ["ui_accept", "Browse"]]
 		var it = Game.p.loadout[slot]
+		var a := [["move", "Slot"], ["ui_accept", "Browse" if Arms.open_mods(it).is_empty() else "Pick a free modification"]]
 		if it != null and int(it.lvl) < Game.max_level(it.id): a.append(["alt", "Upgrade, %s" % Ui.cr(Game.upgrade_cost(it.id, int(it.lvl)))])
 		base.prompts(a + [["tabs", "Switch tab"], ["ui_cancel", "Dock"]])
 	else:
@@ -126,7 +133,7 @@ func _fill() -> void:
 			if lv < t:
 				if t == Arms.TIERS.filter(func(q): return q > lv)[0]: list.heading("NEXT MODIFICATION AT LEVEL %d" % t, Ui.DIM)
 				continue
-			opt.call("mod%d" % t, DB.item("mods", got).name if got != "" else "CHOOSE A MODIFICATION", _pick_mod.bind(t), {"icon": "star", "accent": Ui.GOLD if got == "" else Ui.CYAN, "sub": DB.item("mods", got).desc if got != "" else "Free. Change it whenever you like.", "right": "LEVEL %d" % t, "snd": "", "h": 76.0}, it, "Modification", "Choose")
+			opt.call("mod%d" % t, DB.item("mods", got).name if got != "" else "CHOOSE A MODIFICATION", _pick_mod.bind(t), {"icon": "star", "accent": Ui.GOLD if got == "" else Ui.CYAN, "sub": DB.item("mods", got).desc if got != "" else "Free extra for this gun. Change it whenever you like.", "right": "LEVEL %d" % t, "snd": "", "h": 76.0}, it, "Modification", "Choose")
 		if not slot in ["front", "shield", "generator"] and UiEcon.irreplaceable(it):
 			opt.call("off", "PUT IT IN THE STASH", _stow, {"icon": "cross", "accent": Ui.RED, "snd": "", "h": 70.0}, null, "It stays yours. Nobody else would understand it.", "Take off")
 		elif not slot in ["front", "shield", "generator"]:
@@ -199,14 +206,16 @@ func _auto_missile() -> void:
 func _upgrade() -> void:
 	var ok := Game.upgrade(slot)
 	_did(ok, "ui_buy", SWEET if randf() < 0.4 else [])
+	if ok and int(Game.p.loadout[slot].lvl) in Arms.open_mods(Game.p.loadout[slot]): _pick_mod(int(Game.p.loadout[slot].lvl), true)
 	if not ok: base.say("Come back with money. Or with someone who has money.")
 
-func _pick_mod(t: int) -> void:
+## earned = the level was just reached: "not now" is preselected, so that somebody hammering the upgrade button picks nothing by accident.
+func _pick_mod(t: int, earned := false) -> void:
 	var it: Dictionary = Game.p.loadout[slot]
 	var o := []
 	for q in Arms.mods_for(it.id, t): o.append([q.name, func(): _did(Game.set_mod(slot, t, q.id), "ui_equip", ["Voids the warranty. There was no warranty."]), {"sub": q.desc, "accent": Ui.GOLD if it.get("mods", {}).get(str(t), "") == q.id else Ui.CYAN, "h": 88.0}])
-	o.append(["NOT NOW", Callable()])
-	UiModal.ask(base.stage, "LEVEL %d MODIFICATION" % t, "One of these goes into the %s. It costs nothing, and you can swap it at any outfitter." % Arms.title(it), o, Ui.GOLD)
+	o.append(["NOT NOW", Callable() if earned or in_list else _browse])
+	UiModal.ask(base.stage, "LEVEL %d: FREE MODIFICATION" % t, "Choose one extra for your %s. It costs nothing, and you can change it at any outfitter." % Arms.title(it), o, Ui.GOLD, o.size() - 1 if earned else 0)
 
 func _downgrade() -> void: _did(Game.downgrade(slot), "ui_sell", REFUND if randf() < 0.5 else [])
 func _buy(id: String) -> void: _did(Game.buy_part(id, slot), "ui_buy", SWEET)

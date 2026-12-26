@@ -38,7 +38,7 @@ const PAGES := [
 		["star", "ffd23a", "STORY JOBS", "The big yellow sign in the dock. They open new worlds."],
 		["crate", "ff5fa8", "EXTRA JOBS", "A new list after every flight. The skulls show the danger. One or two at the start."],
 		["up", "4dff9a", "UPGRADES", "The first levels are the cheapest. A downgrade pays you back, so try things."],
-		["front", "28e6ff", "LEVELS 3, 5 AND 7", "At these levels a gun gets a modification. Pick one at the outfitter. Changing it is free."],
+		["front", "28e6ff", "LEVELS 3, 5 AND 7", "A gun gets one free modification at each. In the outfitter, choose the gun and press OK. You can change it any time."],
 		["crate", "ffb35a", "TRADE", "Optional. Buy where it is cheap and sell where it is dear."],
 		["skull", "ff4a5a", "WHEN YOU CRASH", "You lose some money, never your ship or guns. A story job gets a little easier with every try."]]],
 	["COMPANIES", "Four of them own the ports and hand out the extra jobs. You never have to choose one.", [

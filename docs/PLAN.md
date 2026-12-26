@@ -97,3 +97,8 @@ Feature list for Maro: docs/FEATURES.md. Structure: end of docs/CONTRACT.md.
 - Missile launcher can fire by itself: outfitter > missiles > AUTOFIRE (`flags.auto_missile`, `Rack._worth_it`): waits for the lock, or for an enemy ahead.
 - Shots are drawn slimmer (`Bullets._slim`, `_slim_foe`); hit areas are unchanged, and an enemy shot is never drawn smaller than what hurts.
 - Crash on every exit fixed: core/caches.gd releases everything kept in static variables. Only release builds crashed, so test the exit with an export.
+
+## Version 12 (2026-12-26)
+- Every price has an icon: red coin with an arrow leaving it = pay, green coin with an arrow coming in = get (`Ui.cash_icon`).
+- Modifications: OK on a gun with a free one opens the choice at once; it also opens when an upgrade reaches level 3, 5 or 7.
+- `build.sh` waits for the running game to close and then replaces build/FinalInvoice.x86_64. That name is always the newest version.

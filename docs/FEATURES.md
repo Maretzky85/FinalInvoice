@@ -83,3 +83,6 @@ Prices without signs (red = pay, green = get), "BUY NEW" instead of "ON SALE", l
 
 ## 6. Version 11
 Autofire for the missile launcher (outfitter, missile slot), slimmer shots, and no more crash when you quit.
+
+## 7. Version 12
+Pay and get icons next to every price, and free gun modifications that open directly instead of hiding in the list.

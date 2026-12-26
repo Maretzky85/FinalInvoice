@@ -37,10 +37,11 @@ func _draw() -> void:
 	var verb := "PAID" if amount < 0 else "RECEIVED"
 	var sum := "%s %s" % [verb, Ui.cr(absi(amount))]
 	var a := Ui.title_font().get_string_size(sum, 0, -1, 32).x
-	var b := minf(Ui.body_font().get_string_size(what, 0, -1, 26).x, size.x - a - 90.0)
-	var r := Rect2(size.x - a - b - 84.0, 0, a + b + 84.0, size.y)
+	var b := minf(Ui.body_font().get_string_size(what, 0, -1, 26).x, size.x - a - 142.0)
+	var r := Rect2(size.x - a - b - 136.0, 0, a + b + 136.0, size.y)
 	modulate.a = clampf((SHOWN - t) * 2.0, 0.0, 1.0)
 	draw_rect(r, Ui.INK.lerp(col, 0.75 * maxf(0.0, 1.0 - t * 3.0)))
 	draw_rect(r, col, false, 3.0)
-	Ui.text(self, r.position + Vector2(20, 5), sum, 32, col, {"title": true})
-	Ui.text(self, r.position + Vector2(20 + a + 26, 9), what, 26, Ui.TEXT, {"w": b + 20.0})
+	Ui.cash_icon(self, r.position + Vector2(40, size.y * 0.5), 12.0, amount < 0)
+	Ui.text(self, r.position + Vector2(72, 5), sum, 32, col, {"title": true})
+	Ui.text(self, r.position + Vector2(72 + a + 26, 9), what, 26, Ui.TEXT, {"w": b + 20.0})

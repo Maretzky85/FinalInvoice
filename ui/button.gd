@@ -121,8 +121,11 @@ func _draw() -> void:
 		var ry := size.y * 0.5 - 21.0 if right_sub == "" else size.y * 0.5 - 34.0
 		if money and heat > 0.5:            # red on a bright button cannot be read: dark plate
 			var pw := Ui.title_font().get_string_size(right, 0, -1, 32).x
-			draw_rect(Rect2(size.x - 40 - pw, ry - 1, pw + 20, 42), Ui.INK)
+			draw_rect(Rect2(size.x - 92 - pw, ry - 1, pw + 72, 42), Ui.INK)
 		rw = Ui.text(self, Vector2(size.x - 330, ry), right, 32, rc, {"title": true, "w": 300.0, "al": 2})
+		if money:
+			Ui.cash_icon(self, Vector2(size.x - 30 - rw - 32, ry + 20), 12.0, price < 0 or right_col == Ui.RED, rc)
+			rw += 56.0
 		if right_sub != "": rw = maxf(rw, Ui.text(self, Vector2(size.x - 330, size.y * 0.5 + 2), right_sub, 24, ink if heat > 0.5 else Ui.DIM, {"w": 300.0, "al": 2}))
 		rw += 24.0
 	var w := size.x - x - 26.0 - rw
