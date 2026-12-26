@@ -167,6 +167,7 @@ func chapters() -> void:
 			await hits("ok")
 			await wait(0.3)
 		var want := ["results", "tale", "ending", "title"] if id == "ledger_5" else ["results", "tale", "base"]
+		seen.erase("loot")                    # a bounty may have been paid with a part
 		check(seen == want, id + ": the way home is " + str(seen))
 
 func tour() -> void:

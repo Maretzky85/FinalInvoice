@@ -104,3 +104,6 @@ Eleven legendary parts that break the rules, two bonuses on epic finds, film nam
 
 ## 13. Version 19
 Surprises in the middle of missions (audit, convoy, looter) and second forms for all big bosses.
+
+## 14. Version 20
+Bounty board, better loot and records in The Endless Shift, New Game+ ("Another Year").

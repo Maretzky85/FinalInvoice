@@ -37,6 +37,7 @@ var streak := Streak.new()    ## bonuses for combo levels
 var tally := Tally.new()      ## wrecks, pay, combo
 var spawner := Spawner.new()
 var surprise := Surprise.new()
+var year := {}               ## New Game+: strength and pay on top, see Contracts.year_scale
 var duty: Duty              ## contract kinds and riders; null in story missions
 var blades := []            ## drawn this frame: [pos, size, colour, age]
 var slow_t := 0.0
@@ -65,6 +66,11 @@ func _ready() -> void:
 	if Duty.wanted(def) and not preview:
 		duty = Duty.new()
 		duty.start(self)
+	year = Contracts.year_scale(def) if not preview and not Game.p.is_empty() else {}
+	if not year.is_empty():
+		diff.hp = float(diff.hp) * year.hp
+		diff.dmg = float(diff.dmg) * year.dmg
+		tally.wage *= year.pay
 	_scene()
 	bullets = Bullets.new()
 	fx = Fx.new()
@@ -360,6 +366,9 @@ func killed(e: Enemy) -> void:
 	streak.wreck(e)
 	player.guns.quirks.killed(e)
 	surprise.killed(e)
+	if e.boss == null and not (e is Boss):
+		if e.ground: tally.feat("ground")
+		if e.size_n() > 3.0: tally.feat("large")
 	if duty: duty.killed(e)
 	if terrain.props: terrain.props.blast(self, e.pos, 1.0 + e.size_n(), 9.0 * e.size_n() * terrain.props.tough)      # the wreck comes down on something
 	if grav: grav.killed(e)

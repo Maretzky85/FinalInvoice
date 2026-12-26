@@ -15,10 +15,10 @@ var bag := []               ## what the looter carries: pickup entries
 var coins := 0
 var crook := ""
 
-func plan(mission: Mission) -> void:
+func plan(mission: Mission, shift := false) -> void:
 	m = mission
 	var ev: Array = m.def.get("events", [])
-	if ev.size() < 8 or m.def.get("id", "") == "earth_1" or m.def.get("kind", "patrol") in ["overtime", "ambush", "founder", "escort", "race", "rift"]: return
+	if ev.size() < 8 or m.def.get("id", "") == "earth_1" or m.def.get("kind", "patrol") in ["overtime" if not shift else "", "ambush", "founder", "escort", "race", "rift"]: return
 	if randf() < 0.3 and not m.def.has("surprise"): return
 	kind = m.def.get("surprise", KINDS.pick_random())
 	var end := float(ev[-1].t)
@@ -53,12 +53,14 @@ func killed(e: Enemy) -> void:
 	if not e in mine: return
 	last = e.pos
 	if kind == "looter":
+		m.tally.feat("looter")
 		_give_back(e)
 		return
 	mine.erase(e)
 	if kind == "convoy": for i in 6: m.pickups.add("coin", e.pos + Vector2(randf_range(-1, 1), randf_range(-1, 1)), int(float(Contracts.WAGE.get(m.def.get("region", "earth"), 1.0)) * 12.0))
 	got += 1
 	if got < want: return
+	m.tally.feat(kind)
 	at = -1.0
 	m.comic({"audit": "AUDIT PASSED!", "convoy": "PAYDAY!"}[kind], e.pos + Vector2(0, -2.5), 1.3, Color("7dffb0"))
 	m.pickups.drop(e.pos, 0.3)

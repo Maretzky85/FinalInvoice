@@ -29,6 +29,7 @@ func _ready() -> void:
 	Game.slot = 99
 	Game.host = self
 	Game.p = Game.new_profile(a.diff)
+	if a.has("year"): Game.p.flags.year = int(a.year)          # New Game+
 	var k: Dictionary = KITS[int(a.kit)]
 	Game.p.ship = a.get("ship", k.ship)
 	for sl in Game.SLOTS:

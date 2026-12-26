@@ -14,9 +14,9 @@ Maro likes all of these (2026-12-26). Tick them off when they are in a version.
 - [x] 7. Second forms for bosses: new attacks, parts that break off at half health. (version 19)
 
 ## Reasons to keep playing
-- [ ] 8. Endless mode: harder waves, better loot, best score saved.
-- [ ] 9. New Game+: keep the guns, tougher enemies, higher rarities.
-- [ ] 10. Bounty board: short goals ("sink 3 trains without a hit"), paid in loot.
+- [x] 8. Endless mode: harder waves, better loot, best score saved. (version 20: The Endless Shift, open after Earth)
+- [x] 9. New Game+: keep the guns, tougher enemies, higher rarities. (version 20: "Another Year" on the job board after the ending)
+- [x] 10. Bounty board: short goals ("sink 3 trains without a hit"), paid in loot. (version 20)
 
 ## Look and polish
 - [ ] 11. Paint jobs for ships, bought or found.

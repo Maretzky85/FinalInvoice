@@ -17,11 +17,20 @@ var fury := 0               ## times overtime was used
 var dealt := 0.0
 var loot := []              ## parts {id, lvl, clause, found}
 var crates := {}
+var feats := {}             ## what bounties count: elite, convoy, audit, looter, ground, large
 
 func step(dt: float) -> void:
 	if combo <= 0: return
 	combo_t -= dt * (0.0 if m.state != "play" else (0.35 if not m.bosses.is_empty() else 1.0))
 	if combo_t <= 0.0: break_combo(true)
+
+func feat(what: String, now := -1) -> void:
+	if m.preview: return
+	feats[what] = now if now >= 0 else int(feats.get(what, 0)) + 1
+	var done := Bounties.reached(what, int(feats[what]))
+	if done == "" or m.hud == null: return
+	m.hud.banner("%s: DONE. COME HOME ALIVE" % done, 2.4, Color("ffd23a"))
+	Sfx.play("loot_good")
 
 func multiplier() -> float: return 1.0 + minf(1.0, combo / 100.0)
 func earn(n: float) -> void: money += n
@@ -49,4 +58,4 @@ func trophy(id: String) -> String:
 
 func result(win: bool) -> Dictionary:
 	return {"win": win, "money": int(money), "kills": kills, "total": maxi(total, kills), "best_combo": best_combo, "time": m.clock,
-		"loot": loot, "crates": crates, "bosses": bosses, "hits": hits, "razed": razed}
+		"loot": loot, "crates": crates, "bosses": bosses, "hits": hits, "razed": razed, "fury": fury, "feats": feats}

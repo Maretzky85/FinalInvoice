@@ -142,3 +142,8 @@ tools/demo.gd can now fit found guns: front=ID:LEVEL:CLAUSE:MOD3:MOD5:MOD7.
 - `play/surprise.gd`: in about 70% of missions one of three: tax audit from all sides, payroll convoy (three vans), looter who steals pickups. Each pays a briefcase. `"surprise": "convoy"` in a mission forces one.
 - `Boss._second_form()`: at half health up to two parts tear off and fight alone, the core gets the attack in "form2", drops one repair and one shield. Everything fires slower then, so the fight stays as hard as before: 17 of 24 bot wins, 18 of 24 before.
 - `tools/test.sh`: all tests in three processes at once (about 20 s).
+
+## Version 20 (2026-12-26): reasons to keep playing
+- `core/bounties.gd`, `data/bounties`: three standing goals on the job board, counted in every job that is survived, paid with a part shown beforehand (rare or better, every fifth legendary). One swap a day. `Tally.feat(name)` counts things in flight.
+- The Endless Shift: the boss of each shift drops a better briefcase, every fifth shift a legendary one; elites and surprises per shift; the record is shown while flying.
+- New Game+: `Game.new_year()`, `Contracts.year_scale(def)`: health and damage follow the pilot's real strength, pay like at the Ledger, luck +0.2 per year. Demo: `year=1`.

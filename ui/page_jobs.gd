@@ -4,7 +4,7 @@ var list: UiList
 var info: UiPanel
 var jobs := []
 var sel := {}
-const KIND := {"patrol": ["ship", "PATROL"], "hunt": ["skull", "BOUNTY"], "raze": ["special", "DEMOLITION"], "courier": ["crate", "DELIVERY"], "story": ["star", "STORY"],
+const KIND := {"patrol": ["ship", "PATROL"], "hunt": ["skull", "REPO JOB"], "bounty": ["star", "BOUNTY"], "newyear": ["star", "NEW GAME +"], "raze": ["special", "DEMOLITION"], "courier": ["crate", "DELIVERY"], "story": ["star", "STORY"],
 	"escort": ["shield", "ESCORT"], "salvage": ["crate", "SALVAGE"], "duel": ["front", "DUEL"], "chase": ["arrow", "TRAIN ROBBERY"], "overtime": ["energy", "ENDLESS"], "founder": ["coin", "INVITATION"], "sealed": ["lock", "SEALED ENVELOPE"]}
 const WHO := {"patrol": "handler", "hunt": "accounts", "raze": "accounts", "courier": "handler", "escort": "skipper", "salvage": "handler", "chase": "accounts", "overtime": "accounts", "founder": "founder", "sealed": "variance"}
 
@@ -13,7 +13,7 @@ func open() -> void:
 	info = UiPanel.make(self, Rect2(890, 10, size.x - 890, size.y - 16), Ui.CYAN, _draw_info)
 	var story := Game.next_story(base.loc.region)
 	if not story.is_empty():
-		list.heading("THE MAIN BILL", Ui.GOLD, "This one moves the story. Try to look surprised.")
+		list.heading("THE MAIN BILL" + ("" if Game.year() == 0 else ", YEAR %d" % (Game.year() + 1)), Ui.GOLD, "This one moves the story. Try to look surprised.")
 		_row(story, true)
 	else:
 		var far := UiEcon.story_target()
@@ -29,6 +29,8 @@ func open() -> void:
 		_row(extra.pop_front(), false)
 	list.heading("TODAY'S CONTRACTS", Ui.PINK, "New ones after every flight or job.")
 	for m in (Game.contracts() if DB.has("pools", base.loc.region) else []): _row(m, false)
+	list.heading("BOUNTY BOARD", Ui.GOLD, "They count in every job. Paid in parts.")
+	for b in Bounties.board(): _row(Bounties.as_job(b), false)
 	if not extra.is_empty():
 		list.heading("NO END IN SIGHT", Ui.CYAN, "Keep everything you earn. Except the time.")
 		for m in extra: _row(m, false)
@@ -41,14 +43,18 @@ func open() -> void:
 			if list.keys.find("again") < 0: list.heading("ALREADY PAID", Ui.DIM, "Do it again for 40% of the fee.")
 			_row(m, false, "again" if list.keys.find("again") < 0 else str(m.id))
 	list.done()
-	base.prompts([["move", "Choose"], ["ui_accept", "Take the job"], ["tabs", "Switch tab"], ["ui_cancel", "Dock"]])
+	_prompts("")
 
-static func special(m: Dictionary) -> bool: return m.get("kind", "") in ["overtime", "founder", "sealed"]
+func _prompts(kind: String) -> void:
+	var what: String = {"bounty": "Swap for another one", "newyear": "Read the contract", "sealed": "Look at it"}.get(kind, "Take the job")
+	base.prompts([["move", "Choose"], ["ui_accept", what], ["tabs", "Switch tab"], ["ui_cancel", "Dock"]])
+
+static func special(m: Dictionary) -> bool: return m.get("kind", "") in ["overtime", "founder", "sealed", "bounty", "newyear"]
 
 func _row(m: Dictionary, story: bool, key := "") -> void:
 	var kind: String = "story" if m.get("story", false) else str(m.get("kind", "patrol"))
 	var look: Array = KIND.get(kind, ["ship", kind.to_upper()])
-	var acc := Ui.GOLD if story or kind == "founder" else (Ui.CYAN if kind == "overtime" else (Ui.DIM if m.id in Game.p.done or kind == "sealed" else Ui.PINK))
+	var acc := Ui.GOLD if story or kind in ["founder", "bounty", "newyear"] else (Ui.CYAN if kind == "overtime" else (Ui.DIM if m.id in Game.p.done or kind == "sealed" else Ui.PINK))
 	var b := UiBtn.make("", func(): _go(m), {"h": 118.0 if story else 98.0, "accent": acc, "snd": "go", "dull": kind == "sealed"})
 	var riders: Array = m.get("riders", []).map(func(id): return DB.item("riders", id))
 	b.painter = func(c: UiBtn, heat: float, ink: Color):
@@ -64,7 +70,10 @@ func _row(m: Dictionary, story: bool, key := "") -> void:
 		if kind == "overtime":
 			var t := int(m.records.get("time", 0))
 			Ui.text(c, Vector2(c.size.x - 270, mid - 27), "BEST %d:%02d" % [t / 60, t % 60] if t > 0 else "NO RECORD", 32, ink if hot else Ui.CYAN, {"title": true, "w": 235.0, "al": 2})
-		elif kind != "sealed": Ui.text(c, Vector2(c.size.x - 270, mid - (42 if small else 27)), Ui.cr(fee(m)), 38, ink if hot else Ui.GREEN, {"title": true, "w": 235.0, "al": 2})
+		elif kind == "bounty":
+			var n := int(DB.item("bounties", m.bounty.id).n)
+			Ui.text(c, Vector2(c.size.x - 270, mid - 42), "%d / %d" % [mini(int(m.bounty.have), n), n], 36, ink if hot else Ui.GOLD, {"title": true, "w": 235.0, "al": 2})
+		elif not kind in ["sealed", "newyear"]: Ui.text(c, Vector2(c.size.x - 270, mid - (42 if small else 27)), Ui.cr(fee(m)), 38, ink if hot else Ui.GREEN, {"title": true, "w": 235.0, "al": 2})
 		if small:       # fine print: one tag per rider, one for a part
 			var y := mid + 10.0
 			var rx := c.size.x - 36.0
@@ -84,7 +93,7 @@ func _row(m: Dictionary, story: bool, key := "") -> void:
 
 ## What the job pays if everything goes well, riders included.
 static func fee(m: Dictionary) -> int:
-	return int(float(m.get("reward", 0)) * float(Game.diff().pay) * (0.4 if m.id in Game.p.done else 1.0) * (1.0 + Contracts.rider_pay(m)))
+	return int(float(m.get("reward", 0)) * Contracts.year_pay(m) * float(Game.diff().pay) * (0.4 if m.id in Game.p.done else 1.0) * (1.0 + Contracts.rider_pay(m)))
 
 static func danger(m: Dictionary) -> int:
 	if m.has("danger"): return int(m.danger)
@@ -93,8 +102,9 @@ static func danger(m: Dictionary) -> int:
 func _select(m: Dictionary) -> void:
 	sel = m
 	var kind: String = m.get("kind", "")
-	info.edge = Ui.GOLD if m.get("story", false) or kind == "founder" else (Ui.CYAN if kind in ["overtime", "sealed"] else Ui.PINK)
+	info.edge = Ui.GOLD if m.get("story", false) or kind in ["founder", "bounty", "newyear"] else (Ui.CYAN if kind in ["overtime", "sealed"] else Ui.PINK)
 	info.queue_redraw()
+	_prompts(kind)
 	var who: String = WHO.get(kind, "accounts")
 	if kind == "duel": who = DB.item("bosses", Contracts.RIVALS[m.region]).who
 	if m.has("brief") and m.brief.size() > 0: who = m.brief[0].get("who", "accounts")
@@ -133,6 +143,17 @@ func _draw_info(c: Control) -> void:
 				rows.append(["MOST MONEY", Ui.cr(int(q.money)), Ui.GREEN])
 				rows.append(["SHIFTS WORKED", "%d, all of them your last" % int(q.runs), Ui.TEXT])
 			rows.append(["FEE", "None. You keep the wreckage.", Ui.GOLD])
+		"bounty":
+			var d: Dictionary = DB.item("bounties", sel.bounty.id)
+			rows.append(["SO FAR", "%d of %d%s" % [mini(int(sel.bounty.have), int(d.n)), int(d.n), ", best try" if d.get("once", false) else ""], Ui.GOLD])
+			rows.append(["COUNTS IN", "Every job you come home from", Ui.TEXT])
+			rows.append(["NOT YOURS?", "Enter swaps it for another one, once a day" if Bounties.can_swap() else "Already swapped one today", Ui.TEXT if Bounties.can_swap() else Ui.DIM])
+			rows.append(["PAID WITH", "This part:", Ui.GREEN])
+		"newyear":
+			rows.append(["YOU KEEP", "Ships, guns, money, cargo, friends", Ui.GREEN])
+			rows.append(["YOU LOSE", "The way to the other systems: you unlock them again", Ui.RED])
+			rows.append(["ENEMIES", "As strong as you are, and they pay like at the Ledger", Ui.TEXT])
+			rows.append(["LOOT", "Rare finds are likelier every year", Ui.GOLD])
 		"sealed":
 			var names := ["SIGNATURES", "ONE BREATH"]
 			for n in Contracts.founder_needs(): rows.append([names.pop_front(), "%d of %d" % [mini(n[1], n[2]), n[2]], Ui.GREEN if n[1] >= n[2] else Ui.GOLD])
@@ -176,7 +197,22 @@ func _draw_info(c: Control) -> void:
 		Ui.text(c, Vector2(86, c.size.y - 60), "Your guns want more power than you make. See the outfitter.", 26, Ui.ORANGE, {"w": w - 130.0})
 
 func _go(m: Dictionary) -> void:
-	if m.get("kind", "") == "sealed": return
+	match m.get("kind", ""):
+		"sealed": return
+		"bounty":
+			var nr := Bounties.board().find(m.bounty)
+			if not Bounties.swap(m.bounty.id):
+				Sfx.play("ui_deny")
+				return
+			Game.save()
+			Sfx.play("ui_equip")
+			base.show_tab(base.tab, true)
+			base.page.list.grab("b_" + str(Bounties.board()[nr].id))
+			return
+		"newyear":
+			UiModal.ask(base.stage, "SIGN FOR ANOTHER YEAR?", "The story starts again at Baggage Claim. You keep ships, guns and money. The other systems close until you open them again.",
+				[["NOT TODAY", Callable()], ["SIGN IT", func(): base.leave_by(func(): Game.new_year(); Game.goto("base"))]], Ui.GOLD)
+			return
 	Game.save()
 	base.leave_by(func(): Game.start_mission(m))
 

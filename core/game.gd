@@ -60,6 +60,20 @@ func new_profile(difficulty := "normal") -> Dictionary:
 		"stats": {"kills": 0, "missions": 0, "deaths": 0, "earned": 0, "best_combo": 0, "bosses": 0},
 	}
 
+## Years signed after the first one: 0 = first playthrough.
+func year() -> int: return int(p.get("flags", {}).get("year", 0)) if not p.is_empty() else 0
+
+## New Game+: the story starts over; ships, parts, money and friends stay.
+func new_year() -> void:
+	p.flags.year = year() + 1
+	p.done = []
+	p.regions = ["earth"]
+	p.loc = "earth_port"
+	p.flags.tries = {}
+	p.flags.erase("bounties")
+	changed.emit()
+	save()
+
 func save_path(i: int) -> String: return "user://save_%d.json" % i
 
 func start_new(i: int, difficulty: String) -> void:
@@ -390,6 +404,7 @@ func finish_mission(def: Dictionary, r: Dictionary) -> Dictionary:
 	Corps.on_mission(def, r)
 	Encounters.settle(def, r)
 	Rifts.settle(def, r)
+	r.bounties = Bounties.settle(def, r)
 	r.got = p.stash.slice(had)                    # the very parts that came aboard, for the loot screen
 	r.total_pay = 0
 	for l in r.lines: r.total_pay += int(l[1])
@@ -408,7 +423,7 @@ func _statistics(r: Dictionary) -> void:
 
 ## Fee, grade and bonus; the story moves on; loot comes aboard.
 func _won(def: Dictionary, r: Dictionary) -> void:
-	var base := int(def.get("reward", 0) * diff().pay)
+	var base := int(def.get("reward", 0) * diff().pay * Contracts.year_pay(def))
 	if def.id in p.done: base = int(base * 0.4)
 	var frac := float(r.kills) / maxf(1.0, r.total)
 	var part := 1.0 if def.get("kind", "") == "courier" else minf(1.0, 0.3 + frac * 1.3)   # full fee from 54% of the wrecks

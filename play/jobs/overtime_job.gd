@@ -2,6 +2,7 @@ class_name OvertimeJob
 extends Job
 ## The endless shift: harder every time, now and then in another world, until you drop.
 var n := 0
+var best := 0
 var worlds := {}                ## region -> [terrain, scene]
 var base := {}                  ## difficulty before the shifts change it
 var power := {}
@@ -10,6 +11,7 @@ var wait := 0.0                 ## when the last shift ran out of enemies to sen
 func start() -> void:
 	base = m.diff.duplicate()
 	power = Contracts.strength()
+	best = int(Game.p.flags.get("overtime_best", {}).get("time", 0))
 	_take_shift(Contracts.shift(0, duty.rng, power))
 	duty.region = m.def.region
 
@@ -19,13 +21,17 @@ func hold() -> bool:
 	_next_shift()
 	return true
 
-func boss_dead(b: Boss) -> void: m.pickups.add("repair", b.pos + Vector2(1, 0))
+## Every shift ends with a better briefcase; every fifth holds something legendary.
+func boss_dead(b: Boss) -> void:
+	m.pickups.add("repair", b.pos + Vector2(1, 0))
+	if n % 5 == 4: Game.p.flags.dry = 99
+	m.pickups.drop(b.pos, 0.25 + 0.15 * n)
 
 func close(r: Dictionary) -> void:
 	r.shift = n + 1
 	r.job = ["Shifts started", str(n + 1)]
 
-func clock() -> Array: return ["%d:%02d" % [int(m.clock) / 60, int(m.clock) % 60], false, "SHIFT %d" % (n + 1)]
+func clock() -> Array: return ["%d:%02d" % [int(m.clock) / 60, int(m.clock) % 60], false, "SHIFT %d%s" % [n + 1, "" if best <= 0 else ("   NEW RECORD" if m.clock > best else "   BEST %d:%02d" % [best / 60, best % 60])]]
 
 func _build_worlds() -> void:
 	worlds[duty.region] = [m.terrain, m.def.scene]
@@ -64,6 +70,9 @@ func _next_shift() -> void:
 	for e in m.def.events: if e.has("spawn"): m.tally.total += int(e.get("n", 1))
 	m.t = 0.0
 	m.idx = 0
+	m.spawner.elites = 0
+	m.surprise = Surprise.new()
+	m.surprise.plan(m, true)
 	if m.def.region != duty.region or worlds.size() == 1:
 		duty.region = m.def.region
 		var w: Array = worlds[duty.region]

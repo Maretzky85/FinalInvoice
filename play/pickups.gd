@@ -8,6 +8,7 @@ var list := []      # {kind, pos, vel, val, node, t}
 func drop(p: Vector2, luck := 0.0) -> void:
 	var tier: float = {"earth": 1.6, "moon": 2.5, "mars": 3.3, "ledger": 4.0}.get(m.def.get("loot_region", m.def.get("region", "earth")), 2.0)
 	var c := add("case", p)
+	if Game.year() > 0: tier = 4.0
 	var at := ceilf(tier) if randf() < 0.5 else floorf(tier)
 	var dry := int(Game.p.flags.get("dry", 0)) + 1          # briefcases since the last orange one: the seventh is orange for sure
 	c.part = Arms.legend(at) if dry >= 7 else Arms.roll(at, luck)

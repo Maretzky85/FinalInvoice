@@ -30,6 +30,7 @@ static func strengthen(s: Dictionary, part: Dictionary) -> void:
 	for f in STRONGER: if s.has(f): s[f] = float(s[f]) * k
 
 static func roll(luck := 0.0) -> int:
+	luck += 0.2 * Game.year()
 	var w := []
 	var sum := 0.0
 	for i in 5:

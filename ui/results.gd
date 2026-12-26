@@ -77,6 +77,7 @@ func _build_side() -> void:
 	if r.get("grade", "") == "O":
 		_records(y)
 		y += 372.0
+	for q in r.get("bounties", []): cards.append([DB.part(q[1].id).slot, Arms.title(q[1]).to_upper(), "Bounty paid: %s." % q[0], UiEcon.part_color(q[1]), q[1]])
 	if r.has("note"): cards.append(["star", "ONE MORE THING", r.note, Ui.GOLD])
 	for q in (r.get("loot", []) if keeps else []):
 		if not (DB.has("weapons", q.id) or DB.has("gear", q.id)): continue

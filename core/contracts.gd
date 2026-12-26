@@ -178,7 +178,22 @@ static func specials(loc: Dictionary) -> Array:
 	var out := []
 	if loc.id == FOUNDER_AT and founder_state() in ["open", "again"]: out.append(founder(founder_state() == "again"))
 	if overtime_open(): out.append(overtime())
+	if finished(): out.append({"id": "c_year", "kind": "newyear", "region": "earth", "story": false, "danger": 0, "reward": 0, "name": "Another Year", "goal": "The whole story again, with everything you own.",
+		"text": "Personnel has reviewed your file and found you alive. You may sign for another year. The people you fired have been rehired, trained, and told where you live."})
 	return out
+
+static func finished() -> bool: return DB.all("missions").any(func(m): return m.get("finale", false) and m.id in Game.p.done)
+
+## New Game+: a region meets the pilot at the strength they really have. {} in the first year and for jobs that scale by themselves.
+static func year_scale(def: Dictionary) -> Dictionary:
+	var y := Game.year()
+	if y == 0 or def.get("kind", "") in ["overtime", "founder", "rift"]: return {}
+	var reg: String = def.get("region", "earth")
+	var s := strength()
+	return {"hp": clampf(s.dps / DPS.get(reg, 55.0) * 0.7 / maxf(1.0, float(def.get("hp", 1.0))), 1.0, 20.0) * pow(1.2, y - 1), "dmg": clampf(s.tough / TOUGH.get(reg, 150.0) * 0.7, 1.0, 4.0) * pow(1.1, y - 1), "pay": year_pay(def)}
+
+static func year_pay(def: Dictionary) -> float:
+	return 1.0 if Game.year() == 0 or def.get("kind", "") in ["overtime", "founder", "rift"] else pow(WAGE.ledger / float(WAGE.get(def.get("region", "earth"), 1.0)), 0.8)
 
 static func overtime_open() -> bool: return Game.next_story("earth").is_empty()
 

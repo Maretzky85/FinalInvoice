@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "forms", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars"]
+const GROUPS := ["scripts", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "forms", "bounties", "new_year", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -283,6 +283,55 @@ func forms() -> void:
 			m.step(1.0 / 60)
 		ok(m.bosses.is_empty() and b.loose.all(func(q): return q.dead), d.id + ": dies whole")
 		m.free()
+
+func bounties() -> void:
+	Game.p = Game.new_profile()
+	var b := Bounties.board()
+	ok(b.size() == 3 and b[0].id != b[1].id and b[1].id != b[2].id and b[0].id != b[2].id, "three different bounties")
+	for q in b: ok(Rarity.of(q.part) >= 2, "a reward worth the trouble")
+	ok(JSON.parse_string(JSON.stringify(Game.p)) != null, "can be saved")
+	var first: String = b[0].id
+	ok(Bounties.swap(first) and not Bounties.board().any(func(q): return q.id == first), "swap")
+	ok(not Bounties.swap(Bounties.board()[0].id), "one swap a day")
+	var res := {"win": true, "kills": 0, "best_combo": 0, "hits": 30, "loot": [], "money": 10, "total": 10}
+	for d in DB.all("bounties"):
+		Game.p.stash = []
+		Game.p.flags.bounties = [{"id": d.id, "have": 0, "part": {"id": "wave", "lvl": 2, "clause": "punitive", "found": true, "rare": 2}}]
+		var r := res.duplicate(true)
+		r.win = false
+		r.feats = {d.feat: 1000}
+		ok(Bounties.settle({}, r).is_empty(), d.id + ": crashed pilots are not paid")
+		r = res.duplicate(true)
+		r.feats = {}
+		r.grade = "C"
+		match d.feat:
+			"kills", "best_combo", "razed", "bosses", "fury": r[d.feat] = int(d.n)
+			"cases": for i in int(d.n): r.loot.append({})
+			"grade_a": r.grade = "A"
+			"win": r.hits = 3
+			_: r.feats[d.feat] = int(d.n)
+		var paid := []
+		for i in 5: if paid.is_empty(): paid = Bounties.settle({}, r.duplicate(true))
+		ok(paid.size() == 1 and paid[0][0] == d.name and Game.p.stash.size() == 1, d.id + ": pays")
+		ok(Bounties.board().size() == 3, "board is full again")
+	Game.p.flags.bounties_paid = 4
+	Game.p.flags.bounties = []
+	ok(Bounties.board().filter(func(q): return Rarity.of(q.part) == 4).size() >= 1, "the fifth one is legendary")
+
+func new_year() -> void:
+	Game.p = Game.new_profile()
+	ok(Contracts.year_scale(DB.item("missions", "earth_3")).is_empty() and Contracts.year_pay({}) == 1.0, "first year is as always")
+	ok(not Contracts.finished(), "no second year before the end")
+	Game.p.done = DB.all("missions").map(func(m): return m.id)
+	Game.p.regions = ["earth", "moon", "mars", "ledger"]
+	Game.p.loadout.front = {"id": "loot_ledger", "lvl": 7}
+	Game.p.credits = 12345
+	ok(Contracts.finished() and Contracts.specials(DB.item("locations", "earth_port")).any(func(m): return m.kind == "newyear"), "offer")
+	Game.new_year()
+	ok(Game.year() == 1 and Game.next_story("earth").id == "earth_1" and int(Game.p.credits) == 12345 and Game.p.loadout.front.id == "loot_ledger", "second year")
+	var y := Contracts.year_scale(DB.item("missions", "earth_3"))
+	var z := Contracts.year_scale(DB.item("missions", "ledger_3"))
+	ok(y.hp > 5.0 and y.pay > 3.0 and z.hp < 2.0 and is_equal_approx(z.pay, 1.0), "scales by region: %s %s" % [y, z])
 
 ## A flight with one legendary part and a target that does not move.
 func _range(part: Dictionary, hp := 1e6) -> Array:
