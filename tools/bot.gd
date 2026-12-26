@@ -23,7 +23,7 @@ func think(m: Mission) -> void:
 	if p.starved < 0.4 and not spare.is_empty() and spare.w.has("mag") and not p.guns.at().w.has("mag"): i.swap = true       # out of power: the gun with bullets
 	elif near and not spare.is_empty() and not p.guns.at().is_empty() and not (spare.w.has("mag") == false and p.energy < p.store * 0.3):       # shield: energy, armour: kinetic, empty magazine: the other one
 		var now := Arms.cls_raw(p.guns.at().w)
-		if near.ward > 0.0 and now == "kinetic" or near.ward <= 0.0 and near.plate and now == "energy" or p.guns.at().rl > 0.3 and p.guns.at().w.has("mag"): i.swap = true
+		if near.armour.ward > 0.0 and now == "kinetic" or near.armour.ward <= 0.0 and near.armour.plate and now == "energy" or p.guns.at().rl > 0.3 and p.guns.at().w.has("mag"): i.swap = true
 	var tx := 0.0
 	var best := -1e9
 	for e in m.enemies:

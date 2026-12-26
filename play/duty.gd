@@ -140,9 +140,9 @@ func spawned(e: Enemy, ev: Dictionary) -> void:
 		e.def = e.def.duplicate(true)
 		e.def.pay = float(e.def.pay) * float(Contracts.WAGE[region])
 		for g in e.def.get("guns", []): g.dmg = float(g.get("dmg", 6)) * float(SMALL[region]) / 6.0
-		e.guns = e.def.get("guns", [])
+		e.battery.list = e.def.get("guns", [])
 	job.spawned(e, ev)
-	if has("gild") and not (e.def.get("scaled", false) and e.guns.is_empty()): e.gilded = true      # not the scenery
+	if has("gild") and not (e.def.get("scaled", false) and e.battery.list.is_empty()): e.gilded = true      # not the scenery
 	if has("tempo") and not e.ground: e.tempo = float(fx("tempo"))
 	if has("big"):
 		var k := float(fx("big"))
@@ -150,13 +150,13 @@ func spawned(e: Enemy, ev: Dictionary) -> void:
 		e.r *= sqrt(k) if k > 1.0 else k * 1.15
 		e.reach *= k
 		e.extra = e.extra.map(func(c): return [c[0] * k, c[1] * k, c[2] * k])
-		e.guns = e.guns.map(func(g):
+		e.battery.list = e.battery.list.map(func(g):
 			var h: Dictionary = g.duplicate()
 			h.size = float(g.get("size", 0.36)) * (1.35 if k > 1.0 else 0.85)
 			return h)
 
 func killed(e: Enemy) -> void:
-	var part := e.boss != null or e is Boss
+	var part := not e.lone()
 	if has("fuel"): fuel = minf(tank, fuel + (4.0 if part else [0.9, 2.4, 5.0][clampi(int(e.size_n()) - 1, 0, 2)]))
 	if has("fury"): m.player.add_fury((1.2 + e.size_n() * 1.1) * float(fx("fury")))
 	if part: return

@@ -345,7 +345,7 @@ func ev_boss(e: Dictionary) -> void:
 	Sfx.play_music(d.get("music", "boss_mini" if mini else reg.get("boss_music", "boss_earth")))
 	bosses.append(null)
 	pending.append([2.2, func():
-		var b: Boss = Rival.new() if d.get("rival", false) else Boss.new()
+		var b := Boss.new()
 		add_child(b)
 		b.start(self, d, mini, float(e.get("hp", 1.0)))
 		hud.present(str(d.name).to_upper(), str(d.get("title", "")), int(tally.pay_of(d, 500)), 1.1)
@@ -355,7 +355,7 @@ func ev_boss(e: Dictionary) -> void:
 
 # ---------- combat events ----------
 func killed(e: Enemy) -> void:
-	if e.boss == null and not (e is Boss):
+	if e.lone():
 		tally.kills += 1
 		if e.unplanned: tally.total += 1
 	tally.wreck()
@@ -368,7 +368,7 @@ func killed(e: Enemy) -> void:
 	streak.wreck(e)
 	player.guns.quirks.killed(e)
 	surprise.killed(e)
-	if e.boss == null and not (e is Boss):
+	if e.lone():
 		if e.ground: tally.feat("ground")
 		if e.size_n() > 3.0: tally.feat("large")
 	if duty: duty.killed(e)
@@ -412,14 +412,14 @@ func _ram(dt: float) -> void:
 	for e in enemies:
 		if e.dead or e.off or e.ground or (e is Boss and e.dying > 0.0) or not e.touches(player.pos, player.r + 0.15): continue
 		if player.perk == "ram":
-			e.hurt((540.0 if e is Boss or e.boss else (60.0 + player.hull_max * 0.3) * 60.0) * dt, player.pos)
+			e.hurt(((60.0 + player.hull_max * 0.3) * 60.0 if e.lone() else 540.0) * dt, player.pos)
 			if player.iframe <= 0.0:
 				player.iframe = 0.15
 				shake(0.3)
 		elif player.iframe <= 0.0:
 			player.hurt(float(e.def.get("collide", 22.0)) * float(diff.dmg), e.pos)
 			player.iframe = 0.6
-			if not (e is Boss) and e.boss == null: e.hurt(40.0 + e.hp_max * 0.3, player.pos)
+			if e.lone(): e.hurt(40.0 + e.hp_max * 0.3, player.pos)
 
 func boss_dying(b: Boss) -> void:
 	snap.take(self, b.pos, 500.0 if b.mini else 1000.0, 0.55 if b.mini else 1.3)      # half of it is still there
@@ -471,7 +471,7 @@ func to_ground(p: Vector2) -> Vector2: return Vector2(p.x / ground_k, CAM_Z + (p
 func nearest(p: Vector2, maxd: float) -> Enemy:
 	var best: Enemy = null
 	for e in enemies:
-		if e.dead or e.off or (e is Boss and e.shielded()): continue
+		if not e.open(): continue
 		var d: float = e.pos.distance_to(p) - e.r
 		if d < maxd:
 			maxd = d

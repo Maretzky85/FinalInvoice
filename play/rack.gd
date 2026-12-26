@@ -33,7 +33,7 @@ func step(dt: float) -> void:
 			lock_t = 0.0
 			var bd := 1e9
 			for e in m.enemies:
-				if e.dead or e.off or e.pos.y > pl.pos.y - 1.0 or absf(e.pos.x - pl.pos.x) > 7.0 or (e is Boss and e.shielded()): continue
+				if not e.open() or e.pos.y > pl.pos.y - 1.0 or absf(e.pos.x - pl.pos.x) > 7.0: continue
 				var s: float = absf(e.pos.x - pl.pos.x) + (pl.pos.y - e.pos.y) * 0.25 - e.size_n() * 2.5
 				if s < bd:
 					bd = s

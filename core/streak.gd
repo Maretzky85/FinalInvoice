@@ -77,7 +77,7 @@ func wreck(e) -> void:
 		m.bullets.clear_foe(true)
 		m.fx.p(Fx.RING, m.v3(pl.pos), Vector3.ZERO, 1.0, 26.0, 0.5, Color("e8f0ff"))
 		m.comic("SHREDDED!", pl.pos + Vector2(0, -3), 1.0, Color("e8f0ff"))
-	if fx.has("burst") and not e.off and e.boss == null and not e is Boss:
+	if fx.has("burst") and not e.off and e.lone():
 		var p: Vector2 = e.pos
 		var d: float = e.hp_max * v("burst")
 		m.later.append([0.09, func(): m.blast(p, 2.6 + e.size_n(), d, null, Color("ffb040"))])

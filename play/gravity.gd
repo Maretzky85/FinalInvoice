@@ -200,7 +200,7 @@ func _foes(dt: float) -> void:
 		if e.def.has("echo"):
 			_echo(e, dt)
 			continue
-		if e.off or e is Boss or e.boss != null or e.ground: continue
+		if e.off or not e.lone() or e.ground: continue
 		var s: String = e.def.get("size", "s")
 		if s == "l" or (wells.is_empty() and slope == Vector2.ZERO): continue
 		var left: float = e.hp / e.hp_max                   # the battered lose their grip
@@ -281,7 +281,7 @@ func _own(dt: float, bent: bool) -> void:
 				var o := Vector2.from_angle(randf() * TAU)
 				m.fx.p(Fx.SPARK, m.v3(b.pos + o * rad * 0.8, -0.3), m.v3(b.vel - o * rad * 2.2), 0.06, 0.03, 0.35, b.col, 0.0, 0.5)
 			for e in m.enemies:
-				if e.dead or e.off or e.ground or e is Boss or e.boss != null: continue
+				if e.dead or e.off or e.ground or not e.lone(): continue
 				var d: Vector2 = b.pos - e.pos
 				if d.length() > rad + e.r: continue
 				var f: Vector2 = d.limit_length(1.0) * float(b.w.tug.pull) * {"s": 1.0, "m": 0.45}.get(e.def.get("size", "s"), 0.0) * dt

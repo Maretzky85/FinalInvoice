@@ -47,7 +47,7 @@ func shot(b: Bullets.B) -> void:
 
 func hit(b: Bullets.B, en: Enemy) -> void:
 	if b.w.has("fee") and randf() < float(b.w.fee) and not en.unpaid: m.pickups.add("coin", en.pos, int(3.0 * float(Contracts.WAGE.get(m.def.get("region", "earth"), 1.0))))
-	if not b.w.has("chill") or en.dead or en.boss or en is Boss: return
+	if not b.w.has("chill") or en.dead or not en.lone(): return
 	en.cold += b.dmg / en.hp_max
 	if en.cold < 0.2: return
 	en.cold = -0.6

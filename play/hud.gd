@@ -247,7 +247,7 @@ func _elites(W: float) -> void:
 		txt(s + Vector2(-200, -34), e.elite.name, 26, Color.WHITE, F, HORIZONTAL_ALIGNMENT_CENTER, 400, 9)
 		txt(s + Vector2(-200, -12), e.elite.kind.name, 20, e.elite.col, F, HORIZONTAL_ALIGNMENT_CENTER, 400, 8)
 		bar(Rect2(s.x - 60, s.y - 4, 120, 8), e.hp / e.hp_max, e.elite.col)
-		if e.ward > 0.0: bar(Rect2(s.x - 60, s.y - 4, 120, 4), e.ward / e.ward_max, Color("9accff"))
+		if e.armour.ward > 0.0: bar(Rect2(s.x - 60, s.y - 4, 120, 4), e.armour.ward / e.armour.ward_max, Color("9accff"))
 
 ## A striped band across the screen.
 func _warning(W: float, H: float, blink: bool) -> void:

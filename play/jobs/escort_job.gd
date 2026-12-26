@@ -62,7 +62,7 @@ func step(dt: float, playing: bool) -> void:
 		else: keep.append(b)
 	m.bullets.foe = keep
 	for e in m.enemies:
-		if e.dead or e.off or e.ground or e.boss != null or e is Boss or not _touches(e.pos, e.r * 0.8) or m.clock - float(rams.get(e, -9.0)) < 0.7: continue
+		if e.dead or e.off or e.ground or not e.lone() or not _touches(e.pos, e.r * 0.8) or m.clock - float(rams.get(e, -9.0)) < 0.7: continue
 		rams[e] = m.clock
 		_hurt(duty.small() * (2.0 if e.size_n() < 1.5 else 3.0), e.pos)
 		if e.size_n() < 1.5: e.hurt(e.hp_max * 3.0, e.pos)

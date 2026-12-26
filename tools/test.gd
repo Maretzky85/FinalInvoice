@@ -313,7 +313,7 @@ func forms() -> void:
 		ok(b != null and not b.entering, d.id + ": is there")
 		if b == null: continue
 		for id in d.get("shielded_by", []): if b.parts.has(id): b.parts[id].hurt(1e7)
-		b.hurt(b.hp - b.hp_max * 0.45 + b.ward + b.armor)
+		b.hurt(b.hp - b.hp_max * 0.45 + b.armour.ward + b.armour.thick)
 		b.hp = minf(b.hp, b.hp_max * 0.45)
 		for i in 240: m.step(1.0 / 60)
 		ok(b.formed and b.loose.all(func(q): return q.boss == null and (q.dead or m.enemies.has(q))), d.id + ": second form, %d loose" % b.loose.size())
@@ -544,7 +544,7 @@ func elites() -> void:
 		for i in 20: m.step(1.0 / 60)
 		ok(e.elite.seen, c.id + ": was announced")
 		var foe := m.bullets.foe.size()
-		e.ward = 0.0
+		e.armour.ward = 0.0
 		e.off = false
 		e.hurt(1e6)
 		ok(e.dead and m.pickups.list.any(func(q): return q.kind == "case" and q.has("part")), c.id + ": leaves a briefcase")

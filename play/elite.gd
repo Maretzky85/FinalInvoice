@@ -28,8 +28,7 @@ func _arm() -> void:
 	e.hp_max *= 3.0 * float(kind.get("hp", 1.0))
 	e.hp = e.hp_max
 	if kind.has("ward"):
-		e.ward_max = maxf(e.ward_max * 3.0, e.hp_max * float(kind.ward))
-		e.ward = e.ward_max
+		e.armour.strengthen(maxf(e.armour.ward_max * 3.0, e.hp_max * float(kind.ward)))
 	e.scale *= 1.2
 	e.tempo *= float(kind.get("tempo", 1.0))
 	e.rush = float(kind.get("fire", 1.0))

@@ -403,12 +403,12 @@ func draw() -> void:
 	_n = 0
 	for en in m.enemies:         # enemy shields and armour plating, visible at a glance
 		if en.dead or en.off: continue
-		en.ward_hit -= get_process_delta_time()
+		en.armour.ward_hit -= get_process_delta_time()
 		var at := Vector2(en.position.x, en.position.z)
-		if en.ward > 0.0:
-			var f: float = en.ward / en.ward_max
-			_put(a, at, 0.0, en.r * 2.9, en.r * 2.9, 60, Color(Color("6aa8ff"), 0.35 + 0.65 * f), m.clock, 1.0 if en.ward_hit > 0.0 else 0.0, en.position.y)
-		elif en.plate: _put(a, at, 0.0, en.r * 2.7, en.r * 2.7, 61, Color("ffd9a0"), m.clock, 0.0, en.position.y)
+		if en.armour.ward > 0.0:
+			var f: float = en.armour.ward / en.armour.ward_max
+			_put(a, at, 0.0, en.r * 2.9, en.r * 2.9, 60, Color(Color("6aa8ff"), 0.35 + 0.65 * f), m.clock, 1.0 if en.armour.ward_hit > 0.0 else 0.0, en.position.y)
+		elif en.armour.plate: _put(a, at, 0.0, en.r * 2.7, en.r * 2.7, 61, Color("ffd9a0"), m.clock, 0.0, en.position.y)
 	for b in mine:
 		if b.shape == 3: _put(a, b.pos, b.ang, b.len, b.wid, 3, b.col, b.t, b.sd)
 		else: 

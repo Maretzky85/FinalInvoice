@@ -1,6 +1,8 @@
 class_name Boss
 extends Enemy
 ## Core + destroyable parts + phases. Each part is an Enemy in the mission's list with `boss` set.
+## Data with "rival": true puts a Duelist at the controls, who then decides how it flies and takes the first hits.
+var pilot: Duelist = null
 var parts := {}
 var phase := -1
 var entering := true
@@ -41,6 +43,10 @@ func start(mission: Mission, d: Dictionary, is_mini: bool, hpm := 1.0) -> void:
 		e.at = Vector2(q.at[0], q.at[1])
 		parts[q.id] = e
 		m.enemies.append(e)
+	if d.get("rival", false): pilot = Duelist.new(self, hpm)
+
+func lone() -> bool: return false
+func open() -> bool: return super() and not shielded()
 
 func shielded() -> bool:
 	for id in def.get("shielded_by", []):
@@ -49,6 +55,8 @@ func shielded() -> bool:
 
 func hurt(d: float, p := Vector2.ZERO, knock := 0.0, cls := "") -> void:
 	if entering or dying > 0.0: return
+	if pilot: d = pilot.absorb(d, cls)
+	if d <= 0.0: return
 	if shielded():
 		if flash < -0.06:
 			Sfx.play("hit_armor", -8.0)
@@ -71,10 +79,10 @@ func step(dt: float) -> void:
 			entering = false
 			next_phase()
 	else:
-		if stun <= 0.0: _sway(dt)
+		if stun <= 0.0: pilot.steer(dt) if pilot else _sway(dt)
 		var ph: Array = def.phases
 		if phase < ph.size() - 1 and hp / hp_max <= float(ph[phase].get("until", 0.0)): next_phase()
-		if not mini and not formed and not self is Rival and hp / hp_max < 0.5: _second_form()
+		if not mini and not formed and pilot == null and hp / hp_max < 0.5: _second_form()
 		var a = ph[phase].get("adds")
 		if a:
 			adds_t -= dt
@@ -86,7 +94,7 @@ func step(dt: float) -> void:
 	off = pos.y < -16.0
 	_looks(dt)
 	body.rotation.z = lerpf(body.rotation.z, clampf(-vel.x * 0.02, -0.2, 0.2), dt * 3.0)
-	if not entering and stun <= 0.0 and m.shooting_allowed: _guns(dt)
+	if not entering and stun <= 0.0 and m.shooting_allowed: battery.step(dt)
 	for q in parts.values():
 		if q.dead: continue
 		q.t += dt
@@ -94,9 +102,10 @@ func step(dt: float) -> void:
 		q.off = off or entering
 		q._looks(dt)
 		q.position.y = float(q.def.get("height", 0.8))
-		if not entering and stun <= 0.0 and m.shooting_allowed: q._guns(dt)
+		if not entering and stun <= 0.0 and m.shooting_allowed: q.battery.step(dt)
 	if hp / hp_max < 0.5 and randf() < dt * 8.0:
 		m.fx.p(Fx.SMOKE, position + Fx.rnd3() * r, Vector3(0, 2, 0), 0.4, 1.4, 1.2, Color(0.08, 0.06, 0.1, 0.8))
+	if pilot: pilot.step(dt)
 
 func _sway(dt: float) -> void:
 	var w: Dictionary = def.phases[phase].get("move", {"type": "sway"})
@@ -123,7 +132,7 @@ func _sway(dt: float) -> void:
 func _second_form() -> void:
 	formed = true
 	var f: Dictionary = def.get("form2", {})
-	var free := parts.keys().filter(func(id): return not parts[id].dead and not parts[id].guns.is_empty() and not id in def.get("shielded_by", []))
+	var free := parts.keys().filter(func(id): return not parts[id].dead and not parts[id].battery.list.is_empty() and not id in def.get("shielded_by", []))
 	free.sort_custom(func(x, y): return absf(parts[x].at.x) > absf(parts[y].at.x))
 	for id in free.slice(0, 2):
 		var q: Enemy = parts[id]
@@ -140,7 +149,7 @@ func _second_form() -> void:
 		m.fx.p(Fx.RING, m.v3(q.pos, 0.6), Vector3.ZERO, 0.6, 5.0, 0.5, Color("ff9a3a"))
 	for k in ["repair", "shield"]: m.pickups.add(k, pos + Vector2(-4.0 if k == "repair" else 4.0, 3.0))      # a fair trade
 	rush = 0.75                         # more weapons, each a little slower
-	set_guns(guns + f.get("guns", []))
+	battery.fit(battery.list + f.get("guns", []))
 	m.bullets.clear_foe(true)
 	m.shake(0.9)
 	m.slow(0.25, 0.5)
@@ -159,7 +168,7 @@ func next_phase() -> void:
 	charge = 0.0
 	adds_t = 1.5
 	var ph: Dictionary = def.phases[phase]
-	set_guns(ph.get("guns", []) + (def.get("form2", {}).get("guns", []) if formed else []))
+	battery.fit(ph.get("guns", []) + (def.get("form2", {}).get("guns", []) if formed else []))
 	m.bullets.lasers = m.bullets.lasers.filter(func(l): return l.owner != self)
 	if phase > 0:
 		m.bullets.clear_foe(true)
