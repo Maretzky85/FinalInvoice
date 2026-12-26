@@ -120,3 +120,7 @@ tools/demo.gd can now fit found guns: front=ID:LEVEL:CLAUSE:MOD3:MOD5:MOD7.
 - Prices: no arrow icons any more (Maro did not like them). `Ui.price_tag`: solid red PAY or green GET, number, wallet coin; grey when too expensive. Same tag in shops, bar, encounters, market and the receipt (PAID / GOT).
 - As in Borderlands, buying and selling are separate: the outfitter list ends with a SELL section (downgrade, sell the part), the market has a red BUY half and a green SELL half.
 - After selling a fitted part the focus returns to its slot, so a second OK buys nothing.
+
+## Version 16 (2026-12-26)
+- Outfitter: another part than the fitted one is shown as two cards side by side (`ui/compare.gd`): fitted now / the other one, both firing, green arrow = better, red = worse. For stored and new parts.
+- A stored main gun or sidekick: Right switches which slot it is compared with.

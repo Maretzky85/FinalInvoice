@@ -44,7 +44,7 @@ static func stats(part: Dictionary) -> Array:
 			var hit := float(s.dmg) * m
 			if s.kind in ["beam", "orbit"] or s.has("gravity"): hit = float(s.dmg) * float(s.rate) * float(s.get("life", 1.0))
 			return [["DAMAGE PER USE", hit, true], ["USES PER JOB", float(s.get("ammo", 1)), true], ["COOLDOWN", float(s.get("cooldown", 3)), false]]
-	return [["DAMAGE / S", Arms.dps_of(part), true], ["ENERGY / S", Arms.drain_of(part), false], ["SHOTS / S", float(s.rate), true]]
+	return [["DAMAGE / S", Arms.dps_of(part), true], ["ENERGY COST", Arms.drain_of(part), false], ["SHOTS / S", float(s.rate), true]]
 
 ## What the damage type means, for the detail panel.
 static func rule(part: Dictionary) -> String:

@@ -9,7 +9,10 @@ var list: UiList
 var info: UiPanel
 var cand = null          ## part shown on the right: {id, lvl} or null
 var note := ""
-var preview: Control
+var preview: WeaponPreview
+var other: WeaponPreview     ## the fitted part, while two cards are compared
+var duel := false            ## two cards are shown
+var home := 0                ## which of the possible slots a stored part is compared with
 var in_list := false
 var aim := ""             ## slot that the part on the right would go into
 
@@ -26,14 +29,24 @@ func open() -> void:
 	Ui.chain(slots.values())
 	list = UiList.make(self, Rect2(452, 0, 650, h))
 	info = UiPanel.make(self, Rect2(1122, 10, size.x - 1122, h - 16), Ui.CYAN, _draw_info)
-	if ResourceLoader.exists("res://play/weapon_preview.gd"):
-		preview = load("res://play/weapon_preview.gd").new()
-		preview.position = Vector2(26, 196)
-		preview.size = Vector2(290, info.size.y - 196 - 156)
-		preview.custom_minimum_size = preview.size
-		preview.clip_contents = true
-		info.add_child(preview)
+	preview = _make_preview()
+	other = _make_preview()
 	_fill()
+
+func _make_preview() -> WeaponPreview:
+	var v := WeaponPreview.new()
+	v.hide()
+	info.add_child(v)
+	return v
+
+## Shows a part firing in this place of the panel; nothing for null, shields and generators.
+func _place(v: WeaponPreview, r: Rect2, part) -> void:
+	v.visible = part != null and DB.part(part.id).has("kind")
+	v.custom_minimum_size = r.size
+	v.position = r.position
+	v.size = r.size
+	if v.visible: v.show_part(part.id, int(part.lvl), part.get("clause", ""), part.get("mods", {}))
+	else: v.stop()
 
 func grab() -> void: Ui.grab(slots[slot])
 
@@ -121,6 +134,7 @@ func _fill() -> void:
 		var b := UiBtn.make(title, cb, o)
 		b.focus_entered.connect(func():
 			in_list = true
+			home = 0
 			_show(c, n)
 			_prompts(ok, x)
 			slots[slot].queue_redraw())
@@ -247,7 +261,7 @@ func _fit(i: int) -> void:
 	else:                                           # two slots, both taken: ask which one
 		var o := homes.map(func(sl): return [NAMES[sl], _fit_to.bind(part, sl), {"sub": "Replaces %s" % Arms.title(Game.p.loadout[sl])}])
 		o.append(["NOT NOW", Callable()])
-		UiModal.ask(base.stage, "FIT IT WHERE?", "%s fits in two places. The old part goes into your stash." % Arms.title(part), o, Ui.CYAN)
+		UiModal.ask(base.stage, "FIT IT WHERE?", "%s fits in two places. The old part goes into your stash." % Arms.title(part), o, Ui.CYAN, maxi(0, homes.find(aim)))
 
 func _fit_to(part: Dictionary, sl: String) -> void:
 	var ok := Game.equip_from_stash(Game.p.stash.find(part), sl)
@@ -279,8 +293,29 @@ func _trade(id: String) -> void:
 ## One stored part as a row; Enter fits it, alt sells it.
 func _stash_row(opt: Callable, i: int) -> void:
 	var s: Dictionary = Game.p.stash[i]
-	var ok := not _homes(s).is_empty()
+	var homes := _homes(s)
+	var ok := not homes.is_empty()
 	opt.call("st%s%d%s" % [s.id, int(s.lvl), s.get("clause", "")], Arms.title(s), _fit.bind(i), {"icon": DB.part(s.id).slot, "accent": UiEcon.part_color(s), "pips": Vector2i(int(s.lvl), Game.max_level(s.id)), "right": "FIT" if ok else "NO SLOT", "dull": not ok, "right_sub": UiEcon.sale_text(s), "h": 84.0, "snd": "", "on_alt": _sell_stash.bind(i)}, s, "From your stash" if ok else "This ship has no slot for it.", "Fit", ("Sell, %s" % Ui.cr(Game.value(s))) if Game.value(s) > 0 else "Throw it away")
+	if slot == "stash" and homes.size() > 1:
+		var b: UiBtn = list.rows[-1]
+		b.on_side = _side.bind(s)
+		b.focus_entered.connect(_stash_prompts.bind(s))
+
+## Right on a stored part that fits two slots: compare it with the other one. Left goes back to the slots.
+func _side(d: int, part: Dictionary) -> void:
+	if d < 0:
+		back()
+		return
+	home += 1
+	Sfx.play("ui_move")
+	_show(part, note)
+	_stash_prompts(part)
+
+func _stash_prompts(part: Dictionary) -> void:
+	var homes := _homes(part)
+	var a := [["ui_accept", "Fit"], ["alt", "Sell, %s" % Ui.cr(Game.value(part)) if Game.value(part) > 0 else "Throw it away"]]
+	if homes.size() > 1: a.append(["ui_right", "Compare with %s" % str(NAMES[homes[(home + 1) % homes.size()]]).to_lower()])
+	base.prompts(a + [["ui_cancel", "Back to slots"], ["tabs", "Switch tab"]])
 
 ## Everything that is stored, whatever slot it fits, and a reminder of the cargo.
 func _fill_stash(opt: Callable) -> void:
@@ -301,10 +336,11 @@ func _show(c, n: String) -> void:
 	cand = c
 	note = n
 	aim = slot
-	if slot == "stash": aim = "" if _homes(c).is_empty() else str(_homes(c)[0])
-	if preview:
-		preview.visible = c != null and DB.part(c.id).has("kind")
-		if preview.visible: preview.show_part(c.id, int(c.lvl), c.get("clause", ""), c.get("mods", {}))
+	if slot == "stash": aim = "" if _homes(c).is_empty() else str(_homes(c)[home % _homes(c).size()])
+	var it = Game.p.loadout.get(aim)
+	duel = UiCompare.needed(it, c)
+	_place(preview, UiCompare.picture(info.size.x, 1) if duel else Rect2(26, 196, 290, info.size.y - 352), c)
+	_place(other, UiCompare.picture(info.size.x, 0), it if duel else null)
 	info.edge = UiEcon.part_color(c) if c != null else Ui.DIM
 	info.queue_redraw()
 
@@ -314,6 +350,7 @@ func _draw_info(c: Control) -> void:
 	if cand == null:
 		Ui.text(c, Vector2(34, 22), "YOUR STASH" if slot == "stash" else ("NOTHING" if Game.has_slot(slot) else "NO SUCH SLOT"), 52, Ui.DIM, {"title": true})
 		Ui.para(c, Vector2(36, 92), "An empty slot. Aerodynamic, cheap, and useless." if note == "Nothing fitted." else note, w - 80.0, 28)
+	elif duel: UiCompare.draw(c, w, it, cand, "%s NOW" % NAMES[aim], note.to_upper())
 	else:
 		var p := DB.part(cand.id)
 		Ui.text(c, Vector2(34, 18), Arms.title(cand).to_upper(), 50, c.edge, {"title": true, "w": w - 230.0})
@@ -330,9 +367,6 @@ func _draw_info(c: Control) -> void:
 		var x := 340.0 if weapon else 40.0
 		var y := 200.0
 		if weapon:
-			if preview == null:
-				Ui.panel(c, Rect2(28, 200, 286, c.size.y - 370), Ui.DIM, {"fill": Ui.INK, "shadow": false})
-				Ui.icon(c, p.slot, Vector2(170, 200 + (c.size.y - 370) * 0.5), 60, c.edge)
 			Ui.para(c, Vector2(x, y - 6), UiEcon.traits(cand), w - x - 36.0, 25, c.edge)
 			y += 58.0
 		var now := UiEcon.stats(cand)

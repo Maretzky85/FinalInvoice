@@ -92,3 +92,6 @@ Radio voices are off by default (annoying). The outfitter has a YOUR STASH row w
 
 ## 9. Version 15
 Price tags with a word (PAY / GET) instead of icons, and separate BUY and SELL sections.
+
+## 10. Version 16
+Item cards side by side, as in Borderlands: what is fitted against what you could fit.

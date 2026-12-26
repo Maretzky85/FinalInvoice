@@ -34,6 +34,7 @@ func show_part(id: String, lvl: int, clause := "", mods := {}) -> void:
 	if m: m.queue_free()
 	m = PreviewMission.new()
 	m.preview = true
+	m.fov = 30.0 if size.y >= size.x else 58.0      # a low picture needs a wider view to keep the ship in it
 	m.def = {"region": "earth"}
 	var part: Dictionary = DB.part(id) if id != "" else {}
 	var lo := {"generator": {"id": "gen_5", "lvl": 7}}
@@ -48,9 +49,16 @@ func show_part(id: String, lvl: int, clause := "", mods := {}) -> void:
 	m.set("lo", lo)
 	vp.add_child(m)
 
+## Ends the little flight, so that a hidden preview costs nothing.
+func stop() -> void:
+	pick = ""
+	if m: m.queue_free()
+	m = null
+
 class PreviewMission extends Mission:
 	var lo := {}
 	var special_t := 1.0
+	var fov := 30.0
 	func _ready() -> void:
 		super()
 		var was: Dictionary = Game.p.loadout
@@ -60,7 +68,7 @@ class PreviewMission extends Mission:
 		player.pos = Vector2(0, 5)
 		player.control = true
 		stage.env.background_color = Color("0a0d1a")
-		stage.cam.fov = 30.0
+		stage.cam.fov = fov
 		for x in range(-5, 6): _line(Vector3(x * 4.0, -4, -10), Vector3(0.06, 0.02, 60))
 		for q in [Vector2(-4.5, -7), Vector2(0, -9.5), Vector2(4.5, -7), Vector2(-3, -2.5), Vector2(4, -1.5), Vector2(0, 10)]: _dummy(q)
 	func _line(p: Vector3, s: Vector3) -> void:
