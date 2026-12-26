@@ -57,10 +57,12 @@ func _ready() -> void:
 ## [bus, setting, default, extra dB, dB less during an alert, dB less while somebody speaks]
 const BUSES := [["Music", "music", 0.7, 0.0, 4.0, 5.0], ["Effects", "sfx", 0.8, 0.0, 8.0, 7.0], ["Alerts", "sfx", 0.8, 0.0, 0.0, 0.0], ["Voices", "voice", 0.0, 7.0, 0.0, 0.0]]
 var alarm := 0.0            ## 1 = an alert is sounding
+var hushed := 0.0           ## seconds the music still stays back, see calm()
+var quiet := 0.0            ## 1 = it is back
 var speech := 0.0           ## 1 = somebody speaks
 var spoke := -9999          ## time of the last syllable, ms
 func apply_volumes() -> void:
-	for b in BUSES: AudioServer.set_bus_volume_db(AudioServer.get_bus_index(b[0]), linear_to_db(maxf(0.0001, float(Game.settings.get(b[1], b[2])))) + b[3] - maxf(b[4] * alarm, b[5] * speech))
+	for b in BUSES: AudioServer.set_bus_volume_db(AudioServer.get_bus_index(b[0]), linear_to_db(maxf(0.0001, float(Game.settings.get(b[1], b[2])))) + b[3] - (16.0 * quiet if b[0] == "Music" else 0.0) - maxf(b[4] * alarm, b[5] * speech))
 
 func _stream(path: String) -> AudioStream:
 	if not streams.has(path): streams[path] = load(path) if ResourceLoader.exists(path) else null
@@ -126,8 +128,16 @@ func talk(who: String, text: String, from: int, to: int) -> void:
 ## The fight sets the music: tune = share of the melody, heat = share of the overtime layer. Only tracks that come in layers care.
 func drive(tune: float, heat: float) -> void: mood = [clampf(tune, 0.0, 1.0), clampf(heat, 0.0, 1.0)]
 
+## The music steps back for so many seconds, then returns slowly. A new call replaces the old one.
+func calm(secs: float) -> void: hushed = secs
+
 func _process(dt: float) -> void:
 	if muted: return
+	hushed = maxf(0.0, hushed - dt)
+	var back := 1.0 if hushed > 0.0 else 0.0
+	if quiet != back:
+		quiet = move_toward(quiet, back, dt * (1.6 if back > 0.0 else 0.7))
+		apply_volumes()
 	var talking := 1.0 if Time.get_ticks_msec() - spoke < 350 else 0.0
 	if speech != talking:
 		speech = move_toward(speech, talking, dt * (8.0 if talking > 0.0 else 2.5))

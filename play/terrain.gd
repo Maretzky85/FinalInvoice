@@ -16,6 +16,7 @@ var live := []           # chunk nodes on screen, bottom to top
 var head := 0            # index of the next chunk
 var t := 0.0
 var props: Props          ## things that break (play/props.gd); null until a scene is built
+var far: Far              ## traffic and battles below (play/far.gd)
 var layers: Layers        ## clouds, front shapes, the world below (play/layers.gd)
 
 ## Override. Colours: sky (background), fog, fog_near/fog_far (distances from the camera, about 38 at the ground's centre), sun, sun_energy, sun_dir(Vector3), ambient, ambient_energy.
@@ -49,7 +50,7 @@ func change_scene(sc: String) -> void:
 	live.clear()
 	library.clear()
 	for i in VARIANTS: library.append(build_chunk(sc, rng, i))
-	for n in [props, layers]: if n: n.queue_free()
+	for n in [props, layers, far]: if n: n.queue_free()
 	var region: String = get_script().resource_path.get_file().get_basename()
 	props = Props.new()
 	add_child(props)
@@ -59,6 +60,9 @@ func change_scene(sc: String) -> void:
 	layers = Layers.new()
 	add_child(layers)
 	layers.setup(region, sc)
+	far = Far.new()
+	add_child(far)
+	far.setup(region, sc)
 	for i in SHOWN: _add(16.0 - i * LEN)
 
 func _add(z: float) -> void:
@@ -74,12 +78,14 @@ func move(d: float) -> void:
 	for c in live: c.position.z += d
 	if props: props.scroll(d)
 	if layers: layers.scroll(d)
+	if far: far.scroll(d)
 
 func scroll(dt: float) -> void:
 	t += dt
 	if not speed_to.is_empty():
 		speed = move_toward(speed, speed_to.to, speed_to.by * dt)
 		if speed == speed_to.to: speed_to = {}
+	if far: far.step(dt)
 	move(speed * dt)
 	if not live.is_empty() and live[0].position.z - LEN > 14.0:
 		var c: Node3D = live.pop_front()

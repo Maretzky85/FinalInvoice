@@ -129,3 +129,6 @@ Every kind of gun has its own flash, trail and impact. Five rock tracks with gui
 
 ## 21. Version 28
 26 guns got their own shot sound, and special shots are heard where they land (plasma splashes, ice tinkles, the bowling ball knocks over pins).
+
+## 22. Version 29
+Enemies die by what they are made of (fuel burns, letters scatter, files fall into squares), every world's guns have their own sound, big bosses end with slow motion and a last chord, and other people's convoys and battles pass far below.

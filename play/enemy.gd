@@ -185,8 +185,7 @@ func die() -> void:
 	var s := size_n() * (1.0 if not def.has("blast") else 1.4)
 	var c := Vector3(0, 0, m.terrain.speed) if ground else Vector3(vel.x, 0, vel.y) * 0.4
 	var q := position + Vector3(0, 0.5, 0)
-	m.fx.explode(q, s * (1.25 if ground else 1.0), Color(1, 0.45, 0.15), c)
-	m.fx.debris(q, s, Color(def.get("color", "6a5560")), c)
+	m.wreckage.burst(def, q, s * (1.25 if ground else 1.0), c)
 	Sfx.play("boom_ground" if ground else ["boom_small", "boom_mid", "boom_big"][clampi(int(size_n()) - 1, 0, 2)], -4.0)
 	m.shake(0.08 * s * s)
 	if boss: Sfx.play("part_break", 1.0)

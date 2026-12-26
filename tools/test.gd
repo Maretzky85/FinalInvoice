@@ -436,6 +436,15 @@ func looks() -> void:
 		for i in 60: m.flair.hit(f, Vector3.ZERO, Vector3.BACK, 1.0, Color.CYAN)
 		ok(m.flair.left >= 0 and m.flair.left < most, f + ": budget")
 		for i in 3: m.flair.muzzle({"fx": f, "color": "#ffffff", "shots": [[0, 0, 1], [0, 20, 1]]}, Vector2.ZERO, 1.0)
+	for d in DB.all("enemies"): ok(Wreckage.kind(d) in Wreckage.KINDS, d.id + ": unknown wreck " + Wreckage.kind(d))
+	for k in Wreckage.KINDS:
+		ok(k == "metal" or ResourceLoader.exists("res://audio/die_%s.wav" % k), k + ": no sound")
+		for size in [1.0, 3.6]:
+			m.wreckage.step()
+			m.wreckage.burst({"id": "x", "wreck": k}, Vector3.ZERO, size, Vector3.ZERO)
+			ok(m.wreckage.left >= 0 and (k == "glass" or m.wreckage.left < Wreckage.BUDGET), k + ": pieces")
+	for w in Skins.VOICES + ["earth", "founder"]: for big in [true, false]: ok(ResourceLoader.exists("res://audio/%s.wav" % Skins.voice(w + "_x", big)), w + ": gun sound")
+	for w in Far.WORLD: ok(ResourceLoader.exists("res://terrain/%s.gd" % w.get_slice("/", 0)), "far: " + w)
 	var was: String = Game.settings.get("band", "mixed")
 	for x in [["synth", "earth", "earth"], ["rock", "earth_rock", "earth_rock"], ["mixed", "earth", "earth_rock"]]:
 		Game.settings.band = x[0]
