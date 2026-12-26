@@ -86,3 +86,6 @@ Autofire for the missile launcher (outfitter, missile slot), slimmer shots, and 
 
 ## 7. Version 12
 Pay and get icons next to every price, and free gun modifications that open directly instead of hiding in the list.
+
+## 8. Version 14
+Radio voices are off by default (annoying). The outfitter has a YOUR STASH row with every stored part and the cargo.

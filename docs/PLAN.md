@@ -111,3 +111,7 @@ Feature list for Maro: docs/FEATURES.md. Structure: end of docs/CONTRACT.md.
 Maro: "last mission super easy, the found weapon might be the reason, super enjoying tho" (Rush Hour, earth_3, with a found Punitive Ripple Effect level 3 and the fire rate mod).
 Bot with the same ship (2 flights each): hits taken in earth_3 v9 5-8, v13 6-14, v13 with a Pulse Popper instead 27-28; earth_4 v13 16-19. Decision: the gun stays as it is, wait for feedback on earth_4 in v13.
 tools/demo.gd can now fit found guns: front=ID:LEVEL:CLAUSE:MOD3:MOD5:MOD7.
+
+## Version 14 (2026-12-26)
+- Outfitter: tenth row YOUR STASH lists every stored part and the cargo; Enter fits a part (asks where if two slots are taken), alt sells it. Slots show a crate and a number when stored parts fit them.
+- Radio voices are off by default (Maro: more annoying than fun). Options > VOICES turns them on.

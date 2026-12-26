@@ -55,7 +55,7 @@ func _ready() -> void:
 	apply_volumes()
 
 ## [bus, setting, default, extra dB, dB less during an alert, dB less while somebody speaks]
-const BUSES := [["Music", "music", 0.7, 0.0, 4.0, 5.0], ["Effects", "sfx", 0.8, 0.0, 8.0, 7.0], ["Alerts", "sfx", 0.8, 0.0, 0.0, 0.0], ["Voices", "voice", 0.9, 7.0, 0.0, 0.0]]
+const BUSES := [["Music", "music", 0.7, 0.0, 4.0, 5.0], ["Effects", "sfx", 0.8, 0.0, 8.0, 7.0], ["Alerts", "sfx", 0.8, 0.0, 0.0, 0.0], ["Voices", "voice", 0.0, 7.0, 0.0, 0.0]]
 var alarm := 0.0            ## 1 = an alert is sounding
 var speech := 0.0           ## 1 = somebody speaks
 var spoke := -9999          ## time of the last syllable, ms
@@ -105,7 +105,7 @@ func _duck(k: float) -> void:
 
 ## Radio mumble: one syllable per vowel that was just typed (letters from..to of the text), so pauses and speed follow the words.
 func talk(who: String, text: String, from: int, to: int) -> void:
-	if muted or hush: return
+	if muted or hush or float(Game.settings.get("voice", 0.0)) <= 0.0: return
 	var now := Time.get_ticks_msec()
 	if now - int(blah.get(who, -999)) < 88: return
 	var v: Array = VOICE.get(who, [["man", "woman", "gruff"][posmod(hash(who), 3)], 0.85 + float(posmod(hash(who + "x"), 40)) / 100.0])
