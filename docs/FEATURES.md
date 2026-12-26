@@ -80,3 +80,6 @@ State: version 10, 2026-12-26. IN = done, CHANGED = done differently, OUT = drop
 
 ## 5. Version 10
 Prices without signs (red = pay, green = get), "BUY NEW" instead of "ON SALE", lesson cards that stop the game, radio voices you can hear (with their own volume), stronger Earth missions 2 to 5.
+
+## 6. Version 11
+Autofire for the missile launcher (outfitter, missile slot), slimmer shots, and no more crash when you quit.

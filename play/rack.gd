@@ -43,7 +43,16 @@ func step(dt: float) -> void:
 			lock_t += dt / float(w.lock)
 			if lock_t >= 1.0: Sfx.play("lock_on", -8.0)
 			elif int(lock_t * 4.0) > was and tubes > 0: Sfx.play("lock_tick", -8.0, 0.8 + 0.5 * lock_t)
-	if pl.control and pl.input.missile: launch()
+	if pl.control and (pl.input.missile or (pl.input.fire and auto() and _worth_it())): launch()
+
+## The player's choice in the outfitter: fires along with the guns.
+static func auto() -> bool: return Game.p.get("flags", {}).get("auto_missile", false)
+
+## Automatic fire waits for the lock, or for somebody straight ahead if this launcher has none.
+func _worth_it() -> bool:
+	if m.preview or tubes <= 0 or cd > 0.0: return false
+	if float(w.get("lock", 0.0)) > 0.0: return lock_t >= 1.0
+	return m.enemies.any(func(e): return not e.dead and not e.off and e.pos.y < pl.pos.y - 1.0 and absf(e.pos.x - pl.pos.x) < e.r + 0.6)
 
 func launch() -> void:
 	if cd > 0.0: return

@@ -54,4 +54,4 @@ func _draw_arms(p: Player, x: float, y: float) -> void:
 			draw_rect(r, Color(1, 1, 1, 0.14))
 			var f := 1.0 if i < p.rack.tubes else (clampf(p.rack.refill / float(p.rack.w.reload), 0.0, 1.0) if i == p.rack.tubes else 0.0)
 			draw_rect(Rect2(r.position + Vector2(0, r.size.y * (1.0 - f)), Vector2(r.size.x, r.size.y * f)), c if i < p.rack.tubes else Color(c, 0.4))
-		txt(Vector2(x + 26, ly), "[%s]" % Pad.glyph("missile"), 19, Color(1, 1, 1, 0.6), F, HORIZONTAL_ALIGNMENT_RIGHT, 226)
+		txt(Vector2(x + 26, ly), "AUTO" if Rack.auto() else "[%s]" % Pad.glyph("missile"), 19, Color(1, 1, 1, 0.6), F, HORIZONTAL_ALIGNMENT_RIGHT, 226)

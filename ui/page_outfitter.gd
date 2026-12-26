@@ -116,6 +116,9 @@ func _fill() -> void:
 			var c := Game.upgrade_cost(it.id, lv)
 			opt.call("up", "UPGRADE TO LEVEL %d" % (lv + 1), _upgrade, {"icon": "up", "accent": Ui.GREEN, "price": -c, "dull": c > int(Game.p.credits), "snd": "", "h": 70.0}, _at_level(it, lv + 1), "Level %d" % (lv + 1), "Upgrade")
 		if lv > int(it.get("lvl0", 1)): opt.call("down", "DOWNGRADE TO LEVEL %d" % (lv - 1), _downgrade, {"icon": "down", "accent": Ui.ORANGE, "price": Game.upgrade_cost(it.id, lv - 1), "snd": "", "h": 70.0}, _at_level(it, lv - 1), "Level %d" % (lv - 1), "Downgrade")
+		if slot == "missile":
+			var on := Rack.auto()
+			opt.call("auto", "AUTOFIRE", _auto_missile, {"icon": "missile", "accent": Ui.CYAN, "sub": "Fires with your guns, when it will hit." if on else "You fire it yourself with %s." % Pad.glyph("missile"), "right": "ON" if on else "OFF", "right_col": Ui.GREEN if on else Ui.DIM, "snd": "ui_equip", "h": 76.0}, it, "Missiles", "Switch")
 		for t in Arms.TIERS:
 			var ms := Arms.mods_for(it.id, t)
 			if ms.is_empty(): continue
@@ -187,6 +190,11 @@ func _did(ok: bool, snd: String, lines: Array) -> void:
 	if ok:
 		_flash()
 		if not lines.is_empty(): base.say(lines.pick_random())
+
+func _auto_missile() -> void:
+	Game.p.flags["auto_missile"] = not Rack.auto()
+	Game.save()
+	refresh()
 
 func _upgrade() -> void:
 	var ok := Game.upgrade(slot)

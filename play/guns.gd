@@ -250,7 +250,7 @@ func beam(w: Dictionary, x: float, _dt: float, n: int) -> void:
 		if m.grav and m.grav.bends():
 			m.grav.beam(w, p, d, float(s[2]), n, col)
 			continue
-		m.bullets.beams.append([p, p + d * 26.0, hw * 1.7, col])
+		m.bullets.beams.append([p, p + d * 26.0, hw * 1.25, col])
 		if n <= 0: continue
 		if m.terrain.props: m.terrain.props.line(m, p, d, hw, float(w.dmg) * float(s[2]) * n)
 		for e in m.enemies:

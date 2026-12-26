@@ -92,3 +92,8 @@ Feature list for Maro: docs/FEATURES.md. Structure: end of docs/CONTRACT.md.
 - Lessons stop the flight: play/lessons.gd (texts), ui/lesson.gd (card). Text on the radio during a fight is flavour only: never put anything there that the player must read.
 - Voices have their own bus, players and slider; everything else gets quieter while somebody speaks. They were 20 dB below the explosions before. `Sfx.BUSES`.
 - Earth 2-5 have `foe` {hp, dmg, fire} in data/missions/earth.json: mission 2 was easier than mission 1. Everything else in the balance is untouched.
+
+## Version 11 (2026-12-26)
+- Missile launcher can fire by itself: outfitter > missiles > AUTOFIRE (`flags.auto_missile`, `Rack._worth_it`): waits for the lock, or for an enemy ahead.
+- Shots are drawn slimmer (`Bullets._slim`, `_slim_foe`); hit areas are unchanged, and an enemy shot is never drawn smaller than what hurts.
+- Crash on every exit fixed: core/caches.gd releases everything kept in static variables. Only release builds crashed, so test the exit with an export.

@@ -96,6 +96,8 @@ func _write(path: String, d: Dictionary) -> void:
 	f.close()
 	DirAccess.rename_absolute(path + ".tmp", path)
 
+func _exit_tree() -> void: Caches.clear()          # the game is closing
+
 func diff() -> Dictionary: return DIFF[p.get("difficulty", "normal")]
 
 ## Moves money: negative = the player pays. "what" is told to the player.

@@ -384,6 +384,17 @@ func _put(mm: MultiMesh, pos: Vector2, ang: float, l: float, w: float, shape: in
 func _seg(mm: MultiMesh, p: Vector2, q: Vector2, w: float, shape: int, col: Color, age: float) -> void:
 	_put(mm, (p + q) * 0.5, (q - p).angle(), p.distance_to(q), w, shape, col, age)
 
+## Drawn length and width of your shots: slimmer than the hit area, in your favour. Waves keep their span, because that is what they hit with.
+func _slim(b: B) -> Vector2:
+	if b.grow > 0.0 or b.shape == 6: return Vector2(b.len, b.wid)
+	if b.len > b.wid * 1.2: return Vector2(b.len, b.wid * 0.66)
+	if b.len < b.wid * 0.8: return Vector2(b.len * 0.75, b.wid)
+	return Vector2(b.len, b.wid) * 0.7
+
+## Enemy shots: never drawn smaller than the circle that hurts.
+func _slim_foe(b: B) -> Vector2:
+	return Vector2(maxf(b.len * (1.0 if b.len > b.wid * 1.2 else 0.8), b.r * 2.0), maxf(b.wid * 0.78, b.r * 2.0))
+
 func draw() -> void:
 	_n = 0
 	for en in m.enemies:         # enemy shields and armour plating, visible at a glance
@@ -396,7 +407,9 @@ func draw() -> void:
 		elif en.plate: _put(a, at, 0.0, en.r * 2.7, en.r * 2.7, 61, Color("ffd9a0"), m.clock, 0.0, en.position.y)
 	for b in mine:
 		if b.shape == 3: _put(a, b.pos, b.ang, b.len, b.wid, 3, b.col, b.t, b.sd)
-		else: _put(a, b.pos, b.vel.angle() if b.shape in [0, 2] and b.vel != Vector2.ZERO else b.ang, b.len, b.wid, b.skin if b.skin else b.shape, b.col, b.t, b.sd)
+		else: 
+			var z := _slim(b)
+			_put(a, b.pos, b.vel.angle() if b.shape in [0, 2] and b.vel != Vector2.ZERO else b.ang, z.x, z.y, b.skin if b.skin else b.shape, b.col, b.t, b.sd)
 	var pl := m.player
 	if pl.rack != null and pl.rack.lock != null and is_instance_valid(pl.rack.lock) and not pl.rack.lock.dead and not m.preview:
 		var en := pl.rack.lock
@@ -422,6 +435,8 @@ func draw() -> void:
 		if l.t < l.warn: _seg(e, from, to, l.width * 0.7, 9, l.col, l.t)
 		else:
 			var f := minf(1.0, minf((l.t - l.warn) * 10.0, (l.warn + l.dur - l.t) * 6.0))
-			_seg(e, from, to, l.width * 1.7 * f, 7, l.col, l.t)
-	for b in foe: _put(e, b.pos, b.ang, b.len, b.wid, b.skin if b.skin else b.shape, b.col, b.t, b.sd)
+			_seg(e, from, to, l.width * 1.35 * f, 7, l.col, l.t)
+	for b in foe:
+		var z := _slim_foe(b)
+		_put(e, b.pos, b.ang, z.x, z.y, b.skin if b.skin else b.shape, b.col, b.t, b.sd)
 	e.visible_instance_count = _n

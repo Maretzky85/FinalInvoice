@@ -16,6 +16,7 @@ func _ready() -> void:
 	Game.slot = 97
 	scripts()
 	economy()
+	missiles()
 	clauses()
 	content()
 	campaign()
@@ -35,6 +36,40 @@ func scripts(dir := "res://") -> void:
 		if f.ends_with(".gd"): ok(load(dir.path_join(f)).can_instantiate(), "does not compile: " + dir.path_join(f))
 	for d in DirAccess.get_directories_at(dir):
 		if not d.begins_with(".") and d != "build": scripts(dir.path_join(d))
+
+## Automatic missiles: only when switched on, only while firing, only when they will hit something.
+func missiles() -> void:
+	Game.p = Game.new_profile()
+	Game.p.loadout.missile = {"id": "ms_dumb", "lvl": 1}
+	var m := Mission.new()
+	m.def = {"id": "t", "region": "earth", "scene": "farms", "events": [{"t": 999.0, "spawn": "earth_dart"}]}
+	m.manual = true
+	m.god = true
+	add_child(m)
+	for i in 120: m.step(1.0 / 60)
+	var r := m.player.rack
+	var full := r.tubes
+	var fly := func(on: bool, fire: bool, dx: float) -> bool:
+		Game.p.flags["auto_missile"] = on
+		r.fill()
+		r.cd = 0.0
+		var e := Enemy.new()
+		m.add_child(e)
+		e.setup(m, DB.item("enemies", "earth_dart"), m.player.pos + Vector2(dx, -8), 1.0)
+		e.off = false            # on the screen
+		m.enemies.append(e)
+		m.player.input.fire = fire
+		m.player.input.missile = false
+		r.step(1.0 / 60)
+		m.player.input.fire = false
+		m.enemies.erase(e)
+		e.free()
+		return r.tubes < full
+	ok(not fly.call(false, true, 0.0), "missiles do not fire by themselves unless asked to")
+	ok(fly.call(true, true, 0.0), "autofire shoots at somebody ahead")
+	ok(not fly.call(true, false, 0.0), "autofire waits for the trigger")
+	ok(not fly.call(true, true, 9.0), "autofire does not waste missiles")
+	m.free()
 
 func economy() -> void:
 	Game.p = Game.new_profile()
