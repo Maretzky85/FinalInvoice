@@ -11,6 +11,6 @@ timeout 120 godot --headless --path . --import
 timeout 300 godot --headless --path . --export-release "Linux" "$NEW"
 [ -s "$NEW" ] || { echo "Export failed: no binary" >&2; exit 1; }
 chmod +x "$NEW"
-while pgrep -f 'build/FinalInvoice\.x86_64' > /dev/null; do sleep 2; done
+while pgrep -x 'FinalInvoice.x8' > /dev/null; do sleep 2; done      # the process name, cut to 15 letters; -f would also find shells that only mention the file
 mv -f "$NEW" "$OUT"
 echo "$OUT"
