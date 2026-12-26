@@ -117,12 +117,17 @@ static func pick_riders(rng: RandomNumberGenerator, kind: String, n: int) -> Arr
 static func roll_part(rng: RandomNumberGenerator, region: String, danger: int) -> Dictionary:
 	var tier: float = {"earth": 2.0, "moon": 2.0, "mars": 3.0, "ledger": 4.0}.get(region, 2.0) + (1.0 if danger >= 4 and region in ["moon", "mars"] else 0.0)
 	var pool: Array = (DB.all("weapons") + DB.all("gear")).filter(func(w):
-		return not w.get("unique", false) and not w.has("only_at") and not w.slot in ["special", "missile"] and absf(float(w.get("tier", 1)) - tier + 0.5) <= 0.5 and not w.id in ["pulse", "shield_1", "gen_1"])
+		return not w.get("unique", false) and not w.get("legend", false) and not w.has("only_at") and not w.slot in ["special", "missile"] and absf(float(w.get("tier", 1)) - tier + 0.5) <= 0.5 and not w.id in ["pulse", "shield_1", "gen_1"])
 	pool = pool.filter(func(w): return not Arms.clauses_for(w.id).is_empty())
 	if pool.is_empty(): return {"id": "vulcan", "lvl": 2, "clause": "lean", "found": true}
 	var w: Dictionary = pool[rng.randi() % pool.size()]
 	var cs := Arms.clauses_for(w.id)
-	return {"id": w.id, "lvl": clampi(1 + danger / 2 + rng.randi() % 2, 1, 4), "clause": cs[rng.randi() % cs.size()].id, "found": true, "rare": clampi(1 + (1 if danger >= 3 else 0) + (1 if danger >= 5 else 0), 1, 3)}
+	var q := {"id": w.id, "lvl": clampi(1 + danger / 2 + rng.randi() % 2, 1, 4), "clause": cs[rng.randi() % cs.size()].id, "found": true, "rare": clampi(1 + (1 if danger >= 3 else 0) + (1 if danger >= 5 else 0), 1, 3)}
+	if int(q.rare) == 3: q.clause2 = Arms.second(q.id, q.clause, sd_of(q))
+	return q
+
+## A number that depends on the part only, so that the same job always offers the same thing.
+static func sd_of(q: Dictionary) -> int: return absi(hash("%s%s%d" % [q.id, q.clause, int(q.lvl)])) % 99
 
 # ---------- fee ----------
 static func rider_pay(m: Dictionary) -> float:

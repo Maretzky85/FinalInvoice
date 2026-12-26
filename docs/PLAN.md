@@ -131,3 +131,9 @@ tools/demo.gd can now fit found guns: front=ID:LEVEL:CLAUSE:MOD3:MOD5:MOD7.
 - `play/elite.gd`, `data/elites`: named enemies with one of six traits, 3x health, always a briefcase. One or two per mission, none in earth_1, at most one in boss missions, none during a boss. They come back twice instead of leaving.
 - `ui/loot.gd`: loot screen after the invoice (fit, sell, keep), with the cards of `ui/compare.gd`.
 - Bot, same seeds: 49 of 57 elite briefcases caught; boss missions 15 of 24 won with elites, 18 of 24 without (measured before the limit of one).
+
+## Version 18 (2026-12-26): legendary
+- 11 legendary parts (data/weapons/legends.json, data/gear/legends.json, play/quirks.gd). Every orange find is one of them; the seventh briefcase without an orange one is orange for sure (flags.dry).
+- Epic finds have a second bonus (part.clause2). `Arms.clauses(part)`, `Arms.key(part)`, `UiEcon.extras(part)`.
+- Elites have names and last words from 80s and 90s action films, slightly audited.
+- Fixed: market pressure below 0.02 was dropped, which could earn 2 credits out of nothing.

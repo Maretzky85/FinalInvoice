@@ -1,7 +1,9 @@
 class_name Elite
 extends RefCounted
 ## What makes one enemy special: a name, a trait (data/elites), a glow, more health and a briefcase for the player.
-const NAMES := ["KEITH FROM AUDIT", "BRENDA, REGIONAL", "THE OTHER STEVE", "BIG GARY", "DEBORAH, ESQ.", "NIGEL THE CLOSER", "AUNTIE LIEN", "MR. PENDING", "DOUG, INTERIM", "SIR REPLY-ALL", "LINDA, FINAL NOTICE", "COUSIN VINCE", "THE NEPHEW", "HR HELGA", "PETE, 40 YEARS IN", "MISS CALCULATION"]
+const NAMES := ["JOHN McCLAIM", "DOUGLAS QUOTA", "T-1040", "ROBO-CLERK", "SARAH CONDO", "ELLEN RIPOFF", "MARTIN RIGGED", "DUTCH DISCOUNT", "JOHN RAMBILL", "HANS GROSS", "IVAN DIVIDENDO", "SNAKE PLISSPEND", "INDIANA LOANS", "MARTY McFEE", "DOC BROWNOUT", "ROCKY BALANCE", "APOLLO CREDIT", "MR. MY-AGIO", "JOHNNY U-TAX", "AXEL FEELY", "FRANK DEBTIN", "JUDGE DEBT", "KEYSER SO-SUE", "TONY MONTHLY", "MAVERICK, OVERDRAWN", "GOOSE EGG", "SIMON FEENIX", "JACK BURDEN", "HUDSON, GAME OVERDUE", "BISHOP, HALF OFF", "MAD MAXIMUM", "CONAN THE BOOKKEEPER", "CLARICE STERLING", "THE TAX-ECUTIONER", "KEITH FROM AUDIT", "PETE, 40 YEARS IN"]
+## Said over the wreck of one.
+const LINES := ["HASTA LA INVOICE!", "YIPPEE-KI-FEE!", "CONSIDER THAT A WRITE-OFF!", "I LIED ABOUT THE DISCOUNT!", "TERMINATED. WITH NOTICE.", "SEE YOU AT THE AUDIT!", "LET OFF SOME STEAM!", "GAME OVERDUE, MAN!", "DEAD OR ALIVE, YOU'RE PAYING!", "GO AHEAD, MAKE MY PAYDAY!", "IT'S NOT PERSONAL, IT'S PERSONNEL!", "WELCOME TO THE PAYROLL, PAL!"]
 var m: Mission
 var e: Enemy
 var kind := {}
@@ -96,4 +98,5 @@ func died() -> void:
 	if kind.has("ring"):
 		for i in int(kind.ring): m.bullets.shoot(e.pos, TAU * i / float(kind.ring), 6.5, 9.0 * float(m.diff.dmg), 0.4, col, 1)
 	m.fx.p(Fx.RING, m.v3(e.pos, 0.5), Vector3.ZERO, 0.5, 7.0, 0.6, col)
+	m.comic(LINES.pick_random(), e.pos + Vector2(0, 2.5), 1.0, Color("ffffff"))
 	m.pickups.drop(e.pos, 0.5)

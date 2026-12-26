@@ -38,6 +38,8 @@ var flash := 0.0
 var input := {"move": Vector2.ZERO, "fire": false, "special": false, "fury": false, "swap": false, "missile": false}
 var slow_t := 0.0           ## glued by sticky shots
 var low_t := 0.0
+var gear_t := {"nova": 0.0, "surge": 0.0}      ## legendary gear: seconds until it works again
+var surge := 0.0
 var bubble: MeshInstance3D
 var trail_col := Color("28e6ff")
 
@@ -57,6 +59,7 @@ func setup(mission: Mission, ship_id: String, lo: Dictionary) -> void:
 		var g := Arms.of(lo.generator)
 		power = float(g.power) * float(ship.get("energy", 1.0))
 		store = float(g.store)
+		surge = float(g.get("surge", 0.0))
 	energy = store
 	if lo.get("shield") != null and Game.has_slot("shield", ship_id):
 		sh = Arms.of(lo.shield)
@@ -143,6 +146,10 @@ func step(dt: float) -> void:
 	trail.step(dt, pos, Color("ffd23a") if fury_t > 0.0 else trail_col)
 
 func _regen(dt: float) -> void:
+	for k in gear_t: gear_t[k] -= dt
+	if surge > 0.0 and gear_t.surge <= 0.0 and m.clock > 1.0 and (starved <= 0.0 or energy < 1.0):
+		gear_t.surge = surge
+		guns.quirks.surge()
 	sh_wait -= dt
 	if not sh.is_empty() and sh_wait <= 0.0 and shield < float(sh.cap) and energy > 1.0:
 		var add := minf(float(sh.regen) * dt, float(sh.cap) - shield)
@@ -199,6 +206,10 @@ func hurt(d: float, from: Vector2, steady := false, leak := 0.0) -> void:
 			m.teach("shield")
 			m.shake(0.35)
 			m.fx.p(Fx.RING, m.v3(pos), Vector3.ZERO, 1.0, 4.0, 0.35, Color("28e6ff"))
+			if sh.has("nova") and gear_t.nova <= 0.0:
+				gear_t.nova = float(sh.nova)
+				guns.quirks.nova()
+				return
 	if d <= 0.0: return
 	hull -= d
 	if hull < hull_max * 0.5 and hull > 0.0 and not special.w.is_empty() and special.ammo > 0: m.teach("special")

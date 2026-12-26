@@ -98,3 +98,6 @@ Item cards side by side, as in Borderlands: what is fitted against what you coul
 
 ## 11. Version 17
 Rarity colours with light beams and sounds, named elites with traits that always drop a briefcase, and a loot screen after the mission. The rest of the wish list is in docs/IDEAS.md.
+
+## 12. Version 18
+Eleven legendary parts that break the rules, two bonuses on epic finds, film names for elites.

@@ -69,7 +69,7 @@ static func _push(good: String, loc: String) -> float:
 
 static func _set_push(good: String, loc: String, v: float) -> void:
 	if not Game.p.flags.has("depth"): Game.p.flags.depth = {}
-	if absf(v) < 0.02: Game.p.flags.depth.erase(loc + "|" + good)
+	if absf(v) < 0.0001: Game.p.flags.depth.erase(loc + "|" + good)
 	else: Game.p.flags.depth[loc + "|" + good] = [v, int(Game.p.day)]
 
 ## Called by Game.price: base price with the news, then the pressure of your own orders (extra = units on top of them).

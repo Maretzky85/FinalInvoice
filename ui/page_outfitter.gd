@@ -295,7 +295,7 @@ func _stash_row(opt: Callable, i: int) -> void:
 	var s: Dictionary = Game.p.stash[i]
 	var homes := Game.homes(s)
 	var ok := not homes.is_empty()
-	opt.call("st%s%d%s%d" % [s.id, int(s.lvl), s.get("clause", ""), Rarity.of(s)], Arms.title(s), _fit.bind(i), {"icon": DB.part(s.id).slot, "accent": UiEcon.part_color(s), "pips": Vector2i(int(s.lvl), Game.max_level(s.id)), "right": "FIT" if ok else "NO SLOT", "dull": not ok, "right_sub": UiEcon.sale_text(s), "h": 84.0, "snd": "", "on_alt": _sell_stash.bind(i)}, s, "From your stash" if ok else "This ship has no slot for it.", "Fit", ("Sell, %s" % Ui.cr(Game.value(s))) if Game.value(s) > 0 else "Throw it away")
+	opt.call("st%s%d" % [Arms.key(s), int(s.lvl)], Arms.title(s), _fit.bind(i), {"icon": DB.part(s.id).slot, "accent": UiEcon.part_color(s), "pips": Vector2i(int(s.lvl), Game.max_level(s.id)), "right": "FIT" if ok else "NO SLOT", "dull": not ok, "right_sub": UiEcon.sale_text(s), "h": 84.0, "snd": "", "on_alt": _sell_stash.bind(i)}, s, "From your stash" if ok else "This ship has no slot for it.", "Fit", ("Sell, %s" % Ui.cr(Game.value(s))) if Game.value(s) > 0 else "Throw it away")
 	if slot == "stash" and homes.size() > 1:
 		var b: UiBtn = list.rows[-1]
 		b.on_side = _side.bind(s)
@@ -349,11 +349,11 @@ func _draw_info(c: Control) -> void:
 		var p := DB.part(cand.id)
 		Ui.text(c, Vector2(34, 18), Arms.title(cand).to_upper(), 50, c.edge, {"title": true, "w": w - 230.0})
 		Ui.level_pips(c, Vector2(w - 170, 42), int(cand.lvl), Game.max_level(cand.id), c.edge, 14.0)
-		var cl := UiEcon.clause(cand)
-		if cl.is_empty(): Ui.para(c, Vector2(36, 84), p.desc, w - 76.0, 26, Ui.TEXT)
+		var ex := UiEcon.extras(cand)
+		if ex.is_empty(): Ui.para(c, Vector2(36, 84), p.desc, w - 76.0, 26, Ui.TEXT)
 		else:
-			var cw := Ui.caption(c, Vector2(34, 82), "%s: %s" % [Rarity.info(cand).name, str(cl.name).to_upper()], 24, c.edge)
-			Ui.text(c, Vector2(52 + cw, 86), cl.desc, 26, Ui.col_of(cl), {"w": w - cw - 90.0})
+			var cw := Ui.caption(c, Vector2(34, 82), "%s: %s" % [Rarity.info(cand).name, " + ".join(ex.map(func(x): return x[0]))], 24, c.edge)
+			Ui.text(c, Vector2(52 + cw, 86), UiEcon.extras_text(cand), 26, ex[0][2], {"w": w - cw - 90.0})
 			var d: String = p.desc
 			while Ui.wrap_text(d, w - 76.0, 24).size() > 2 and d.trim_suffix(".").rfind(". ") > 0: d = d.left(d.trim_suffix(".").rfind(". ") + 1)
 			Ui.para(c, Vector2(36, 128), d, w - 76.0, 24, Ui.DIM)
@@ -365,7 +365,7 @@ func _draw_info(c: Control) -> void:
 			y += 58.0
 		var now := UiEcon.stats(cand)
 		var old := UiEcon.stats(it) if it != null else []
-		var same: bool = it != null and it.id == cand.id and int(it.lvl) == int(cand.lvl) and it.get("clause", "") == cand.get("clause", "")
+		var same: bool = it != null and int(it.lvl) == int(cand.lvl) and Arms.key(it) == Arms.key(cand)
 		for i in now.size():
 			var v: float = now[i][1]
 			var o: float = old[i][1] if i < old.size() else 0.0

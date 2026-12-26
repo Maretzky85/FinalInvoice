@@ -7,7 +7,7 @@ const ROW := 48.0
 
 ## Worth two cards: another part, not just another level of the same one.
 static func needed(now, other) -> bool:
-	return now != null and other != null and not (now.id == other.id and now.get("clause", "") == other.get("clause", "") and now.get("found", false) == other.get("found", false) and Rarity.of(now) == Rarity.of(other))
+	return now != null and other != null and Arms.key(now) != Arms.key(other)
 
 static func card(w: float, i: int) -> Rect2:
 	var cw := (w - 60.0) * 0.5
@@ -50,8 +50,7 @@ static func _card(c: Control, r: Rect2, part: Dictionary, head: String, head_col
 	if not DB.part(part.id).has("kind"): Ui.icon(c, DB.part(part.id).slot, pic.get_center(), 52, col)
 	var y := pic.end.y + 6.0
 	var lines := []
-	var cl := UiEcon.clause(part)
-	if not cl.is_empty(): lines.append([cl.desc, Ui.col_of(cl)])
+	for q in UiEcon.extras(part): lines.append([q[1], q[2]])
 	for t in part.get("mods", {}):
 		if int(t) <= int(part.lvl): lines.append([DB.item("mods", part.mods[t]).desc, Ui.GOLD])
 	if DB.part(part.id).has("kind"): lines.append([UiEcon.traits(part), col])

@@ -233,7 +233,7 @@ func stock(sl: String, loc := "") -> Array:
 	return (DB.all("weapons") + DB.all("gear")).filter(func(w): return w.slot == kind and _sold_at(w, l))
 
 func _sold_at(w: Dictionary, l: Dictionary) -> bool:
-	if w.get("unique", false) or float(w.get("tier", 1)) > float(l.tech): return false
+	if w.get("unique", false) or w.get("legend", false) or float(w.get("tier", 1)) > float(l.tech): return false
 	return not w.has("only_at") or l.id in w.only_at
 
 # ---------- ships ----------

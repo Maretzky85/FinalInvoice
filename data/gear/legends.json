@@ -1,0 +1,4 @@
+[
+{"id": "leg_audit", "name": "Yo, Audit!", "desc": "Goes down in round one, gets up in round two, shouts a name at the judges.", "quirk": "When it breaks, it hits back at everything near and gets up again. Once in 15 s.", "slot": "shield", "color": "#ff6a5a", "price": 8000, "tier": 3, "legend": true, "nova": 15, "levels": [{"cap": 85, "regen": 12, "delay": 2.2}, {"cap": 102, "regen": 14}, {"cap": 122, "regen": 17}, {"cap": 148, "regen": 20, "delay": 2.0}, {"cap": 180, "regen": 24}]},
+{"id": "leg_giga", "name": "1.21 Gigabucks", "desc": "Runs on lightning, garbage and compound interest. Where it is going, it does not need receipts.", "quirk": "When the energy runs out, it is full again at once. Once in 10 s.", "slot": "generator", "color": "#6fe8ff", "price": 8000, "tier": 3, "legend": true, "surge": 10, "levels": [{"power": 23, "store": 121}, {"power": 27, "store": 135}, {"power": 32, "store": 150}, {"power": 38, "store": 170}, {"power": 46, "store": 195}]}
+]

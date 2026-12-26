@@ -4,8 +4,8 @@ Maro likes all of these (2026-12-26). Tick them off when they are in a version.
 
 ## Loot and guns
 - [x] 1. Rarity levels: white, green, blue, purple, orange finds, with a light beam and a sound when a good one drops. (version 17)
-- [ ] 2. Legendary guns: 8 to 10 that break the rules, each with its own look and a joke.
-- [ ] 3. Two bonuses on rare finds.
+- [x] 2. Legendary guns: nine guns, a shield and a reactor that break the rules, named after 80s and 90s action films. (version 18)
+- [x] 3. Two bonuses on rare finds: epic (purple) ones have two. (version 18)
 - [x] 4. Loot screen after a mission: see the finds on side by side cards, fit them at once. (version 17)
 
 ## Fights

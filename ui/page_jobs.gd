@@ -149,8 +149,7 @@ func _draw_info(c: Control) -> void:
 		var k := UiEcon.part_color(sel.part)
 		Ui.icon(c, DB.part(sel.part.id).slot, Vector2(312, y + 17), 16, k)
 		Ui.text(c, Vector2(340, y - 2), "%s, level %d" % [Arms.title(sel.part).to_upper(), int(sel.part.lvl)], 32, k, {"title": true, "w": w - 380.0})
-		var cl := UiEcon.clause(sel.part)
-		if not cl.is_empty(): Ui.text(c, Vector2(340, y + 34), cl.desc, 24, Ui.TEXT, {"w": w - 380.0})
+		Ui.text(c, Vector2(340, y + 34), UiEcon.extras_text(sel.part), 24, Ui.TEXT, {"w": w - 380.0})
 		y += 74.0
 	var riders: Array = sel.get("riders", [])
 	if not riders.is_empty() and y < c.size.y - 90.0:

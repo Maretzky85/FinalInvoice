@@ -33,6 +33,7 @@ class B:
 	var side := 1.0
 	var bounces := 0
 	var did_split := false
+	var gen := 0            ## how often it was copied
 	var hp := 0.0           ## > 0: can be shot down (enemy missiles)
 	var home := Vector2.ZERO
 class Laser:
@@ -169,6 +170,8 @@ func _mine(dt: float) -> void:
 				if to.length() < 1.3 or b.t > 5.0: alive = false
 		if b.shape == 4: b.vel = b.vel.move_toward(Vector2.ZERO, b.spd * dt)
 		b.pos += b.vel * dt
+		if b.w.has("copies") and b.gen < int(b.w.copies) and b.t > 0.13 * (b.gen + 1): _late.append(m.player.guns.quirks.copy(b))
+		if b.w.has("wrap") and b.pos.y < -15.5 and b.bounces > 0: m.player.guns.quirks.wrap(b)
 		if b.trail != "" and randf() < dt * 45.0: _trail(b)
 		if b.grow > 0.0:
 			b.wid += b.grow * dt
@@ -198,6 +201,7 @@ func _mine(dt: float) -> void:
 				if b.splash > 0.0: m.blast(b.pos, b.splash, b.dmg * (1.0 if b.shape == 4 else 0.5), en, b.col, b.cls)
 				en.hurt(b.dmg, b.pos, b.knock, b.cls)
 				_impact(b)
+				if b.w.has("legend"): m.player.guns.quirks.hit(b, en)
 				if b.w.has("vamp"): m.player.guns.feed(b.w, b.dmg)
 				if b.w.has("stun"):
 					for o in m.enemies: if not o.dead and not o.off and o.pos.distance_to(b.pos) < b.splash + o.r: o.stun = maxf(o.stun, float(b.w.stun) * (0.3 if o is Boss or o.boss else 1.0))

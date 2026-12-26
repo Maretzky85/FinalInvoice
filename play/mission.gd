@@ -355,6 +355,7 @@ func killed(e: Enemy) -> void:
 		pows.gap = 0.0
 		pows.add("xl", e.pos.lerp(Vector2(0, -3), 0.5), 6.2)
 	streak.wreck(e)
+	player.guns.quirks.killed(e)
 	if duty: duty.killed(e)
 	if terrain.props: terrain.props.blast(self, e.pos, 1.0 + e.size_n(), 9.0 * e.size_n() * terrain.props.tough)      # the wreck comes down on something
 	if grav: grav.killed(e)

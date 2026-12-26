@@ -37,6 +37,7 @@ var bank := 0.0
 var seed_t := randf() * 10.0
 var counted := true
 var stun := 0.0
+var cold := 0.0             ## share of its health taken by freezing shots; below 0 = immune for a moment
 var elite: Elite = null     ## name, trait, glow, and a briefcase for whoever wins
 var rush := 1.0             ## own rate of fire
 var gilded := false         ## golden aura only (contract riders)

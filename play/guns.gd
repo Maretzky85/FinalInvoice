@@ -9,19 +9,23 @@ var m: Mission
 var list := []              ## [{w, sl, cd, x, mag, rl, idle}]
 var active := "front"       ## which main gun fires: front or front2
 var swap_t := 0.0
+var quirks := Quirks.new()   ## what legendary guns do differently
 var _ticks := {}
 
 func start(player: Player, lo: Dictionary, ship_id: String) -> void:
 	pl = player
 	m = pl.m
+	quirks.pl = pl
+	quirks.m = m
 	for sl in SLOTS:
 		if lo.get(sl) == null or not Game.has_slot(sl, ship_id): continue
 		var w := Arms.of(lo[sl])
-		list.append({"w": w, "sl": sl, "cd": 0.2, "x": ARM.get(sl, 0.0), "mag": int(w.get("mag", 0)), "rl": 0.0, "idle": 0.0})
+		list.append({"w": w, "sl": sl, "cd": 0.2, "x": ARM.get(sl, 0.0), "mag": int(w.get("mag", 0)), "rl": 0.0, "idle": 0.0, "heat": 0.0})
 	if not list.any(func(q): return q.sl == "front") and list.any(func(q): return q.sl == "front2"): active = "front2"
 
 func step(dt: float) -> void:
 	swap_t -= dt
+	quirks.step(dt)
 	for g in list:
 		if g.sl.begins_with("front") and g.sl != active: _holster(g, dt)
 		else: _gun(g, dt)
@@ -29,6 +33,7 @@ func step(dt: float) -> void:
 func _rate(g: Dictionary) -> float:
 	var k := float(pl.ship.get("fire", 1.0)) * (1.8 if pl.fury_t > 0.0 else 1.0) * (1.0 + m.streak.v("rate"))
 	if pl.perk == "drone_boost" and g.sl in ["left", "right"]: k *= 1.4
+	k *= 1.0 + float(g.w.get("rampup", 0.0)) * g.heat
 	return k
 
 func dmg_mul() -> float: return (1.35 if pl.fury_t > 0.0 else 1.0) * (1.0 + m.streak.v("dmg"))
@@ -44,6 +49,7 @@ func _gun(g: Dictionary, dt: float) -> void:
 		return
 	g.cd -= dt * k
 	var firing: bool = pl.control and pl.input.fire
+	g.heat = clampf(g.heat + (dt / 3.0 if firing else -dt * 1.5), 0.0, 1.0)
 	if w.kind == "beam":
 		if firing:   # without power the beam stays lit but flickers and does damage only for the ticks it can pay for
 			var n := tick(g.sl, w, dt * k)
@@ -101,7 +107,8 @@ func volley(w: Dictionary, x: float) -> void:
 	if w.kind == "lightning":
 		for s in w.shots: _zap(o, float(s[1]), w, float(w.dmg) * float(s[2]) * dmg_mul(), col)
 	else:
-		for s in w.shots: shot(w, o + Vector2(s[0], 0.0), float(s[1]), float(s[2]), col)
+		var turn := quirks.dance(w)
+		for s in w.shots: shot(w, o + Vector2(s[0], 0.0), float(s[1]) + turn, float(s[2]), col)
 	Sfx.play(w.get("sfx", "shot_pulse"), -11.0 if x != 0.0 else -8.0)
 
 func swap() -> void:
@@ -151,7 +158,7 @@ func shot(w: Dictionary, p: Vector2, deg: float, mult: float, col: Color) -> Bul
 	b.pierce = int(w.get("pierce", 0))
 	b.splash = float(w.get("splash", 0.0))
 	b.knock = float(w.get("knock", 0.0))
-	b.bounces = int(w.get("bounce", 0))
+	b.bounces = int(w.get("wrap", w.get("bounce", 0)))
 	b.sd = randf()
 	var sz := float(w.get("size", 0.3))
 	b.r = sz * 0.8 + 0.08
@@ -203,6 +210,7 @@ func shot(w: Dictionary, p: Vector2, deg: float, mult: float, col: Color) -> Bul
 		b.wid *= 1.5
 		b.len *= 1.5
 		b.hit = "splash"
+	quirks.shot(b)
 	m.bullets.mine.append(b)
 	return b
 
@@ -243,6 +251,9 @@ func _zap(from: Vector2, deg: float, w: Dictionary, dmg: float, col: Color) -> v
 func beam(w: Dictionary, x: float, _dt: float, n: int) -> void:
 	var col := Color(w.color)
 	var o := pl.pos + Vector2(x, 0.2 if x != 0.0 else -1.2)
+	if w.has("leash"):
+		quirks.leash(w, o, n, col)
+		return
 	for s in w.get("shots", [[0, 0, 1]]):
 		var p := o + Vector2(s[0], 0)
 		var d := Vector2.from_angle(deg_to_rad(float(s[1]) - 90.0))
@@ -277,6 +288,7 @@ func orbit(w: Dictionary, key: String, dt: float) -> void:
 			m.bullets.foe = m.bullets.foe.filter(func(b):
 				if b.pos.distance_squared_to(q) > (sz + b.r) * (sz + b.r): return true
 				m.fx.sparks(m.v3(b.pos), 2, 6.0, col)
+				if w.has("reflect"): quirks.reflect(w, b)
 				return false)
 	var n := tick(key + "o", w, dt)
 	if n <= 0: return

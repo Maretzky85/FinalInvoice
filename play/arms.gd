@@ -27,7 +27,7 @@ static func uptime(s: Dictionary) -> float:
 ## Stats of an owned part {id, lvl, clause}: clauses are riders on found parts (data/clauses): mul and add per field.
 static func of(part: Dictionary) -> Dictionary:
 	var s := stats(part.id, int(part.lvl))
-	if part.get("clause", "") != "": _apply(s, DB.item("clauses", part.clause))
+	for c in clauses(part): _apply(s, c)
 	for t in part.get("mods", {}):
 		if int(t) <= int(part.lvl) and DB.has("mods", part.mods[t]): _apply(s, DB.item("mods", part.mods[t]))
 	Rarity.strengthen(s, part)
@@ -59,7 +59,30 @@ static func open_mods(part) -> Array:
 
 static func title(part: Dictionary) -> String:
 	var n: String = DB.part(part.id).name
-	return n if part.get("clause", "") == "" else "%s %s" % [DB.item("clauses", part.clause).name, n]
+	for c in clauses(part): n = "%s %s" % [c.name, n]
+	return n
+
+## The bonuses on a found part, none to two.
+static func clauses(part) -> Array:
+	if part == null: return []
+	return ["clause", "clause2"].filter(func(k): return part.get(k, "") != "" and DB.has("clauses", part[k])).map(func(k): return DB.item("clauses", part[k]))
+
+## Two parts with the same key are the same thing, apart from level and modifications.
+static func key(part) -> String:
+	return "" if part == null else "%s/%s/%s/%d/%s" % [part.id, part.get("clause", ""), part.get("clause2", ""), Rarity.of(part), part.get("found", false)]
+
+## A second bonus that goes with the first one, or "".
+static func second(id: String, first: String, k: int) -> String:
+	var cs := clauses_for(id).filter(func(c): return c.id != first and not c.get("rare", false))
+	return "" if cs.is_empty() or first == "" else str(cs[k % cs.size()].id)
+
+## A legendary part, preferably one the player does not have.
+static func legend(tier: float) -> Dictionary:
+	var pool: Array = (DB.all("weapons") + DB.all("gear")).filter(func(w): return w.get("legend", false))
+	var own: Array = (Game.p.get("loadout", {}).values() + Game.p.get("stash", [])).filter(func(q): return q != null).map(func(q): return q.id)
+	var fresh := pool.filter(func(w): return not w.id in own)
+	var w: Dictionary = (pool if fresh.is_empty() else fresh).pick_random()
+	return {"id": w.id, "lvl": clampi(int(tier) - randi() % 2, 1, 4), "clause": "", "found": true, "rare": 4}
 
 ## Clauses that may go on a part.
 static func clauses_for(id: String) -> Array:
@@ -71,11 +94,14 @@ static func clauses_for(id: String) -> Array:
 ## A random found part up to a tier: the loot in briefcases. luck 0..1 makes better ones likelier.
 static func roll(tier: float, luck := 0.0) -> Dictionary:
 	var pool: Array = (DB.all("weapons") + DB.all("gear")).filter(func(w):
-		return not w.get("unique", false) and not w.has("only_at") and not w.slot in ["special", "missile"] and float(w.get("tier", 1)) <= tier and float(w.get("tier", 1)) >= tier - 1.0 and w.id not in ["pulse", "shield_1", "gen_1"])
+		return not w.get("unique", false) and not w.get("legend", false) and not w.has("only_at") and not w.slot in ["special", "missile"] and float(w.get("tier", 1)) <= tier and float(w.get("tier", 1)) >= tier - 1.0 and w.id not in ["pulse", "shield_1", "gen_1"])
+	var rare := Rarity.roll(luck)
+	if rare == 4: return legend(tier)
 	var w: Dictionary = pool.pick_random()
 	var cs := clauses_for(w.id).filter(func(c): return not c.get("rare", false) or randf() < 0.3)
-	var rare := Rarity.roll(luck)
-	return {"id": w.id, "lvl": randi_range(1, 3), "clause": cs.pick_random().id if rare > 0 and not cs.is_empty() else "", "found": true, "rare": rare}
+	var q := {"id": w.id, "lvl": randi_range(1, 3), "clause": cs.pick_random().id if rare > 0 and not cs.is_empty() else "", "found": true, "rare": rare}
+	if rare == 3: q.clause2 = second(q.id, q.clause, randi() % 99)
+	return q
 
 ## Damage per second if everything hits one target.
 static func dps(id: String, lvl: int) -> float: return dps_of({"id": id, "lvl": lvl})
@@ -86,6 +112,7 @@ static func dps_of(part: Dictionary) -> float:
 	var m := 0.0
 	for sh in s.get("shots", [[0, 0, 1]]): m += float(sh[2]) if sh.size() > 2 else 1.0
 	if s.kind == "orbit": m *= 0.2      # a blade touches a target only part of its circle
+	m *= float(s.get("worth", 1.0))     # legendary rules, measured on one target
 	return float(s.dmg) * float(s.rate) * m * uptime(s) * (1.0 + 2.0 * float(s.get("crit", 0))) * (1.0 + float(s.get("again", 0)))
 
 static func drain(id: String, lvl: int) -> float: return drain_of({"id": id, "lvl": lvl})

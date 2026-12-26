@@ -19,6 +19,7 @@ func _ready() -> void:
 	missiles()
 	clauses()
 	rarity()
+	legends()
 	elites()
 	content()
 	campaign()
@@ -233,6 +234,116 @@ func rarity() -> void:
 	ok(is_equal_approx(Arms.dps_of(gold), Arms.dps_of(old) * 1.3) and Game.value(gold) > Game.value(old), "orange is stronger and dearer")
 	for id in ["shield_1", "gen_1"]: ok(Arms.of({"id": id, "lvl": 1, "found": true, "rare": 4}).values() != Arms.of({"id": id, "lvl": 1}).values(), id + " gets better with rarity")
 	for c in DB.all("elites"): ok(c.has("name") and c.has("color") and c.has("text"), "elite " + c.id)
+
+## A flight with one legendary part and a target that does not move.
+func _range(part: Dictionary, hp := 1e6) -> Array:
+	Game.p = Game.new_profile()
+	for k in Game.p.loadout: Game.p.loadout[k] = null
+	Game.p.loadout.generator = {"id": "gen_5", "lvl": 5}
+	Game.p.loadout[Game.homes(part)[0]] = part
+	var m := Mission.new()
+	m.manual = true
+	m.def = {"id": "x", "region": "earth", "scene": "default", "events": [{"t": 900, "say": "x"}]}
+	add_child(m)
+	m.god = true
+	for i in 200: m.step(1.0 / 60)
+	m.player.input.fire = true
+	return [m, _target(m, hp, Vector2(m.player.pos.x, m.player.pos.y - 11.0))]
+
+func _target(m: Mission, hp: float, at: Vector2) -> Enemy:
+	var e := Enemy.new()
+	m.add_child(e)
+	e.setup(m, {"id": "t", "hp": hp, "r": 1.2, "pay": 0, "size": "s", "model": "pickups/crate", "move": {"type": "hold"}}, at)
+	e.off = false
+	m.enemies.append(e)
+	return e
+
+func legends() -> void:
+	var all := (DB.all("weapons") + DB.all("gear")).filter(func(w): return w.get("legend", false))
+	ok(all.size() == 11, "eleven legendary parts")
+	for w in all:
+		ok(str(w.get("quirk", "")) != "" and Game.max_level(w.id) >= 5, w.id + ": data")
+		for l in DB.all("locations"): ok(not Game._sold_at(w, l), w.id + ": not in shops")
+	var seen := {}
+	Game.p = Game.new_profile()
+	for i in 300:
+		var q := Arms.legend(1.0 + i % 4)
+		seen[q.id] = true
+		ok(Rarity.of(q) == 4 and int(q.lvl) in range(1, 5), "legend roll")
+	ok(seen.size() == 11, "all of them drop")
+	var two := 0
+	for i in 600:
+		var q := Arms.roll(3.0, 0.5)
+		if int(q.rare) == 4: ok(DB.part(q.id).get("legend", false), "orange means legendary")
+		if int(q.rare) == 3 and Arms.clauses(q).size() == 2: two += 1
+		if int(q.rare) < 3: ok(Arms.clauses(q).size() < 2, "one bonus below epic")
+		ok(q.get("clause2", "") == "" or q.clause2 != q.clause, "two different bonuses")
+	ok(two > 40, "epic finds have two bonuses: %d" % two)
+	var dps := ""
+	for w in all.filter(func(x): return x.has("kind")):
+		var part := {"id": w.id, "lvl": 1, "clause": "", "found": true, "rare": 4}
+		var q := _range(part)
+		var m: Mission = q[0]
+		var e: Enemy = q[1]
+		if w.slot == "side": e.pos = m.player.pos + Vector2(-3.4, 0)
+		if w.slot == "rear": e.pos = m.player.pos + Vector2(0, -4)
+		var most := 0
+		var spot := e.pos
+		for i in 900:
+			e.pos = spot
+			m.step(1.0 / 60)
+			for b in m.bullets.mine: most = maxi(most, b.gen)
+		dps += "%s %d(%d) " % [w.id, int((e.hp_max - e.hp) / 15.0), int(Arms.dps_of(part))]
+		ok(e.hp < e.hp_max - 200.0, w.id + " hits: %d" % int(e.hp_max - e.hp))
+		match w.id:
+			"leg_copier": ok(most == 2, "copies")
+			"leg_fee": ok(m.tally.money > 0 or not m.pickups.list.is_empty(), "coins")
+			"leg_hasta":
+				var v := _target(m, 100.0, spot)
+				e.dead = true
+				var froze := false
+				for i in 240:
+					if v.dead: break
+					m.step(1.0 / 60)
+					froze = froze or v.stun > 0.0
+				ok(froze and v.dead, "freezes first, dies then: frozen %s dead %s hp %.0f cold %.2f mine %d" % [froze, v.dead, v.hp, v.cold, m.bullets.mine.size()])
+				ok(m.bullets.mine.any(func(b): return b.w.id == "ice"), "shatters")
+			"leg_billed":
+				e.dead = true
+				var back := false
+				for i in 90:
+					m.step(1.0 / 60)
+					back = back or m.bullets.mine.any(func(b): return b.pos.y > m.player.pos.y + 1.0)
+				ok(back, "comes back")
+			"leg_payer":
+				for i in 12: _target(m, 0.1, e.pos)
+				for i in 120: m.step(1.0 / 60)
+				ok(m.player.guns.quirks.score == 10, "stacks: %d" % m.player.guns.quirks.score)
+			"leg_wax":
+				m.player.input.fire = false
+				for i in 40: m.bullets.shoot(m.player.pos + Vector2.from_angle(i) * 6.0, i + PI, 5.0, 1.0, 0.3, Color.RED)
+				var threw := false
+				for i in 80:
+					m.step(1.0 / 60)
+					threw = threw or m.bullets.mine.any(func(b): return b.w.id == "reflect")
+				ok(threw, "throws bullets back")
+		m.free()
+	print("LEGENDS real(nominal) dps: ", dps)
+	var q := _range({"id": "leg_audit", "lvl": 1, "clause": "", "found": true, "rare": 4})
+	var m: Mission = q[0]
+	m.god = false
+	m.player.hurt(500.0, Vector2.ZERO)
+	ok(m.player.shield > 10.0 and m.player.hull == m.player.hull_max, "shield gets up again")
+	m.player.iframe = 0.0
+	m.player.hurt(m.player.shield + 5.0, Vector2.ZERO)
+	ok(m.player.shield <= 0.0 and m.player.hull < m.player.hull_max, "but not twice")
+	m.free()
+	q = _range({"id": "leg_giga", "lvl": 1, "clause": "", "found": true, "rare": 4})
+	m = q[0]
+	m.player.energy = 0.0
+	m.step(1.0 / 60)
+	ok(m.player.energy > 100.0, "reactor surge")
+	m.free()
 
 ## Every trait in a real flight: it appears, it dies, its briefcase falls and is taken.
 func elites() -> void:

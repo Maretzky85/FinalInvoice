@@ -16,7 +16,8 @@ static func has(part) -> bool: return part != null and (part.get("found", false)
 
 static func of(part) -> int:
 	if part == null: return 0
-	if DB.part(part.id).get("unique", false): return 4
+	var b := DB.part(part.id)
+	if b.get("unique", false) or b.get("legend", false): return 4
 	return clampi(int(part.get("rare", 1 if part.get("clause", "") != "" else 0)), 0, 4)
 
 static func info(part) -> Dictionary: return LEVELS[of(part)]

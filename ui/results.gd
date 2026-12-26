@@ -80,8 +80,8 @@ func _build_side() -> void:
 	if r.has("note"): cards.append(["star", "ONE MORE THING", r.note, Ui.GOLD])
 	for q in (r.get("loot", []) if keeps else []):
 		if not (DB.has("weapons", q.id) or DB.has("gear", q.id)): continue
-		var cl := UiEcon.clause(q)
-		var line2: String = cl.desc if not cl.is_empty() else ("One of a kind. Pried from something large." if DB.part(q.id).get("unique", false) else "Salvaged part.")
+		var line2 := UiEcon.extras_text(q)
+		if line2 == "": line2 = "One of a kind. Pried from something large." if DB.part(q.id).get("unique", false) else "Salvaged part."
 		cards.append([DB.part(q.id).slot, Arms.title(q).to_upper(), line2, UiEcon.part_color(q), q])
 	for g in (r.get("crates", {}) if keeps else {}):
 		if int(r.crates[g]) > 0 and DB.has("goods", g): cards.append(["crate", "%d x %s" % [int(r.crates[g]), str(DB.item("goods", g).name).to_upper()], "Loaded into the hold, as far as it fits.", Color(DB.item("goods", g).color)])

@@ -92,10 +92,15 @@ static func temptation() -> Dictionary:
 		elif best.is_empty() or c[0] < best.cost: best = {"cost": c[0], "name": c[1], "slot": c[2], "short": c[0] - money}
 	return {"next": best, "can": can}
 
-## The rider on a found part, or {}.
-static func clause(part) -> Dictionary:
-	if part == null or part.get("clause", "") == "" or not DB.has("clauses", part.clause): return {}
-	return DB.item("clauses", part.clause)
+## What makes a find special: [[name, description, colour]]. Bonuses, or the rule a legendary part breaks.
+static func extras(part) -> Array:
+	if part == null: return []
+	var a := Arms.clauses(part).map(func(c): return [str(c.name).to_upper(), c.desc, Ui.col_of(c)])
+	var b := DB.part(part.id)
+	if b.has("quirk"): a.append(["ONE OF A KIND", b.quirk, Rarity.LEVELS[4].col])
+	return a
+
+static func extras_text(part) -> String: return " ".join(extras(part).map(func(x): return x[1]))
 
 ## Rarity for finds, else the part's own colour.
 static func part_color(part) -> Color:

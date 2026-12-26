@@ -55,3 +55,7 @@ Colours: energy cyan to violet, kinetic brass and white, enemies warm with a dar
 
 ## Enemy shots
 The picture decides the behaviour (Skins.WAY): shell, dart, skull go partly through shields; moon and swirl curve; star hangs back, then hurries; bit: one in eight stops and darts at you; stamp stop and go; button bounces off the sides; bingo weaves; letter slows the ship; checker may split; arrow is worse for shields, better for hull. Per gun: `skin`, or `way` for another behaviour ("" = plain).
+
+## Legendary parts (legends.json, gear/legends.json; rules in play/quirks.gd)
+`legend`: never sold or offered, always orange. `quirk`: the text on the card. `worth`: real damage on one target / nominal damage.
+Rules: `chill` s + `shatter` n, `copies` n, `rampup` + `fee` (chance of a coin), `wrap` n, `gamble`, `payer` (most kills counted), `leash`, `reflect`, `dance` deg; shield `nova` s, generator `surge` s.
