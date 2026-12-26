@@ -195,3 +195,7 @@ Version 26 is the new menu on the branch `port-menu`; it is not merged yet.
 - Music: five tracks with guitars (`<name>_rock`: earth, moon, mars, ledger, boss_mini) next to the old ones, chosen by `Band.styled`, setting `band` = mixed / synth / rock. tools/gen_music.py: voices solo, power, palm, organ, pick; `rockkit()`. The old tracks are untouched.
 - tools/test.sh skipped the groups added since version 23; it runs all of them now (five processes). `tools/preview_shots.tscn -- DIR ids` shows chosen guns close up.
 - Not heard by anybody yet: the rock tracks were only measured (loudness, balance of bass and treble, notes against chords).
+
+## Version 28 (2026-12-26): guns that sound different
+- 19 new shot sounds: 26 guns that borrowed the sound of an ordinary gun have one that fits them (popcorn pops, the banana slides, the helpdesk dials). 14 landing sounds (audio/land_*.wav), played by `Flair._land`: quiet, at most every 120 ms per kind, only for special families; plain guns keep the enemy's clank. `land` in the data picks another one (bowling ball: pins).
+- Sounds only: no numbers changed.

@@ -44,7 +44,7 @@ Nominal DPS of magazine guns includes the reload pauses (Arms.uptime). A gun als
 Enemies: `"shield": 0.35` = that share of the hp is a shield (blue bubble); `"plate": true` = armour (steel corners; default for `armor` > 0). Rivals: `shield` in points.
 
 ## Looks
-`skin` = projectile picture (play/skins.gd, play/shot.gdshader). It also picks the family of effects: muzzle flash, trail and impact (play/flair.gd); `fx` = another family, by name. Purely visual: hits use `size`. Enemy guns take the look of their world (Skins.HOUSE) unless the gun has its own `skin`.
+`skin` = projectile picture (play/skins.gd, play/shot.gdshader). It also picks the family of effects: muzzle flash, trail and impact (play/flair.gd); `fx` = another family, by name. `sfx` = shot sound, `land` = landing sound (audio/land_<name>.wav; default: the family, silent if there is no such file). Purely looks and noise: hits use `size`. Enemy guns take the look of their world (Skins.HOUSE) unless the gun has its own `skin`.
 Colours: energy cyan to violet, kinetic brass and white, enemies warm with a dark outline.
 
 ## Main guns, modifications, missiles

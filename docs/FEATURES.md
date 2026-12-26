@@ -126,3 +126,6 @@ Balance walk: fly a war with a typical ship, answer two questions, and the war a
 
 ## 20. Version 27
 Every kind of gun has its own flash, trail and impact. Five rock tracks with guitars (four worlds and the mini-bosses) play in every second story mission and about half of the jobs; OPTIONS → MUSIC STYLE: mixed, synth or rock. (Version 26, the new menu, waits on its own branch.)
+
+## 21. Version 28
+26 guns got their own shot sound, and special shots are heard where they land (plasma splashes, ice tinkles, the bowling ball knocks over pins).

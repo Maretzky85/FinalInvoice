@@ -427,6 +427,8 @@ func scan() -> void:
 func looks() -> void:
 	var known := Flair.FAMILY.values() + Flair.KIND.values() + Flair.AMMO.values() + ["ice", "digital", "party"]
 	for w in DB.all("weapons"): ok(Flair.family(w) in known, w.id + ": unknown effects " + Flair.family(w))
+	for w in DB.all("weapons"):
+		for n in [w.get("sfx", "shot_pulse")] + (["land_" + w.land] if w.has("land") else []): ok(ResourceLoader.exists("res://audio/%s.wav" % n), "%s: no sound %s" % [w.id, n])
 	var m := _flight()
 	for f in known:
 		m.flair.step()

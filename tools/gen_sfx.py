@@ -937,6 +937,234 @@ def tape():
     return fade(mix(.36, (0, 1, np.stack(w)), (0, .13, q), (.2, .8, c)), .003, .04)
 
 
+# ---------------------------------------------------------------- guns with a voice of their own
+def plop(f0, f1, d, dec, bend=30.0):
+    """a drop of liquid or a bubble: a sine that slides from f0 to f1"""
+    t = T(d)
+    return fade(sine(f1 + (f0 - f1) * np.exp(-t * bend), t) * np.exp(-t * dec), .002, .02)
+
+
+def thud(f, d, dec, drive=2.0, up=2.5):
+    t = T(d)
+    return fade(np.tanh(drive * sine(f * (1 + up * np.exp(-t * 55)), t) * np.exp(-t * dec)), .0008, .03)
+
+
+def puff(d, lo, hi, dec): return fade(noise(d, lo, hi) * np.exp(-T(d) * dec), .0008, .02)
+
+
+@sfx(-22.5)
+def shot_bubble():
+    """a straw in a glass of milk"""
+    return mix(.24, (0, 1, plop(240, 620, .12, 22, 16), -.2), (.055, .6, plop(330, 860, .1, 28, 18), .3), (.11, .35, plop(420, 1150, .09, 34, 20), -.4))
+
+
+@sfx(-21.5)
+def shot_corn():
+    """popcorn: hollow pops and a lid that cannot hold them"""
+    p = [(rng.uniform(0, .1), rng.uniform(.4, .9), mix(.05, (0, 1, thud(rng.uniform(260, 460), .05, 75, 1.6, 1.0)), (0, .5, puff(.03, 700, 4200, 170))), rng.uniform(-.7, .7)) for _ in range(6)]
+    return mix(.2, (0, 1, thud(150, .08, 50)), *p)
+
+
+@sfx(-22.5)
+def shot_blade():
+    """something flat and sharp that turns while it leaves"""
+    t = T(.3)
+    spin = .5 + .5 * np.cos(TAU * 19 * t)
+    w = [tvf(rng.standard_normal(len(t)), lambda u: 350 + 0 * u, lambda u: 1100 + 2300 * np.exp(-u * 9), .6) * (.25 + .75 * np.roll(spin, s)) for s in (0, 700)]
+    return fade(mix(.3, (0, 1, np.stack(w) * np.exp(-t * 9)), (0, .22, ping(1240, .28, 15, (1, .5), (1, 1.51)), .2)), .003, .08)
+
+
+@sfx(-20)
+def shot_ball():
+    """a bowling ball: put down hard, then it rolls"""
+    t = T(.42)
+    roll = filt(rng.standard_normal(len(t)), 60, 420) * (.55 + .45 * np.sin(TAU * 15 * t)) * np.clip((t - .05) * 14, 0, 1) * np.exp(-t * 7)
+    return fade(mix(.42, (0, 1, thud(74, .2, 20, 2.6)), (0, .3, puff(.05, 300, 2200, 80)), (0, .35, roll / np.abs(roll).max())), .001, .1)
+
+
+@sfx(-24)
+def shot_disco():
+    """one syndrum hit"""
+    t = T(.17)
+    f = 190 + 900 * np.exp(-t * 17)
+    return fade(mix(.17, (0, 1, sine(f, t) * np.exp(-t * 19)), (0, .25, osc(f * 1.5, t, "tri", 3000) * np.exp(-t * 26), .3), (0, .3, puff(.05, 1800, 6000, 80), -.3)), .001, .04)
+
+
+@sfx(-24)
+def shot_gossip():
+    """psst psst"""
+    def s(d, f):
+        t = T(d)
+        return tvf(rng.standard_normal(len(t)), lambda u: f + 0 * u, lambda u: f * 2.1 + 0 * u) * np.sin(np.pi * np.clip(t / d, 0, 1)) ** .7
+    return mix(.2, (0, .5, thud(230, .04, 90, 1.5, .5)), (.01, 1, s(.07, 1900), -.4), (.1, .8, s(.08, 2300), .4))
+
+
+@sfx(-21)
+def shot_banana():
+    """it lands with a squelch and a slide whistle that knows what happens next"""
+    t = T(.26)
+    f = 520 + 420 * np.clip(t / .2, 0, 1) ** 1.5
+    w = sine(f * (1 + .012 * np.sin(TAU * 28 * t)), t) * np.sin(np.pi * np.clip(t / .26, 0, 1)) ** .8
+    return mix(.3, (0, 1, thud(120, .08, 45, 1.8)), (0, .4, puff(.06, 250, 1600, 60)), (.035, .4, fade(w, .01, .05)))
+
+
+@sfx(-22.5)
+def shot_head():
+    """a gravity bolas: two hums that circle each other"""
+    t = T(.3)
+    f = 150 + 260 * np.exp(-t * 13)
+    l, r = (osc(f * m, t, "tri", 2600) * (.55 + .45 * np.sin(TAU * 21 * t + p)) * np.exp(-t * 11) for m, p in ((1, 0), (1.335, np.pi)))
+    return fade(mix(.3, (0, .9, l, -.6), (0, .8, r, .6), (0, .2, puff(.05, 500, 2500, 70))), .003, .08)
+
+
+@sfx(-23)
+def shot_plane():
+    """paper, thrown, on fire"""
+    t = T(.3)
+    j = tvf(rng.standard_normal(len(t)), lambda u: 500 + 0 * u, lambda u: 1000 + 3600 * np.exp(-((u - .08) / .06) ** 2), .5) * np.sin(np.pi * np.clip(t / .3, 0, 1) ** .6)
+    c = [(rng.uniform(.03, .2), rng.uniform(.15, .45), puff(.015, 900, 6000, 260), rng.uniform(-.6, .6)) for _ in range(9)]
+    return mix(.32, (0, 1, fade(j, .008, .08)), (0, .4, thud(140, .06, 60, 1.5)), *c)
+
+
+@sfx(-23.5)
+def shot_help():
+    """a telephone key, answered by static"""
+    t = T(.13)
+    tone = (sine(770, t) + sine(1336, t)) * .5 * np.clip((.075 - t) * 200, 0, 1)
+    z = tvf(rng.standard_normal(len(t)), lambda u: 700 + 0 * u, lambda u: 4200 + 0 * u) * (np.sin(TAU * 83 * t) > .1) * np.exp(-t * 16)
+    return mix(.18, (0, .55, fade(tone, .002, .01), -.2), (.03, 1, fade(filt(z, 0, 6000), .002, .04), .25))
+
+
+@sfx(-23.5)
+def shot_pyramid():
+    """three partners, each below the last"""
+    n = [(i * .028, 1 - .2 * i, fade(osc(f, T(.09), "pulse", 2600) * np.exp(-T(.09) * 34), .002, .02), p) for i, (f, p) in enumerate(((784, 0), (587, -.5), (392, .5)))]
+    return mix(.17, *n, (0, .4, thud(130, .07, 50, 1.6)))
+
+
+@sfx(-22.5)
+def shot_ice():
+    """cold air and splinters of glass"""
+    g = [(rng.uniform(0, .07), rng.uniform(.12, .3), ping(rng.uniform(1900, 3600), .16, 26, (1, .4), (1, 2.3)), rng.uniform(-.7, .7)) for _ in range(5)]
+    return mix(.24, (0, .7, puff(.16, 700, 4200, 24)), (0, .9, thud(170, .09, 42, 1.6)), *g)
+
+
+@sfx(-23)
+def shot_copier():
+    """the lamp goes by, the drawer goes clack"""
+    t = T(.17)
+    s = osc(220 + 700 * np.clip(t / .12, 0, 1), t, "square", 2200) * np.sin(np.pi * np.clip(t / .13, 0, 1))
+    return mix(.19, (0, .6, fade(crush(s, 5), .003, .02), -.2), (0, .5, thud(160, .05, 70, 1.6)), (.115, .7, puff(.04, 600, 3200, 120), .3), (.115, .5, thud(210, .05, 80, 1.6, .8), .3))
+
+
+@sfx(-21)
+def shot_heavy():
+    """the vulcan's elder sibling: a belt-fed with opinions"""
+    t = T(.15)
+    x = np.tanh(2.6 * sine(62 + 200 * np.exp(-t * 62), t) * np.exp(-t * 26)) + .9 * np.tanh(2.5 * noise(.15, 260, 4200) * np.exp(-t * 48))
+    return fade(mix(.17, (0, 1, x), (.055, .16, ping(1750, .08, 50, (1, .5), (1, 1.61)), .4)), .0006, .04)
+
+
+@sfx(-19)
+def shot_magnum():
+    """one very large revolver, in a corridor"""
+    t = T(.5)
+    c = np.tanh(4 * noise(.5, 300, 6500) * np.exp(-t * 42))
+    b = np.tanh(2.6 * sine(50 + 240 * np.exp(-t * 46), t) * np.exp(-t * 14))
+    return fade(verb(mix(.5, (0, .8, c), (0, 1, b), (.17, .13, ping(1980, .1, 40, (1, .5), (1, 1.5)), .4)), .6, .28, 200, 4500, tail=0), .0004, .14)
+
+
+@sfx(-21)
+def shot_case():
+    """a suitcase, thrown: latches, leather, regret"""
+    return mix(.26, (0, 1, thud(96, .15, 26, 2.2)), (0, .5, puff(.07, 200, 1500, 45)), (.05, .16, ping(1320, .07, 55, (1, .6), (1, 1.7)), -.5), (.075, .16, ping(1560, .07, 55, (1, .6), (1, 1.7)), .5))
+
+
+@sfx(-21.5)
+def shot_slug():
+    """a shield, thrown flat: riot equipment for one"""
+    t = T(.2)
+    return fade(mix(.22, (0, 1, thud(105, .16, 28, 2.4)), (0, .5, puff(.1, 350, 2600, 40)), (0, .3, ping(520, .2, 24, (1, .7, .3), (1, 1.48, 2.2)), .2)), .0008, .05)
+
+
+@sfx(-23)
+def shot_digits():
+    """a till that counts in blips"""
+    n = [(i * .022, .8, fade(osc(f, T(.03), "square", 3400) * np.exp(-T(.03) * 40), .001, .006), p) for i, (f, p) in enumerate(((660, -.4), (990, .4), (1320, 0)))]
+    return mix(.16, *n, (0, .7, thud(120, .08, 42, 1.8)), (.066, .16, bell(1976, .09, 26)))
+
+
+@sfx(-21)
+def shot_void():
+    """played backwards: it breathes in, then is gone"""
+    t = T(.34)
+    e = np.clip(t / .2, 0, 1) ** 2 * np.where(t > .2, np.exp(-(t - .2) * 30), 1)
+    x = osc(70 + 130 * np.clip(t / .2, 0, 1) ** 2, t, "saw", 900) + .5 * filt(rng.standard_normal(len(t)), 150, 1100)
+    return fade(mix(.36, (0, 1, x * e), (.2, .9, thud(58, .14, 22, 2.2))), .004, .06)
+
+
+# ---------------------------------------------------------------- where a shot lands: quiet, short, only for special guns (play/flair.gd)
+@sfx(-27)
+def land_plasma(): return mix(.14, (0, 1, puff(.1, 300, 2600, 38)), (0, .7, plop(520, 130, .11, 32, 26)))
+
+
+@sfx(-27.5)
+def land_ion():
+    t = T(.11)
+    return fade(filt(rng.standard_normal(len(t)) * (np.sin(TAU * 97 * t) > .2), 900, 5000) * np.exp(-t * 30), .001, .02)
+
+
+@sfx(-27.5)
+def land_ice(): return mix(.16, *[(rng.uniform(0, .05), rng.uniform(.3, .7), ping(rng.uniform(2100, 3900), .1, 40, (1, .4), (1, 2.2)), rng.uniform(-.6, .6)) for _ in range(6)], (0, .5, puff(.04, 1200, 5000, 110)))
+
+
+@sfx(-28)
+def land_flame(): return fade(tvf(rng.standard_normal(int(.18 * SR)), lambda u: 500 + 0 * u, lambda u: 3200 * np.exp(-u * 9) + 700) * np.exp(-T(.18) * 17), .004, .05)
+
+
+@sfx(-27)
+def land_digital(): return mix(.1, *[(i * .02, .8, fade(osc(f, T(.022), "square", 3000), .001, .005), p) for i, (f, p) in enumerate(((880, -.4), (440, .4), (1174, 0)))])
+
+
+@sfx(-26)
+def land_void(): return fade(sine(210 * np.exp(-T(.2) * 7) + 40, T(.2)) * np.clip(T(.2) * 25, 0, 1) * np.exp(-T(.2) * 13) + .2 * noise(.2, 200, 900) * np.exp(-T(.2) * 20), .003, .05)
+
+
+@sfx(-26.5)
+def land_bubble(): return mix(.08, (0, 1, plop(500, 1500, .05, 55, 45)), (.012, .4, puff(.025, 1500, 6000, 190)))
+
+
+@sfx(-27)
+def land_paper(): return mix(.13, *[(rng.uniform(0, .06), rng.uniform(.3, .8), puff(.03, 900, 5200, 110), rng.uniform(-.6, .6)) for _ in range(5)])
+
+
+@sfx(-26.5)
+def land_pop(): return mix(.08, (0, 1, thud(380, .05, 70, 1.5, .8)), (0, .5, puff(.025, 800, 4500, 180)))
+
+
+@sfx(-26.5)
+def land_goo(): return mix(.15, (0, 1, plop(340, 120, .1, 30, 32), -.2), (.03, .6, plop(480, 190, .08, 38, 32), .3), (0, .4, puff(.07, 200, 1500, 50)))
+
+
+@sfx(-24)
+def land_cannon(): return mix(.16, (0, 1, thud(88, .14, 30, 2.2)), (0, .55, puff(.07, 250, 2400, 48)))
+
+
+@sfx(-23.5)
+def land_rail(): return mix(.22, (0, .8, puff(.05, 700, 6000, 90)), (0, .8, thud(110, .1, 38, 2)), (0, .3, ping(1480, .2, 20, (1, .5), (1, 1.62))))
+
+
+@sfx(-27)
+def land_blade(): return mix(.13, (0, .7, ping(1650, .12, 34, (1, .7, .4), (1, 1.37, 2.11))), (0, .7, puff(.035, 1500, 6500, 120)))
+
+
+@sfx(-19)
+def land_pins():
+    """strike"""
+    p = [(rng.exponential(.045), rng.uniform(.35, .9), mix(.09, (0, 1, ping(rng.uniform(620, 1150), .08, 48, (1, .6, .25), (1, 2.4, 4.1))), (0, .4, puff(.02, 700, 4500, 200))), rng.uniform(-.8, .8)) for _ in range(11)]
+    return mix(.42, (0, .8, thud(80, .14, 28, 2.2)), *p)
+
+
 # ---------------------------------------------------------------- output
 LOOPS = ("engine", "rain")
 

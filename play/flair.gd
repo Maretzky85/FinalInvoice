@@ -14,7 +14,9 @@ const DUST := Color(0.5, 0.52, 0.6, 0.35)
 const BUDGET := [44, 28, 14]       ## particles per step at high, medium and low graphics
 var m: Mission
 var fx: Fx
+const GAP := 120                   ## ms between two landing sounds of one kind
 var left := 0
+var heard := {}                    ## landing sound -> when it was last heard
 
 func _init(mission: Mission) -> void:
 	m = mission
@@ -29,6 +31,14 @@ static func family(w: Dictionary) -> String:
 static func landing(w: Dictionary) -> String:
 	for a in AMMO: if w.has(a): return AMMO[a]
 	return family(w)
+
+## Special guns are heard where they land: audio/land_<family>.wav, or land_<"land" in the data>. Plain guns have no such file; the enemy's own clank is enough.
+func _land(w: Dictionary) -> void:
+	var n: String = w.get("land", landing(w))
+	var now := Time.get_ticks_msec()
+	if now - int(heard.get(n, -GAP)) < GAP: return
+	heard[n] = now
+	Sfx.play("land_" + n, -4.0 if w.has("land") else -9.0)
 
 func _p(kind: int, at: Vector3, vel: Vector3, s0: float, s1: float, life: float, col: Color, delay := 0.0, drag := 3.0, grav := 0.0, spin := 0.0) -> void:
 	if left <= 0: return
@@ -131,6 +141,7 @@ func trail(b: Bullets.B, dt: float) -> void:
 # ---------- where it lands. Few particles: fast guns hit thirty times a second ----------
 func impact(b: Bullets.B) -> void:
 	var d := m.v3(-b.vel.normalized())
+	_land(b.w)
 	hit(landing(b.w), m.v3(b.pos, 0.6), d, clampf(0.55 + b.r * 1.1, 0.7, 1.8), b.col)
 	if b.hit == "splash" and b.w.has("crit"): _p(Fx.STAR, m.v3(b.pos, 0.7), Vector3.ZERO, 0.6, 2.2, 0.2, Color.WHITE)
 
