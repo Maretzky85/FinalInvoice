@@ -17,6 +17,7 @@ var player: Player
 var enemies: Array = []
 var bullets: Bullets
 var fx: Fx
+var flair: Flair            ## how guns look: flash, trail, impact
 var pickups: Pickups
 var terrain: Terrain
 var stage: Stage             ## camera, light, weather
@@ -65,6 +66,7 @@ func _ready() -> void:
 	_scene()
 	bullets = Bullets.new()
 	fx = Fx.new()
+	flair = Flair.new(self)
 	pickups = Pickups.new()
 	player = Player.new()
 	for n in [bullets, pickups]: n.m = self
@@ -220,6 +222,7 @@ func step(dt: float) -> void:
 	blades.clear()
 	bullets.beams.clear()      # here, not in Bullets.step: the player adds them before that runs
 	fx.step(dt)
+	flair.step()
 	terrain.scroll(dt)
 	match state:
 		"intro":

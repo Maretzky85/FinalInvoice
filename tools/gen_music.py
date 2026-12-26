@@ -8,7 +8,7 @@ Notation  melody: "degree:length in 16ths", one bar per |, 8 = octave above 1, +
           grooves: "instrument:pattern", X accent, x normal, g ghost. Patterns are 16 or 32 steps.
           bass: 0 root, o octave, 5 fifth, 3 third, 7 seventh, 2 flat second, - holds. arps: index of the chord tone.
 The theme of the title (rising 1-5-8) is the seed of every region's motif, and comes back in the Ledger and its boss."""
-import os, re, subprocess, sys, tempfile, zlib
+import copy, os, re, subprocess, sys, tempfile, zlib
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 from functools import lru_cache
 from multiprocessing import Pool
@@ -27,6 +27,17 @@ def hz(m): return 440.0 * 2 ** ((m - 69) / 12)
 def T(d): return np.arange(int(d * SR)) / SR
 def st(l, r=None): return np.stack([l, l if r is None else r])
 def sine(f, t): return np.sin(TAU * np.cumsum(np.broadcast_to(f, t.shape)) / SR)
+
+
+@lru_cache(None)
+def smooth(n, up=True):
+    """the next length made of 2, 3 and 5 only: Fourier transforms of other lengths take many times longer"""
+    while True:
+        k = n
+        for q in (2, 3, 5):
+            while k % q == 0: k //= q
+        if k == 1: return n
+        n += 1 if up else -1
 
 
 def env(n, a=.004, r=.02):
@@ -89,6 +100,24 @@ def wide(ph, f, kind, cut, cents, n=3, **kw):
 
 def drive(x, g, lo, hi):
     return filt(np.tanh(g * x), lo, hi, 2)
+
+
+def valve(x, g, bias):
+    """asymmetric overdrive at twice the sample rate, so that high notes do not whistle"""
+    n, w = len(x), smooth((len(x) + 256) // 2 + 1) * 2
+    y = np.fft.irfft(np.fft.rfft(x, w), 2 * w) * 2
+    y = np.tanh(g * y + bias) - np.tanh(bias)
+    return np.fft.irfft(np.fft.rfft(y)[:w // 2 + 1], w)[:n] / 2
+
+
+def cabinet(x):
+    """a 12 inch speaker: no deep bass, a bump where it barks, nothing above 5 kHz"""
+    n, w = len(x), smooth((len(x) + 1024) // 2 + 1) * 2
+    f = np.fft.rfftfreq(w, 1 / SR)
+    l = np.log2(np.maximum(f, 1))
+    db = 4.5 * np.exp(-((l - np.log2(2500)) / .55) ** 2) + 2.5 * np.exp(-((l - np.log2(130)) / .5) ** 2) - 3 * np.exp(-((l - np.log2(480)) / .6) ** 2)
+    g = 10 ** (db / 20) * (f / 85) ** 2 / np.sqrt(1 + (f / 85) ** 4) / np.sqrt(1 + (f / 4700) ** 10)
+    return np.fft.irfft(np.fft.rfft(x, w) * g, w)[:n]
 
 
 @lru_cache(None)
@@ -216,6 +245,37 @@ def voice(kind, m, d, br=1.0, prev=0, fx=""):
             x = sum(osc(f * r * k * t + p, f * k, "saw", c, width=.2) for k in (1, 1.4983, 2))
             out.append(drive(filt(x, 90) * (.6 + .4 * e if kind == "gtr" else e), 3.2, 85, 3400))
         return np.stack(out) * env(len(t), .002, .03) * (1 if kind == "gtr" else np.exp(-t * 5))
+    # --- the rock band: strings into a hot valve amplifier and a guitar speaker
+    if kind == "solo":  # lead guitar: pick, bend, late vibrato, and long notes start to feed back
+        t = T(d + .07)
+        ph = bend(f, t, .013, 5.7, .2, gl, .4, fx)
+        x = osc(ph, f, "saw", br * (2600 + 3600 * np.exp(-t * 9))) + .45 * osc(ph, f, "pulse", 3800 * br, width=.13)
+        x = filt(x, 160) * (.62 + .38 * np.exp(-t * 3.5)) + filt(np.random.default_rng(m).standard_normal(len(t)), 1500, 6000) * .25 * np.exp(-t * 160)
+        y = cabinet(valve(x, 5.5, .3))
+        y += .16 * np.sin(TAU * 2 * ph) * np.clip((t - .32) * 2.2, 0, 1)
+        return st(y, .82 * y + .3 * np.roll(y, int(.011 * SR)) * np.clip(t * 90 - 1, 0, 1)) * env(len(t), .003, .06)
+    if kind in ("power", "palm"):  # rhythm guitar, played twice, one take on each side
+        t = T(d + .05)
+        long = kind == "power"
+        e = .55 + .45 * np.exp(-t * 1.6) if long else np.exp(-t * 13)
+        c = 4200 if long else 900 + 2600 * np.exp(-t * 34)
+        out = []
+        for i, (r, q) in enumerate(((.9985, 0.0), (1.0016, .41))):
+            x = sum(g * osc(f * r * k * t + q * k, f * k, "saw", c) for k, g in ((1, 1), (1.4983, .85), (2, .55)))
+            x += filt(np.random.default_rng(m + 100 * i).standard_normal(len(t)), 900, 5000) * .3 * np.exp(-t * 130)
+            y = cabinet(valve(filt(x, 75) * e, 3.6 if long else 4.4, .22))
+            out.append(np.roll(y, int(.007 * SR * i)) * np.clip(t * 400 - 2.8 * i, 0, 1))
+        return np.stack([out[0] + .18 * out[1], out[1] + .18 * out[0]]) * env(len(t), .002, .035) * (1 if long else 1.25)
+    if kind == "organ":  # drawbars through a rotating speaker and a little dirt
+        t = T(d + .12)
+        w = np.sin(TAU * 6.4 * t)
+        x = sum(a * np.sin(TAU * k * f * t + .5 * w * min(k, 3) * .4) for k, a in ((.5, .7), (1, 1), (1.4983, .7), (2, .6), (3, .3), (4, .35), (6, .12)) if k * f < 9000)
+        x = np.tanh(.8 * x) + .3 * np.sin(TAU * 5 * f * t) * np.exp(-t * 60)
+        return st(x * (1 + .3 * w), x * (1 - .3 * w)) * env(len(t), .006, .1)
+    if kind == "pick":  # rock bass with a plectrum
+        t = T(d + .03)
+        x = osc(f * t, f, "saw", br * (520 + 2600 * np.exp(-t * 16))) + .9 * np.sin(TAU * f * t)
+        return st(filt(valve(x, 1.7, .15), 30, 3600)) * (.6 + .4 * np.exp(-t * 6)) * env(len(t), .002, .025)
     # --- basses (mono)
     if kind in ("synth", "acid", "dark"):
         t = T(d + .03)
@@ -306,13 +366,29 @@ def drumkit(rng):
     return out
 
 
+def rockkit():
+    """a big room, 1986: kick with a beater, a snare whose reverb is cut off by a gate, a cowbell. Own noise, so the other tracks stay as they are."""
+    rng = np.random.default_rng(1986)
+    nz = lambda d, lo, hi: (lambda x: x / x.std() * .3)(filt(rng.standard_normal(int(d * SR)), lo, hi))
+    k = {}
+    t = T(.32)
+    k["rock"] = st((np.tanh(2.3 * sine(52 + 150 * np.exp(-t * 42), t) * np.exp(-t * 10)) + .9 * nz(.32, 2200, 7500) * np.exp(-t * 260) + .16 * nz(.32, 90, 700) * np.exp(-t * 14)) * env(len(t), .0008, .05))
+    t = T(.42)
+    body = (np.sin(TAU * np.cumsum(188 + 70 * np.exp(-t * 55)) / SR) + .5 * np.sin(TAU * 331 * t)) * np.exp(-t * 19)
+    hold = (.75 - .5 * t / .42) * np.clip((.27 - t) * 45, 0, 1)
+    k["gate"] = np.stack([np.tanh(1.3 * (.95 * body + 1.7 * nz(.42, 1500, 9500) * np.exp(-t * 26) + 1.15 * nz(.42, 350, 6500) * hold)) for _ in "LR"]) * env(len(t), .0006, .04)
+    t = T(.3)
+    k["cow"] = st(filt(np.sign(np.sin(TAU * 562 * t)) + np.sign(np.sin(TAU * 845 * t)), 500, 4200) * (.5 * np.exp(-t * 14) + .5 * np.exp(-t * 60)) * .5 * env(len(t), .001, .06))
+    return {n: x.astype(np.float32) for n, x in k.items()}
+
+
 def ping(f, d, dec):
     t = T(d)
     return np.sin(TAU * f * t) * np.exp(-t * dec)
 
 
 VEL = {"X": 1.0, "x": .74, "g": .36}
-PERC = ("dum", "tek", "ka", "anvil", "shaker", "rim", "blip", "zap", "ride", "brush")
+PERC = ("dum", "tek", "ka", "anvil", "shaker", "rim", "blip", "zap", "ride", "brush", "cow")
 PANS = {"hat": .22, "ohat": -.2, "ride": -.3, "shaker": .35, "rim": -.25, "tek": .35, "ka": -.35, "anvil": .3, "blip": .5, "zap": -.4}
 
 
@@ -321,8 +397,12 @@ class Song:
         s.name, s.bpm, s.key, s.scale, s.bars, s.swing, s.level, s.cfg = name, bpm, key, scale, bars, swing, level, cfg
         s.step = 15.0 / bpm
         s.n = round(bars * 16 * s.step * SR)
+        if cfg.get("rock") or cfg.get("fit"):  # a length that is quick to compute; the tempo moves by less than 0.1%
+            s.n = smooth(s.n)
+            s.step = s.n / (bars * 16 * SR)
         s.rng = np.random.default_rng(zlib.crc32(name.encode()))
         s.kit = drumkit(s.rng)
+        if cfg.get("rock"): s.kit.update(rockkit())
         s.bus, s.kicks, s.cuts, s.pos, s.bad, s.total = {}, set(), [], 0, [], 0
         s.stutters, s.log = [], []
 
@@ -371,7 +451,7 @@ class Song:
             for inst, pat in parts:  # drums
                 pat = pat * (32 // len(pat)) if len(pat) < 32 else pat
                 kind = inst.rstrip("0123456789") if inst.startswith("hat") else inst
-                iskick = inst in ("kick", "deep", "ind", "tight", "soft")
+                iskick = inst in ("kick", "deep", "ind", "tight", "soft", "rock")
                 for i in range(16):
                     v = VEL.get(pat[(b % 2) * 16 + i], 0)
                     if not v or st0 + i >= end or (st0 + i >= fill_at and not (iskick and i % 4 == 0) and fill): continue
@@ -425,7 +505,7 @@ class Song:
                     ln = 1
                     while i + ln < 16 and pat[(b % 2) * 16 + i + ln] == "-": ln += 1
                     m = lo + (root - lo) % 12 + (1 if c == "2" else 12 if c == "o" else 3 if c == "3" else 0)
-                    s.add("gtr", st0 + i, voice("gtr" if ln > 1 else "chug", m, round(ln * s.step * .95, 4)), 1.0 if c != "x" else .9)
+                    s.add("gtr", st0 + i, voice(("power" if ln > 1 else "palm") if s.cfg.get("rock") else "gtr" if ln > 1 else "chug", m, round(ln * s.step * .95, 4)), 1.0 if c != "x" else .9)
             if pad and (b == 0 or ch[b % len(ch)] != ch[(b - 1) % len(ch)]):
                 v, lo, g = pad
                 ln = 1
@@ -488,10 +568,10 @@ class Song:
                         for i in range(ln): s.add("lead" if idx == 0 else "lead2", at + i, voice(v, m, round(s.step * .8, 4)), vel * (1 - .5 * i / ln))
                         prev, pos = m, pos + ln
                         continue
-                    s.add("lead" if idx == 0 else "lead2", at, voice(v, m, dur, 1.0, prev if v in ("saw", "square", "sync", "reed", "sax", "whistle", "upright", "lead8", "flute", "squeeze", "mute") and abs(prev - m) < 8 else 0, fx), vel, 0 if idx == 0 else s.cfg.get("pan2", 0))
+                    s.add("lead" if idx == 0 else "lead2", at, voice(v, m, dur, 1.0, prev if v in ("saw", "square", "sync", "reed", "sax", "whistle", "upright", "lead8", "flute", "squeeze", "mute", "solo") and abs(prev - m) < 8 else 0, fx), vel, 0 if idx == 0 else s.cfg.get("pan2", 0))
                     if "h" in opt:  # nearest chord tone at least a third below
                         h = max(x for x in range(m - 12, m - 2) if x % 12 in pcs)
-                        s.add("harm", at, voice(v if v != "sync" else "saw", h, dur, 1.0, 0, fx if v in ("saw", "square", "lead8", "brass", "reed") else ""), vel)
+                        s.add("harm", at, voice(v if v != "sync" else "saw", h, dur, 1.0, 0, fx if v in ("saw", "square", "lead8", "brass", "reed", "solo") else ""), vel)
                     if "o" in opt: s.add("harm", at, voice(v, m - 12, dur), vel * .8)
                     prev = m
                 pos += ln
@@ -1115,6 +1195,130 @@ def beta():
     return s
 
 
+# ================================================================ the rock tracks: the same worlds with a band. Every second flight, see play/band.gd
+RK = "rock:X.....X.X.X..... gate:....X.......X... hat:X.x.X.x.X.x.X.x."
+RK2 = "rock:X..X..X...X.X... gate:....X.......X..g ohat:X...X...X...X... hat:..x...x...x...x."
+RKH = "rock:X.........X..... gate:........X....... hat:X.x.x.x.X.x.x.x."
+RKD = "rock:X.X.X.X.X.X.X.X. gate:....X.......X... hat:X.x.X.x.X.x.X.x. ride:X...X...X...X..."
+FOUR = "rock:X...X...X...X... hat:x.x.x.x.x.x.x.x. ohat:..x...x...x...x."
+EIGHT = "0.0.0.0.0.0.0.0."
+BUILD = "x.x.x.x.x.x.x.x."
+ROCK = dict(rock=True, room=1.7, wet=.22, dip=3.0, air=3.5, duck=.35)
+def band(**kw): return dict(ROCK, want=dict(dict(gtr=-19.5, kick=-17, snare=-18.5, bass=-18.5, lead=-17.5, harm=-22.5, lead2=-22, stab=-24, pad=-27, chip=-29, arp0=-26), **kw))
+
+
+ER_A = ("8:3 10:3 12^:6 11:2 10:2|12:3 10:3 8:4 r:6|10:3 12:3 14^:6 12:2 10:2|11:4 9:4 7:4 r:4|8:3 10:3 12^:6 14:2 12:2|15:6 14:2 12:8|13:3 12:3 10:4 8:2 10:4|11:6 10:2 9v:8")
+ER_B = "10:6 12:2 13^:8|14:6 13:2 11:8|12:4 15^:8 14:2 12:2|12:10 r:6|13:3 12:3 10:2 13:4 15:4|16:6 14:2 11:8|14:4 12:4 10:4 12:4|12*:8 14+:4 9:4"
+ER_S = ("15^:6 14:1 12:1 10:2 12:2 14:2 12:2|15:1 14:1 12:1 14:1 12:1 11:1 10:1 8:1 10^:4 8:4|10:1 12:1 14:1 12:1 14:1 15:1 17:2 14^:8|16:3 14:3 11:2 9:4 11:4|"
+        "12:1 11:1 10:1 8:1 10:1 11:1 12:1 14:1 15^:8|17:2 15:2 14:2 12:2 15^:8|13:1 15:1 17:1 15:1 13:1 15:1 17:1 15:1 20^:8|18:4 16:4 14v:8")
+
+
+def earth_rock():
+    """convertible, sunset, no insurance. 138 BPM"""
+    s = Song("earth_rock", 138, 64, MINOR, 72, **band())
+    A, B = "Em Em G D Em Em C D", "C D Em Em C D G B"
+    rf, op, ar = "0--.0-.x0--.x.x.", "0-----0-0---0-0-", (WAVE, "neon", 64, 1, .4)
+    s.sec(8, A, FOUR, EIGHT, "pick", seq=[ar], stab=("X-....X-..X-....", "brass", 55, 1), impact=True, fill="bigtom", mel=[("r:16|r:16|r:16|r:8 7:2 9:2 11:4|8:12 r:4|r:16|r:8 10:4 13:4|14*:8 16^:8", "solo", 0, .8)])
+    s.sec(8, A, RK, EIGHT, "pick", gtr=rf, stab=("X-....X-..X-....", "brass", 55, .8), mel=[(ER_A, "solo", -1, 1)], impact=True)
+    s.sec(8, A, RK2, EIGHT, "pick", gtr=rf, seq=[ar], mel=[(ER_A, "solo", 0, 1, "h"), ("r:16|r:8 15:2 14:2 12:4|r:16|r:8 14:2 11:2 9:4|r:16|r:16|r:16|r:8 11:2 14:2 16:4", "lead8", 0, .7)], fill="bigtom")
+    s.sec(8, B, RK2, OCT, "pick", gtr=op, pad=("pad", 55, 1), seq=[ar], mel=[(ER_B, "solo", 0, 1, "h"), (ER_B, "brass", -1, .8)], impact=True)
+    s.sec(8, "Am Am Em Em C C B B", RKH + " cow:X...X...X...X...", "0--0..0-0--0....", "pick", gtr="0-------x.x.0---", stab=("X-....X-........", "brass", 55, 1), mel=[("11:3 13:3 15^:10|r:8 13:2 11:2 8:4|12:3 11:1 10:2 12-:2 8:8|r:8 10:2 12:2 15:4|13:3 12:3 10:2 8:8|r:8 10:2 13:2 15:4|14+:6 12:2 9:8|12*:8 14+:8", "solo", 0, 1)], fill="tom")
+    s.sec(8, "Em Em D D C C B B", FOUR, EIGHT, "synth", gtr=BUILD, seq=[ar, ("0214320143210421", "pluck", 76, .8, .6)], chip=("xxxxxxxxxxxxxxxx", 55, .8), br=(.4, 1.3), fill="snr2", riser=4, crash=False, stop=2)
+    s.sec(8, A, RKD, EIGHT, "pick", tr=2, gtr=rf, pad=("organ", 55, .9), mel=[(ER_S, "solo", -1, 1)], impact=True, fill="bigtom")
+    s.sec(8, B, RK2 + " cow:X...X...X...X...", OCT, "pick", tr=2, gtr=op, pad=("choir", 55, 1), seq=[ar], mel=[(ER_B, "solo", 0, 1, "h"), (ER_B, "brass", -1, .9)], impact=True, fill="bigtom")
+    s.sec(8, A, RK2, EIGHT, "pick", gtr=rf, seq=[ar], stab=("X-....X-..X-....", "brass", 55, 1), mel=[(ER_A, "solo", 0, 1, "h"), (ER_A, "saw", 0, .8)], impact=True, fill="tom")
+    return s
+
+
+NR_A = "8:6 7:2 5:8|r:4 8:4 9:2 10:6|10:6 9:2 8:8|r:4 6:4 8:4 10:4|12:6 10:2 14^:8|12:4 10:4 5:8|11:6 9:2 7:8|9:4 11:4 14v:8"
+NR_B = "13:6 12:2 10:8|14:6 13:2 11:8|15:4 12:4 10:4 12:4|14:6 12:2 10:8|13:3 12:3 10:2 8:4 10:4|11:3 14:3 16^:10|16:8 14+:4 12:4|12*:8 14+:8"
+NR_S = ("12^:8 10:2 8:2 7:2 5:2|8:1 10:1 12:1 10:1 12:1 14:1 15:2 12^:8|13:6 15:2 17^:8|15:1 13:1 12:1 10:1 8:2 10:2 13:8|14:6 12:2 17^:8|19:2 17:2 14:2 12:2 10:8|16:3 14:3 11:2 9:4 11:4|14:4 16:4 18^:8")
+
+
+def moon_rock():
+    """arena rock with nobody in the arena. 118 BPM"""
+    s = Song("moon_rock", 118, 59, MINOR, 64, **dict(band(pad=-24.5, arp0=-23.5, gtr=-20.5), room=2.8, wet=.34, echo=.46))
+    A, B = "Bm Bm G G D D A A", "G A Bm D G A F# F#"
+    ar, gl = ("0123456543210123", "neon", 59, 1, .4), ("0-..2-..1-..3-..", "glass", 71, 1, .6)
+    op = "0-------0---0-x."
+    s.sec(8, A, "hat:x.x.x.x.x.x.x.x. rock:X.......X.......", EIGHT, "synth", seq=[ar, gl], pad=("pad", 54, 1), impact=True, fill="bigtom", br=(.5, 1.1))
+    s.sec(8, A, RKH, "0-----0-0-----0-", "pick", seq=[ar], pad=("pad", 54, 1), gtr="0---------------", mel=[(NR_A, "solo", 0, 1)], impact=True)
+    s.sec(8, A, RK, EIGHT, "pick", seq=[ar, gl], gtr="0--.x.x.0--.x.x.", mel=[(NR_A, "solo", 0, 1, "h"), (NR_A, "bell", 0, .6)], fill="bigtom")
+    s.sec(8, B, RK2, OCT, "pick", seq=[ar], pad=("choir", 54, 1), gtr=op, stab=("X-....X-....X-..", "brass", 54, 1), mel=[(NR_B, "solo", 0, 1, "h"), (NR_B, "saw", 0, .7)], impact=True, fill="tom")
+    s.sec(8, "Em Em Bm Bm G G F# F#", "rock:X............... gate:............X... hat:x...x...x...x...", "0---------------", "dark", seq=[gl], pad=("choir", 54, 1), mel=[("11:8 10:4 8:4|6:8 8:8|10:12 9:4|8:12 r:4|10:6 9:2 8:8|13:8 10:8|14+:8 12:8|9:16", "whistle", 0, 1)], fill="snr2", riser=4, stop=2)
+    s.sec(8, A, RK2, EIGHT, "pick", seq=[ar], pad=("organ", 54, .9), gtr="0--.x.x.0--.x.x.", mel=[(NR_S, "solo", 0, 1)], impact=True, fill="bigtom")
+    s.sec(8, B, RK2, OCT, "pick", tr=2, seq=[ar], pad=("choir", 54, 1), gtr=op, stab=("X-....X-....X-..", "brass", 54, 1), mel=[(NR_B, "solo", 0, 1, "h"), (NR_B, "brass", 0, .9)], impact=True, fill="bigtom")
+    s.sec(8, A, RK, EIGHT, "pick", seq=[ar, gl], gtr="0-------0-----x.", pad=("pad", 54, 1), mel=[(NR_A, "solo", 0, 1, "h")], impact=True, fill="tom")
+    return s
+
+
+DR_A = ("r:2 8:1 10:1 11:2 10:1 8:1 10:4 r:4|r:2 8:1 10:1 12^:4 10:1 8:1 7:2 8:4|r:2 12:1 14:1 15:4 14:1 12:1 11:2 12:4|12-:1 11:1 10:1 8:1 10:2 7:2 8v:8|"
+        "r:2 11:1 13+:1 15^:4 13+:2 11:2 10:4|r:2 11:1 13+:1 15:2 17:2 15:4 r:4|15:1 14:1 12:1 11:1 12-:1 11:1 10:1 8:1 10^:4 8:4|12:3 14+:3 16^:6 r:4")
+DR_B = "13:4 15:2 13:2 10:8|14:4 16:2 14:2 11:8|12:3 10:3 8:6 r:4|r:4 8:2 10:2 12:8|13:4 15:2 17:2 15:8|16:4 14:2 16:2 18:8|16*:8 14+:8|12:4 14+:4 16v:8"
+DR_S = ("15^:3 15:1 15^:3 14:1 12:1 11:1 10:1 8:1 10:4|8:1 10:1 11:1 12-:1 12:1 14:1 15:1 17:1 15^:4 14:4|17^:2 15:1 14:1 17^:2 15:1 14:1 12:1 14:1 12:1 11:1 10:2 8:2|12-:1 12:1 10:1 8:1 7:2 5:2 8:8|"
+        "18^:4 17:1 15:1 13+:2 15:4 11:4|13+:1 15:1 17:1 15:1 18:2 17:2 15^:8|17^:4 19:1 17:1 17:1 15:1 14:1 12:1 11:1 10:1 8:4|16:3 14+:3 12:2 16*:8")
+
+
+def mars_rock():
+    """a shuffle for two beards and a drum machine. 130 BPM, written with one step per swung eighth"""
+    s = Song("mars_rock", 65, 57, MINOR, 48, .32, **dict(band(gtr=-18, perc=-26), room=1.1, wet=.16, echo=.2))
+    A, B = "Am7 Am7 Am7 Am7 D7 D7 Am7 E7", "F G Am Am F G E7 E7"
+    boog = "rock:X...X...X...X.X. gate:..X...X...X...X. hat:xxxxxxxxxxxxxxxx"
+    big = "rock:X..XX...X..XX.X. gate:..X...X...X...X. ohat:x.x.x.x.x.x.x.x. cow:X.X.X.X.X.X.X.X."
+    walk, rf = "00000000000000o0", "0-x0x.0-3-0-x.x0"
+    s.sec(8, A, boog, walk, "synth", gtr=rf, impact=True, fill="tom", mel=[("r:16|r:12 8:1 10:1 8:2|r:16|r:12 12-:1 11:1 8:2|r:16|r:12 11:1 13+:1 11:2|r:16|r:8 12:2 14+:2 16:4", "solo", 0, .8)])
+    s.sec(8, A, boog, walk, "synth", gtr=rf, chip=("X...X...X...X...", 57, 1), mel=[(DR_A, "solo", 0, 1)], fill="tom")
+    s.sec(8, B, big, "0.0.0.0.0.0.0.0.", "pick", gtr="0---0-0-0---0-x0", pad=("organ", 57, 1), mel=[(DR_B, "solo", 0, 1, "h")], impact=True, fill="bigtom")
+    s.sec(8, A, big, walk, "synth", gtr=rf, pad=("organ", 57, .9), mel=[(DR_S, "solo", 0, 1)], impact=True, fill="tom")
+    s.sec(8, "Am7 Am7 F F Dm Dm E7 E7", "rock:X...X...X...X... cow:X.X.X.X.X.X.X.X. hat:.x.x.x.x.x.x.x.x", "0.......0.....o.", "acid", gtr="x.x0x.x.x.x0x.x.", seq=[("0123210101232101", "pluck", 57, 1, .5)], br=(.4, 1.3), fill="snr", riser=2, crash=False, stop=1)
+    s.sec(8, A, big, walk, "synth", tr=2, gtr=rf, pad=("organ", 57, .9), stab=("X..X....X..X....", "brass", 57, .9), mel=[(DR_A, "solo", 0, 1, "h"), (DR_A, "reed", 0, .7)], impact=True, fill="bigtom")
+    return s
+
+
+LR_A = ("8:1 10:1 12:1 15:1 12:1 10:1 12:1 15:1 17:4 15:4|15:1 13:1 11:1 13:1 15:1 13:1 11:1 8:1 11:4 13:4|14:1 11:1 9:1 11:1 14:1 16:1 14:1 11:1 16:4 14:4|14:1 12:1 10:1 12:1 14:1 12:1 10:1 7:1 10:4 12:4|"
+        "13:1 10:1 8:1 10:1 13:1 15:1 13:1 10:1 15:4 17:4|18:1 15:1 13:1 11:1 13:1 15:1 18:1 20:1 18^:4 15:4|16:1 14+:1 12:1 9:1 12:1 14+:1 16:1 14+:1 12:4 14+:4|16*:4 14+:4 12v:8")
+
+
+def ledger_rock():
+    """the title theme, played by someone with a cape. 152 BPM"""
+    s = Song("ledger_rock", 152, 62, MINOR, 80, **band(arp0=-24.5, lead=-17.5))
+    T1, T2, C = "Dm Bb F C Dm Bb Gm A", "Gm C F Bb Gm A Dm Dm", "Dm Gm C F Bb Gm A A"
+    ar, cp = (WAVE, "neon", 62, 1, .4), ("X-.X-.X-X-.X-.X-", 57, 1)
+    rf = "0-xx0-xx0-xx0-0-"
+    s.sec(8, C, FOUR, EIGHT, "synth", seq=[ar], chip=cp, impact=True, fill="snr", br=(.5, 1.2), mel=[("8*:4 r:12|r:16|9*:4 r:12|r:16|10*:4 r:12|r:16|12*:4 r:12|16*:8 14+*:8", "solo", 0, .8)])
+    s.sec(8, C, RKD, ROLL, "pick", gtr=rf, chip=cp, mel=[(LR_A, "solo", -1, 1)], impact=True)
+    s.sec(8, C, RKD, ROLL, "pick", gtr=rf, chip=cp, pad=("organ", 57, .8), mel=[(LR_A, "solo", -1, 1, "h"), (LR_A, "lead8", 0, .6)], fill="bigtom")
+    s.sec(8, T1, RK2, GAL, "pick", gtr="0-----0-0-----0-", seq=[ar], pad=("choir", 57, 1), mel=[(THEME, "solo", 0, 1, "h"), (THEME, "brass", -1, .8)], impact=True)
+    s.sec(8, T2, RK2, GAL, "pick", gtr="0-----0-0-----0-", seq=[ar], pad=("choir", 57, 1), mel=[(THEME2, "solo", 0, 1, "h"), (THEME2, "brass", -1, .8)], fill="bigtom")
+    s.sec(8, "Dm Dm Bb Bb Gm Gm A A", RKH, "0-----0---0-----", "reese", gtr="0---------------", pad=("organ", 57, 1), seq=[("0-1-2-3-4-3-2-1-", "glass", 62, 1, .4)], mel=[("8:6 10:2 12:8|15:8 12:8|13:6 12:2 10:8|8:8 10:8|11:6 13:2 15:8|13:8 11:8|12:16|14+:16", "choir", 0, 1)], fill="", impact=True)
+    s.sec(8, "Bb Bb C C Dm Dm A A", FOUR, EIGHT, "acid", gtr="x.xxx.xxx.xxx.xx", seq=[ar, ("0214320143210421", "pluck", 74, .9, .6)], chip=("xxxxxxxxxxxxxxxx", 57, .8), br=(.35, 1.3), fill="snr2", riser=4, crash=False, stop=2)
+    s.sec(8, C, RKD, ROLL, "pick", tr=2, gtr=rf, chip=cp, mel=[(LR_A, "solo", -1, 1, "h"), (LR_A, "lead8", 0, .7)], impact=True, fill="bigtom")
+    s.sec(8, T1, RKD, GAL, "pick", tr=2, gtr="0-----0-0-----0-", seq=[ar], pad=("choir", 57, 1), mel=[(THEME, "solo", 0, 1, "h"), (THEME, "brass", 0, .9)], impact=True, fill="tom")
+    s.sec(8, T2, RKD, GAL, "pick", tr=2, gtr="0-----0-0-----0-", seq=[ar], pad=("choir", 57, 1), mel=[(THEME2, "solo", 0, 1, "h"), (THEME2, "brass", 0, .9)], impact=True, fill="bigtom")
+    return s
+
+
+XR_A = ("8:1 r:1 8:1 8:1 11:2 10:2 8:4 5:4|8:1 r:1 8:1 8:1 12:2 12-:2 11:2 10:2 8:4|10:3 12:3 14:2 12:4 10:4|11:3 13+:3 15:2 13+:4 11:4|"
+        "15*:4 14:2 12:2 10:4 12:4|8:2 10:2 11:2 12-:2 12:4 r:4|13:3 12:3 10:2 13:4 15:4|14+:4 12:4 9v:8")
+XR_B = "15:6 13:2 11:8|13:3 11:3 8:2 11:8|12:6 10:2 8:8|10:3 12:3 15^:10|13:6 11:2 9-:8|11:4 13:4 16-:8|16:6 14+:2 12:8|12*:8 14+:4 16:4"
+
+
+def boss_mini_rock():
+    """somebody wants to speak to the manager, loudly. 156 BPM"""
+    s = Song("boss_mini_rock", 156, 64, MINOR, 64, **dict(band(gtr=-18), room=1.2, wet=.17))
+    A, B = "Em Em G A Em Em C B", "Am Am Em Em F F B B"
+    rf = "x.x.0-x.x.3-x.2-"
+    s.sec(8, "Em Em Em Em Em Em C B", RK, EIGHT, "pick", gtr=rf, impact=True, fill="bigtom", mel=[("r:16|r:8 8:2 10:2 12-:2 11:2|r:16|r:8 15:2 14:2 12:4|r:16|r:8 8:2 10:2 12-:2 11:2|13*:8 15^:8|14+*:8 12v:8", "solo", 0, .9)])
+    s.sec(8, A, RKD, EIGHT, "pick", gtr="0-x.0-x.0-x.x.x.", mel=[(XR_A, "solo", 0, 1)], impact=True)
+    s.sec(8, A, RKD, ROLL, "pick", gtr="0-x.0-x.0-x.x.x.", stab=("X-....X-........", "brass", 55, 1), mel=[(XR_A, "solo", 0, 1, "h"), (XR_A, "sync", 0, .7)], fill="bigtom")
+    s.sec(8, B, RK2, GAL, "pick", gtr="0-----0-0-----0-", pad=("organ", 55, 1), seq=[(ZIG, "neon", 64, 1, .4)], mel=[(XR_B, "solo", 0, 1, "h")], impact=True, fill="tom")
+    s.sec(8, "Em Em F F Em Em B B", RKH + " cow:X...X...X...X...", "0..0..0.0..0..0.", "growl", gtr="0--0--x.2-0-x.x.", mel=[("8:1 r:2 8:1 r:2 8:2 r:8|r:16|9-:1 r:2 9-:1 r:2 9-:2 r:8|r:16|8:1 r:2 8:1 r:2 8:2 r:8|r:8 10:2 11:2 12:4|14+:4 12:4 9:8|12*:16", "brass", 0, 1)], fill="snr2", stop=2)
+    s.sec(8, A, RKD, ROLL, "pick", gtr="0-x.0-x.0-x.x.x.", pad=("organ", 55, .8), mel=[(ER_S.replace("16:3 14:3 11:2 9:4 11:4", "15:3 13+:3 11:2 8:4 11:4").replace("18:4 16:4 14v:8", "16:4 14+:4 12v:8"), "solo", -1, 1)], impact=True, fill="bigtom")
+    s.sec(8, B, RKD, GAL, "pick", tr=2, gtr="0-----0-0-----0-", pad=("choir", 55, 1), seq=[(ZIG, "neon", 64, 1, .4)], mel=[(XR_B, "solo", 0, 1, "h"), (XR_B, "brass", -1, .9)], impact=True, fill="bigtom")
+    s.sec(8, A, RKD, ROLL, "pick", gtr=rf, stab=("X-....X-........", "brass", 55, 1), mel=[(XR_A, "solo", 0, 1, "h"), (XR_A, "sync", 0, .8)], impact=True, fill="tom")
+    return s
+
+
 # ---- stings: the fanfare once, then a pad that loops (loop_offset is written into the .import file)
 def sting(name, bpm, scale, play, bars, bed_ch, bed_mel):
     a = Song(name, bpm, 62, scale, bars + 5, room=2.0, wet=.35, want=dict(kick=-19, snare=-22, lead=-17))
@@ -1146,17 +1350,19 @@ def lose():
 
 
 TRACKS = dict(title=title, base=base, map=map_, earth=earth, moon=moon, mars=mars, ledger=ledger, boss_mini=boss_mini, boss_earth=boss_earth, boss_moon=boss_moon, boss_mars=boss_mars, boss_ledger=boss_ledger, win=win, lose=lose,
-              intro=intro, tale=tale, ending=ending, lost=lost, nofix=nofix, queue=queue, sunset=sunset, haven=haven, beta=beta)
+              intro=intro, tale=tale, ending=ending, lost=lost, nofix=nofix, queue=queue, sunset=sunset, haven=haven, beta=beta,
+              earth_rock=earth_rock, moon_rock=moon_rock, mars_rock=mars_rock, ledger_rock=ledger_rock, boss_mini_rock=boss_mini_rock)
 
 
 # Tracks for fights are three files that play in step (core/sfx.gd): <name> = drums, bass and chords, _tune = melody and arpeggios, _heat = extra drive for overtime.
 TUNE = {"lead", "lead2", "harm", "arp0", "arp1", "arp2"}
-SPLIT = ["earth", "moon", "mars", "ledger", "lost", "nofix", "queue", "sunset", "haven", "beta", "boss_mini", "boss_earth", "boss_moon", "boss_mars", "boss_ledger"]
+SPLIT = ["earth", "moon", "mars", "ledger", "lost", "nofix", "queue", "sunset", "haven", "beta", "boss_mini", "boss_earth", "boss_moon", "boss_mars", "boss_ledger",
+         "earth_rock", "moon_rock", "mars_rock", "ledger_rock", "boss_mini_rock"]
 
 
 def heat(song):
     """the same chords again, with open hats, claps and a fast high arpeggio"""
-    h = Song(song.name, song.bpm, song.key, song.scale, song.bars, song.swing, room=1.2, wet=.3, want=dict(arp0=-22, arp1=-26, hats=-25, snare=-24, perc=-25))
+    h = Song(song.name, song.bpm, song.key, song.scale, song.bars, song.swing, fit=song.cfg.get("rock"), room=1.2, wet=.3, want=dict(arp0=-22, arp1=-26, hats=-25, snare=-24, perc=-25))
     for i, (bars, ch, tr, stop, dyn) in enumerate(song.log):
         h.sec(bars, ch, "ohat:..X...X...X...X. ride:x.x.x.x.x.x.x.x. clap:....X.......X...", "", tr=tr, stop=stop, fill="", crash=False,
               seq=[("0123432101234321", "neon", 75, 1, .5), ("0.2.1.3.0.2.1.3.", "pluck", 63, 1, -.4)])
@@ -1165,17 +1371,17 @@ def heat(song):
 
 def split(name):
     song = TRACKS[name]()
-    raw = lufs(song.render())
+    raw = lufs(copy.deepcopy(song).render())
     out = []
     for part in ("base", "tune"):
-        y = TRACKS[name]().render(part)
+        y = copy.deepcopy(song).render(part)
         y = master(y, song.level + lufs(y) - raw)
         write(name + ("" if part == "base" else "_tune"), y)
         out.append("%s %.1f" % (part, lufs(y)))
         both = y if part == "base" else both + y
     y = master(heat(song).render(), song.level - 7)
     write(name + "_heat", y)
-    return "%-12s %6.1f s  %s  together %.1f LUFS (want %.1f)  heat %.1f, samples %d" % (name, y.shape[1] / SR, ", ".join(out), lufs(both), song.level, lufs(y), y.shape[1])
+    return "%-12s %6.1f s  %s  together %.1f LUFS (want %.1f)  heat %.1f, samples %d, off-chord %d of %d: %s" % (name, y.shape[1] / SR, ", ".join(out), lufs(both), song.level, lufs(y), y.shape[1], sum(int(b.split(":")[1]) for b in song.bad), song.total, "; ".join(song.bad[:12]))
 
 
 def make(name):

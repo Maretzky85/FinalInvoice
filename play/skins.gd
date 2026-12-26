@@ -36,10 +36,10 @@ static func foe_col(g: Dictionary, who: String) -> Color:
 	var h: Array = HOUSE.get(who.get_slice("_", 0), ["", "", "ff4f7b"])
 	return Color(h[2])
 
-## Weapons: skin -> [length / width, width factor, trail, impact]. Trail and impact are played by Bullets.
+## Weapons: skin -> [length / width, width factor, trail, impact]. Flash, trail and impact of each family of guns: play/flair.gd.
 const MINE := {
-	"chevron": [1.5, 1.7, "", "spark"], "tracer": [7.0, 0.8, "", "chip"], "shard": [1.9, 1.35, "", "shard"], "helix": [6.0, 1.5, "rail", "ring"], "boil": [1.0, 1.35, "ember", "splash"],
+	"chevron": [1.5, 1.7, "", "spark"], "tracer": [7.0, 0.8, "", "chip"], "shard": [1.9, 1.35, "", "shard"], "helix": [6.0, 1.5, "rail", "ring"], "boil": [1.0, 1.35, "", "splash"],
 	"trident": [1.5, 1.6, "", "shard"], "case": [1.25, 1.35, "smoke", "splash"], "bubble": [1.0, 1.5, "", "ring"], "hex": [1.0, 1.7, "", "shard"], "comet": [3.6, 1.2, "", "spark"],
-	"burr": [1.0, 1.4, "", "splash"], "moons": [1.0, 2.0, "", "ring"], "void": [1.0, 1.25, "ember", "ring"], "digits": [1.5, 1.6, "", "shard"], "rocket": [2.6, 1.3, "smoke", "splash"], "twin": [2.0, 1.7, "", "chip"],
-	"pellet": [1.0, 1.3, "", "chip"], "slug": [1.9, 1.35, "smoke", "splash"], "staple": [1.3, 1.7, "", "chip"], "ion": [1.0, 1.4, "ember", "ring"],
+	"burr": [1.0, 1.4, "", "splash"], "moons": [1.0, 2.0, "", "ring"], "void": [1.0, 1.25, "", "ring"], "digits": [1.5, 1.6, "", "shard"], "rocket": [2.6, 1.3, "smoke", "splash"], "twin": [2.0, 1.7, "", "chip"],
+	"pellet": [1.0, 1.3, "", "chip"], "slug": [1.9, 1.35, "smoke", "splash"], "staple": [1.3, 1.7, "", "chip"], "ion": [1.0, 1.4, "", "ring"],
 	"banana": [1.0, 2.0, "", "splash"], "bowl": [1.0, 1.35, "", "chip"], "plane": [1.35, 2.1, "ember", "spark"], "corn": [1.0, 1.7, "", "chip"]}

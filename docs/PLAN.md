@@ -192,3 +192,16 @@ New, each in a class of its own:
 - Module bay: `core/module.gd`, data/modules, `Player.can()`. Co-pilot: `core/crew.gd`, `play/copilot.gd`, data/crew. One choice each, no button, no levels. Keep it that way.
 - `tools/extras.py`: bots with each of them, wars 40% stronger: 12 to 18 of 20 won, 15 with nothing. All small helps, differences are within the noise.
 - `./build.sh NAME` builds next to the real one.
+
+## Version 27 (2026-12-26): guns that look different, and a rock band
+Version 26 is the new menu on the branch `port-menu`; it is not merged yet.
+- `play/flair.gd`: muzzle flash, trail and impact for 20 families of guns. The family comes from the projectile picture, or from `fx` in the data. Ammunition (chill, burn, volt, venom, virus) changes the impact. Budget per step: 44 / 28 / 14 particles at high / medium / low graphics. Seven new particle shapes in play/fx.gdshader.
+- `Fx.dice`: effects have their own random numbers. `tools/same.sh` proves that looks do not change a flight (36 of 36 the same before and after flair).
+- Rule: no pink or orange in effects that fly about on their own; those colours belong to enemy shots.
+- Music: five tracks with guitars (`<name>_rock`: earth, moon, mars, ledger, boss_mini) next to the old ones, chosen by `Band.styled`, setting `band` = mixed / synth / rock. tools/gen_music.py: voices solo, power, palm, organ, pick; `rockkit()`. The old tracks are untouched.
+- tools/test.sh skipped the groups added since version 23; it runs all of them now (five processes). `tools/preview_shots.tscn -- DIR ids` shows chosen guns close up.
+- Not heard by anybody yet: the rock tracks were only measured (loudness, balance of bass and treble, notes against chords).
+
+## Version 28 (2026-12-26): guns that sound different
+- 19 new shot sounds: 26 guns that borrowed the sound of an ordinary gun have one that fits them (popcorn pops, the banana slides, the helpdesk dials). 14 landing sounds (audio/land_*.wav), played by `Flair._land`: quiet, at most every 120 ms per kind, only for special families; plain guns keep the enemy's clank. `land` in the data picks another one (bowling ball: pins).
+- Sounds only: no numbers changed.
