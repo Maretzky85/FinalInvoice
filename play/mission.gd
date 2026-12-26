@@ -365,7 +365,7 @@ func killed(e: Enemy) -> void:
 	var coins := int(s * 1.6) if s > 1.0 else (1 if randf() < 0.3 else 0)
 	if e.unpaid: coins = 0
 	for i in coins: pickups.add("coin", e.pos + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * e.r, maxi(2, int(pay * 0.35 / maxf(1.0, s))))
-	if e.elite: pickups.add("case", e.pos)
+	if e.elite: e.elite.died()
 	for k in ({} if e.unpaid else e.def.get("drop", {})):
 		if randf() < float(e.def.drop[k]): pickups.add(k, e.pos, int(pay))
 	if randf() < 0.012 * s:

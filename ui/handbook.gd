@@ -32,6 +32,7 @@ const PAGES := [
 		["arrow", "ff4a5a", "RED ARROWS AT THE EDGE", "Somebody comes in there in about a second: from the side or from behind."],
 		["shield", "6fb0ff", "BLUE BUBBLE", "This enemy has a shield. Use an energy gun."],
 		["shield", "cfd8ff", "STEEL CORNERS", "This enemy has armour. Use a kinetic gun or a missile."],
+		["star", "ffd23a", "A NAME AND A GLOW", "An elite: tougher, with one trick, and always a briefcase. Its light has the colour of what is inside."],
 		["skull", "ff4a5a", "BOSSES", "Shoot the parts off first. Every part you break is one gun less, and it pays."],
 		["special", "ff8a2e", "RED BARRELS", "They explode, and so does everything around them. Start with those."]]],
 	["MONEY", "The actual war.", [

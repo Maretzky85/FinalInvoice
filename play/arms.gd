@@ -30,6 +30,7 @@ static func of(part: Dictionary) -> Dictionary:
 	if part.get("clause", "") != "": _apply(s, DB.item("clauses", part.clause))
 	for t in part.get("mods", {}):
 		if int(t) <= int(part.lvl) and DB.has("mods", part.mods[t]): _apply(s, DB.item("mods", part.mods[t]))
+	Rarity.strengthen(s, part)
 	return s
 
 static func _apply(s: Dictionary, c: Dictionary) -> void:
@@ -67,13 +68,14 @@ static func clauses_for(id: String) -> Array:
 		if b.slot in ["shield", "generator"]: return b.slot in c.get("slots", [])
 		return not c.has("slots") and not b.slot in ["special", "missile"] and (not c.has("kinds") or b.kind in c.kinds) and not (c.id == "elastic" and b.get("return", false)))
 
-## A random found part up to a tier: the loot in briefcases.
-static func roll(tier: float) -> Dictionary:
+## A random found part up to a tier: the loot in briefcases. luck 0..1 makes better ones likelier.
+static func roll(tier: float, luck := 0.0) -> Dictionary:
 	var pool: Array = (DB.all("weapons") + DB.all("gear")).filter(func(w):
 		return not w.get("unique", false) and not w.has("only_at") and not w.slot in ["special", "missile"] and float(w.get("tier", 1)) <= tier and float(w.get("tier", 1)) >= tier - 1.0 and w.id not in ["pulse", "shield_1", "gen_1"])
 	var w: Dictionary = pool.pick_random()
 	var cs := clauses_for(w.id).filter(func(c): return not c.get("rare", false) or randf() < 0.3)
-	return {"id": w.id, "lvl": randi_range(1, 3), "clause": cs.pick_random().id if not cs.is_empty() else "", "found": true}
+	var rare := Rarity.roll(luck)
+	return {"id": w.id, "lvl": randi_range(1, 3), "clause": cs.pick_random().id if rare > 0 and not cs.is_empty() else "", "found": true, "rare": rare}
 
 ## Damage per second if everything hits one target.
 static func dps(id: String, lvl: int) -> float: return dps_of({"id": id, "lvl": lvl})

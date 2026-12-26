@@ -484,6 +484,25 @@ def fury_ready():
     return verb(mix(.75, *l, (.28, .5, bell(hz(86), .45, 7))), .8, .3, tail=.3)
 
 
+@sfx(-12)
+def loot_good():
+    """something shiny fell out: a rising glass chord"""
+    l = [(i * .06, .55, bell(hz(m), .7, 5), (-1) ** i * .5) for i, m in enumerate((69, 76, 81, 85, 88))]
+    return verb(mix(1.1, *l), 1.0, .35, tail=.5)
+
+
+@sfx(-9.5)
+def loot_top():
+    """the good stuff: a low swell, a pause, a choir of bells"""
+    t = T(.35)
+    l = [(0, .8, fade(osc(hz(38) * (1 + t), t, "saw", 900) * (t / .35) ** 2, .01, .02))]
+    for i, m in enumerate((62, 69, 74, 78, 81, 86, 90)):
+        t = T(1.1)
+        l.append((.38 + i * .03, .4, fade(osc(hz(m), t, "saw", 5200 * np.exp(-t * 3) + 700) * np.exp(-t * 3.2), .003, .2), (-1) ** i * .55))
+        l.append((.38 + i * .05, .5, bell(hz(m + 12), 1.0, 4), (-1) ** i * -.4))
+    return verb(mix(1.9, *l), 1.4, .4, tail=.7)
+
+
 @sfx(-13)
 def fury_on():
     t = T(1.3)

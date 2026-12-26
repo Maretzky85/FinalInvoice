@@ -3,6 +3,7 @@ extends RefCounted
 ## Turns spawn events into enemies: who, in which formation, from which side, when.
 var m: Mission
 var elites := 0
+var due := randf_range(0.2, 0.55)      ## share of the mission after which the first elite comes, so there is always one
 
 ## {"spawn": id, n, form, x, gap, y, side, move{}, guns[], hp}
 func spawn(e: Dictionary) -> void:
@@ -75,4 +76,13 @@ func _make(e: Dictionary, d: Dictionary, p: Vector2) -> void:
 	m.enemies.append(en)
 	en.unpaid = e.get("unpaid", false)
 	if m.duty: m.duty.spawned(en, e)
-	if e.get("elite", false) or (not en.unpaid and elites < 2 and m.clock > 20.0 and not d.get("ground", false) and d.get("size", "s") == "m" and randf() < 0.05): en.make_elite()
+	if e.get("elite", false) or _promote(en, d): en.make_elite()
+
+## One elite in every mission but the very first, sometimes a second one.
+func _promote(en: Enemy, d: Dictionary) -> bool:
+	var ev: Array = m.def.get("events", [])
+	var most := 1 if not ev.is_empty() and ev[-1].has("boss") else 2          # the boss is enough work
+	if en.unpaid or not m.bosses.is_empty() or elites >= most or m.clock < 20.0 or d.get("ground", false) or d.get("size", "s") != "m": return false
+	if m.def.get("id", "") == "earth_1": return false
+	if elites == 0 and not ev.is_empty() and m.t > float(ev[-1].t) * due: return true
+	return randf() < 0.05

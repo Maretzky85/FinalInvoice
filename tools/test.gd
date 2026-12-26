@@ -18,6 +18,8 @@ func _ready() -> void:
 	economy()
 	missiles()
 	clauses()
+	rarity()
+	elites()
 	content()
 	campaign()
 	jobs()
@@ -215,6 +217,50 @@ func clauses() -> void:
 	Game.upgrade("front")
 	ok(not (Game.downgrade("front") and Game.downgrade("front")), "found level is not refundable")
 	ok(int(Game.p.credits) == 100000, "found part upgrade refund")
+
+func rarity() -> void:
+	var n := [0, 0, 0, 0, 0]
+	var lucky := [0, 0, 0, 0, 0]
+	for i in 4000:
+		n[Rarity.roll()] += 1
+		lucky[Rarity.roll(1.0)] += 1
+	ok(n[1] > n[2] and n[2] > n[3] and n[3] > n[4] and n[4] > 40 and n[4] < 250, "rarity spread %s" % str(n))
+	ok(lucky[0] == 0 and lucky[4] > n[4], "luck helps %s" % str(lucky))
+	var old := {"id": "wave", "lvl": 3, "clause": "punitive", "found": true}
+	var green := old.merged({"rare": 1})
+	var gold := old.merged({"rare": 4})
+	ok(Rarity.of(old) == 1 and is_equal_approx(Arms.dps_of(old), Arms.dps_of(green)), "finds from old saves keep their numbers")
+	ok(is_equal_approx(Arms.dps_of(gold), Arms.dps_of(old) * 1.3) and Game.value(gold) > Game.value(old), "orange is stronger and dearer")
+	for id in ["shield_1", "gen_1"]: ok(Arms.of({"id": id, "lvl": 1, "found": true, "rare": 4}).values() != Arms.of({"id": id, "lvl": 1}).values(), id + " gets better with rarity")
+	for c in DB.all("elites"): ok(c.has("name") and c.has("color") and c.has("text"), "elite " + c.id)
+
+## Every trait in a real flight: it appears, it dies, its briefcase falls and is taken.
+func elites() -> void:
+	Game.p = Game.new_profile()
+	for c in DB.all("elites"):
+		var m := Mission.new()
+		m.manual = true
+		m.def = DB.item("missions", "earth_3").duplicate(true)
+		add_child(m)
+		m.god = true
+		for i in 240: m.step(1.0 / 60)
+		m.spawner._make({"elite": true}, DB.item("enemies", "e_drone") if DB.has("enemies", "e_drone") else DB.item("enemies", m.def.events.filter(func(v): return v.has("spawn"))[0].spawn), Vector2(0, -6))
+		var e: Enemy = m.enemies[-1]
+		e.elite.kind = c
+		e.elite.call_t = 0.1
+		e.mv = {"type": "hold"}
+		for i in 20: m.step(1.0 / 60)
+		ok(e.elite.seen, c.id + ": was announced")
+		var foe := m.bullets.foe.size()
+		e.ward = 0.0
+		e.off = false
+		e.hurt(1e6)
+		ok(e.dead and m.pickups.list.any(func(q): return q.kind == "case" and q.has("part")), c.id + ": leaves a briefcase")
+		if c.has("ring"): ok(m.bullets.foe.size() >= foe + int(c.ring), "severance ring")
+		m.collect_all = true
+		for i in 240: m.step(1.0 / 60)
+		ok(m.tally.loot.size() >= 1 and m.tally.loot[0].has("rare"), c.id + ": the find is booked")
+		m.free()
 
 # ---------- encounters, corporations, trade ----------
 func _sample(region: String, rich := true) -> void:

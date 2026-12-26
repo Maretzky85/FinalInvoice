@@ -99,7 +99,7 @@ func _build_side() -> void:
 				Ui.text(c, Vector2(148, 8), k[1], 46, k[3], {"title": true, "w": 570.0})
 				Ui.text(c, Vector2(148, 62), k[2], 26, Ui.TEXT, {"w": 570.0})
 				Ui.level_pips(c, Vector2(150, 102), int(k[4].lvl), Game.max_level(k[4].id), k[3])
-				Ui.text(c, Vector2(300, 97), "Waiting in your stash.", 24, Ui.DIM)
+				Ui.text(c, Vector2(300, 97), Rarity.info(k[4]).name, 26, k[3], {"title": true})
 				return
 			Ui.icon(c, k[0], Vector2(62, 44), 27, k[3])
 			Ui.text(c, Vector2(116, 8), k[1], 36, k[3], {"title": true, "w": 600.0})
@@ -291,8 +291,14 @@ func on_action(a: String) -> void:
 			var back := {"mission": m, "result": r, "phase": 2}
 			if DB.has("tales", "to_" + str(r.unlocked)): leave("tale", {"tale": "to_" + str(r.unlocked), "to": "results", "args": back})
 			else: leave("results", back)
-		else: leave("base")
-	else: leave("base")
+		else: _dock()
+	else: _dock()
+
+## To the dock, past the loot if there is some.
+func _dock() -> void:
+	var finds: Array = r.get("got", []) if keeps else []
+	if finds.is_empty(): leave("base")
+	else: leave("loot", {"parts": finds, "to": "base"})
 
 func on_cancel() -> void: on_action("ui_accept")
 

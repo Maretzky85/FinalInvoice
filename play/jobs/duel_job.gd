@@ -1,7 +1,7 @@
 class_name DuelJob
 extends Job
 ## Another mercenary, with a shield of their own.
-func boss_dead(b: Boss) -> void: if randf() < 0.15 + 0.13 * int(m.def.get("danger", 1)): m.pickups.add("case", b.pos)
+func boss_dead(b: Boss) -> void: if randf() < 0.15 + 0.13 * int(m.def.get("danger", 1)): m.pickups.drop(b.pos, 0.5)
 func close(r: Dictionary) -> void: r.fee = 1.0
 
 func paint(W: float, _blink: bool) -> void:

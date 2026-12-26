@@ -7,7 +7,7 @@ const ROW := 48.0
 
 ## Worth two cards: another part, not just another level of the same one.
 static func needed(now, other) -> bool:
-	return now != null and other != null and not (now.id == other.id and now.get("clause", "") == other.get("clause", "") and now.get("found", false) == other.get("found", false))
+	return now != null and other != null and not (now.id == other.id and now.get("clause", "") == other.get("clause", "") and now.get("found", false) == other.get("found", false) and Rarity.of(now) == Rarity.of(other))
 
 static func card(w: float, i: int) -> Rect2:
 	var cw := (w - 60.0) * 0.5
@@ -15,11 +15,24 @@ static func card(w: float, i: int) -> Rect2:
 
 static func picture(w: float, i: int) -> Rect2:
 	var r := card(w, i)
-	return Rect2(r.position + PIC.position, Vector2(r.size.x - 24.0, PIC.size.y))
+	var pw := minf(r.size.x - 24.0, 320.0)                 # wider ones would cut off the ship
+	return Rect2(r.position + Vector2((r.size.x - pw) * 0.5, PIC.position.y), Vector2(pw, PIC.size.y))
 
 static func draw(c: Control, w: float, now: Dictionary, other: Dictionary, now_head: String, other_head: String) -> void:
 	_card(c, card(w, 0), now, now_head, Ui.DIM, picture(w, 0), [])
 	_card(c, card(w, 1), other, other_head, Ui.GOLD, picture(w, 1), UiEcon.stats(now))
+
+## One card alone; place 0 or 1. against = part whose numbers it is measured with.
+static func one(c: Control, w: float, i: int, part: Dictionary, head: String, against = null) -> void:
+	_card(c, card(w, i), part, head, Ui.DIM if i == 0 else Ui.GOLD, picture(w, i), UiEcon.stats(against) if against != null else [])
+
+static func empty(c: Control, w: float, i: int, head: String, text: String) -> void:
+	var r := card(w, i)
+	c.draw_rect(r, Color(Ui.INK, 0.55))
+	c.draw_rect(Rect2(r.position, Vector2(r.size.x, 30)), Ui.DIM)
+	c.draw_rect(r, Color(Ui.DIM, 0.9), false, 3.0)
+	Ui.text(c, r.position + Vector2(10, 1), head, 23, Ui.INK, {"title": true, "w": r.size.x - 20.0, "al": 1})
+	Ui.para(c, r.position + Vector2(40, 210), text, r.size.x - 80.0, 28, Ui.DIM, {"al": 1})
 
 ## old = numbers to beat; empty = no arrows.
 static func _card(c: Control, r: Rect2, part: Dictionary, head: String, head_col: Color, pic: Rect2, old: Array) -> void:
@@ -33,6 +46,7 @@ static func _card(c: Control, r: Rect2, part: Dictionary, head: String, head_col
 	Ui.text(c, Vector2(x, r.position.y + 34), Arms.title(part).to_upper(), 30, col, {"title": true, "w": w})
 	Ui.level_pips(c, Vector2(x + 2, r.position.y + 73), int(part.lvl), Game.max_level(part.id), col, 11.0)
 	Ui.text(c, Vector2(x + 150, r.position.y + 66), "LEVEL %d" % int(part.lvl), 21, Ui.DIM, {"title": true})
+	if Rarity.has(part): Ui.text(c, Vector2(x, r.position.y + 66), Rarity.info(part).name, 22, col, {"title": true, "w": w, "al": 2})
 	if not DB.part(part.id).has("kind"): Ui.icon(c, DB.part(part.id).slot, pic.get_center(), 52, col)
 	var y := pic.end.y + 6.0
 	var lines := []

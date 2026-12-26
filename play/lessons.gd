@@ -13,6 +13,8 @@ const CARDS := {
 	"power": ["OUT OF ENERGY", "Press {swap} for the other gun. That one runs on bullets, so your generator can recover."],
 	"back": ["BEHIND YOU", "Enemies also come from the sides and from behind. An arrow at the edge shows where.\nRear guns are made for this."],
 	"ward": ["BLUE BUBBLE = SHIELD", "Your bullets hardly scratch it. Energy weapons eat it for breakfast."],
+	"elite": ["SOMEBODY IMPORTANT", "The one with the glow and the name is tougher than the rest. The word next to the name is the trick it has.\nIt always carries a briefcase. Fetch it."],
+	"loot": ["YOU FOUND A GUN", "The colour tells how good it is: white, green, blue, purple, orange.\nAfter the flight you can compare it with yours and fit it."],
 	"plate": ["STEEL CORNERS = ARMOUR", "Energy weapons only warm it up. Kinetic guns and missiles go through."]}
 const GAP := 5.0            ## seconds of flight between two cards
 var m: Mission

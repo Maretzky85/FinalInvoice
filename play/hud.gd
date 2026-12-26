@@ -128,6 +128,7 @@ func paint(p: Player, W: float, H: float, blink: bool) -> void:
 	_words(W)
 	_hurt(p, W, H)
 	if m.preview: return
+	_elites(W)
 	_draw_edges(p, W, H, blink)
 	_money(W)
 	_progress(W, H)
@@ -236,6 +237,17 @@ func _boss(W: float, blink: bool) -> void:
 			var rr: float = 26.0 + e.r * 22.0 + 4.0 * sin(m.clock * 8.0)
 			for k in 4: draw_arc(s, rr, k * TAU / 4 + m.clock, k * TAU / 4 + m.clock + 0.9, 10, Color("ffd23a"), 5.0, true)
 		if e.hp < e.hp_max: bar(Rect2(s.x - 34, s.y - e.r * 24 - 26, 68, 7), e.hp / e.hp_max, Color("ffb35a"))
+
+## Name, trait and health of the special ones, above them.
+func _elites(W: float) -> void:
+	for e: Enemy in m.enemies:
+		if e.elite == null or e.dead or e.off: continue
+		var s := at(e.pos + Vector2(0, -e.r * 1.3), 1.0)
+		s = Vector2(clampf(s.x, EDGE + 150, W - EDGE - 150), maxf(s.y, 92.0))
+		txt(s + Vector2(-200, -34), e.elite.name, 26, Color.WHITE, F, HORIZONTAL_ALIGNMENT_CENTER, 400, 9)
+		txt(s + Vector2(-200, -12), e.elite.kind.name, 20, e.elite.col, F, HORIZONTAL_ALIGNMENT_CENTER, 400, 8)
+		bar(Rect2(s.x - 60, s.y - 4, 120, 8), e.hp / e.hp_max, e.elite.col)
+		if e.ward > 0.0: bar(Rect2(s.x - 60, s.y - 4, 120, 4), e.ward / e.ward_max, Color("9accff"))
 
 ## A striped band across the screen.
 func _warning(W: float, H: float, blink: bool) -> void:

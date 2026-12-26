@@ -1,0 +1,8 @@
+[
+{"id":"insured","name":"INSURED","color":"#6fb0ff","text":"Big shield. Energy guns.","ward":0.7},
+{"id":"caffeine","name":"OVERCAFFEINATED","color":"#ff5a4a","text":"Fires much faster.","fire":1.7},
+{"id":"fast","name":"FAST-TRACKED","color":"#1fffc8","text":"Moves much faster.","tempo":1.4,"fire":0.85},
+{"id":"severance","name":"SEVERANCE PACKAGE","color":"#ff8a2a","text":"Leaves a ring of bullets behind.","ring":14},
+{"id":"tenured","name":"TENURED","color":"#ffd23a","text":"Very hard to get rid of.","hp":1.7,"tempo":0.85},
+{"id":"delegates","name":"DELEGATES","color":"#c86bff","text":"Calls interns to do the work.","calls":5.0}
+]

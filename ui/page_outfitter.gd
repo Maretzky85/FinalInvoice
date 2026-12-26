@@ -45,7 +45,7 @@ func _place(v: WeaponPreview, r: Rect2, part) -> void:
 	v.custom_minimum_size = r.size
 	v.position = r.position
 	v.size = r.size
-	if v.visible: v.show_part(part.id, int(part.lvl), part.get("clause", ""), part.get("mods", {}))
+	if v.visible: v.show_part(part)
 	else: v.stop()
 
 func grab() -> void: Ui.grab(slots[slot])
@@ -253,7 +253,7 @@ func _downgrade() -> void: _did(Game.downgrade(slot), "ui_sell", REFUND if randf
 func _buy(id: String) -> void: _did(Game.buy_part(id, slot), "ui_buy", SWEET)
 func _fit(i: int) -> void:
 	var part: Dictionary = Game.p.stash[i]
-	var homes := _homes(part) if slot == "stash" else [slot]
+	var homes := Game.homes(part) if slot == "stash" else [slot]
 	if homes.is_empty():
 		_did(false, "", [])
 		base.say("This ship has no slot for that. Buy a ship with more holes.")
@@ -293,9 +293,9 @@ func _trade(id: String) -> void:
 ## One stored part as a row; Enter fits it, alt sells it.
 func _stash_row(opt: Callable, i: int) -> void:
 	var s: Dictionary = Game.p.stash[i]
-	var homes := _homes(s)
+	var homes := Game.homes(s)
 	var ok := not homes.is_empty()
-	opt.call("st%s%d%s" % [s.id, int(s.lvl), s.get("clause", "")], Arms.title(s), _fit.bind(i), {"icon": DB.part(s.id).slot, "accent": UiEcon.part_color(s), "pips": Vector2i(int(s.lvl), Game.max_level(s.id)), "right": "FIT" if ok else "NO SLOT", "dull": not ok, "right_sub": UiEcon.sale_text(s), "h": 84.0, "snd": "", "on_alt": _sell_stash.bind(i)}, s, "From your stash" if ok else "This ship has no slot for it.", "Fit", ("Sell, %s" % Ui.cr(Game.value(s))) if Game.value(s) > 0 else "Throw it away")
+	opt.call("st%s%d%s%d" % [s.id, int(s.lvl), s.get("clause", ""), Rarity.of(s)], Arms.title(s), _fit.bind(i), {"icon": DB.part(s.id).slot, "accent": UiEcon.part_color(s), "pips": Vector2i(int(s.lvl), Game.max_level(s.id)), "right": "FIT" if ok else "NO SLOT", "dull": not ok, "right_sub": UiEcon.sale_text(s), "h": 84.0, "snd": "", "on_alt": _sell_stash.bind(i)}, s, "From your stash" if ok else "This ship has no slot for it.", "Fit", ("Sell, %s" % Ui.cr(Game.value(s))) if Game.value(s) > 0 else "Throw it away")
 	if slot == "stash" and homes.size() > 1:
 		var b: UiBtn = list.rows[-1]
 		b.on_side = _side.bind(s)
@@ -312,7 +312,7 @@ func _side(d: int, part: Dictionary) -> void:
 	_stash_prompts(part)
 
 func _stash_prompts(part: Dictionary) -> void:
-	var homes := _homes(part)
+	var homes := Game.homes(part)
 	var a := [["ui_accept", "Fit"], ["alt", "Sell, %s" % Ui.cr(Game.value(part)) if Game.value(part) > 0 else "Throw it away"]]
 	if homes.size() > 1: a.append(["ui_right", "Compare with %s" % str(NAMES[homes[(home + 1) % homes.size()]]).to_lower()])
 	base.prompts(a + [["ui_cancel", "Back to slots"], ["tabs", "Switch tab"]])
@@ -325,18 +325,12 @@ func _fill_stash(opt: Callable) -> void:
 	list.heading("CARGO", Ui.GOLD, "You trade it at the market." if not Game.p.cargo.is_empty() else "None aboard.")
 	for g in Game.p.cargo: list.heading("%d x %s" % [int(Game.p.cargo[g]), DB.item("goods", g).name], Ui.DIM)
 
-## Slots of this ship that take the part, empty ones first.
-func _homes(part) -> Array:
-	if part == null: return []
-	var a := Game.SLOTS.filter(func(sl): return Game.has_slot(sl) and Game.fits(part.id, sl))
-	return a.filter(func(sl): return Game.p.loadout[sl] == null) + a.filter(func(sl): return Game.p.loadout[sl] != null)
-
 # ---------- right ----------
 func _show(c, n: String) -> void:
 	cand = c
 	note = n
 	aim = slot
-	if slot == "stash": aim = "" if _homes(c).is_empty() else str(_homes(c)[home % _homes(c).size()])
+	if slot == "stash": aim = "" if Game.homes(c).is_empty() else str(Game.homes(c)[home % Game.homes(c).size()])
 	var it = Game.p.loadout.get(aim)
 	duel = UiCompare.needed(it, c)
 	_place(preview, UiCompare.picture(info.size.x, 1) if duel else Rect2(26, 196, 290, info.size.y - 352), c)
@@ -358,7 +352,7 @@ func _draw_info(c: Control) -> void:
 		var cl := UiEcon.clause(cand)
 		if cl.is_empty(): Ui.para(c, Vector2(36, 84), p.desc, w - 76.0, 26, Ui.TEXT)
 		else:
-			var cw := Ui.caption(c, Vector2(34, 82), "CLAUSE: " + str(cl.name).to_upper(), 24, Ui.col_of(cl))
+			var cw := Ui.caption(c, Vector2(34, 82), "%s: %s" % [Rarity.info(cand).name, str(cl.name).to_upper()], 24, c.edge)
 			Ui.text(c, Vector2(52 + cw, 86), cl.desc, 26, Ui.col_of(cl), {"w": w - cw - 90.0})
 			var d: String = p.desc
 			while Ui.wrap_text(d, w - 76.0, 24).size() > 2 and d.trim_suffix(".").rfind(". ") > 0: d = d.left(d.trim_suffix(".").rfind(". ") + 1)

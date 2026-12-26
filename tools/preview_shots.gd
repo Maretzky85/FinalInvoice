@@ -14,7 +14,7 @@ func _ready() -> void:
 			var w := WeaponPreview.new()
 			w.custom_minimum_size = Vector2(316, 206)
 			g.add_child(w)
-			w.show_part(id, lv)
+			w.show_part({"id": id, "lvl": lv})
 			var l := Label.new()
 			l.text = id
 			w.add_child(l)

@@ -4,6 +4,23 @@ extends Node3D
 var m: Mission
 var list := []      # {kind, pos, vel, val, node, t}
 
+## A briefcase. What is in it is decided now, so that the light can tell how good it is.
+func drop(p: Vector2, luck := 0.0) -> void:
+	var tier: float = {"earth": 1.6, "moon": 2.5, "mars": 3.3, "ledger": 4.0}.get(m.def.get("loot_region", m.def.get("region", "earth")), 2.0)
+	var c := add("case", p)
+	c.part = Arms.roll(ceilf(tier) if randf() < 0.5 else floorf(tier), luck)
+	var rare := Rarity.of(c.part)
+	var col: Color = Rarity.info(c.part).col
+	c.light = Elite.shine(col, Vector2(1.3 + 0.35 * rare, 4.0 + 2.6 * rare), true)
+	add_child(c.light)
+	m.fx.p(Fx.RING, m.v3(p, 0.5), Vector3.ZERO, 0.5, 2.5 + rare * 1.5, 0.6, col)
+	if rare < 2: return
+	m.comic("%s!" % Rarity.LEVELS[rare].name, p + Vector2(0, -2.0), 0.8 + 0.2 * rare, col)
+	Sfx.alert("loot_top" if rare >= 3 else "loot_good", 0.0, rare >= 3)
+
+func _free(c: Dictionary) -> void:
+	for k in ["node", "light"]: if c.get(k) != null: c[k].queue_free()
+
 ## Returns the new entry; {} if there are too many coins already: then it is paid at once.
 func add(kind: String, p: Vector2, val := 0) -> Dictionary:
 	if list.size() > 90 and kind == "coin":
@@ -23,7 +40,7 @@ func step(dt: float) -> void:
 	for c in list:
 		c.t += dt
 		c.age += dt
-		c.vel = c.vel.lerp(Vector2(0, 3.2), 1.0 - exp(-2.5 * dt))
+		c.vel = c.vel.lerp(Vector2(0, 3.2 if c.kind != "case" else 1.7), 1.0 - exp(-2.5 * dt))
 		var d: Vector2 = pl.pos - c.pos
 		var pull: bool = not pl.dead and (d.length() < reach or m.collect_all) and c.age > 0.25
 		if pull: c.pos += d.normalized() * dt * (18.0 + 14.0 * c.age if m.collect_all else 24.0)
@@ -31,11 +48,14 @@ func step(dt: float) -> void:
 		c.pos.x = clampf(c.pos.x, -14.5, 14.5)
 		if not pl.dead and d.length() < 1.5 and c.age > 0.2:
 			take(c)
-			if c.node: c.node.queue_free()
+			_free(c)
 			continue
 		if c.pos.y > 12.0:
-			if c.node: c.node.queue_free()
+			_free(c)
 			continue
+		if c.has("light"):
+			c.light.position = Vector3(c.pos.x, 0.1, c.pos.y)
+			c.light.scale.x = 0.85 + 0.2 * sin(c.t * 6.0)
 		if c.node:
 			c.node.position = Vector3(c.pos.x, 0.3, c.pos.y)
 			c.node.rotation.y = c.t * 3.5
@@ -91,12 +111,14 @@ func take(c: Dictionary) -> void:
 			pl.add_fury(35.0)
 			m.comic("+OVERTIME", c.pos, 0.8, Color("ffd23a"))
 		"case":
-			var tier: float = {"earth": 1.6, "moon": 2.5, "mars": 3.3, "ledger": 4.0}.get(m.def.get("loot_region", m.def.get("region", "earth")), 2.0)
-			var part := Arms.roll(ceilf(tier) if randf() < 0.5 else floorf(tier))
+			var part: Dictionary = c.get("part", {})
+			if part.is_empty(): part = Arms.roll(2.0)
+			var col: Color = Rarity.info(part).col
 			m.tally.loot.append(part)
-			if m.hud: m.hud.banner("BRIEFCASE: " + Arms.title(part).to_upper(), 2.6, Color(DB.item("clauses", part.clause).get("color", "ffd23a")) if part.clause != "" else Color("ffd23a"))
-			m.fx.p(Fx.RING, p, Vector3.ZERO, 0.5, 5.0, 0.6, Color("ffd23a"))
-			Sfx.play("fury_ready", 2.0)
+			if m.hud: m.hud.banner(Arms.title(part).to_upper(), 2.6, col)
+			m.fx.p(Fx.RING, p, Vector3.ZERO, 0.5, 5.0, 0.6, col)
+			Sfx.play("loot_good" if Rarity.of(part) >= 2 else "fury_ready", 2.0)
+			m.teach("loot")
 			return
 		"crate":
 			var gs: Array = DB.all("goods").filter(func(g): return not g.get("illegal", false) or randf() < 0.3)

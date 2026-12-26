@@ -97,10 +97,9 @@ static func clause(part) -> Dictionary:
 	if part == null or part.get("clause", "") == "" or not DB.has("clauses", part.clause): return {}
 	return DB.item("clauses", part.clause)
 
-## Clause colour, else the part's own.
+## Rarity for finds, else the part's own colour.
 static func part_color(part) -> Color:
-	var c := clause(part)
-	return Ui.col_of(c) if not c.is_empty() else Ui.col_of(DB.part(part.id))
+	return Rarity.info(part).col if Rarity.has(part) else Ui.col_of(DB.part(part.id))
 
 ## Found and boss parts cannot be bought back at any price.
 static func irreplaceable(part) -> bool:
@@ -109,7 +108,7 @@ static func irreplaceable(part) -> bool:
 static func sale_text(part) -> String:
 	var v := Game.value(part)
 	if v <= 0: return "sentimental value"
-	return "%s %s" % ["found, scrap value" if irreplaceable(part) else "sells for", Ui.num(v)]
+	return "%s %s" % [str(Rarity.info(part).name).to_lower() + ", scrap value" if irreplaceable(part) else "sells for", Ui.num(v)]
 
 ## A mission's outro as comic panels; it may be a plain text or a list of {who, text}.
 static func outro(m: Dictionary) -> Array:

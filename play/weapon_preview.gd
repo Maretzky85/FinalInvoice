@@ -1,9 +1,9 @@
 class_name WeaponPreview
 extends Control
-## Shows a part in action: the player's ship fires at dummies in a small viewport. show_part(id, lvl); "" shows the current loadout.
+## Shows a part in action: the player's ship fires at dummies in a small viewport. show_part(part); {} shows the current loadout.
 var vp: SubViewport
 var m: Mission
-var pick := ""
+var part := {}
 
 func _init() -> void:
 	clip_contents = true
@@ -20,38 +20,32 @@ func _ready() -> void:
 	vp.msaa_3d = Viewport.MSAA_2X
 	vp.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	c.add_child(vp)
-	if pick != "" : show_part(pick, _lvl, _cl, _mods)
+	if not part.is_empty(): show_part(part)
 
-var _lvl := 1
-var _cl := ""
-var _mods := {}
-func show_part(id: String, lvl: int, clause := "", mods := {}) -> void:
-	_mods = mods
-	pick = id
-	_cl = clause
-	_lvl = lvl
+## part: {id, lvl, clause, mods, rare}; {} = the current loadout.
+func show_part(p: Dictionary) -> void:
+	part = p
 	if vp == null: return
 	if m: m.queue_free()
 	m = PreviewMission.new()
 	m.preview = true
 	m.fov = 30.0 if size.y >= size.x else 58.0      # a low picture needs a wider view to keep the ship in it
 	m.def = {"region": "earth"}
-	var part: Dictionary = DB.part(id) if id != "" else {}
 	var lo := {"generator": {"id": "gen_5", "lvl": 7}}
-	if id == "": lo = Game.p.loadout.duplicate()
+	if p.is_empty(): lo = Game.p.loadout.duplicate()
 	else:
-		var sl: String = part.slot
-		if sl in ["generator", "shield"]: lo = {"front": Game.p.loadout.get("front"), "generator": Game.p.loadout.get("generator"), sl: {"id": id, "lvl": lvl, "clause": clause, "mods": mods}}
+		var sl: String = DB.part(p.id).slot
+		if sl in ["generator", "shield"]: lo = {"front": Game.p.loadout.get("front"), "generator": Game.p.loadout.get("generator"), sl: p}
 		elif sl == "side":
-			lo.left = {"id": id, "lvl": lvl, "clause": clause, "mods": mods}
-			lo.right = {"id": id, "lvl": lvl, "clause": clause, "mods": mods}
-		else: lo[sl] = {"id": id, "lvl": lvl, "clause": clause, "mods": mods}
+			lo.left = p
+			lo.right = p
+		else: lo[sl] = p
 	m.set("lo", lo)
 	vp.add_child(m)
 
 ## Ends the little flight, so that a hidden preview costs nothing.
 func stop() -> void:
-	pick = ""
+	part = {}
 	if m: m.queue_free()
 	m = null
 

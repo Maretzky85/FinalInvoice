@@ -10,6 +10,7 @@ const SCREENS := {
 	"results": "res://ui/results.gd",
 	"encounter": "res://ui/encounter.gd",
 	"tale": "res://ui/tale.gd",
+	"loot": "res://ui/loot.gd",
 }
 const SLOTS := ["front", "front2", "rear", "left", "right", "missile", "special", "shield", "generator"]
 const MAX_LEVEL := 7
@@ -134,7 +135,7 @@ func value(part) -> int:
 	var base := int(DB.part(part.id).price)
 	var v := base
 	if DB.part(part.id).get("unique", false): v = 0             # boss loot was free: only its upgrades are refunded
-	elif part.get("found", false): v = int(base * 0.3)           # briefcase loot sells for scrap value
+	elif part.get("found", false): v = int(base * float(Rarity.info(part).scrap))           # briefcase loot sells for scrap value
 	v -= int(part.get("off", 0))                                   # bought with a discount: refunded at what was paid
 	for l in range(int(part.get("lvl0", 1)), int(part.lvl)): v += upgrade_cost(part.id, l)
 	return v
@@ -188,6 +189,12 @@ func downgrade(sl: String) -> bool:
 	it.lvl = int(it.lvl) - 1
 	pay(upgrade_cost(it.id, int(it.lvl)), "%s, back to level %d" % [DB.part(it.id).name, it.lvl])
 	return true
+
+## Slots of this ship that take the part, empty ones first.
+func homes(part) -> Array:
+	if part == null: return []
+	var a := SLOTS.filter(func(sl): return has_slot(sl) and fits(part.id, sl))
+	return a.filter(func(sl): return p.loadout[sl] == null) + a.filter(func(sl): return p.loadout[sl] != null)
 
 func equip_from_stash(i: int, sl: String) -> bool:
 	var it = p.stash[i]
@@ -368,6 +375,7 @@ func mercy(def: Dictionary) -> int:
 ## Fills in r.lines ([text, amount]) and r.total_pay, applies everything to the profile and saves.
 func finish_mission(def: Dictionary, r: Dictionary) -> Dictionary:
 	_statistics(r)
+	var had: int = p.stash.size()
 	p.day = int(p.day) + 1
 	r.first = false
 	r.unlocked = ""
@@ -382,6 +390,7 @@ func finish_mission(def: Dictionary, r: Dictionary) -> Dictionary:
 	Corps.on_mission(def, r)
 	Encounters.settle(def, r)
 	Rifts.settle(def, r)
+	r.got = p.stash.slice(had)                    # the very parts that came aboard, for the loot screen
 	r.total_pay = 0
 	for l in r.lines: r.total_pay += int(l[1])
 	p.credits = maxi(0, int(p.credits) + r.total_pay)

@@ -95,3 +95,6 @@ Price tags with a word (PAY / GET) instead of icons, and separate BUY and SELL s
 
 ## 10. Version 16
 Item cards side by side, as in Borderlands: what is fitted against what you could fit.
+
+## 11. Version 17
+Rarity colours with light beams and sounds, named elites with traits that always drop a briefcase, and a loot screen after the mission. The rest of the wish list is in docs/IDEAS.md.

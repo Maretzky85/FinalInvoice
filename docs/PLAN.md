@@ -124,3 +124,10 @@ tools/demo.gd can now fit found guns: front=ID:LEVEL:CLAUSE:MOD3:MOD5:MOD7.
 ## Version 16 (2026-12-26)
 - Outfitter: another part than the fitted one is shown as two cards side by side (`ui/compare.gd`): fitted now / the other one, both firing, green arrow = better, red = worse. For stored and new parts.
 - A stored main gun or sidekick: Right switches which slot it is compared with.
+
+## Version 17 (2026-12-26): loot
+- `core/rarity.gd`: part.rare 0..4 (white, green, blue, purple, orange). Blue +10%, purple +20%, orange +30% to damage, shield, recharge, power; scrap value 30..50%. Finds from older saves count as green and keep their numbers. Boss trophies are orange.
+- `Pickups.drop(p, luck)`: the content of a briefcase is decided when it falls; its light has the colour of the rarity, blue and better make a sound (loot_good, loot_top).
+- `play/elite.gd`, `data/elites`: named enemies with one of six traits, 3x health, always a briefcase. One or two per mission, none in earth_1, at most one in boss missions, none during a boss. They come back twice instead of leaving.
+- `ui/loot.gd`: loot screen after the invoice (fit, sell, keep), with the cards of `ui/compare.gd`.
+- Bot, same seeds: 49 of 57 elite briefcases caught; boss missions 15 of 24 won with elites, 18 of 24 without (measured before the limit of one).

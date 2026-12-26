@@ -122,7 +122,7 @@ static func roll_part(rng: RandomNumberGenerator, region: String, danger: int) -
 	if pool.is_empty(): return {"id": "vulcan", "lvl": 2, "clause": "lean", "found": true}
 	var w: Dictionary = pool[rng.randi() % pool.size()]
 	var cs := Arms.clauses_for(w.id)
-	return {"id": w.id, "lvl": clampi(1 + danger / 2 + rng.randi() % 2, 1, 4), "clause": cs[rng.randi() % cs.size()].id, "found": true}
+	return {"id": w.id, "lvl": clampi(1 + danger / 2 + rng.randi() % 2, 1, 4), "clause": cs[rng.randi() % cs.size()].id, "found": true, "rare": clampi(1 + (1 if danger >= 3 else 0) + (1 if danger >= 5 else 0), 1, 3)}
 
 # ---------- fee ----------
 static func rider_pay(m: Dictionary) -> float:

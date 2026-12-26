@@ -308,6 +308,8 @@ func tour() -> void:
 		await hits("ok")
 		await wait(0.8)
 		if at() == "results": await hits("ok"); await wait(0.8)
+		if at() == "loot": await hits("no"); await wait(0.8)
+		await loot(n)
 		check(at() == "base", n + ": results lead to base, is " + at())
 		await hits("u u ok")                                          # the client list: opens, sends a gift, closes
 		check(Game.screen.find_children("*", "UiCorpList", true, false).size() == 1, n + ": client list opens")
@@ -348,6 +350,25 @@ func tour() -> void:
 		check(got[0] == 1 and got[1] == 1, n + ": pause signals %s" % str(got))
 		get_tree().paused = false
 		ps.free()
+
+## Three finds: fit one, sell one, leave the last.
+func loot(n: String) -> void:
+	for q in [{"id": "rear_tail", "lvl": 2, "clause": "binding", "found": true, "rare": 1}, {"id": "vulcan", "lvl": 1, "clause": "", "found": true, "rare": 0}, {"id": "wave", "lvl": 3, "clause": "punitive", "found": true, "rare": 3}]: Game.give_part(q)
+	var finds: Array = Game.p.stash.slice(-3)
+	var had: int = Game.p.stash.size()
+	Game.p.loadout.rear = null
+	Game.goto("loot", {"parts": finds, "to": "base"})
+	await wait(1.3)
+	await hits("ok")
+	check(is_same(Game.p.loadout.rear, finds[0]), n + ": loot is fitted")
+	var c := int(Game.p.credits)
+	await hits("x")
+	check(int(Game.p.credits) > c and Game.p.stash.size() == had - 2, n + ": loot is sold")
+	await hits("x")
+	check(Game.p.stash.size() == had - 2, n + ": a good find is not sold without asking")
+	await hits("no r no")
+	await wait(0.8)
+	check(at() == "base", n + ": loot leads to base, is " + at())
 
 func result(m: Dictionary, win: bool) -> void:
 	var r := Game.finish_mission(m, {"win": win, "money": randi_range(200, 9000), "kills": 90, "total": 100, "best_combo": 40, "time": 190.0, "hits": 2, "bosses": 0, "loot": [{"id": "loot_earth", "lvl": 1}, Arms.roll(2.0)] if win and randf() < 0.3 else [], "crates": {"scrap": 1} if win else {}})

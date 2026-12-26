@@ -37,7 +37,8 @@ var bank := 0.0
 var seed_t := randf() * 10.0
 var counted := true
 var stun := 0.0
-var elite := false          ## golden aura, three times the hp, carries a briefcase
+var elite: Elite = null     ## name, trait, glow, and a briefcase for whoever wins
+var rush := 1.0             ## own rate of fire
 var gilded := false         ## golden aura only (contract riders)
 var tempo := 1.0            ## own speed of time
 var prey := false           ## goes for the convoy ship instead of the player
@@ -78,11 +79,8 @@ func setup(mission: Mission, d: Dictionary, p: Vector2, hpm := 1.0) -> void:
 	place()
 
 func make_elite() -> void:
-	elite = true
 	m.spawner.elites += 1
-	hp_max *= 3.0
-	hp = hp_max
-	scale *= 1.15
+	elite = Elite.make(m, self)
 
 ## What it aims at.
 func mark() -> Vector2: return m.duty.bait() if prey and m.duty else m.player.pos
@@ -116,10 +114,12 @@ func step(dt: float) -> void:
 	var rising: bool = mv.type == "rise" and at.y == 0.0
 	off = pos.y < -16.0 or absf(pos.x) > 19.0 or (rising and pos.y > 11.0)
 	_looks(dt)
+	if elite: elite.step(dt)
 	if stun <= 0.0 and not off and pos.y < 6.5 and m.shooting_allowed: _guns(dt)
 	if ((pos.y > 13.0 + reach and not rising) or absf(pos.x) > 25.0) and t > 1.0: leave()
 
 func leave() -> void:
+	if elite and elite.again(): return
 	dead = true
 	bury()
 
@@ -140,9 +140,8 @@ func _looks(dt: float) -> void:
 		body.rotation.z = bank
 		if mv.type in ["chase", "kamikaze", "path", "swoop", "flyby", "rise"] and vel.length() > 1.0:
 			body.rotation.y = lerp_angle(body.rotation.y, PI / 2.0 - vel.angle(), minf(1.0, dt * 8.0))
-	if (elite or gilded) and randf() < dt * 14.0:
+	if gilded and randf() < dt * 14.0:
 		m.fx.p(Fx.VOXEL, position + Vector3(randf_range(-r, r), 0.5, randf_range(-r, r)), Vector3(0, 2, -3), 0.16, 0.05, 0.6, Color("ffd23a"), 0.0, 1.0, 0.0, 4.0)
-		if elite and randf() < 0.15: m.fx.p(Fx.RING, position, Vector3(vel.x, 0, vel.y), r * 0.8, r * 1.7, 0.5, Color("ffd23a"))
 	if flash > -0.1:
 		if flash > 0.0 and flash <= dt: _tint(null)
 		flash -= dt
@@ -242,7 +241,7 @@ func _guns(dt: float) -> void:
 				b[0] -= 1
 				b[1] = float(g.get("gap", 0.12))
 				_fire(g, i, b)
-		gt[i] -= dt * float(m.diff.fire)
+		gt[i] -= dt * float(m.diff.fire) * rush
 		if gt[i] <= 0.0:
 			gt[i] = float(g.get("every", 2.0))
 			b[0] = int(g.get("burst", 1))
