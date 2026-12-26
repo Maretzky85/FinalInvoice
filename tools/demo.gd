@@ -37,6 +37,12 @@ func _ready() -> void:
 			var q: PackedStringArray = str(a[sl]).split(":")
 			it = null if q[0] == "none" else [q[0], int(q[1]) if q.size() > 1 else 1]
 		Game.p.loadout[sl] = {"id": it[0], "lvl": it[1]} if it != null and Game.has_slot(sl) else null
+		if a.has(sl) and Game.p.loadout[sl] != null:          # front=ID:LVL:CLAUSE:MOD3:MOD5:MOD7
+			var q: PackedStringArray = str(a[sl]).split(":")
+			if q.size() > 2 and q[2] != "": Game.p.loadout[sl].clause = q[2]
+			for i in range(3, q.size()):
+				if not Game.p.loadout[sl].has("mods"): Game.p.loadout[sl].mods = {}
+				Game.p.loadout[sl].mods[str(i * 2 - 3)] = q[i]
 	if a.has("contract"):
 		var c: PackedStringArray = a.contract.split(":")
 		match c[0]:

@@ -106,3 +106,8 @@ Feature list for Maro: docs/FEATURES.md. Structure: end of docs/CONTRACT.md.
 ## Version 13 (2026-12-26)
 - Map: jump gates say "GATE TO ...", the title says "... SYSTEM", the station Lost Luggage is now Baggage Claim (id unchanged). Maro thought Earth and Lost & Found existed twice.
 - The title screen shows the version: `config/version` in project.godot, raise it with every build.
+
+## Balance note (2026-12-26)
+Maro: "last mission super easy, the found weapon might be the reason, super enjoying tho" (Rush Hour, earth_3, with a found Punitive Ripple Effect level 3 and the fire rate mod).
+Bot with the same ship (2 flights each): hits taken in earth_3 v9 5-8, v13 6-14, v13 with a Pulse Popper instead 27-28; earth_4 v13 16-19. Decision: the gun stays as it is, wait for feedback on earth_4 in v13.
+tools/demo.gd can now fit found guns: front=ID:LEVEL:CLAUSE:MOD3:MOD5:MOD7.
