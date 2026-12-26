@@ -70,7 +70,6 @@ func new_year() -> void:
 	p.regions = ["earth"]
 	p.loc = "earth_port"
 	p.flags.tries = {}
-	p.flags.erase("bounties")
 	changed.emit()
 	save()
 
@@ -406,7 +405,8 @@ func finish_mission(def: Dictionary, r: Dictionary) -> Dictionary:
 	Rifts.settle(def, r)
 	r.bounties = Bounties.settle(def, r)
 	var paint := Paint.find(r)
-	if paint != "" and not r.has("note"): r.note = "Found on a wreck: the paint job \"%s\". It waits in the hangar." % paint
+	if paint != "": r.paint = paint
+	_luck(def, r)
 	r.got = p.stash.slice(had)                    # the very parts that came aboard, for the loot screen
 	r.total_pay = 0
 	for l in r.lines: r.total_pay += int(l[1])
@@ -415,6 +415,13 @@ func finish_mission(def: Dictionary, r: Dictionary) -> Dictionary:
 	changed.emit()
 	save()
 	return r
+
+## Briefcases since the last orange one. An orange one that did not come home does not count, so the next is as near as before.
+func _luck(def: Dictionary, r: Dictionary) -> void:
+	if not r.has("dry"): return
+	var before := int(p.flags.get("dry", 0))
+	var home: bool = (r.win or def.get("kind", "") == "overtime") and r.get("loot", []).any(func(q): return DB.part(q.id).get("legend", false))
+	p.flags.dry = int(r.dry) if home else maxi(before, int(r.dry))
 
 func _statistics(r: Dictionary) -> void:
 	var st: Dictionary = p.stats

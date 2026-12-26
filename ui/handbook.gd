@@ -1,6 +1,6 @@
 class_name UiHandbook
 extends Control
-## The rules on six pages, open at any time (menu in the base, pause in flight). Shots are drawn by the code of play/shot.gdshader, so they look exactly as in flight.
+## The rules on seven pages, open at any time (menu in the base, pause in flight). Shots are drawn by the code of play/shot.gdshader, so they look exactly as in flight.
 ## A row: [icon name or picture number, colour, headline, text]. {fire} and the like become the player's own button.
 const PAGES := [
 	["FLYING", "Six things you need. The rest is optional.", [
@@ -42,6 +42,16 @@ const PAGES := [
 		["front", "28e6ff", "LEVELS 3, 5 AND 7", "A gun gets one free modification at each. In the outfitter, choose the gun and press OK. You can change it any time."],
 		["crate", "ffb35a", "TRADE", "Optional. Buy where it is cheap and sell where it is dear."],
 		["skull", "ff4a5a", "WHEN YOU CRASH", "You lose some money, never your ship or guns. A story job gets a little easier with every try."]]],
+	["LOOT AND EXTRAS", "Found, not bought. Usually not returned either.", [
+		["crate", "4aa8ff", "BRIEFCASES", "The light shows how good it is: white, green, blue, purple, orange. Elites always carry one."],
+		["front", "4dff7a", "BONUSES", "Green and blue parts have one bonus, purple ones have two. Blue and up are stronger too."],
+		["star", "ff9a2a", "LEGENDARY", "Orange. Each breaks a rule. Six cases without one, and the seventh is orange."],
+		["arrow", "ff4a5a", "SURPRISES", "Shoot down the audit. Rob the convoy. Stop the looter. All three pay."],
+		["skull", "ff4a5a", "SECOND FORM", "Big bosses change at half health. They drop a repair and a shield then."],
+		["check", "ffd23a", "BOUNTY BOARD", "On the jobs page: three goals that count in every job. Paid in parts."],
+		["special", "c45cff", "THE ENDLESS SHIFT", "Open after Earth. It gets harder until you drop. Every shift leaves a better briefcase."],
+		["up", "4dff9a", "ANOTHER YEAR", "After the ending: the story again, with your guns and tougher enemies."],
+		["ship", "ff7ac0", "PAINT SHOP", "In the hangar. Some paint is for sale, some is worn by elites, one waits at the ending."]]],
 	["COMPANIES", "Four of them own the ports and hand out the extra jobs. You never have to choose one.", [
 		["star", "ffd23a", "WHAT THEY THINK OF YOU", "Each company has an opinion of you, from -100 to 100. You start at 0. It never costs you a story job."],
 		["up", "4dff9a", "HOW IT GOES UP", "Fly an extra job for a company and it likes you more. Its rival likes you a little less. Failing costs 3."],

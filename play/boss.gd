@@ -14,7 +14,7 @@ var charge := 0.0
 var base := Vector2.ZERO
 var hp_mul := 1.0
 var formed := false              ## second form, from half health on
-var loose := []                  ## parts that broke off and fight on their own
+var loose := []                  ## parts that broke off and fight on their own; may hold freed ones
 var bits: Shatter                ## what is left of it
 
 func start(mission: Mission, d: Dictionary, is_mini: bool, hpm := 1.0) -> void:
@@ -175,7 +175,7 @@ func die() -> void:
 	m.bullets.clear_foe(true)
 	for q in parts.values():
 		if not q.dead: q.die()
-	for q in loose: if not q.dead: q.die()
+	for q in loose: if is_instance_valid(q) and not q.dead: q.die()      # those that fell long ago are freed already (Mission.graves)
 	bits = Shatter.new()
 	m.add_child(bits)
 	bits.begin(m, body, def.model)

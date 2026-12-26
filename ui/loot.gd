@@ -6,6 +6,7 @@ const CARDS_W := 1140.0
 var parts := []
 var fate := {}              ## index -> "FITTED" / "SOLD"
 var rows := []
+var list: UiList            ## only when there are too many finds for the screen
 var done_btn: UiBtn
 var panel: UiPanel
 var pics := []              ## previews: fitted, found
@@ -27,13 +28,15 @@ func build() -> void:
 		Ui.text(c, Vector2(44, 14), "FELL OFF THE BACK OF A WRECK", 62, Ui.GOLD, {"title": true})
 		Ui.text(c, Vector2(W - 400, 18), Ui.num(int(Game.p.credits)), 56, Ui.GOLD, {"title": true, "w": 300.0, "al": 2})
 		Ui.icon(c, "coin", Vector2(W - 60, 50), 24, Ui.GOLD), {"frame": false})
-	var rh := minf(104.0, (H - 330.0) / parts.size())
+	var rh := 104.0
+	list = UiList.make(stage, Rect2(40, 116, 650, H - 326)) if parts.size() > 7 else null      # a long shift: scroll
 	for i in parts.size():
-		var b := UiBtn.at(stage, Rect2(50, 130 + i * rh, 620, rh - 6), "", _fit.bind(i), {"snd": "", "on_alt": _sell.bind(i), "on_focus": _focus.bind(i), "on_side": _side})
+		var o := {"snd": "", "on_alt": _sell.bind(i), "on_focus": _focus.bind(i), "on_side": _side, "h": rh - 6}
+		var b := UiBtn.at(stage, Rect2(50, 130 + i * rh, 620, rh - 6), "", _fit.bind(i), o) if list == null else list.row(str(i), UiBtn.make("", _fit.bind(i), o))
 		b.painter = _row.bind(i)
 		b.accent = _col(i)
 		rows.append(b)
-	done_btn = UiBtn.at(stage, Rect2(50, 150 + parts.size() * rh, 620, 80), "TO THE DOCK", _go, {"center": true, "accent": Ui.GOLD, "on_focus": _focus_done})
+	done_btn = UiBtn.at(stage, Rect2(50, 150 + parts.size() * rh if list == null else H - 200.0, 620, 80), "TO THE DOCK", _go, {"center": true, "accent": Ui.GOLD, "on_focus": _focus_done})
 	Ui.chain(rows + [done_btn])
 	panel = UiPanel.make(stage, Rect2(710, 126, CARDS_W, 720), Ui.CYAN, _draw_cards, {"frame": false})
 	for i in 2:
@@ -48,7 +51,8 @@ func build() -> void:
 func _reveal() -> void:
 	opened = true
 	for i in rows.size():
-		Ui.pop(rows[i], 0.25 + 0.22 * i, Vector2(-240, 0))
+		if list == null: Ui.pop(rows[i], 0.25 + 0.22 * i, Vector2(-240, 0))
+		if i > 7: continue
 		var tw := create_tween()
 		tw.tween_interval(0.25 + 0.22 * i)
 		tw.tween_callback(Sfx.play.bind("loot_top" if Rarity.of(parts[i]) >= 3 else ("loot_good" if Rarity.of(parts[i]) == 2 else "crate"), -3.0))
@@ -130,6 +134,7 @@ func _fit(i: int) -> void:
 	if fate.has(i) or k < 0 or sl == "" or not Game.equip_from_stash(k, sl):
 		Sfx.play("ui_deny")
 		return
+	for j in fate.keys(): if fate[j] == "FITTED" and _find(j) >= 0: fate.erase(j)      # an earlier find made room again
 	Game.save()
 	Sfx.play("ui_equip", 2.0)
 	_settle(i, "FITTED")

@@ -31,7 +31,7 @@ func _arm() -> void:
 		e.ward_max = maxf(e.ward_max * 3.0, e.hp_max * float(kind.ward))
 		e.ward = e.ward_max
 	e.scale *= 1.2
-	e.tempo = float(kind.get("tempo", 1.0))
+	e.tempo *= float(kind.get("tempo", 1.0))
 	e.rush = float(kind.get("fire", 1.0))
 	glow = Elite.shine(col, Vector2(e.r * 5.0, e.r * 5.0), false)
 	glow.position.y = -0.4
@@ -80,7 +80,7 @@ func step(dt: float) -> void:
 func _call() -> void:
 	var small: Array = m.def.get("events", []).filter(func(v): return v.has("spawn") and DB.item("enemies", v.spawn).get("size", "s") == "s" and not DB.item("enemies", v.spawn).get("ground", false))
 	if small.is_empty(): return
-	m.spawn({"spawn": small.pick_random().spawn, "n": 2, "form": "pair", "x": 5.0, "unpaid": true})
+	m.spawn({"spawn": small.pick_random().spawn, "n": 2, "form": "pair", "x": 5.0, "unpaid": true, "extra": true})
 	m.comic("DELEGATED!", e.pos + Vector2(0, -e.r - 1.0), 0.8, col)
 
 ## It does not run away with the briefcase: twice it comes back and stays in front for a while.

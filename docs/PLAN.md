@@ -152,3 +152,10 @@ tools/demo.gd can now fit found guns: front=ID:LEVEL:CLAUSE:MOD3:MOD5:MOD7.
 - `core/paint.gd`, `data/paints`, `models/paint.gdshader`: 12 paint jobs, one for all ships. Eight for sale, three found on elites (20% per won mission with an elite), one for the ending. Seven patterns.
 - Shops open one at a time for new pilots: `UiCoach.open_now(place)`: jobs after 1 flight, exchange 2, ship dealer 3, bar 4. Tabs, buildings and Q/E follow the same rule.
 - Idea 13 (balance pass) is open: it waits for feedback on missions 4 and 5.
+
+## Version 22 (2026-12-26): review of features and code
+- An independent review of v16..v21 found 15 points; all are fixed. The two that mattered: a boss could not die when its loose parts had been gone for 10 s (`Boss.loose` held freed enemies), and demolition jobs shared the event key "mark" with surprises (now "guest").
+- Rule: whoever keeps an Enemy for longer than 10 s must ask `is_instance_valid` (`Mission.graves` frees it). Tests that depend on this must let a real frame pass.
+- Rule: flight code does not write to the profile. `Tally.dry` carries the briefcase luck, `Game._luck()` books it.
+- Bounty counts go through `Tally.feat()`. Goals were measured with 40 bot flights: razed 26 to 2592, ground 48 to 130, overtime 3 to 8 per mission.
+- Not done: one shared table for "tier by region" (bounties, contracts, pickups and encounters each have their own).

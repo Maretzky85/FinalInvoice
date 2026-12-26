@@ -17,7 +17,8 @@ var fury := 0               ## times overtime was used
 var dealt := 0.0
 var loot := []              ## parts {id, lvl, clause, found}
 var crates := {}
-var feats := {}             ## what bounties count: elite, convoy, audit, looter, ground, large
+var feats := {}             ## what bounties count: elite, convoy, audit, looter, ground, large, cases
+var dry := int(Game.p.flags.get("dry", 0)) if not Game.p.is_empty() else 0       ## briefcases since the last orange one, see Pickups.drop()
 
 func step(dt: float) -> void:
 	if combo <= 0: return
@@ -58,4 +59,4 @@ func trophy(id: String) -> String:
 
 func result(win: bool) -> Dictionary:
 	return {"win": win, "money": int(money), "kills": kills, "total": maxi(total, kills), "best_combo": best_combo, "time": m.clock,
-		"loot": loot, "crates": crates, "bosses": bosses, "hits": hits, "razed": razed, "fury": fury, "feats": feats}
+		"loot": loot, "crates": crates, "bosses": bosses, "hits": hits, "razed": razed, "fury": fury, "feats": feats, "dry": dry}

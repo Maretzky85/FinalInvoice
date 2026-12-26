@@ -8,7 +8,7 @@ const KEPT := {
 	"res://terrain/ledger.gd": ["_m", "_unit"], "res://terrain/beta.gd": ["_bm"], "res://terrain/nofix.gd": ["_shader"], "res://terrain/secret.gd": ["_m"],
 	"res://terrain/queue.gd": ["_shader"], "res://terrain/rift.gd": ["_shader", "_m"], "res://terrain/sunset.gd": ["_p", "_mat"], "res://terrain/lost.gd": ["_shader"],
 	"res://terrain/mars.gd": ["_flat", "_haze", "_slag", "_meshes"],
-	"res://play/weather.gd": ["shader"], "res://play/shatter.gd": ["cuts"], "res://play/pow.gd": ["shader"], "res://play/layers.gd": ["shaders"],
+	"res://core/paint.gd": ["_mats"], "res://play/weather.gd": ["shader"], "res://play/shatter.gd": ["cuts"], "res://play/pow.gd": ["shader"], "res://play/layers.gd": ["shaders"],
 	"res://play/gravity.gd": ["_shader", "_ghost_mat"], "res://play/enemy.gd": ["white", "soft"],
 	"res://ui/handbook.gd": ["shot_shader"], "res://ui/theme.gd": ["_title", "_body", "_dots"]}
 

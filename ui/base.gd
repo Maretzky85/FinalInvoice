@@ -28,6 +28,7 @@ func _init() -> void:
 	arriving = Game.p.flags.get("landed", "") != Game.p.loc
 	Game.p.flags.landed = Game.p.loc
 	UiEcon.remember_here()
+	Bounties.board()                              # saved now, so that the rewards on show stay the same
 	Game.save()
 
 func _ready() -> void:
@@ -116,6 +117,9 @@ func _changed() -> void:
 	if leaving or not is_inside_tree(): return
 	Game.save.call_deferred()
 	tempt = UiEcon.temptation()
+	for i in tab_btns.size():
+		tab_btns[i].shut = not UiCoach.open_now(UiCoach.PLACES[i])
+		tab_btns[i].queue_redraw()
 	header.queue_redraw()
 	strip.queue_redraw()
 	page.refresh()

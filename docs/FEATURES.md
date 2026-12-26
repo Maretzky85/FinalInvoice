@@ -1,5 +1,5 @@
 # Final Invoice: everything you asked for, and what became of it
-State: version 10, 2026-12-26. IN = done, CHANGED = done differently, OUT = dropped, OPEN = waiting.
+State: version 22, 2026-12-26. Table 1 describes version 10; later versions follow below. IN = done, CHANGED = done differently, OUT = dropped, OPEN = waiting.
 
 ## 1. Your requests, in order
 | You asked for | Result |
@@ -110,3 +110,6 @@ Bounty board, better loot and records in The Endless Shift, New Game+ ("Another 
 
 ## 15. Version 21
 Twelve paint jobs named after 80s films and shows, and shops that open one at a time for new pilots.
+
+## 16. Version 22
+Review: handbook page "Loot and extras", bounty goals that take more than one flight, a question before a bounty is swapped, a scrolling loot screen after long shifts, your paint on the title screen, and 15 fixes from a code review.

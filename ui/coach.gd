@@ -14,11 +14,11 @@ var t := 0.0
 const PLACES := ["dock", "jobs", "outfit", "hangar", "market", "bar"]        ## by tab
 static func open_now(k: String) -> bool:
 	var n := int(Game.p.stats.missions)
-	if n >= 5 or Game.year() > 0: return true
+	if n >= 5 or Game.year() > 0 or k in Game.p.flags.get("dock_lit", []): return true         # what was open once stays open
 	match k:
 		"jobs": return n >= 1
 		"market": return n >= 2 or Game.cargo_used() > 0
-		"hangar": return n >= 3 or Game.ship_stock().any(func(s): return not s.id in Game.p.ships and int(s.price) <= int(Game.p.credits))
+		"hangar": return n >= 3 or Game.p.ships.size() > 1 or Game.ship_stock().any(func(s): return not s.id in Game.p.ships and int(s.price) <= int(Game.p.credits))
 		"bar": return n >= 4
 	return true
 

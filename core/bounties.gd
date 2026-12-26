@@ -47,7 +47,7 @@ static func settle(def: Dictionary, r: Dictionary) -> Array:
 	if not r.win and def.get("kind", "") != "overtime": return out
 	var feats: Dictionary = r.get("feats", {}).duplicate()
 	feats.merge({"kills": r.kills, "razed": r.get("razed", 0), "bosses": r.get("bosses", 0), "best_combo": r.best_combo, "win": 1 if r.win else 0,
-		"cases": r.get("loot", []).size(), "fury": r.get("fury", 0), "grade_a": 1 if r.get("grade", "") in ["A", "S"] else 0}, true)
+		"fury": r.get("fury", 0), "grade_a": 1 if r.get("grade", "") in ["A", "S"] else 0}, true)
 	for b in board().duplicate():
 		var d: Dictionary = DB.item("bounties", b.id)
 		if d.has("max_hits") and int(r.get("hits", 0)) > int(d.max_hits): continue

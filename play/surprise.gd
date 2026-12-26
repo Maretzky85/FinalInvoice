@@ -27,7 +27,10 @@ func plan(mission: Mission, shift := false) -> void:
 	if start > 25.0: at = start
 
 func step(dt: float) -> void:
-	if at < 0.0 or m.state != "play": return
+	if at < 0.0: return
+	if m.state != "play":                                  # the job ended before the looter did: everything falls down again
+		if m.state == "outro" and not bag.is_empty() and not mine.is_empty(): _scatter(mine[0].pos)
+		return
 	if not on:
 		if m.t < at or not m.bosses.is_empty(): return
 		on = true
@@ -36,7 +39,7 @@ func step(dt: float) -> void:
 	left -= dt
 	if kind == "looter" and not mine.is_empty(): _steal(mine[0], dt)
 
-## Called for every enemy that was spawned with "mark".
+## Called for every enemy that was spawned with "guest".
 func joined(e: Enemy) -> void:
 	mine.append(e)
 	if kind == "audit": return
@@ -67,6 +70,11 @@ func killed(e: Enemy) -> void:
 var got := 0
 var want := 0
 
+## Contracts and the endless shift make their enemies tougher with this number.
+func _hp() -> float:
+	for v in m.def.events: if v.has("spawn"): return float(v.get("hp", 1.0))
+	return 1.0
+
 func _announce(text: String) -> void:
 	m.hud.warning(text)
 	Sfx.play("warn")
@@ -78,10 +86,9 @@ func _audit() -> void:
 		at = -1.0
 		return
 	_announce("SURPRISE AUDIT\nNobody move. Everybody pays")
-	var hp := float(small[0].get("hp", 1.0))
 	want = 13
 	for g in [[1.6, {"side": "left", "y": -7.0, "n": 4}], [2.4, {"side": "right", "y": -4.0, "n": 4}], [4.6, {"side": "back", "x": randf_range(-6, 6), "n": 2}], [6.2, {"form": "v", "n": 3}]]:
-		var e := {"spawn": small.pick_random().spawn, "hp": hp, "mark": true, "flank": g[1].has("side")}
+		var e := {"spawn": small.pick_random().spawn, "hp": _hp(), "guest": true, "flank": g[1].has("side")}
 		e.merge(g[1])
 		if e.flank: e.move = {"type": "flyby", "speed": 7.5, "y": g[1].y} if g[1].side != "back" else {"type": "rise", "speed": 7.0, "y": -5.0}
 		m.later.append([g[0], m.spawn.bind(e)])
@@ -91,7 +98,7 @@ func _convoy() -> void:
 	_announce("PAYROLL CONVOY\nUnescorted. Somebody will be fired, by you")
 	want = 3
 	var side: String = ["left", "right"].pick_random()
-	for i in 3: m.later.append([2.6 + i * 1.5, m.spawn.bind({"spawn": "x_van", "n": 1, "side": side, "y": -7.0 + i * 0.6, "mark": true})])
+	for i in 3: m.later.append([2.6 + i * 1.5, m.spawn.bind({"spawn": "x_van", "hp": _hp(), "n": 1, "side": side, "y": -7.0 + i * 0.6, "guest": true})])
 
 # ---------- looter ----------
 func _looter() -> void:
@@ -100,7 +107,7 @@ func _looter() -> void:
 	var spot := Vector2(randf_range(-5, 5), -11.0)
 	m.later.append([1.6, func(): m.pickups.drop(spot, 0.3)])
 	left = 18.0
-	m.later.append([2.0, m.spawn.bind({"spawn": "x_looter", "n": 1, "x": randf_range(-9, 9), "mark": true})])
+	m.later.append([2.0, m.spawn.bind({"spawn": "x_looter", "hp": _hp(), "n": 1, "x": randf_range(-9, 9), "guest": true})])
 
 func _steal(e: Enemy, dt: float) -> void:
 	if e.dead:
@@ -138,15 +145,18 @@ func _steal(e: Enemy, dt: float) -> void:
 		if m.hud: m.hud.banner("%s GOT AWAY" % crook, 2.0, Color("ff7ad0"))
 
 func _give_back(e: Enemy) -> void:
+	m.comic("FINDERS WEEPERS!", e.pos + Vector2(0, -2.5), 1.2, Color("7dffb0"))
+	_scatter(e.pos)
+	m.pickups.drop(e.pos, 0.4)
+
+func _scatter(p: Vector2) -> void:
 	at = -1.0
 	mine.clear()
-	m.comic("FINDERS WEEPERS!", e.pos + Vector2(0, -2.5), 1.2, Color("7dffb0"))
 	for c in bag:
-		c.pos = e.pos
+		c.pos = p
 		c.age = 0.0
 		c.vel = Vector2.from_angle(randf() * TAU) * 5.0
 		for k in ["node", "light"]: if c.get(k) != null: c[k].show()
 		m.pickups.list.append(c)
-	if coins > 0: for i in 5: m.pickups.add("coin", e.pos, coins / 5 + 1)
-	m.pickups.drop(e.pos, 0.4)
+	if coins > 0: for i in 5: m.pickups.add("coin", p, coins / 5 + 1)
 	bag.clear()

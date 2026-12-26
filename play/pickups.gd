@@ -5,15 +5,15 @@ var m: Mission
 var list := []      # {kind, pos, vel, val, node, t}
 
 ## A briefcase. What is in it is decided now, so that the light can tell how good it is.
-func drop(p: Vector2, luck := 0.0) -> void:
+func drop(p: Vector2, luck := 0.0, legendary := false) -> void:
 	var tier: float = {"earth": 1.6, "moon": 2.5, "mars": 3.3, "ledger": 4.0}.get(m.def.get("loot_region", m.def.get("region", "earth")), 2.0)
 	var c := add("case", p)
 	if Game.year() > 0: tier = 4.0
 	var at := ceilf(tier) if randf() < 0.5 else floorf(tier)
-	var dry := int(Game.p.flags.get("dry", 0)) + 1          # briefcases since the last orange one: the seventh is orange for sure
-	c.part = Arms.legend(at) if dry >= 7 else Arms.roll(at, luck)
+	m.tally.dry += 1                          # the seventh briefcase without an orange one is orange for sure
+	c.part = Arms.legend(at) if legendary or m.tally.dry >= 7 else Arms.roll(at, luck)
 	var rare := Rarity.of(c.part)
-	Game.p.flags.dry = 0 if rare == 4 else dry
+	if rare == 4: m.tally.dry = 0
 	var col: Color = Rarity.info(c.part).col
 	c.light = Elite.shine(col, Vector2(1.3 + 0.35 * rare, 4.0 + 2.6 * rare), true)
 	add_child(c.light)
@@ -119,6 +119,7 @@ func take(c: Dictionary) -> void:
 			if part.is_empty(): part = Arms.roll(2.0)
 			var col: Color = Rarity.info(part).col
 			m.tally.loot.append(part)
+			m.tally.feat("cases")
 			if m.hud: m.hud.banner(Arms.title(part).to_upper(), 2.6, col)
 			m.fx.p(Fx.RING, p, Vector3.ZERO, 0.5, 5.0, 0.6, col)
 			Sfx.play("loot_good" if Rarity.of(part) >= 2 else "fury_ready", 2.0)

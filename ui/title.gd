@@ -18,7 +18,8 @@ func build() -> void:
 	logo = UiPanel.make(stage, Rect2(0, H * 0.04, W, 480), Ui.CYAN, _logo, {"frame": false, "live": true})
 	ship = UiModel.make(stage, Rect2(1180, H * 0.02, 760, 620))
 	ship.fly = true
-	ship.show_model(_best_ship())
+	var last := _last_pilot()
+	ship.show_model(DB.item("ships", last[0]).model, {}, last[1])
 	var y := H - 60.0 - 118.0 - 300.0
 	for i in 3:
 		var b := UiBtn.at(stage, Rect2(70 + i * 600, y, 580, 270), "", _pick.bind(i), {"on_alt": _ask_delete.bind(i), "accent": [Ui.CYAN, Ui.PINK, Ui.GOLD][i], "on_focus": func(): _prompt(i)})
@@ -69,12 +70,16 @@ func _input(e: InputEvent) -> void:
 	super(e)
 	if not e is InputEventJoypadMotion or absf(e.axis_value) > 0.4: t = 0.0
 
-func _best_ship() -> String:
+## Ship and paint of the last file in use.
+func _last_pilot() -> Array:
 	var id := "sparrow"
+	var paint := "factory"
 	for i in 3:
 		var d := Game.peek_slot(first_slot + i)
-		if d.has("ship") and DB.has("ships", d.ship): id = d.ship
-	return DB.item("ships", id).get("model", "") if DB.has("ships", id) else ""
+		if d.has("ship") and DB.has("ships", d.ship):
+			id = d.ship
+			paint = str(d.get("flags", {}).get("paint", "factory"))
+	return [id, paint if DB.has("paints", paint) else "factory"]
 
 func _prompt(i: int) -> void:
 	var a := [["move", "Choose"], ["ui_accept", "OK"]]

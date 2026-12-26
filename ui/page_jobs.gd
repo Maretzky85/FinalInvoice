@@ -196,18 +196,24 @@ func _draw_info(c: Control) -> void:
 		Ui.icon(c, "energy", Vector2(56, c.size.y - 44), 18, Ui.ORANGE)
 		Ui.text(c, Vector2(86, c.size.y - 60), "Your guns want more power than you make. See the outfitter.", 26, Ui.ORANGE, {"w": w - 130.0})
 
+func _swap(m: Dictionary) -> void:
+	var nr := Bounties.board().find(m.bounty)
+	if not Bounties.swap(m.bounty.id): return
+	Game.save()
+	Sfx.play("ui_equip")
+	base.show_tab(base.tab, true)
+	base.page.list.grab("b_" + str(Bounties.board()[nr].id))
+
 func _go(m: Dictionary) -> void:
 	match m.get("kind", ""):
 		"sealed": return
 		"bounty":
-			var nr := Bounties.board().find(m.bounty)
-			if not Bounties.swap(m.bounty.id):
+			if not Bounties.can_swap():
 				Sfx.play("ui_deny")
+				base.say("One swap a day. Fly something, then ask again.")
 				return
-			Game.save()
-			Sfx.play("ui_equip")
-			base.show_tab(base.tab, true)
-			base.page.list.grab("b_" + str(Bounties.board()[nr].id))
+			UiModal.ask(base.stage, "SWAP THIS BOUNTY?", "%s goes, and so does its reward: %s. You get another one. One swap a day." % [m.name, Arms.title(m.part)],
+				[["KEEP IT", Callable()], ["SWAP IT", _swap.bind(m)]], Ui.GOLD)
 			return
 		"newyear":
 			UiModal.ask(base.stage, "SIGN FOR ANOTHER YEAR?", "The story starts again at Baggage Claim. You keep ships, guns and money. The other systems close until you open them again.",

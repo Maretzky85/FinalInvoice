@@ -24,8 +24,7 @@ func hold() -> bool:
 ## Every shift ends with a better briefcase; every fifth holds something legendary.
 func boss_dead(b: Boss) -> void:
 	m.pickups.add("repair", b.pos + Vector2(1, 0))
-	if n % 5 == 4: Game.p.flags.dry = 99
-	m.pickups.drop(b.pos, 0.25 + 0.15 * n)
+	m.pickups.drop(b.pos, 0.25 + 0.15 * n, n % 5 == 4)
 
 func close(r: Dictionary) -> void:
 	r.shift = n + 1
@@ -37,7 +36,7 @@ func _build_worlds() -> void:
 	worlds[duty.region] = [m.terrain, m.def.scene]
 	for reg in Game.p.regions:
 		var pool: Dictionary = DB.item("pools", reg)
-		for g in ["duty.small", "medium", "large", "ground"]:
+		for g in ["small", "medium", "large", "ground"]:
 			for id in pool.get(g, []):
 				Kit.model(DB.item("enemies", id).model).free()
 				if DB.item("enemies", id).has("turret"): Kit.model(DB.item("enemies", id).turret).free()

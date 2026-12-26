@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars"]
+const GROUPS := ["scripts", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "guests", "luck", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -20,7 +20,7 @@ func _ready() -> void:
 		if not args.is_empty() and not g in args: continue
 		seed(5)
 		var t := Time.get_ticks_msec()
-		call(g)
+		await call(g)
 		print("%-10s %.1f s" % [g, (Time.get_ticks_msec() - t) / 1000.0])
 	DirAccess.remove_absolute(Game.save_path(97))
 	print("TEST OK" if bad == 0 else "TEST FAILED: %d" % bad)
@@ -257,6 +257,47 @@ func surprises() -> void:
 			elif kind == "looter": ok(s.at < 0.0 and s.mine.is_empty(), "looter gets away")
 			m.free()
 
+## Demolition targets are nobody's guests, and a guest is as tough as the rest of the job.
+func guests() -> void:
+	Game.p = Game.new_profile()
+	for kind in Surprise.KINDS:
+		var m := Mission.new()
+		m.manual = true
+		m.def = Contracts.make("raze", "earth", 3, 0.2)
+		m.def.surprise = kind
+		add_child(m)
+		m.god = true
+		m.player.pos = Vector2(0, 6)
+		var fell := 0
+		for i in 60 * 24:
+			m.step(1.0 / 60)
+			if m.surprise.on: break
+			ok(m.surprise.mine.is_empty() or i % 60 > 0, kind + ": no guests before the surprise")
+			for e in m.enemies: if e.has_meta("mark") and not e.off and not e.dead:
+				e.hurt(1e6)
+				fell += 1
+		ok(fell > 3, "%s: buildings fell (%d)" % [kind, fell])
+		ok(m.surprise.on or (int(m.tally.feats.get(kind, 0)) == 0 and m.pickups.list.filter(func(c): return c.kind == "case").size() + m.tally.loot.size() <= 2), kind + ": buildings hold no briefcases")
+		for v in m.def.events: if v.has("spawn"): v.hp = 9.0
+		ok(m.surprise._hp() == 9.0, "guests get the strength of the job")
+		m.free()
+
+## Losing an orange briefcase does not cost the luck; bringing it home does.
+func luck() -> void:
+	Game.p = Game.new_profile()
+	Game.p.flags.dry = 6
+	var orange := Arms.legend(2.0)
+	var res := {"win": false, "kills": 0, "best_combo": 0, "hits": 30, "loot": [orange], "money": 10, "total": 10, "dry": 0}
+	Game.finish_mission(DB.item("missions", "earth_2"), res.duplicate(true))
+	ok(int(Game.p.flags.dry) == 6, "lost orange, same luck")
+	res.win = true
+	Game.finish_mission(DB.item("missions", "earth_2"), res.duplicate(true))
+	ok(int(Game.p.flags.dry) == 0, "orange at home, luck starts again")
+	Game.p = Game.new_profile()
+	Game.p.stats.missions = 1
+	Game.p.ships.append("pickpocket")
+	ok(UiCoach.open_now("hangar"), "two ships: the hangar stays open")
+
 ## Every big boss changes at half health, and nothing of it is left when it dies.
 func forms() -> void:
 	Game.p = Game.new_profile()
@@ -283,6 +324,31 @@ func forms() -> void:
 			m.step(1.0 / 60)
 		ok(m.bosses.is_empty() and b.loose.all(func(q): return q.dead), d.id + ": dies whole")
 		m.free()
+	# the loose parts fall long before the core does
+	var m := Mission.new()
+	m.manual = true
+	m.def = {"id": "x", "region": "earth", "scene": "default", "events": [{"t": 0.5, "boss": "earth_public"}]}
+	add_child(m)
+	m.god = true
+	for i in 60 * 14: m.step(1.0 / 60)
+	var b: Boss = m.bosses[0]
+	for id in b.def.get("shielded_by", []): if b.parts.has(id): b.parts[id].hurt(1e7)
+	b.hp = b.hp_max * 0.45
+	for i in 120: m.step(1.0 / 60)
+	ok(b.formed and not b.loose.is_empty(), "parts broke off")
+	for q in b.loose:
+		q.off = false
+		q.hurt(1e7)
+	for i in 60 * 14: m.step(1.0 / 60)
+	for i in 2: await get_tree().process_frame               # freed only between frames
+	ok(b.loose.all(func(q): return not is_instance_valid(q)), "the parts are gone")
+	for i in 900:
+		if m.bosses.is_empty(): break
+		b.hp = minf(b.hp, 1.0)
+		b.hurt(1e7)
+		m.step(1.0 / 60)
+	ok(m.bosses.is_empty(), "a boss dies even if its parts are long gone (hp %.0f, dying %.1f, %s)" % [b.hp, b.dying, m.state] if not m.bosses.is_empty() else "")
+	m.free()
 
 func bounties() -> void:
 	Game.p = Game.new_profile()
@@ -306,7 +372,6 @@ func bounties() -> void:
 		r.grade = "C"
 		match d.feat:
 			"kills", "best_combo", "razed", "bosses", "fury": r[d.feat] = int(d.n)
-			"cases": for i in int(d.n): r.loot.append({})
 			"grade_a": r.grade = "A"
 			"win": r.hits = 3
 			_: r.feats[d.feat] = int(d.n)

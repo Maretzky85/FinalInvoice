@@ -355,7 +355,9 @@ func ev_boss(e: Dictionary) -> void:
 
 # ---------- combat events ----------
 func killed(e: Enemy) -> void:
-	if e.boss == null and not (e is Boss): tally.kills += 1
+	if e.boss == null and not (e is Boss):
+		tally.kills += 1
+		if e.unplanned: tally.total += 1
 	tally.wreck()
 	snap.wreck(self, e)
 	if pows and e.size_n() < 2.0 and tally.combo % 9 == 0: pows.add("m", e.pos, 2.6)
