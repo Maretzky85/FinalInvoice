@@ -36,6 +36,7 @@ var collect_all := false
 var streak := Streak.new()    ## bonuses for combo levels
 var tally := Tally.new()      ## wrecks, pay, combo
 var spawner := Spawner.new()
+var surprise := Surprise.new()
 var duty: Duty              ## contract kinds and riders; null in story missions
 var blades := []            ## drawn this frame: [pos, size, colour, age]
 var slow_t := 0.0
@@ -74,6 +75,7 @@ func _ready() -> void:
 	streak.m = self
 	band.m = self
 	spawner.m = self
+	if not preview: surprise.plan(self)
 	tally.m = self
 	if not preview and DisplayServer.get_name() != "headless":
 		pows = Pow.new()
@@ -239,6 +241,7 @@ func step(dt: float) -> void:
 	later = _run_due(later, dt)
 	player.step(dt)
 	if duty: duty.step(dt)
+	surprise.step(dt)
 	if grav: grav.step(dt)
 	for e in enemies:
 		if not e.dead and e.boss == null: e.step(dt * e.tempo)
@@ -356,6 +359,7 @@ func killed(e: Enemy) -> void:
 		pows.add("xl", e.pos.lerp(Vector2(0, -3), 0.5), 6.2)
 	streak.wreck(e)
 	player.guns.quirks.killed(e)
+	surprise.killed(e)
 	if duty: duty.killed(e)
 	if terrain.props: terrain.props.blast(self, e.pos, 1.0 + e.size_n(), 9.0 * e.size_n() * terrain.props.tough)      # the wreck comes down on something
 	if grav: grav.killed(e)

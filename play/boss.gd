@@ -13,6 +13,8 @@ const PAID_WAVES := 8
 var charge := 0.0
 var base := Vector2.ZERO
 var hp_mul := 1.0
+var formed := false              ## second form, from half health on
+var loose := []                  ## parts that broke off and fight on their own
 var bits: Shatter                ## what is left of it
 
 func start(mission: Mission, d: Dictionary, is_mini: bool, hpm := 1.0) -> void:
@@ -72,6 +74,7 @@ func step(dt: float) -> void:
 		if stun <= 0.0: _sway(dt)
 		var ph: Array = def.phases
 		if phase < ph.size() - 1 and hp / hp_max <= float(ph[phase].get("until", 0.0)): next_phase()
+		if not mini and not formed and not self is Rival and hp / hp_max < 0.5: _second_form()
 		var a = ph[phase].get("adds")
 		if a:
 			adds_t -= dt
@@ -116,13 +119,47 @@ func _sway(dt: float) -> void:
 			elif charge > ev + 1.0: charge = 0.0
 	pos = pos.move_toward(goal, maxf(4.0, pos.distance_to(goal) * 2.5) * dt)
 
+## Half dead: up to two parts tear themselves off and hunt you, and the core gets one more attack (data: "form2").
+func _second_form() -> void:
+	formed = true
+	var f: Dictionary = def.get("form2", {})
+	var free := parts.keys().filter(func(id): return not parts[id].dead and not parts[id].guns.is_empty() and not id in def.get("shielded_by", []))
+	free.sort_custom(func(x, y): return absf(parts[x].at.x) > absf(parts[y].at.x))
+	for id in free.slice(0, 2):
+		var q: Enemy = parts[id]
+		parts.erase(id)
+		loose.append(q)
+		q.boss = null
+		q.hp = clampf(q.hp, q.hp_max * 0.25, q.hp_max * 0.45)
+		q.rush = 0.55
+		q.t = 0.0
+		q.home = Vector2(clampf(q.pos.x * 1.3, -11.0, 11.0), q.pos.y)
+		q.at = Vector2.ZERO
+		q.mv = {"type": "hover", "y": base.y + 4.5, "stay": 55.0, "speed": 5.0, "drift": 4.0}
+		m.fx.explode(m.v3(q.pos, 1.0), 2.5)
+		m.fx.p(Fx.RING, m.v3(q.pos, 0.6), Vector3.ZERO, 0.6, 5.0, 0.5, Color("ff9a3a"))
+	for k in ["repair", "shield"]: m.pickups.add(k, pos + Vector2(-4.0 if k == "repair" else 4.0, 3.0))      # a fair trade
+	rush = 0.75                         # more weapons, each a little slower
+	set_guns(guns + f.get("guns", []))
+	m.bullets.clear_foe(true)
+	m.shake(0.9)
+	m.slow(0.25, 0.5)
+	m.white(0.5, Color("ff6a3a"))
+	Sfx.play("boss_enter", 2.0, 0.8)
+	var glow := Elite.shine(Color("ff4a2a"), Vector2.ONE * reach * 4.0, false)
+	glow.position.y = -0.6
+	add_child(glow)
+	m.fx.explode(position + Vector3(0, 1, 0), 6.0)
+	if m.hud: m.hud.banner(f.get("name", "SECOND FORM, IN TRIPLICATE"), 2.4, Color("ff7a3a"))
+	if f.has("say"): m.say(f.say, def.get("who", "boss"), def.name)
+
 func next_phase() -> void:
 	phase += 1
 	pt = 0.0
 	charge = 0.0
 	adds_t = 1.5
 	var ph: Dictionary = def.phases[phase]
-	set_guns(ph.get("guns", []))
+	set_guns(ph.get("guns", []) + (def.get("form2", {}).get("guns", []) if formed else []))
 	m.bullets.lasers = m.bullets.lasers.filter(func(l): return l.owner != self)
 	if phase > 0:
 		m.bullets.clear_foe(true)
@@ -138,6 +175,7 @@ func die() -> void:
 	m.bullets.clear_foe(true)
 	for q in parts.values():
 		if not q.dead: q.die()
+	for q in loose: if not q.dead: q.die()
 	bits = Shatter.new()
 	m.add_child(bits)
 	bits.begin(m, body, def.model)

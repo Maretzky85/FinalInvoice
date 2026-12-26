@@ -76,7 +76,8 @@ func _make(e: Dictionary, d: Dictionary, p: Vector2) -> void:
 	m.enemies.append(en)
 	en.unpaid = e.get("unpaid", false)
 	if m.duty: m.duty.spawned(en, e)
-	if e.get("elite", false) or _promote(en, d): en.make_elite()
+	if e.has("mark"): m.surprise.joined(en)
+	if e.get("elite", false) or (not e.has("mark") and _promote(en, d)): en.make_elite()
 
 ## One elite in every mission but the very first, sometimes a second one.
 func _promote(en: Enemy, d: Dictionary) -> bool:

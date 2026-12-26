@@ -101,3 +101,6 @@ Rarity colours with light beams and sounds, named elites with traits that always
 
 ## 12. Version 18
 Eleven legendary parts that break the rules, two bonuses on epic finds, film names for elites.
+
+## 13. Version 19
+Surprises in the middle of missions (audit, convoy, looter) and second forms for all big bosses.

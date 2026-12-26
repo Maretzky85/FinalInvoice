@@ -10,8 +10,8 @@ Maro likes all of these (2026-12-26). Tick them off when they are in a version.
 
 ## Fights
 - [x] 5. Elite enemies: named, tougher, glowing, always drop something. (version 17)
-- [ ] 6. More surprises in the middle of a mission: ambushes, a convoy to rob, a rival pilot who wants your loot.
-- [ ] 7. Second forms for bosses: new attacks, parts that break off at half health.
+- [x] 6. More surprises in the middle of a mission: ambushes, a convoy to rob, a rival pilot who wants your loot. (version 19)
+- [x] 7. Second forms for bosses: new attacks, parts that break off at half health. (version 19)
 
 ## Reasons to keep playing
 - [ ] 8. Endless mode: harder waves, better loot, best score saved.

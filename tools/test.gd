@@ -6,29 +6,22 @@ func ok(c: bool, what: String) -> void:
 		bad += 1
 		print("FAIL ", what)
 
-const MOVES := ["straight","sine","dive","swoop","hover","chase","kamikaze","strafe","orbit","path","ground","ground_drive","hold"]
+const MOVES := ["straight","sine","dive","swoop","hover","chase","kamikaze","strafe","orbit","path","ground","ground_drive","hold","flyby","rise"]
 const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wall"]
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
+const GROUPS := ["scripts", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "forms", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
-	scripts()
-	economy()
-	missiles()
-	clauses()
-	rarity()
-	legends()
-	elites()
-	content()
-	campaign()
-	jobs()
-	privateer()
-	streaks()
-	rifts()
-	places()
-	bars()
+	var args := OS.get_cmdline_user_args()          # names of groups to run; none = all
+	for g in GROUPS:
+		if not args.is_empty() and not g in args: continue
+		seed(5)
+		var t := Time.get_ticks_msec()
+		call(g)
+		print("%-10s %.1f s" % [g, (Time.get_ticks_msec() - t) / 1000.0])
 	DirAccess.remove_absolute(Game.save_path(97))
 	print("TEST OK" if bad == 0 else "TEST FAILED: %d" % bad)
 	get_tree().quit(0 if bad == 0 else 1)
@@ -234,6 +227,62 @@ func rarity() -> void:
 	ok(is_equal_approx(Arms.dps_of(gold), Arms.dps_of(old) * 1.3) and Game.value(gold) > Game.value(old), "orange is stronger and dearer")
 	for id in ["shield_1", "gen_1"]: ok(Arms.of({"id": id, "lvl": 1, "found": true, "rare": 4}).values() != Arms.of({"id": id, "lvl": 1}).values(), id + " gets better with rarity")
 	for c in DB.all("elites"): ok(c.has("name") and c.has("color") and c.has("text"), "elite " + c.id)
+
+func surprises() -> void:
+	Game.p = Game.new_profile()
+	for kind in Surprise.KINDS:
+		for win in [true, false]:
+			var m := Mission.new()
+			m.manual = true
+			m.def = DB.item("missions", "earth_3").duplicate(true)
+			m.def.surprise = kind
+			add_child(m)
+			m.god = true
+			var s := m.surprise
+			ok(s.at > 25.0, kind + ": planned")
+			m.def.events = m.def.events.filter(func(v): return v.has("spawn")).slice(0, 9)
+			m.idx = 9
+			m.def.events.append({"t": 900, "say": "x"})
+			m.t = s.at
+			m.player.pos = Vector2(0, 6)
+			var most := 0
+			for i in 60 * 34:
+				m.step(1.0 / 60)
+				most = maxi(most, s.mine.size())
+				if win and i % 30 == 0 and (kind != "looter" or not s.bag.is_empty()):
+					for e in s.mine.duplicate(): if not e.off and not e.dead: e.hurt(1e6)
+				if s.at < 0.0: break
+			ok(most > 0, "%s: came (%d)" % [kind, most])
+			if win: ok(s.at < 0.0 and m.pickups.list.any(func(c): return c.kind == "case"), "%s: rewarded, got %d of %d" % [kind, s.got, s.want])
+			elif kind == "looter": ok(s.at < 0.0 and s.mine.is_empty(), "looter gets away")
+			m.free()
+
+## Every big boss changes at half health, and nothing of it is left when it dies.
+func forms() -> void:
+	Game.p = Game.new_profile()
+	for d in DB.all("bosses"):
+		if d.get("rival", false): continue
+		var m := Mission.new()
+		m.manual = true
+		m.def = {"id": "x", "region": "earth", "scene": "default", "events": [{"t": 0.5, "boss": d.id}]}
+		add_child(m)
+		m.god = true
+		for i in 60 * 14: m.step(1.0 / 60)
+		var b: Boss = m.bosses[0] if not m.bosses.is_empty() else null
+		ok(b != null and not b.entering, d.id + ": is there")
+		if b == null: continue
+		for id in d.get("shielded_by", []): if b.parts.has(id): b.parts[id].hurt(1e7)
+		b.hurt(b.hp - b.hp_max * 0.45 + b.ward + b.armor)
+		b.hp = minf(b.hp, b.hp_max * 0.45)
+		for i in 240: m.step(1.0 / 60)
+		ok(b.formed and b.loose.all(func(q): return q.boss == null and (q.dead or m.enemies.has(q))), d.id + ": second form, %d loose" % b.loose.size())
+		b.hp = 1.0
+		for i in 600:
+			if m.bosses.is_empty(): break
+			b.hurt(1e7)
+			m.step(1.0 / 60)
+		ok(m.bosses.is_empty() and b.loose.all(func(q): return q.dead), d.id + ": dies whole")
+		m.free()
 
 ## A flight with one legendary part and a target that does not move.
 func _range(part: Dictionary, hp := 1e6) -> Array:

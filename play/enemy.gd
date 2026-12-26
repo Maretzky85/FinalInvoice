@@ -131,12 +131,12 @@ func bury() -> void:
 
 func _looks(dt: float) -> void:
 	place()
-	Kit.animate(self if boss else body, dt)
+	Kit.animate(self if boss or body == null else body, dt)
 	if body: Kit.animate(body, dt)
 	if turret:
 		var a := (m.player.pos - pos).angle()
 		turret.rotation.y = lerp_angle(turret.rotation.y, PI / 2.0 - a, minf(1.0, dt * 6.0))
-	if not ground and boss == null:
+	if not ground and boss == null and body:
 		bank = lerpf(bank, clampf(-vel.x * 0.06, -0.6, 0.6), minf(1.0, dt * 5.0))
 		body.rotation.z = bank
 		if mv.type in ["chase", "kamikaze", "path", "swoop", "flyby", "rise"] and vel.length() > 1.0:

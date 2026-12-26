@@ -137,3 +137,8 @@ tools/demo.gd can now fit found guns: front=ID:LEVEL:CLAUSE:MOD3:MOD5:MOD7.
 - Epic finds have a second bonus (part.clause2). `Arms.clauses(part)`, `Arms.key(part)`, `UiEcon.extras(part)`.
 - Elites have names and last words from 80s and 90s action films, slightly audited.
 - Fixed: market pressure below 0.02 was dropped, which could earn 2 credits out of nothing.
+
+## Version 19 (2026-12-26): surprises and second forms
+- `play/surprise.gd`: in about 70% of missions one of three: tax audit from all sides, payroll convoy (three vans), looter who steals pickups. Each pays a briefcase. `"surprise": "convoy"` in a mission forces one.
+- `Boss._second_form()`: at half health up to two parts tear off and fight alone, the core gets the attack in "form2", drops one repair and one shield. Everything fires slower then, so the fight stays as hard as before: 17 of 24 bot wins, 18 of 24 before.
+- `tools/test.sh`: all tests in three processes at once (about 20 s).
