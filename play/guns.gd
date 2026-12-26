@@ -86,7 +86,7 @@ func _gun(g: Dictionary, dt: float) -> void:
 	g.cd = 1.0 / float(w.rate) if g.cd < -0.1 else g.cd + 1.0 / float(w.rate)
 	if w.has("mag"):
 		g.mag -= 1
-		if g.sl.begins_with("front") or randf() < 0.35: m.fx.chunk(Vector3(pl.pos.x + g.x, 0.5, pl.pos.y), Vector3(randf_range(3, 6) * (1.0 if randf() < 0.5 else -1.0), 5.0, randf_range(1, 4)), 0.13, 0.6, Color("e0a83a"), 14.0)
+		if g.sl.begins_with("front") or Fx.dice.randf() < 0.35: m.fx.chunk(Vector3(pl.pos.x + g.x, 0.5, pl.pos.y), Vector3(Fx.dice.randf_range(3, 6) * (1.0 if Fx.dice.randf() < 0.5 else -1.0), 5.0, Fx.dice.randf_range(1, 4)), 0.13, 0.6, Color("e0a83a"), 14.0)
 	volley(w, g.x)
 	if w.has("again"):          # modification: a weaker echo of the volley
 		var q := w.duplicate()
@@ -226,7 +226,7 @@ func _zap(from: Vector2, deg: float, w: Dictionary, dmg: float, col: Color) -> v
 			bd = l
 			best = e
 	if best == null:
-		m.arc(from, from + Vector2.from_angle(dir + randf_range(-0.3, 0.3)) * 4.0, col)
+		m.arc(from, from + Vector2.from_angle(dir + Fx.dice.randf_range(-0.3, 0.3)) * 4.0, col)
 		return
 	var seen := {}
 	var p := from

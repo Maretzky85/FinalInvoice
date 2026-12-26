@@ -174,7 +174,7 @@ func _mine(dt: float) -> void:
 		if b.w.has("copies") and b.gen < int(b.w.copies) and b.t > 0.13 * (b.gen + 1): _late.append(m.player.guns.quirks.copy(b))
 		if b.w.has("wrap") and b.pos.y < -15.5 and b.bounces > 0: m.player.guns.quirks.wrap(b)
 		if b.w.has("soak") and not foe.is_empty(): m.player.guns.quirks.soak(b)
-		if b.trail != "" and randf() < dt * 45.0: _trail(b)
+		if b.trail != "" and Fx.dice.randf() < dt * 45.0: _trail(b)
 		if b.grow > 0.0:
 			b.wid += b.grow * dt
 			b.len += b.grow * 0.35 * dt
@@ -223,8 +223,8 @@ func _mine(dt: float) -> void:
 func _trail(b: B) -> void:
 	var p := m.v3(b.pos - b.vel.normalized() * b.len * 0.4, 0.2)
 	match b.trail:
-		"smoke": m.fx.p(Fx.SMOKE, p, Vector3(randf_range(-1, 1), 0, 2), b.wid * 0.25, b.wid * 0.7, 0.4, Color(0.55, 0.6, 0.72, 0.4), 0.0, 1.5)
-		"ember": m.fx.p(Fx.VOXEL, p, Vector3(randf_range(-2, 2), 0, randf_range(0, 3)), 0.14, 0.03, 0.4, b.col, 0.0, 1.0, 0.0, 6.0)
+		"smoke": m.fx.p(Fx.SMOKE, p, Vector3(Fx.dice.randf_range(-1, 1), 0, 2), b.wid * 0.25, b.wid * 0.7, 0.4, Color(0.55, 0.6, 0.72, 0.4), 0.0, 1.5)
+		"ember": m.fx.p(Fx.VOXEL, p, Vector3(Fx.dice.randf_range(-2, 2), 0, Fx.dice.randf_range(0, 3)), 0.14, 0.03, 0.4, b.col, 0.0, 1.0, 0.0, 6.0)
 		"rail": m.fx.p(Fx.RING, p, Vector3.ZERO, 0.1, 0.55, 0.28, b.col)
 
 ## Every kind of shot lands differently. Few particles: fast guns hit thirty times a second.
@@ -233,7 +233,7 @@ func _impact(b: B) -> void:
 	match b.hit:
 		"chip": m.fx.sparks(p, 1, 13.0, Color(1, 0.95, 0.75), Vector3(0, 0.2, 0.9), 0.05)
 		"shard":
-			for k in 2: m.fx.p(Fx.VOXEL, p, Fx.rnd3() * 8.0 + Vector3(0, 0, 3), 0.2, 0.04, 0.32, b.col, 0.0, 3.0, 0.0, randf_range(-14, 14))
+			for k in 2: m.fx.p(Fx.VOXEL, p, Fx.rnd3() * 8.0 + Vector3(0, 0, 3), 0.2, 0.04, 0.32, b.col, 0.0, 3.0, 0.0, Fx.dice.randf_range(-14, 14))
 		"ring":
 			m.fx.p(Fx.RING, p, Vector3.ZERO, 0.15, 0.5 + b.r * 1.6, 0.24, b.col)
 			m.fx.sparks(p, 1, 9.0, b.col)
@@ -436,7 +436,7 @@ func draw() -> void:
 		var o := (q - p).orthogonal().normalized()
 		for k in range(1, n + 1):
 			var to := p.lerp(q, float(k) / n)
-			if k < n: to += o * randf_range(-0.6, 0.6)
+			if k < n: to += o * Fx.dice.randf_range(-0.6, 0.6)
 			_seg(a, last, to, 0.45, 8, Color(x[2], 1.0 - x[3] / 0.14), 0.0)
 			last = to
 	a.visible_instance_count = _n
