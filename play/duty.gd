@@ -18,12 +18,12 @@ var ammo_cost := 0.0
 var home_t := 0.0
 var dark: ColorRect
 
-static func wanted(d: Dictionary) -> bool: return d.has("kind") and not d.get("story", false)
+static func wanted(d: Dictionary) -> bool: return (d.has("kind") and not d.get("story", false)) or not d.get("riders", []).is_empty()
 
 func start(mission: Mission) -> void:
 	m = mission
 	m.def = m.def.duplicate(true)
-	kind = m.def.kind
+	kind = m.def.get("kind", "")          # "" = a story mission with small print of the pilot's own
 	region = m.def.get("region", "earth")
 	riders = m.def.get("riders", []).map(func(id): return DB.item("riders", id)).filter(func(r): return not r.is_empty())
 	for r in riders: effects.merge(r.fx)
@@ -246,7 +246,7 @@ func _card(W: float, H: float) -> void:
 	var dur := 3.0 + 1.6 * riders.size()
 	if t0 > 0.0 and t0 < dur and m.state in ["play", "intro"]:
 		var a := clampf(minf(t0 * 5.0, (dur - t0) * 4.0), 0.0, 1.0)
-		var rows := [["YOUR JOB", str(m.def.get("goal", "")), Color("28e6ff"), ""]]
+		var rows := [["YOUR JOB", str(m.def.goal), Color("28e6ff"), ""]] if m.def.has("goal") else []
 		for r in riders: rows.append([str(r.name).to_upper(), str(r.desc), Color(r.color), "+%d%%" % int(round(float(r.pay) * 100))])
 		var cw := minf(1040.0, W - 700.0)
 		var cy := H * 0.42

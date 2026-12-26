@@ -113,3 +113,6 @@ Twelve paint jobs named after 80s films and shows, and shops that open one at a 
 
 ## 16. Version 22
 Review: handbook page "Loot and extras", bounty goals that take more than one flight, a question before a bounty is swapped, a scrolling loot screen after long shifts, your paint on the title screen, and 15 fixes from a code review.
+
+## 17. Version 23
+Close calls, your own small print on any job, three optional goals per story mission, and a customs patrol for smugglers. Handbook page "Asking for trouble". Large cleanup of the code without any change in play.

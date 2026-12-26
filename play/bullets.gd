@@ -33,6 +33,7 @@ class B:
 	var side := 1.0
 	var bounces := 0
 	var did_split := false
+	var grazed := false     ## counted as a close call
 	var gen := 0            ## how often it was copied
 	var hp := 0.0           ## > 0: can be shot down (enemy missiles)
 	var home := Vector2.ZERO
@@ -295,7 +296,9 @@ func _foe(dt: float) -> void:
 			_sting(b)
 			if wiped: return
 			ok = false
-		if ok: keep.append(b)
+		if ok:
+			keep.append(b)
+			m.graze.watch(b)
 	if wiped: return
 	keep.append_array(_born)
 	_born.clear()

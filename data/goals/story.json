@@ -1,0 +1,22 @@
+[
+{"id": "earth_1", "goals": [["share", 90], ["combo", 150], ["hits", 3]]},
+{"id": "earth_2", "goals": [["share", 85], ["razed", 450], ["hull", 60]]},
+{"id": "earth_3", "goals": [["combo", 60], ["close", 30], ["thrift"]]},
+{"id": "earth_4", "goals": [["share", 80], ["razed", 800], ["calm"]]},
+{"id": "earth_5", "goals": [["combo", 80], ["hull", 50], ["close", 40]]},
+{"id": "moon_1", "goals": [["share", 92], ["hits", 20], ["cases", 2]]},
+{"id": "moon_2", "goals": [["share", 85], ["combo", 100], ["calm"]]},
+{"id": "moon_3", "goals": [["razed", 60], ["close", 45], ["hull", 60]]},
+{"id": "moon_4", "goals": [["share", 92], ["combo", 120], ["thrift"]]},
+{"id": "moon_5", "goals": [["hits", 25], ["close", 50], ["calm"]]},
+{"id": "mars_1", "goals": [["share", 92], ["razed", 600], ["hull", 60]]},
+{"id": "mars_2", "goals": [["combo", 100], ["hits", 20], ["cases", 2]]},
+{"id": "mars_3", "goals": [["share", 80], ["close", 60], ["thrift"]]},
+{"id": "mars_4", "goals": [["share", 92], ["combo", 120], ["calm"]]},
+{"id": "mars_5", "goals": [["hull", 60], ["close", 70], ["razed", 1000]]},
+{"id": "ledger_1", "goals": [["share", 97], ["combo", 200], ["hits", 12]]},
+{"id": "ledger_2", "goals": [["combo", 200], ["close", 45], ["thrift"]]},
+{"id": "ledger_3", "goals": [["share", 97], ["hull", 80], ["cases", 2]]},
+{"id": "ledger_4", "goals": [["hits", 20], ["close", 45], ["calm"]]},
+{"id": "ledger_5", "goals": [["combo", 120], ["hits", 20], ["thrift"]]}
+]

@@ -29,6 +29,7 @@ func step(dt: float) -> void:
 func use() -> void:
 	if w.is_empty() or ammo <= 0 or cd > 0.0 or on > 0.0: return
 	ammo -= 1
+	m.tally.specials += 1
 	cd = float(w.get("cooldown", 3.0))
 	Sfx.play(w.get("sfx", "special_bomb"), 2.0)
 	if not m.preview: Pad.rumble(0.4, 0.8, 0.3)

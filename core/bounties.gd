@@ -15,10 +15,7 @@ static func _fresh(busy: Array) -> Dictionary:
 	var paid := int(Game.p.flags.get("bounties_paid", 0))
 	var tier: float = Region.of(Game.p.regions[-1]).tier if Game.year() == 0 else 4.0
 	var part: Dictionary = Arms.legend(tier) if paid % 5 == 4 and not Game.p.flags.get("bounties", []).any(func(b): return Rarity.of(b.part) == 4) else Arms.roll(tier, 0.7)
-	if int(part.rare) < 2:
-		part.rare = 2
-		if part.clause == "" and not Arms.clauses_for(part.id).is_empty(): part.clause = Arms.clauses_for(part.id)[0].id
-	return {"id": pool.pick_random().id, "have": 0, "part": part}
+	return {"id": pool.pick_random().id, "have": 0, "part": Arms.improve(part, 2)}
 
 ## Shown on the job board like a job.
 static func as_job(b: Dictionary) -> Dictionary:

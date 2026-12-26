@@ -2,6 +2,7 @@ class_name Surprise
 extends RefCounted
 ## At most one thing per mission that nobody ordered: an audit from all sides, a payroll convoy to rob, or a looter who takes what you dropped.
 const KINDS := ["audit", "convoy", "looter"]
+const QUIET := ["overtime", "ambush", "founder", "escort", "race", "rift"]       ## kinds of jobs with enough trouble of their own
 const CROOKS := ["HARRY & MARV, LLC", "THE WET BANDIT", "HANS SOLO TRADER", "BIFF'S RECOVERY", "THE BURDEN BROTHERS", "CASTOR TROI-OUNCE"]
 var m: Mission
 var kind := ""
@@ -17,13 +18,20 @@ var crook := ""
 func plan(mission: Mission, shift := false) -> void:
 	m = mission
 	var ev: Array = m.def.get("events", [])
-	if ev.size() < 8 or m.def.get("id", "") == "earth_1" or m.def.get("kind", "patrol") in ["overtime" if not shift else "", "ambush", "founder", "escort", "race", "rift"]: return
+	if ev.size() < 8 or m.def.get("id", "") == "earth_1" or m.def.get("kind", "patrol") in QUIET and not (shift and m.def.kind == "overtime"): return
 	if randf() < 0.3 and not m.def.has("surprise"): return
 	kind = m.def.get("surprise", KINDS.pick_random())
+	at = _moment(ev)
+
+## A good time for something unplanned: around the middle, not on top of a boss. -1 = there is none.
+static func _moment(ev: Array) -> float:
 	var end := float(ev[-1].t)
 	var start := randf_range(0.35, 0.65) * end
-	for e in ev: if e.has("boss") and absf(float(e.t) - start) < 16.0: start = float(e.t) - 18.0       # not on top of a boss
-	if start > 25.0: at = start
+	for e in ev: if e.has("boss") and absf(float(e.t) - start) < 16.0: start = float(e.t) - 18.0
+	return start if start > 25.0 else -1.0
+
+static func moment(def: Dictionary) -> float:
+	return -1.0 if def.get("events", []).size() < 8 or def.get("id", "") == "earth_1" or def.get("kind", "patrol") in QUIET else _moment(def.events)
 
 func step(dt: float) -> void:
 	if at < 0.0: return
@@ -70,7 +78,7 @@ var got := 0
 var want := 0
 
 ## Contracts and the endless shift make their enemies tougher with this number.
-func _hp() -> float:
+func strength() -> float:
 	for v in m.def.events: if v.has("spawn"): return float(v.get("hp", 1.0))
 	return 1.0
 
@@ -87,7 +95,7 @@ func _audit() -> void:
 	_announce("SURPRISE AUDIT\nNobody move. Everybody pays")
 	want = 13
 	for g in [[1.6, {"side": "left", "y": -7.0, "n": 4}], [2.4, {"side": "right", "y": -4.0, "n": 4}], [4.6, {"side": "back", "x": randf_range(-6, 6), "n": 2}], [6.2, {"form": "v", "n": 3}]]:
-		var e := {"spawn": small.pick_random().spawn, "hp": _hp(), "guest": true, "flank": g[1].has("side")}
+		var e := {"spawn": small.pick_random().spawn, "hp": strength(), "guest": true, "flank": g[1].has("side")}
 		e.merge(g[1])
 		if e.flank: e.move = {"type": "flyby", "speed": 7.5, "y": g[1].y} if g[1].side != "back" else {"type": "rise", "speed": 7.0, "y": -5.0}
 		m.later.append([g[0], m.spawn.bind(e)])
@@ -97,7 +105,7 @@ func _convoy() -> void:
 	_announce("PAYROLL CONVOY\nUnescorted. Somebody will be fired, by you")
 	want = 3
 	var side: String = ["left", "right"].pick_random()
-	for i in 3: m.later.append([2.6 + i * 1.5, m.spawn.bind({"spawn": "x_van", "hp": _hp(), "n": 1, "side": side, "y": -7.0 + i * 0.6, "guest": true})])
+	for i in 3: m.later.append([2.6 + i * 1.5, m.spawn.bind({"spawn": "x_van", "hp": strength(), "n": 1, "side": side, "y": -7.0 + i * 0.6, "guest": true})])
 
 # ---------- looter ----------
 func _looter() -> void:
@@ -106,7 +114,7 @@ func _looter() -> void:
 	var spot := Vector2(randf_range(-5, 5), -11.0)
 	m.later.append([1.6, func(): m.pickups.drop(spot, 0.3)])
 	left = 18.0
-	m.later.append([2.0, m.spawn.bind({"spawn": "x_looter", "hp": _hp(), "n": 1, "x": randf_range(-9, 9), "guest": true})])
+	m.later.append([2.0, m.spawn.bind({"spawn": "x_looter", "hp": strength(), "n": 1, "x": randf_range(-9, 9), "guest": true})])
 
 func _steal(e: Enemy, dt: float) -> void:
 	if e.dead:

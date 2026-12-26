@@ -1,7 +1,7 @@
 class_name Mission
 extends Node3D
 ## One flight. Everything runs in step(dt), so tools can run it faster than real time.
-## Game.args.mission = definition (docs/CONTRACT.md). The parts: Cues (timeline), Spawner, Tally (bill), Spoils (what wrecks leave), Surprise, Duty (contracts), Warmup (loading).
+## Game.args.mission = definition (docs/CONTRACT.md). The parts: Cues (timeline), Spawner, Tally (bill), Spoils (what wrecks leave), Surprise, Scan (customs), Graze (close calls), Duty (contracts), Warmup (loading).
 const CAM_H := 30.0
 const CAM_Z := 11.5
 var wrecks: Array[Shatter] = []      ## bosses falling to bits
@@ -39,6 +39,8 @@ var spawner := Spawner.new()
 var cues := Cues.new()
 var spoils := Spoils.new()
 var surprise := Surprise.new()
+var scan := Scan.new()        ## the customs patrol, if there is something to find
+var graze := Graze.new()      ## close calls
 var year := {}               ## New Game+: strength and pay on top, see Contracts.year_scale
 var duty: Duty              ## contract kinds and riders; null in story missions
 var blades := []            ## drawn this frame: [pos, size, colour, age]
@@ -66,8 +68,10 @@ func _ready() -> void:
 	for n in [fx, bullets, pickups, player]: add_child(n)
 	streak.m = self
 	band.m = self
-	for q in [spawner, cues, spoils]: q.m = self
-	if not preview: surprise.plan(self)
+	for q in [spawner, cues, spoils, graze]: q.m = self
+	if not preview:
+		surprise.plan(self)
+		scan.plan(self)
 	tally.m = self
 	if not preview and DisplayServer.get_name() != "headless":
 		pows = Pow.new()
@@ -166,6 +170,7 @@ func _read_input() -> void:
 	i.special = Input.is_action_just_pressed("special")
 	i.fury = Input.is_action_just_pressed("fury")
 	i.swap = Input.is_action_just_pressed("swap")
+	i.dump = Input.is_action_pressed("swap")
 	i.missile = Input.is_action_just_pressed("missile")
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -236,6 +241,8 @@ func step(dt: float) -> void:
 	player.step(dt)
 	if duty: duty.step(dt)
 	surprise.step(dt)
+	scan.step(dt)
+	graze.step(dt)
 	if grav: grav.step(dt)
 	for e in enemies:
 		if not e.dead and e.boss == null: e.step(dt * e.tempo)
@@ -307,6 +314,7 @@ func killed(e: Enemy) -> void:
 	streak.wreck(e)
 	player.guns.quirks.killed(e)
 	surprise.killed(e)
+	scan.killed(e)
 	if e.lone():
 		if e.ground: tally.feat("ground")
 		if e.size_n() > 3.0: tally.feat("large")

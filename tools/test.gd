@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "guests", "luck", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars"]
+const GROUPS := ["scripts", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -279,7 +279,7 @@ func guests() -> void:
 		ok(fell > 3, "%s: buildings fell (%d)" % [kind, fell])
 		ok(m.surprise.on or (int(m.tally.feats.get(kind, 0)) == 0 and m.pickups.list.filter(func(c): return c.kind == "case").size() + m.tally.loot.size() <= 2), kind + ": buildings hold no briefcases")
 		for v in m.def.events: if v.has("spawn"): v.hp = 9.0
-		ok(m.surprise._hp() == 9.0, "guests get the strength of the job")
+		ok(m.surprise.strength() == 9.0, "guests get the strength of the job")
 		m.free()
 
 ## Losing an orange briefcase does not cost the luck; bringing it home does.
@@ -297,6 +297,130 @@ func luck() -> void:
 	Game.p.stats.missions = 1
 	Game.p.ships.append("pickpocket")
 	ok(UiCoach.open_now("hangar"), "two ships: the hangar stays open")
+
+## A small mission without anything in it, for looking at one thing.
+func _flight(def := {}) -> Mission:
+	var m := Mission.new()
+	m.manual = true
+	m.god = true
+	m.def = {"id": "t", "region": "earth", "scene": "farms", "events": [{"t": 999.0, "spawn": "earth_dart"}]}
+	m.def.merge(def, true)
+	add_child(m)
+	for i in 100: m.step(1.0 / 60)
+	return m
+
+## A bullet that just misses counts once; one that hits, or stays far away, does not.
+func graze() -> void:
+	Game.p = Game.new_profile()
+	var m := _flight()
+	var shoot := func(dx: float) -> int:
+		var was := m.tally.close
+		var b := Bullets.B.new()
+		b.pos = m.player.pos + Vector2(dx, -4)
+		b.vel = Vector2(0, 9)
+		m.bullets.foe.append(b)
+		for i in 60: m.step(1.0 / 60)
+		return m.tally.close - was
+	m.player.fury = 0.0
+	ok(shoot.call(m.player.r + 0.6) == 1, "a close call counts once")
+	ok(absf(m.player.fury - Graze.FURY) < 0.01, "and fills overtime")
+	ok(shoot.call(0.0) == 0, "a hit is no close call")
+	ok(shoot.call(4.0) == 0, "far away is no close call")
+	m.free()
+
+func pact() -> void:
+	Game.p = Game.new_profile()
+	var job := Contracts.make("patrol", "earth", 3, 0.2, 2, ["uninsured"])
+	ok(not Pact.offered(job), "nothing for beginners")
+	Game.p.stats.missions = 5
+	ok(Pact.offered(job) and not Pact.offered(Contracts.overtime()), "offered for normal jobs")
+	ok(not Pact.choices(job).any(func(r): return r.id == "uninsured"), "what the client wrote is no choice")
+	ok(Pact.toggle(job, "gilded") and not Pact.toggle(job, "fragile"), "lines that exclude each other")
+	ok(Pact.toggle(job, "fumes") and Pact.toggle(job, "blackout") and not Pact.toggle(job, "quarter"), "three at most")
+	ok(Pact.grade(["bigheads"]) == 1 and Pact.grade(["uninsured"]) == 2 and Pact.grade(["uninsured", "quarter"]) == 3 and Pact.grade([]) == 0, "grades")
+	var signed := Pact.sign_job(job)
+	ok(signed.riders.size() == 4 and job.riders.size() == 1, "signed on a copy")
+	ok(Pact.sign_job(DB.item("missions", "earth_2")).get("own", []).is_empty(), "only for the chosen job")
+	var res := {"win": false, "kills": 10, "best_combo": 0, "hits": 3, "loot": [], "money": 10, "total": 10}
+	Game.finish_mission(signed, res.duplicate(true))
+	ok(Pact.mine(job).size() == 3, "kept after a crash")
+	res.win = true
+	for i in 20:
+		Game.p.flags.pact = {"job": job.id, "ids": ["uninsured", "quarter"]}
+		var had: int = Game.p.stash.size()
+		var r := Game.finish_mission(Pact.sign_job(Contracts.make("patrol", "earth", 3, 0.2)), res.duplicate(true))
+		ok(Rarity.of(r.own_part) >= 3 and Game.p.stash.size() == had + 1, "the part is purple at least")
+		ok(Rarity.of(r.own_part) != 3 or r.own_part.get("clause", "") != "", "and has its bonus")
+	ok(Pact.mine(job).is_empty(), "gone after a win")
+	# a story mission with every single line flies
+	for r in DB.all("riders"):
+		var m := _flight({"id": "earth_2", "story": true, "riders": [r.id], "own": [r.id]})
+		ok(m.duty != null and m.duty.effects.size() > 0, "small print in the story: " + str(r.id))
+		m.finish(true)
+		ok(m.get_meta("result").win, "ends well: " + str(r.id))
+		m.free()
+
+func goals() -> void:
+	for d in DB.all("missions"): if d.get("story", true): ok(Goals.of(d.id).size() == 3, "three goals: " + str(d.id))
+	for d in DB.all("goals"):
+		ok(DB.has("missions", d.id), "goals for nothing: " + str(d.id))
+		for g in d.goals: ok(Goals.TEXT.has(g[0]) and not "%" in Goals.text(g).replace("% of", "").replace("% hull", ""), "goal text: " + str(g))
+	Game.p = Game.new_profile()
+	Game.p.stats.missions = 5
+	var def: Dictionary = DB.item("missions", "earth_1").duplicate(true)
+	def.story = true
+	var res := {"win": true, "kills": 95, "total": 100, "best_combo": 20, "hits": 9, "loot": [], "money": 10, "low": 0.4}
+	var r := Game.finish_mission(def, res.duplicate(true))
+	ok(r.goals.size() == 1 and Goals.have("earth_1") == [0] and not r.has("goals_part"), "one goal")
+	ok(not Game.finish_mission(def, res.duplicate(true)).has("goals"), "pays once")
+	res.best_combo = 160
+	res.hits = 0
+	r = Game.finish_mission(def, res.duplicate(true))
+	ok(r.goals.size() == 2 and Rarity.of(r.goals_part) >= 2 and Game.p.stash.any(func(q): return q.id == r.goals_part.id), "all three bring a part")
+	ok(r.lines.any(func(l): return str(l[0]).begins_with("Extra goals") and int(l[1]) > 0), "and money")
+	Game.save()
+	ok(Goals.have("earth_1").size() == 3, "remembered")
+	ok(not Paint.owned("month"), "paint not yet")
+	for d in DB.all("goals"): Game.p.flags.goals[d.id] = [0, 1, 2]
+	Game.p.flags.goals.earth_1 = [1.0, 2.0]                 # as loaded from a file
+	r = Game.finish_mission(def, res.duplicate(true))
+	ok(r.goals.size() == 1 and Paint.owned("month"), "every goal: the paint")
+
+## The four ways a customs patrol can end, and what the books say.
+func scan() -> void:
+	Game.p = Game.new_profile()
+	Game.p.credits = 5000
+	ok(not Customs.watching(), "nothing to hide")
+	for way in ["dumped", "seized", "lost", "shot"]:
+		Game.p.cargo = {"fun": 4, "scrap": 2}
+		var ev := []
+		for i in 9: ev.append({"t": 100.0 + i, "say": "x"} if i < 8 else {"t": 200.0, "spawn": "earth_dart"})
+		var m := _flight({"events": ev, "scan": true})
+		m.player.guns.list = []
+		ok(m.scan.at > 25.0 and m.surprise.at < 0.0, "a patrol is planned, and nothing else")
+		m.t = m.scan.at
+		for i in 60 * 40:
+			var s := m.scan
+			if s.phase == "scan" and not s.e.off:
+				if way == "dumped": m.player.input.dump = true
+				elif way == "lost": m.player.pos = s.e.pos + Vector2.from_angle(s.ang + 1.0) * 9.0          # always beside the light
+				elif way == "shot": s.e.hurt(5.0)
+			elif s.phase == "hostile": s.e.hurt(1e6)
+			m.step(1.0 / 60)
+			if s.phase == "over": break
+		ok(m.scan.phase == "over", way + ": it ends")
+		ok(m.tally.customs == way, "%s: %s" % [way, m.tally.customs])
+		ok(not m.enemies.any(func(e): return not e.dead), way + ": nobody left behind")
+		if way == "shot": ok(m.pickups.list.any(func(c): return c.kind == "case") or m.tally.loot.size() > 0, "shot: a briefcase")
+		var r := m.tally.result(true)
+		m.free()
+		var had := int(Game.p.credits)
+		r.merge({"rep": {}}, true)
+		r = Game.finish_mission(DB.item("missions", "earth_2"), r)
+		ok(Game.p.cargo.has("fun") == (way in ["lost", "shot"]) and Game.p.cargo.get("scrap", 0) == 2, way + ": the hold")
+		var money := 0
+		for l in r.lines: if "fine" in str(l[0]) or "buyer" in str(l[0]): money += int(l[1])
+		ok({"dumped": money == 0, "seized": money < 0, "lost": money > 0, "shot": money > 0}[way], "%s: money %d" % [way, money])
 
 ## Every big boss changes at half health, and nothing of it is left when it dies.
 func forms() -> void:

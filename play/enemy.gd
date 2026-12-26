@@ -39,6 +39,7 @@ var stun := 0.0
 var cold := 0.0             ## share of its health taken by freezing shots; below 0 = immune for a moment
 var elite: Elite = null     ## name, trait, glow, and a briefcase for whoever wins
 var rush := 1.0             ## own rate of fire
+var spared := false         ## homing shots leave it alone: hitting it is up to the pilot
 var gilded := false         ## golden aura only (contract riders)
 var tempo := 1.0            ## own speed of time
 var prey := false           ## goes for the convoy ship instead of the player
@@ -84,7 +85,7 @@ func mark() -> Vector2: return m.duty.bait() if prey and m.duty else m.player.po
 func lone() -> bool: return boss == null
 
 ## Can it be hit right now? Homing shots do not waste themselves on the rest.
-func open() -> bool: return not dead and not off
+func open() -> bool: return not dead and not off and not spared
 
 func touches(p: Vector2, pr: float) -> bool:
 	if pos.distance_squared_to(p) < (r + pr) * (r + pr): return true

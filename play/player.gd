@@ -35,7 +35,7 @@ var body: Node3D
 var pods := {}
 var bank := 0.0
 var flash := 0.0
-var input := {"move": Vector2.ZERO, "fire": false, "special": false, "fury": false, "swap": false, "missile": false}
+var input := {"move": Vector2.ZERO, "fire": false, "special": false, "fury": false, "swap": false, "missile": false, "dump": false}
 var slow_t := 0.0           ## glued by sticky shots
 var low_t := 0.0
 var gear_t := {"nova": 0.0, "surge": 0.0}      ## legendary gear: seconds until it works again

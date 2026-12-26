@@ -1,6 +1,6 @@
 class_name UiHandbook
 extends Control
-## The rules on seven pages, open at any time (menu in the base, pause in flight). Shots are drawn by the code of play/shot.gdshader, so they look exactly as in flight.
+## The rules, page by page, open at any time (menu in the base, pause in flight). Shots are drawn by the code of play/shot.gdshader, so they look exactly as in flight.
 ## A row: [icon name or picture number, colour, headline, text]. {fire} and the like become the player's own button.
 const PAGES := [
 	["FLYING", "Six things you need. The rest is optional.", [
@@ -52,6 +52,12 @@ const PAGES := [
 		["special", "c45cff", "THE ENDLESS SHIFT", "Open after Earth. It gets harder until you drop. Every shift leaves a better briefcase."],
 		["up", "4dff9a", "ANOTHER YEAR", "After the ending: the story again, with your guns and tougher enemies."],
 		["ship", "ff7ac0", "PAINT SHOP", "In the hangar. Some paint is for sale, some is worn by elites, one waits at the ending."]]],
+	["ASKING FOR TROUBLE", "All of it is optional. All of it pays.", [
+		["special", "fff0a0", "CLOSE CALLS", "Bullets that just miss you fill the overtime bar a little and keep your combo alive."],
+		["star", "ff4f7b", "YOUR OWN SMALL PRINT", "On the jobs page, press {alt} on a job and make it harder. Each line raises the fee, and together they earn you an extra part."],
+		["check", "ffd23a", "THREE GOALS", "Every story mission has three. You can fly it again for them. Each pays once, all three bring a good part."],
+		["skull", "ff4d6d", "CONTRABAND", "With illegal goods aboard, customs may stop you in flight. Throw them out (hold {swap}), stay out of the light, or shoot."],
+		["coin", "4dff9a", "GETTING THROUGH", "If the goods get past a patrol, the buyer adds a fifth of their value. If they are found, you lose them and pay a fine."]]],
 	["COMPANIES", "Four of them own the ports and hand out the extra jobs. You never have to choose one.", [
 		["star", "ffd23a", "WHAT THEY THINK OF YOU", "Each company has an opinion of you, from -100 to 100. You start at 0. It never costs you a story job."],
 		["up", "4dff9a", "HOW IT GOES UP", "Fly an extra job for a company and it likes you more. Its rival likes you a little less. Failing costs 3."],
@@ -130,7 +136,7 @@ func _paint(c: Control) -> void:
 		Ui.para(c, r.position + Vector2(124, 48), words(q[3]), r.size.x - 140.0, 28, Ui.TEXT)
 
 static func words(s: String) -> String:
-	for a in ["fire", "swap", "missile", "special", "fury"]: s = s.replace("{%s}" % a, Pad.glyph(a))
+	for a in ["fire", "swap", "missile", "special", "fury", "alt"]: s = s.replace("{%s}" % a, Pad.glyph(a))
 	return s
 
 ## An enemy shot flying down the screen, at three times its size.

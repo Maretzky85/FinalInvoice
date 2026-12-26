@@ -26,6 +26,7 @@ func _ready() -> void:
 		UiBtn.at(box, Rect2(80, 386, 640, 88), "OPTIONS", func(): UiOptions.open(root), {"center": true, "font_size": 42}),
 		UiBtn.at(box, Rect2(80, 484, 640, 88), "ABANDON CONTRACT", _ask, {"center": true, "accent": Ui.RED, "font_size": 42})]
 	Ui.chain(btns)
+	_goals(vs)
 	footer = UiFooter.new()
 	footer.position = Vector2(0, vs.y - 60)
 	footer.size = Vector2(1920, 60)
@@ -33,6 +34,17 @@ func _ready() -> void:
 	footer.show_prompts([["move", "Choose"], ["ui_accept", "OK"], ["ui_cancel", "Back to work"]])
 	Ui.pop(box)
 	Ui.grab(btns[0])
+
+## The extra goals of this story mission, below the menu.
+func _goals(vs: Vector2) -> void:
+	var def: Dictionary = Game.args.get("mission", {})
+	var all := Goals.of(str(def.get("id", ""))) if def.get("story", false) else []
+	if all.is_empty() or vs.y < 960.0: return
+	var have := Goals.have(def.id)
+	UiPanel.make(root, Rect2(560, vs.y * 0.5 + 308, 800, 128), Ui.GOLD, func(c):
+		for i in all.size():
+			Ui.icon(c, "check" if i in have else "star", Vector2(50, 30 + i * 35), 12, Ui.GREEN if i in have else Ui.GOLD)
+			Ui.text(c, Vector2(80, 13 + i * 35), Goals.text(all[i]), 27, Ui.DIM if i in have else Ui.TEXT, {"w": 690.0}))
 
 func _ask() -> void:
 	UiModal.ask(root, "WALK OUT?", "No pay, no cargo, a repair bill, and a note in your file.", [["STAY", Callable()], ["ABANDON CONTRACT", func(): abandon.emit(), {"accent": Ui.RED}]], Ui.RED)

@@ -21,6 +21,22 @@ static func build(name: String) -> Node3D:
 			k.glow = true
 			k.box(Vector3(0.2, 0, 0), Vector3(0.3, 0.2, 0.2), Color("ffae1a"))
 			k.box(Vector3(-0.2, 0, 0), Vector3(0.3, 0.2, 0.2), Color("ff4a1a"))
+		"cutter":     # customs: a white launch with a blue stripe and one large lamp
+			var white := Color("dfe6f2")
+			k.box(Vector3(0, 0.1, 0), Vector3(1.5, 0.8, 3.2), white, Vector3.ZERO, Vector2(0.8, 0.85))
+			k.box(Vector3(0, 0.05, 1.95), Vector3(1.1, 0.55, 0.9), white.darkened(0.12), Vector3.ZERO, Vector2(0.6, 0.6))
+			k.box(Vector3(0, 0.55, 0.35), Vector3(0.95, 0.5, 1.1), Color("1b2a48"), Vector3.ZERO, Vector2(0.8, 0.75))
+			k.box(Vector3(0, 0.52, -0.95), Vector3(1.3, 0.12, 0.5), Color("2f5fa8"))
+			for s in [-1.0, 1.0]:
+				k.box(Vector3(s * 1.35, 0.0, -0.4), Vector3(1.3, 0.14, 1.3), Color("2f5fa8"), Vector3(0, s * 0.3, 0))
+				k.tube(Vector3(s * 0.95, 0.0, -1.3), 0.34, 0.28, 1.3, Color("3a4356"), "z", 8)
+			k.glow = true
+			k.ball(Vector3(0, 0.1, 2.45), Vector3(0.3, 0.3, 0.2), Color("e8f8ff"), 8, 4)
+			for s in [-1.0, 1.0]: k.box(Vector3(s * 0.95, 0.0, -1.98), Vector3(0.4, 0.3, 0.08), Color("6fc8ff"))
+			k.part("lamp", Vector3(0, 0.95, 0.2), Vector3(0, 9, 0))
+			k.glow = true
+			k.box(Vector3(0.22, 0, 0), Vector3(0.34, 0.22, 0.22), Color("ff3a4a"))
+			k.box(Vector3(-0.22, 0, 0), Vector3(0.34, 0.22, 0.22), Color("3a8aff"))
 		"looter":     # a tow truck with wings and a grabbing claw
 			var paint := Color("9a5fd0")
 			k.box(Vector3(0, 0.1, 0), Vector3(1.3, 0.8, 2.5), paint, Vector3.ZERO, Vector2(0.8, 0.8))

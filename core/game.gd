@@ -377,7 +377,7 @@ func power() -> float:
 	return clampf(log(1.0 + v / 4000.0) / log(1.0 + 600000.0 / 4000.0), 0.0, 1.0)
 
 func start_mission(def: Dictionary) -> void:
-	def = Encounters.prepare(def)
+	def = Encounters.prepare(Pact.sign_job(def))
 	goto("brief" if def.has("brief") else "mission", {"mission": def})
 
 ## Lost tries in a row at this story mission, 0 to 4.
@@ -402,6 +402,7 @@ func finish_mission(def: Dictionary, r: Dictionary) -> Dictionary:
 	p.flags.last_job = {"win": r.win, "grade": r.grade, "kind": def.get("kind", "story"), "name": def.get("name", ""), "day": int(p.day), "hits": int(r.get("hits", 1))}      # the bartender reads this
 	Corps.on_mission(def, r)
 	Encounters.settle(def, r)
+	Customs.settle(r)
 	Rifts.settle(def, r)
 	r.bounties = Bounties.settle(def, r)
 	var paint := Paint.find(r)
@@ -452,6 +453,8 @@ func _won(def: Dictionary, r: Dictionary) -> void:
 			p.regions.append(def.unlocks)
 			r.unlocked = def.unlocks
 	if def.has("deliver"): p.loc = def.deliver
+	Goals.settle(def, r)
+	Pact.settle(def, r)
 	_stow(r)
 
 ## Repair bill, cargo gone, and the next try at a story mission gets a little easier.

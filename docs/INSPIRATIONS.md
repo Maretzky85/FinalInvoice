@@ -1,5 +1,5 @@
 # Mechanics from other games (2026-12-26)
-Suggestions only, nothing is agreed. "Why" is what fits this game; the facts come from the pages listed below.
+1, 3, 4 and 6 are built since version 23. 2, 5 and 7 are only suggestions. "Why" is what fits this game; the facts come from the pages listed below.
 
 | # | Mechanic | Seen in | In Final Invoice | Size |
 |---|---|---|---|---|

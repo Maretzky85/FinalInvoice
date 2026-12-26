@@ -159,3 +159,15 @@ tools/demo.gd can now fit found guns: front=ID:LEVEL:CLAUSE:MOD3:MOD5:MOD7.
 - Rule: flight code does not write to the profile. `Tally.dry` carries the briefcase luck, `Game._luck()` books it.
 - Bounty counts go through `Tally.feat()`. Goals were measured with 40 bot flights: razed 26 to 2592, ground 48 to 130, overtime 3 to 8 per mission.
 - Not done: one shared table for "tier by region" (bounties, contracts, pickups and encounters each have their own).
+
+## Version 23 (2026-12-26): cleanup, and asking for trouble
+Cleanup (proved with `tools/same.sh`: 36 recorded flights identical to v22):
+- An enemy is put together from parts: `play/moves.gd` (how it flies), `play/battery.gd` (how it shoots), `play/armour.gd` (shield and plates), `play/elite.gd`. A rival is no longer a kind of Boss but a pilot in one: `play/duelist.gd`.
+- `core/region.gd`: one table for everything that scales with the place (pay, health, loot tier, fees). It replaces eleven tables in eight files.
+- Out of `Contracts`: `core/score.gd` (writes the waves). Out of `Mission`: `play/cues.gd` (timeline), `play/spoils.gd` (what wrecks leave), `play/warmup.gd` (loading). The jobs page is split into blocks.
+- `tools/check.sh`: does everything parse? Three seconds; run it before any flight.
+New, each in a class of its own:
+- Close calls: `play/graze.gd`. A bullet counts once, when it is past the ship. 0.7 overtime each; bots get 10 to 60 per mission and use overtime about as often as before.
+- Own small print: `core/pact.gd`, `ui/pact_sheet.gd`. Up to three riders on any normal or story job, from the third flight on. Sum of their pay = trouble: from 0 green, 0.6 blue, 1.1 purple, 1.8 orange every third time. A lost job keeps the small print.
+- Goals: `core/goals.gd`, `data/goals`. Three per story mission, 30% of the fee each, once; all three = a blue part or better; all 60 = paint "Employee of the Month". Numbers taken from bot flights.
+- Customs: `play/scan.gd`, `play/hud_scan.gd`, `core/customs.gd`. With contraband, 65% of the missions that can have a surprise get a patrol instead. Only 1.5 s of steady fire starts the fight; homing shots spare it (`Enemy.spared`). Demo: `contraband=6`.

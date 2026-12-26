@@ -76,6 +76,14 @@ static func second(id: String, first: String, k: int) -> String:
 	var cs := clauses_for(id).filter(func(c): return c.id != first and not c.get("rare", false))
 	return "" if cs.is_empty() or first == "" else str(cs[k % cs.size()].id)
 
+## The same part, at least this good (up to purple), with the bonuses that go with it.
+static func improve(q: Dictionary, rare: int) -> Dictionary:
+	if Rarity.of(q) >= rare: return q
+	q.rare = rare
+	if q.clause == "" and not clauses_for(q.id).is_empty(): q.clause = clauses_for(q.id)[0].id
+	if rare == 3: q.clause2 = second(q.id, q.clause, randi() % 99)
+	return q
+
 ## A legendary part, preferably one the player does not have.
 static func legend(tier: float) -> Dictionary:
 	var pool: Array = (DB.all("weapons") + DB.all("gear")).filter(func(w): return w.get("legend", false))

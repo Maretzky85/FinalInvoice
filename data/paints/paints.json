@@ -11,5 +11,6 @@
 {"id": "purple", "name": "Purple Gain", "desc": "Dearly beloved, we are gathered here today to get through this thing called tax.", "price": 0, "how": "found", "main": "7a2ac0", "second": "4a1580", "glow": "ffd0ff", "pattern": 2},
 {"id": "flames", "name": "Flaming Assets", "desc": "Adds nothing to the speed. Everybody knows it does.", "price": 0, "how": "found", "main": "383844", "second": "ff6a1a", "glow": "ffd23a", "pattern": 6},
 {"id": "tiger", "name": "Eye of the Auditor", "desc": "Rising up, back on the street, did its time, took its chances, kept the receipts.", "price": 0, "how": "found", "main": "e8761a", "second": "20140c", "glow": "fff0a0", "pattern": 3},
-{"id": "gold", "name": "Golden Handcuffs", "desc": "Twenty-four carats and a two-year notice period. For those who finished the story.", "price": 0, "how": "finale", "main": "e8b020", "second": "a87210", "glow": "fff6c8", "pattern": 1}
+{"id": "gold", "name": "Golden Handcuffs", "desc": "Twenty-four carats and a two-year notice period. For those who finished the story.", "price": 0, "how": "finale", "main": "e8b020", "second": "a87210", "glow": "fff6c8", "pattern": 1},
+{"id": "month", "name": "Employee of the Month", "desc": "Every goal of every job. Your photo hangs in the corridor. The corridor is closed.", "price": 0, "how": "goals", "main": "f4f6ff", "second": "2a5bd0", "glow": "ffe27a", "pattern": 2}
 ]

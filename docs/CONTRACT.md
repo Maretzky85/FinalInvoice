@@ -72,7 +72,9 @@ title base map earth moon mars ledger boss_mini boss_earth boss_moon boss_mars b
 - `m.spawner` (Spawner): formations, elites. `m.tally` (Tally): money, kills, combo, hits, loot, the result
 - `m.band` music, `m.bullets`, `m.pickups`, `m.streak`, `m.hud`; `m.pending` = delayed calls the end of the mission waits for, `m.later` = the same, but it does not wait
 - `player.guns` (Guns), `player.rack` (Rack, null without missiles), `player.special` (Special), `player.trail`
-- `m.duty` (Duty, null in story missions): small print of a contract. `m.duty.job` (play/jobs/*.gd): what has to be done. A new kind of job is a class there, a line in `Job.make()` and its events in core/contracts.gd
+- `m.cues` timeline events (one method per key), `m.spoils` what wrecks leave, `m.surprise`, `m.scan` customs patrol, `m.graze` close calls
+- Enemy: `e.moves`, `e.battery`, `e.armour`, `e.elite`. Numbers per region: core/region.gd
+- `m.duty` (Duty, null in story missions without small print of the pilot's own): small print of a job. `m.duty.job` (play/jobs/*.gd): what has to be done. A new kind of job is a class there, a line in `Job.make()` and its events in core/contracts.gd
 - Things drawn over the flight extend `HudPart` and implement `paint()`
 
 Money: always through `Game.pay(n, what)`, so that the receipt says what it was for.

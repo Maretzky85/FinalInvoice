@@ -4,6 +4,7 @@ extends HudPart
 ## Combo on the left, pay and progress on the right, boss bar on top, comic words in the world. The ship panel and the radio are parts of their own.
 var ship := HudShip.new()
 var radio := HudRadio.new()
+var scan := HudScan.new()
 var hints := []         # first mission only
 var hint_t := 0.0
 var fury_hint := false
@@ -26,7 +27,7 @@ var bill := {}                              ## the boss presents itself: {name, 
 
 func _ready() -> void:
 	super()
-	for c: HudPart in [ship, radio]:
+	for c: HudPart in [ship, radio, scan]:
 		c.m = m
 		add_child(c)
 
@@ -118,6 +119,7 @@ func step(dt: float) -> void:
 		ban.t += dt
 		if ban.t > ban.d: ban = {}
 	radio.step(dt)
+	scan.queue_redraw()
 	shown_money = lerpf(shown_money, m.tally.money, minf(1.0, dt * 8.0))
 	if m.tally.combo != last_combo:
 		if m.tally.combo > last_combo: combo_pop = 1.0
