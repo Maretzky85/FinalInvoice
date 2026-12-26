@@ -25,4 +25,4 @@ static func settle(r: Dictionary) -> void:
 		if how == "seized": r.lines.append(["Customs fine", -mini(int(value() * FINE), int(Game.p.credits) / 4 + 100)])
 		r.lines.append(["Goods %s: %d units" % [how, units()], 0])
 		for g in goods(): Game.p.cargo.erase(g)
-	elif r.win: r.lines.append(["Goods that got through: extra from the buyer", int(value() * THRILL)])
+	elif r.win: r.lines.append(["Contraband bonus from the buyer", int(value() * THRILL)])
