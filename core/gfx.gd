@@ -36,6 +36,7 @@ func mission(m: Mission) -> void:
 	m.stage.env.glow_enabled = l < 2
 	m.stage.sun.shadow_enabled = l < 2 and not m.preview
 	if m.terrain and m.terrain.layers: m.terrain.layers.visible = l < 2
+	if m.terrain and m.terrain.far: m.terrain.far.visible = l < 2
 	if m.stage.weather and m.stage.weather.sheet: m.stage.weather.sheet.visible = l < 2
 
 func _process(dt: float) -> void:

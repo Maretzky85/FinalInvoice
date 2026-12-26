@@ -1165,6 +1165,184 @@ def land_pins():
     return mix(.42, (0, .8, thud(80, .14, 28, 2.2)), *p)
 
 
+# ---------------------------------------------------------------- what an enemy was made of: played over its explosion (play/wreckage.gd)
+def scatterd(n, spread, make, lo=.3, hi=.9, pan=.8):
+    """n small sounds, most of them early"""
+    return [(min(spread * 2.5, rng.exponential(spread)), rng.uniform(lo, hi), make(), rng.uniform(-pan, pan)) for _ in range(n)]
+
+
+@sfx(-20)
+def die_fuel():
+    """whoomp: the air goes in, then the tank goes out"""
+    t = T(.9)
+    r = [tvf(rng.standard_normal(len(t)), lambda u: 60 + 0 * u, lambda u: 300 + 1900 * np.clip(u * 9, 0, 1) * np.exp(-u * 4.5)) * np.clip(t * 12, 0, 1) * np.exp(-t * 4.5) for _ in "LR"]
+    return fade(mix(.9, (0, 1.3, np.tanh(2 * np.stack(r))), (.03, .8, thud(48, .5, 7, 2.4, 1.6))), .004, .3)
+
+
+@sfx(-22)
+def die_lava():
+    """hot metal, poured where it should not be"""
+    t = T(.7)
+    h = [tvf(rng.standard_normal(len(t)), lambda u: 1300 + 0 * u, lambda u: 6500 * np.exp(-u * 2.5) + 1200) * np.clip(t * 9, 0, 1) * np.exp(-t * 6) for _ in "LR"]
+    return fade(mix(.7, (0, .7, np.stack(h)), *scatterd(7, .1, lambda: plop(rng.uniform(170, 330), rng.uniform(70, 120), .12, 26, 20))), .003, .2)
+
+
+@sfx(-20.5)
+def die_ammo():
+    """the cargo leaves on its own"""
+    return mix(.75, *[(.04 + .055 * i + rng.uniform(-.015, .015), rng.uniform(.4, 1), mix(.09, (0, 1, puff(.06, 500, 5000, 90)), (0, .7, thud(rng.uniform(120, 220), .06, 55))), rng.uniform(-.8, .8)) for i in range(10)])
+
+
+@sfx(-23)
+def die_paper(): return mix(.5, (0, .9, puff(.12, 500, 3800, 26)), *scatterd(14, .11, lambda: puff(.045, 1100, 6500, 80), .2, .7))
+
+
+@sfx(-23.5)
+def die_cloth():
+    """rrrip"""
+    t = T(.24)
+    rip = filt(rng.standard_normal(len(t)), 700, 4200) * (.35 + .65 * (np.sin(TAU * np.cumsum(70 + 260 * t / .24) / SR) > 0)) * np.sin(np.pi * np.clip(t / .24, 0, 1) ** .7)
+    return mix(.34, (0, .4, fade(rip, .003, .04)), (0, 1, thud(130, .14, 26, 1.5)))
+
+
+@sfx(-22.5)
+def die_bit():
+    """a file, deleted: the pitch falls down the stairs"""
+    n = [(i * .032, .9 * .86 ** i, fade(osc(1320 * .76 ** i, T(.034), "square", 3200) * np.exp(-T(.034) * 22), .001, .006), -.6 if i % 2 else .6) for i in range(9)]
+    return mix(.42, *n, (0, .5, fade(crush(noise(.2, 200, 4000) * np.exp(-T(.2) * 20), 14), .001, .03)))
+
+
+@sfx(-22.5)
+def die_gas():
+    """pfffff"""
+    t = T(.7)
+    f = 900 * np.exp(-t * 1.6)
+    h = [tvf(rng.standard_normal(len(t)), lambda u: 900 + 0 * u, lambda u: 7000 * np.exp(-u * 2.2) + 900, .5) * np.exp(-t * 5.5) for _ in "LR"]
+    return fade(mix(.7, (0, 1, np.stack(h)), (0, .13, sine(f * (1 + .03 * np.sin(TAU * 13 * t)), t) * np.exp(-t * 5)), (0, .7, thud(100, .12, 30, 1.6))), .002, .2)
+
+
+@sfx(-22.5)
+def die_glass(): return mix(.6, (0, .7, puff(.05, 1500, 7500, 90)), *scatterd(16, .09, lambda: ping(rng.uniform(1700, 4600), .22, 22, (1, .5), (1, rng.uniform(1.4, 2.6))), .12, .45))
+
+
+@sfx(-23)
+def die_spark():
+    """short circuit, long story"""
+    t = T(.45)
+    g = np.repeat(rng.random(30) ** 1.6, len(t) // 30 + 1)[:len(t)] * np.exp(-t * 6)
+    z = [filt(rng.standard_normal(len(t)) * (np.sin(TAU * 71 * t + p) > .1), 700, 5500) * g for p in (0, 1)]
+    hum = osc(110 * np.exp(-t * 2.2), t, "square", 1400) * np.exp(-t * 6)
+    return fade(mix(.45, (0, .6, np.stack(z)), (0, .5, hum)), .001, .12)
+
+
+@sfx(-24)
+def die_feather():
+    """a squawk, briefly"""
+    t = T(.17)
+    f = 900 + 500 * np.sin(np.pi * np.clip(t / .15, 0, 1)) - 1500 * t
+    sq = osc(f * (1 + .05 * np.sin(TAU * 62 * t)), t, "pulse", 3400) * np.sin(np.pi * np.clip(t / .17, 0, 1)) ** .6
+    return mix(.36, (0, .7, fade(sq, .004, .03)), (.03, .5, puff(.25, 500, 2600, 14)))
+
+
+@sfx(-22)
+def die_coin(): return mix(.7, (0, .5, thud(150, .09, 40)), *scatterd(13, .13, lambda: ping(rng.uniform(2100, 3700), .2, 21, (1, .55), (1, 1.52)), .2, .55))
+
+
+@sfx(-20.5)
+def die_void():
+    """it folds up and takes the sound with it"""
+    t = T(.5)
+    e = np.clip(t / .3, 0, 1) ** 2.2 * np.where(t > .3, np.exp(-(t - .3) * 26), 1)
+    w = filt(rng.standard_normal(len(t)), 120, 1600) * e
+    return fade(mix(.55, (0, .8, w / np.abs(w).max()), (0, .5, sine(90 + 420 * np.clip(t / .3, 0, 1) ** 2, t) * e), (.3, 1, thud(52, .22, 16, 2.4))), .01, .08)
+
+
+# ---------------------------------------------------------------- enemy guns sound like their world. earth keeps the plain eshot_*
+def gun_pair(name, f, small=-24.5, big=-20.5):
+    """f(p, d): p = pitch, d = length. The big gun is the same gun, lower and longer"""
+    SFX["eshot_%s_small" % name], LEVEL["eshot_%s_small" % name] = lambda: f(1.0, 1.0), small
+    SFX["eshot_%s_big" % name], LEVEL["eshot_%s_big" % name] = lambda: mix(.42, (0, 1, f(.55, 1.9)), (0, .7, thud(70, .2, 18, 2))), big
+
+
+def _moon(p, d):          # no air: a pluck, felt through the hull
+    t = T(.16 * d)
+    f = p * (420 + 260 * np.exp(-t * 40))
+    return fade(np.sin(TAU * np.cumsum(f) / SR + 1.2 * np.exp(-t * 22) * sine(f * 3.01, t)) * np.exp(-t * 24 / d), .002, .04)
+
+
+def _mars(p, d):          # rivets
+    t = T(.14 * d)
+    return fade(np.tanh(2.2 * sine(p * (130 + 210 * np.exp(-t * 48)), t) * np.exp(-t * 28 / d)) + .6 * noise(.14 * d, 400, 2600) * np.exp(-t * 55 / d) + .3 * ping(p * 760, .14 * d, 40 / d, (1, .6), (1, 1.47)), .001, .03)
+
+
+def _ledger(p, d):        # a bad packet
+    t = T(.13 * d)
+    f = p * np.where((t * 60 / d).astype(int) % 2, 620, 410) * np.exp(-t * 5)
+    return fade(crush(osc(f, t, "square", 2400) * np.exp(-t * 20 / d), 9), .002, .03)
+
+
+def _rift(p, d):          # arrives before it is fired
+    t = T(.18 * d)
+    e = np.clip(t / (.1 * d), 0, 1) ** 2 * np.where(t > .1 * d, np.exp(-(t - .1 * d) * 40 / d), 1)
+    return fade(osc(p * (260 + 300 * t / d / .18), t, "tri", 2200) * e * (1 + .4 * np.sin(TAU * 40 * t)), .004, .03)
+
+
+def _lost(p, d):          # buttons on a wooden floor
+    return mix(.14 * d, (0, 1, fade(ping(p * 640, .07 * d, 50 / d, (1, .5, .2), (1, 1.9, 3.3)), .001, .01), -.3), (.035 * d, .7, fade(ping(p * 760, .07 * d, 55 / d, (1, .5, .2), (1, 1.9, 3.3)), .001, .01), .3), (0, .5, thud(150 * p, .06 * d, 55 / d)))
+
+
+def _nofix(p, d):         # black powder
+    t = T(.18 * d)
+    return fade(np.tanh(2.4 * noise(.18 * d, 160, 2200 * p + 600) * np.exp(-t * 30 / d)) + np.tanh(2 * sine(p * (95 + 160 * np.exp(-t * 40)), t) * np.exp(-t * 22 / d)), .001, .05)
+
+
+def _queue(p, d):         # a rubber stamp: ka, dunk
+    return mix(.16 * d, (0, .4, puff(.03, 600, 3000, 150)), (.04 * d, 1, thud(140 * p, .1 * d, 34 / d, 2.2, 1.2)), (.04 * d, .35, puff(.05, 300, 1800, 80)))
+
+
+def _sunset(p, d):        # a bingo cage lets go of a ball
+    return mix(.17 * d, (0, 1, thud(330 * p, .06 * d, 52 / d, 1.5, .7)), (.03 * d, .28, bell(1175 * p, .13 * d, 18 / d, .8)))
+
+
+def _haven(p, d):         # an envelope at speed, with a coin in it
+    t = T(.13 * d)
+    w = tvf(rng.standard_normal(len(t)), lambda u: 600 * p + 0 * u, lambda u: p * (1200 + 3000 * np.exp(-u * 24 / d)), .5) * np.sin(np.pi * np.clip(t / (.13 * d), 0, 1) ** .5)
+    return mix(.16 * d, (0, 1, fade(w, .002, .03)), (.02, .25, ping(2050 * p, .13 * d, 30 / d, (1, .5), (1, 1.5))), (0, .4, thud(170 * p, .06 * d, 50 / d)))
+
+
+def _beta(p, d):          # sound_placeholder_03
+    n = [(i * .026 * d, 1, fade(osc(f * p, T(.026 * d), "square", 3000), .001, .004)) for i, f in enumerate((523, 523, 370, 262))]
+    return mix(.12 * d, *n)
+
+
+for _n, _f in (("moon", _moon), ("mars", _mars), ("ledger", _ledger), ("rift", _rift), ("lost", _lost), ("nofix", _nofix), ("queue", _queue), ("sunset", _sunset), ("haven", _haven), ("beta", _beta)): gun_pair(_n, _f)
+
+
+# ---------------------------------------------------------------- the end of a boss (play/finale.gd)
+@sfx(-15)
+def boss_charge():
+    """1.25 s: everything is pulled in, and then nothing for a blink"""
+    t = T(1.25)
+    u = np.clip(t / 1.12, 0, 1)
+    e = u ** 2.4 * (t < 1.12)
+    w = [tvf(rng.standard_normal(len(t)), lambda s: 150 + 500 * s, lambda s: 500 + 5200 * np.clip(s / 1.12, 0, 1) ** 2.2, .6) for _ in "LR"]
+    x = osc(55 * 2 ** (2.2 * u ** 1.6), t, "saw", 700 + 2600 * u ** 2)
+    return fade(np.stack(w) * e + .35 * x * e * (1 - .35 * np.sin(TAU * np.cumsum(8 + 22 * u) / SR)), .02, .004)
+
+
+@sfx(-9.5)
+def boss_final():
+    """the last blast, and one power chord that everybody in the 80s would have signed"""
+    d = 3.0
+    t = T(d)
+    ch = np.zeros((2, len(t)))
+    for f, g in ((55, 1), (82.41, .8), (110, .9), (164.81, .55), (220, .5), (329.63, .25)):
+        for i, (det, ph) in enumerate(((.996, 0), (1.004, .37))): ch[i] += g * osc(f * det, t, "saw", 900 + 4200 * np.exp(-t * 2.6), ph)
+    ch = np.tanh(.8 * ch) * np.clip(t * 90, 0, 1) * np.exp(-t * 1.25)
+    blast = boom(2.6, (170, 30), 1.5, 8500, 2.2, 50, 1.5, 9, 2.3, .4, .5, 3.0, [(.2, .6, boom(1.1, (140, 38)), -.35), (.46, .5, boom(1.2, (120, 34)), .35)])
+    return fade(verb(mix(d, (0, 1, blast), (.02, .5, ch)), 1.6, .2, tail=.3), .001, .6)
+
+
 # ---------------------------------------------------------------- output
 LOOPS = ("engine", "rain")
 

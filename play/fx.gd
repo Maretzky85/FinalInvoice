@@ -78,16 +78,17 @@ func sparks(pos: Vector3, n: int, speed: float, col: Color, dir := Vector3.ZERO,
 	for k in n: p(SPARK, pos, (rnd3() + dir) * speed, size, size * 0.5, dice.randf_range(0.2, 0.5), col, 0.0, 3.0)
 
 ## The heart of the game. size: 1 = popcorn, 2 = medium, 4 = large, 8+ = boss.
-func explode(pos: Vector3, size: float, col := Color(1, 0.5, 0.1), drift := Vector3.ZERO) -> void:
+## fire: share of the fireballs and the smoke, for things that do not burn well.
+func explode(pos: Vector3, size: float, col := Color(1, 0.5, 0.1), drift := Vector3.ZERO, fire := 1.0) -> void:
 	p(FLASH, pos + Vector3(0, 0.5, 0), drift, size * 1.2, size * 3.2, 0.16, Color(1, 0.85, 0.5))
 	p(RING, pos, drift, size * 0.4, size * 2.3, 0.4, col)
-	var n := int(clampf(4 + size * 3.0, 5, 26))
+	var n := int(clampf(4 + size * 3.0, 5, 26) * fire)
 	for k in n:
 		var d := rnd3() * size * 0.75
 		var dl := dice.randf() * 0.05 * size
 		var s := size * dice.randf_range(0.35, 0.8)
 		p(FIRE, pos + d * 0.6, d * 2.4 + drift, s * 0.45, s, dice.randf_range(0.4, 0.75) + size * 0.05, col, dl, 2.5, -1.5, dice.randf_range(-2, 2))
-	for k in int(2 + size): 
+	for k in int((2 + size) * fire):
 		var d := rnd3() * size
 		p(SMOKE, pos + d * 0.5 - Vector3(0, 0.4, 0), d + drift, size * 0.4, size * 1.1, dice.randf_range(0.7, 1.4), Color(0.06, 0.05, 0.09, 0.8), 0.15, 1.5, -1.0, dice.randf_range(-1, 1))
 	sparks(pos, int(clampf(6 + size * 6, 6, 50)), 9.0 + size * 4.0, Color(1, 0.75, 0.3), Vector3.ZERO, 0.06 + size * 0.015)

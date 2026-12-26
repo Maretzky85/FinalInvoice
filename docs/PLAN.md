@@ -205,3 +205,11 @@ Version 26 is the new menu on the branch `port-menu`; it is not merged yet.
 ## Version 28 (2026-12-26): guns that sound different
 - 19 new shot sounds: 26 guns that borrowed the sound of an ordinary gun have one that fits them (popcorn pops, the banana slides, the helpdesk dials). 14 landing sounds (audio/land_*.wav), played by `Flair._land`: quiet, at most every 120 ms per kind, only for special families; plain guns keep the enemy's clank. `land` in the data picks another one (bowling ball: pins).
 - Sounds only: no numbers changed.
+
+## Version 29 (2026-12-26): wrecks, enemy voices, boss finale, far background
+Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
+- `play/wreckage.gd`: 13 kinds of wreck (metal, fuel, lava, ammo, paper, cloth, bit, gas, glass, spark, feather, coin, void), each with pieces and a sound (audio/die_*.wav). `"wreck"` in data/enemies; else the world decides (`HOME`), else metal. `Fx.explode(..., fire)`: less fire for things that do not burn.
+- `Skins.voice`: enemy guns sound like their world (audio/eshot_<world>_small/_big); earth and rivals keep the plain ones. The laser warning is the same everywhere: it is learned.
+- `play/finale.gd`: big bosses only. Music steps back (`Sfx.calm`), light flows in, time almost stops for 1.25 s, last blast with a power chord. Slow motion is real time only, the game seconds are unchanged. Mini-bosses: a small version without the pause.
+- `play/far.gd`: convoys and battles between ground and clouds, own dice, off at low graphics, never pink or orange.
+- `tools/show_shots.tscn -- DIR wrecks | boss=ID | far=REGION:SCENE | real=BOSS`: photographs or times these.

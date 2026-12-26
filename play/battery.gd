@@ -72,7 +72,7 @@ func _fire(g: Dictionary, i: int) -> void:
 	var from := e.m.bullets.foe.size()
 	call("_" + str(g.type), v)
 	if g.has("way"): for k in range(from, e.m.bullets.foe.size()): e.m.bullets.foe[k].way = g.way
-	Sfx.play("eshot_laser_warn" if g.type == "laser" else ("eshot_big" if g.type == "homing" or v.size >= 0.5 else "eshot_small"), -9.0)
+	Sfx.play("eshot_laser_warn" if g.type == "laser" else Skins.voice(who, g.type == "homing" or v.size >= 0.5), -9.0)
 	e.m.fx.p(Fx.FLASH, e.m.v3(v.p, 0.4), Vector3.ZERO, v.size * 1.5, v.size * 3.5, 0.1, v.col)
 
 func _shot(v: Volley, p: Vector2, angle: float, speed: float) -> void: e.m.bullets.shoot(p, angle, speed, v.dmg, v.size, v.col, v.shape, v.accel, v.skin)

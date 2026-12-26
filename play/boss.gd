@@ -17,6 +17,7 @@ var base := Vector2.ZERO
 var hp_mul := 1.0
 var formed := false              ## second form, from half health on
 var loose := []                  ## parts that broke off and fight on their own; may hold freed ones
+var finale: Finale               ## the show at the end
 var bits: Shatter                ## what is left of it
 
 func start(mission: Mission, d: Dictionary, is_mini: bool, hpm := 1.0) -> void:
@@ -189,6 +190,7 @@ func die() -> void:
 	m.add_child(bits)
 	bits.begin(m, body, def.model)
 	m.wrecks.append(bits)
+	finale = Finale.new(self)
 	m.boss_dying(self)
 
 func _dying(dt: float) -> void:
@@ -199,6 +201,7 @@ func _dying(dt: float) -> void:
 	body.rotation.z = sin(dying * 3.0) * 0.12
 	var total := 1.3 if mini else 2.8
 	bits.follow(body)
+	finale.step(dt, total - dying)
 	if int(dying * (7.0 if mini else 9.0)) != a:
 		var o := Fx.rnd3() * reach * 0.8
 		m.fx.explode(position + o + Vector3(0, 1, 0), randf_range(1.5, 3.5))
@@ -213,9 +216,9 @@ func _dying(dt: float) -> void:
 		m.fx.explode(position + Vector3(0, 1, 0), 4.0, Color("28e6ff"))
 		for k in 3: m.fx.p(Fx.RING, position, Vector3.ZERO, 1.0, 14.0 + k * 10.0, 0.9, [Color("ff9a3a"), Color("28e6ff"), Color.WHITE][k], k * 0.12)
 		m.fx.debris(position, 7.0, Color("7a6470"))
-		Sfx.play("boom_huge", 2.0)
 		m.shake(1.2)
 		while bits.left() > 0: bits.drop(2.2)
 		m.boss_dead(self)
+		finale.blast()
 		for q in parts.values(): m.graves.append([m.clock + 10.0, q])
 		bury()

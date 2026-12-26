@@ -18,6 +18,7 @@ var enemies: Array = []
 var bullets: Bullets
 var fx: Fx
 var flair: Flair            ## how guns look: flash, trail, impact
+var wreckage: Wreckage      ## what flies out of a dead enemy
 var pickups: Pickups
 var terrain: Terrain
 var stage: Stage             ## camera, light, weather
@@ -67,6 +68,7 @@ func _ready() -> void:
 	bullets = Bullets.new()
 	fx = Fx.new()
 	flair = Flair.new(self)
+	wreckage = Wreckage.new(self)
 	pickups = Pickups.new()
 	player = Player.new()
 	for n in [bullets, pickups]: n.m = self
@@ -223,6 +225,7 @@ func step(dt: float) -> void:
 	bullets.beams.clear()      # here, not in Bullets.step: the player adds them before that runs
 	fx.step(dt)
 	flair.step()
+	wreckage.step()
 	terrain.scroll(dt)
 	match state:
 		"intro":
@@ -379,7 +382,7 @@ func boss_dying(b: Boss) -> void:
 func boss_dead(b: Boss) -> void:
 	tally.bosses += 1
 	bosses.erase(b)
-	slow(0.35, 0.5)
+	if b.mini: slow(0.35, 0.5)          # a big one: Finale
 	white(0.9, Color.WHITE)
 	if pows: pows.add("xl", b.pos + Vector2(0, 2.0), 6.0 if b.mini else 9.5, 2.0, "PAID IN FULL!" if not b.mini else "SETTLED!")
 	if duty: duty.boss_dead(b)

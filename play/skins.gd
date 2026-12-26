@@ -16,6 +16,8 @@ const HOUSE := {
 	"lost": ["button", "button", "ff6a8a"], "nofix": ["skull", "skull", "ff5a3a"], "queue": ["stamp", "stamp", "ff4a6a"], "sunset": ["bingo", "bingo", "ff5aa0"],
 	"haven": ["letter", "letter", "ff7a5a"], "beta": ["checker", "checker", "ff3af0"]}
 
+const VOICES := ["moon", "mars", "ledger", "rift", "lost", "nofix", "queue", "sunset", "haven", "beta"]
+
 ## What an enemy shot DOES, by picture, so that a player can learn it. A gun may override it with "way": "<name>" ("" = plain). Bullets._way and Bullets._sting do the work.
 ## slug: a third goes through shields | curve: bends | aim: some stop, then dart at you | stamp: stop and go | bounce: off the side edges once | weave: snakes
 ## glue: slows you down | fork: splits in two | drain: hurts shields more, hull less, eats energy
@@ -30,6 +32,11 @@ static func foe(g: Dictionary, who: String) -> int:
 		"wall": return 32
 		"ring", "spiral": return ID[h[1]]
 	return ID[h[0]]
+
+## What the gun of an enemy sounds like: its world's own (audio/eshot_<world>_small and _big), else the plain one.
+static func voice(who: String, big: bool) -> String:
+	var w := who.get_slice("_", 0)
+	return "eshot_%s%s" % [w + "_" if w in VOICES else "", "big" if big else "small"]
 
 static func foe_col(g: Dictionary, who: String) -> Color:
 	if g.has("color"): return Color(g.color)
