@@ -235,7 +235,9 @@ func _zap(from: Vector2, deg: float, w: Dictionary, dmg: float, col: Color) -> v
 		seen[best] = true
 		p = best.pos
 		m.fx.sparks(m.v3(p, 0.8), 2, 8.0, col)
+		_mark(w, best, dmg)
 		best.hurt(dmg, p, 0.0, Arms.cls(w))
+		if w.has("chill"): m.plague.chill(w, best, dmg)
 		if w.has("vamp"): feed(w, dmg)
 		dmg *= 0.8
 		best = null
@@ -270,11 +272,15 @@ func beam(w: Dictionary, x: float, _dt: float, n: int) -> void:
 				var cr := float(c[2])
 				var q: Vector2 = e.pos + Vector2(c[0], c[1]) - p
 				if q.dot(d) > -cr and absf(q.cross(d)) < hw + cr * 0.9:
+					_mark(w, e, float(w.dmg) * float(s[2]) * n * dmg_mul())
 					e.hurt(float(w.dmg) * float(s[2]) * n * dmg_mul(), p + d * q.dot(d), 0.0, Arms.cls(w))
+					if w.has("chill"): m.plague.chill(w, e, float(w.dmg) * float(s[2]) * n)
 					if w.has("vamp"): feed(w, float(w.dmg) * float(s[2]) * n)
 					m.fx.sparks(m.v3(p + d * maxf(0.0, q.dot(d) - cr * 0.5), 0.6), 1, 9.0, col)
 					break
 	if n > 0: Sfx.play(w.get("sfx", "shot_laser"), -13.0)
+
+func _mark(w: Dictionary, e: Enemy, d: float) -> void: if Plague.carries(w): m.plague.touch(w, e, d)
 
 func orbit(w: Dictionary, key: String, dt: float) -> void:
 	var col := Color(w.color)
@@ -297,5 +303,7 @@ func orbit(w: Dictionary, key: String, dt: float) -> void:
 		for s in w.shots:
 			var q := c + Vector2.from_angle(deg_to_rad(base + float(s[1]))) * float(s[0])
 			if e.touches(q, sz * 1.2):
-				e.hurt(float(w.dmg) * float(s[2]) * n * dmg_mul(), q, 0.0, "kinetic")
+				_mark(w, e, float(w.dmg) * float(s[2]) * n * dmg_mul())
+				e.hurt(float(w.dmg) * float(s[2]) * n * dmg_mul(), q, 0.0, Arms.cls(w))
+				if w.has("chill"): m.plague.chill(w, e, float(w.dmg) * float(s[2]) * n)
 				m.fx.sparks(m.v3(q, 0.5), 2, 9.0, col)

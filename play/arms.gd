@@ -39,7 +39,7 @@ static func _apply(s: Dictionary, c: Dictionary) -> void:
 	for k in c.get("add", {}): s[k] = float(s.get(k, 0)) + float(c.add[k])
 	for k in c.get("set", {}): s[k] = c.set[k]
 
-## The three modifications offered for a weapon at level 3, 5 or 7. Always the same three for the same gun.
+## The modifications offered for a weapon at level 3, 5 or 7: three solid ones and two odd ones, always the same for the same gun.
 const TIERS := [3, 5, 7]
 static func mods_for(id: String, tier: int) -> Array:
 	var b := stats(id, 1)
@@ -47,10 +47,13 @@ static func mods_for(id: String, tier: int) -> Array:
 	var kl := cls(b)
 	var a := DB.all("mods").filter(func(q):
 		if int(q.tier) != tier or (q.has("kinds") and not b.kind in q.kinds) or (q.has("classes") and not kl in q.classes): return false
+		for k in q.get("set", {}): if k in Plague.FIELDS and str(b.get(k, "")) == str(q.set[k]): return false          # it does that already
 		if q.has("mag") and q.mag != b.has("mag"): return false
 		return not (q.id == "ricochet" and b.get("return", false)) and not (q.id in ["ricochet", "fork"] and b.has({"ricochet": "bounce", "fork": "split"}[q.id])))
 	a.sort_custom(func(x, y): return hash(id + x.id) < hash(id + y.id))
-	return a.slice(0, 3)
+	var odd := a.filter(func(q): return q.get("odd", false))
+	odd.sort_custom(func(x, y): return x.has("classes") and not y.has("classes"))          # ammunition of the other kind first
+	return a.filter(func(q): return not q.get("odd", false)).slice(0, 3) + odd.slice(0, 2)
 
 ## Tiers that are open on this part but have no modification yet.
 static func open_mods(part) -> Array:
@@ -121,7 +124,7 @@ static func dps_of(part: Dictionary) -> float:
 	for sh in s.get("shots", [[0, 0, 1]]): m += float(sh[2]) if sh.size() > 2 else 1.0
 	if s.kind == "orbit": m *= 0.2      # a blade touches a target only part of its circle
 	m *= float(s.get("worth", 1.0))     # legendary rules, measured on one target
-	return float(s.dmg) * float(s.rate) * m * uptime(s) * (1.0 + 2.0 * float(s.get("crit", 0))) * (1.0 + float(s.get("again", 0)))
+	return float(s.dmg) * float(s.rate) * m * uptime(s) * (1.0 + 2.0 * float(s.get("crit", 0))) * (1.0 + float(s.get("again", 0))) * (1.0 + float(s.get("burn", 0)) + float(s.get("venom", 0)) + 0.5 * float(s.get("volt", 0)))
 
 static func drain(id: String, lvl: int) -> float: return drain_of({"id": id, "lvl": lvl})
 

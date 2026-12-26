@@ -59,3 +59,7 @@ The picture decides the behaviour (Skins.WAY): shell, dart, skull go partly thro
 ## Legendary parts (legends.json, gear/legends.json; rules in play/quirks.gd)
 `legend`: never sold or offered, always orange. `quirk`: the text on the card. `worth`: real damage on one target / nominal damage.
 Rules: `chill` s + `shatter` n, `copies` n, `rampup` + `fee` (chance of a coin), `wrap` n, `gamble`, `payer` (most kills counted), `leash`, `reflect`, `dance` deg; shield `nova` s, generator `surge` s.
+
+## Odd guns (odd.json) and what hits leave behind (play/plague.gd)
+`odd`: the text on the card; the gun is sold and found like any other. Rules: `soak` n (swallows n bullets, +25% each), `pop` n (ends in a ring of n), `pyramid` n (each hit recruits two, n deep), `strike` (stronger per enemy hit).
+On the enemy, from guns or modifications: `burn` / `venom` share of damage over time, `volt` share to two neighbours, `chill` s, `virus` spread | bug | turn, `bits` n homing scraps on death, `lucky` a random one per hit.

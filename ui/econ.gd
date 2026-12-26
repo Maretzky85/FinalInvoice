@@ -58,6 +58,7 @@ static func rule(part: Dictionary) -> String:
 static func traits(part: Dictionary) -> String:
 	var s := Arms.of(part)
 	var a := PackedStringArray()
+	if s.has("odd"): a.append("ODD")
 	if s.slot != "special" and s.has("kind"): a.append(Arms.cls_raw(s).to_upper())
 	if s.has("kind"): a.append({"bullet": "Projectile", "homing": "Homing", "beam": "Beam", "lightning": "Chain lightning", "wave": "Wave", "mine": "Mines", "orbit": "Orbiting blade", "bomb": "Bomb"}.get(s.kind, str(s.kind).capitalize()))
 	if int(s.get("pierce", 0)) > 0 and s.kind != "lightning": a.append("pierces %d" % int(s.pierce) if int(s.pierce) < 20 else "pierces everything")
@@ -97,6 +98,7 @@ static func extras(part) -> Array:
 	if part == null: return []
 	var a := Arms.clauses(part).map(func(c): return [str(c.name).to_upper(), c.desc, Ui.col_of(c)])
 	var b := DB.part(part.id)
+	if b.has("odd"): a.append(["ODD", b.odd, Ui.col_of(b)])
 	if b.has("quirk"): a.append(["ONE OF A KIND", b.quirk, Rarity.LEVELS[4].col])
 	return a
 

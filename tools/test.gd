@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars"]
+const GROUPS := ["scripts", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -421,6 +421,107 @@ func scan() -> void:
 		var money := 0
 		for l in r.lines: if "fine" in str(l[0]) or "buyer" in str(l[0]): money += int(l[1])
 		ok({"dumped": money == 0, "seized": money < 0, "lost": money > 0, "shot": money > 0}[way], "%s: money %d" % [way, money])
+
+## Every odd gun does what its card says.
+func odd() -> void:
+	var all := DB.all("weapons").filter(func(w): return w.has("odd"))
+	ok(all.size() == 11, "eleven odd guns: %d" % all.size())
+	Game.p = Game.new_profile()
+	for w in all:
+		ok(DB.all("locations").any(func(l): return Game._sold_at(w, l)), w.id + ": sold somewhere")
+		ok(Game.max_level(w.id) == 7, w.id + ": seven levels")
+	for w in all:
+		var q := _range({"id": w.id, "lvl": 3})
+		var m: Mission = q[0]
+		var e: Enemy = q[1]
+		var spot := e.pos
+		if w.slot == "side": spot = m.player.pos + Vector2(-2.3, -5)
+		if w.slot == "rear": spot = m.player.pos + Vector2(-0.8, 4.5)
+		if w.id == "odd_banana": e.hp_max = 400.0
+		if w.id == "odd_pyramid": for i in 8: _target(m, 1e6, spot + Vector2(i * 1.6 - 5.6, -3.0 - 2.0 * (i % 3)))
+		var seen := {}
+		for i in 600:
+			e.pos = spot
+			if w.id == "odd_bubble" and i % 8 == 0: m.bullets.shoot(m.player.pos + Vector2(randf_range(-1, 1), -10), PI / 2.0, 6.0, 1.0, 0.3, Color.RED)
+			var foes := m.bullets.foe.size()
+			m.step(1.0 / 60)
+			for b in m.bullets.mine:
+				seen[b.w.id] = true
+				if b.gen > 0: seen.gen = maxi(b.gen, int(seen.get("gen", 0)))
+				if w.id == "odd_ball" and b.hits.size() > 0 and b.dmg > float(b.w.dmg) * 1.2: seen.grew = true
+			if e.stun > 0.0: seen.stun = true
+			if e.mute > 0.0: seen.mute = true
+			if e.hired: seen.hired = true
+			if e.ill and e.ill.burn > 0.0: seen.burn = true
+			if e.ill and e.ill.venom > 0.0: seen.venom = true
+		ok(m.tally.dealt > 50.0, w.id + " hits: %d" % int(m.tally.dealt))
+		var want: Array = {"odd_bubble": ["gen"], "odd_corn": ["crumb"], "odd_ball": ["grew"], "odd_plane": ["burn"], "odd_gossip": ["venom"], "odd_pyramid": ["gen"], "odd_disco": ["burn"], "odd_banana": ["stun"]}.get(w.id, [])
+		for x in want: ok(seen.has(x), "%s: %s of %s" % [w.id, x, seen])
+		if w.id == "odd_pyramid": ok(seen.gen == 3, "three levels deep: %s" % seen)
+		m.free()
+
+func _ill(set_mods: Dictionary, hp: float, id := "vulcan") -> Array:
+	var q := _range({"id": id, "lvl": 7, "mods": set_mods}, hp)
+	q[0].player.input.fire = true
+	return q
+
+## The odd modifications, on guns of every kind.
+func odd_mods() -> void:
+	Game.p = Game.new_profile()
+	for w in DB.all("weapons"):
+		if w.slot in ["special", "missile"]: continue
+		for t in Arms.TIERS:
+			var ms := Arms.mods_for(w.id, t)
+			ok(ms.size() >= 4 and ms.any(func(q): return q.get("odd", false)), "%s level %d: %d modifications" % [w.id, t, ms.size()])
+	ok(Arms.mods_for("vulcan", 3).any(func(q): return q.id == "volt") and Arms.mods_for("pulse", 3).any(func(q): return q.id == "jacket"), "ammunition of the other kind")
+	ok(Arms.cls(Arms.of({"id": "vulcan", "lvl": 3, "mods": {"3": "volt"}})) == "energy" and Arms.of({"id": "vulcan", "lvl": 3, "mods": {"3": "volt"}}).has("mag"), "energy rounds, still a magazine")
+	# all of them on all kinds of guns, for errors
+	for id in ["vulcan", "wave", "lightning", "beam", "splitter", "side_saw", "side_mine", "loot_mars"]:
+		for md in DB.all("mods").filter(func(x): return x.get("odd", false)):
+			var q := _ill({"7": md.id}, 60.0, id)
+			var m: Mission = q[0]
+			for i in 5: _target(m, 80.0, q[1].pos + Vector2(i - 2.0, -1.5))
+			for i in 150: m.step(1.0 / 60)
+			m.free()
+	# hired: spared, fights, then falls apart and counts
+	var q := _ill({"5": "v_turn"}, 200.0)
+	var m: Mission = q[0]
+	var e: Enemy = q[1]
+	var foe := _target(m, 1e6, e.pos + Vector2(6, 0))
+	for i in 200:
+		m.step(1.0 / 60)
+		if e.hired: break
+	ok(e.hired and e.spared and not e.dead, "hired")
+	m.player.input.fire = false
+	m.bullets.mine.clear()
+	for i in 120: m.step(1.0 / 60)
+	ok(foe.hp < foe.hp_max and e.hired, "works for you")
+	for i in 60 * 6: m.step(1.0 / 60)
+	ok(e.dead and m.tally.kills == 1, "laid off, and billed")
+	m.free()
+	# the chain letter goes on without the gun
+	q = _ill({"5": "v_spread"}, 40.0)
+	m = q[0]
+	e = q[1]
+	var line := [_target(m, 40.0, e.pos + Vector2(-4, -3)), _target(m, 40.0, e.pos + Vector2(4, -3))]
+	for i in 200:
+		m.step(1.0 / 60)
+		if e.dead: break
+	m.player.input.fire = false
+	m.bullets.mine.clear()
+	ok(e.dead and line.all(func(x): return x.ill != null and x.ill.virus == "spread"), "jumps to two")
+	var hurt := line.map(func(x): return x.hp)
+	for i in 120: m.step(1.0 / 60)
+	ok(line[0].dead or line[0].hp < hurt[0], "and bites")
+	m.free()
+	# a boss gets sick but keeps shooting
+	m = _flight({"events": [{"t": 0.5, "boss": "earth_public"}]})
+	for i in 60 * 8: m.step(1.0 / 60)
+	var b: Boss = m.bosses[0]
+	m.plague.touch({"virus": "turn", "venom": 0.5}, b, b.hp_max)
+	m.plague.touch({"virus": "bug"}, b, b.hp_max)
+	ok(not b.hired and b.mute <= 0.0, "bosses stay bosses")
+	m.free()
 
 ## Every big boss changes at half health, and nothing of it is left when it dies.
 func forms() -> void:

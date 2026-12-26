@@ -1,7 +1,7 @@
 class_name Mission
 extends Node3D
 ## One flight. Everything runs in step(dt), so tools can run it faster than real time.
-## Game.args.mission = definition (docs/CONTRACT.md). The parts: Cues (timeline), Spawner, Tally (bill), Spoils (what wrecks leave), Surprise, Scan (customs), Graze (close calls), Duty (contracts), Warmup (loading).
+## Game.args.mission = definition (docs/CONTRACT.md). The parts: Cues (timeline), Spawner, Tally (bill), Spoils (what wrecks leave), Surprise, Scan (customs), Graze (close calls), Plague (fire, frost, viruses), Duty (contracts), Warmup (loading).
 const CAM_H := 30.0
 const CAM_Z := 11.5
 var wrecks: Array[Shatter] = []      ## bosses falling to bits
@@ -40,6 +40,7 @@ var cues := Cues.new()
 var spoils := Spoils.new()
 var surprise := Surprise.new()
 var scan := Scan.new()        ## the customs patrol, if there is something to find
+var plague := Plague.new()    ## fire, frost, viruses on enemies
 var graze := Graze.new()      ## close calls
 var year := {}               ## New Game+: strength and pay on top, see Contracts.year_scale
 var duty: Duty              ## contract kinds and riders; null in story missions
@@ -68,7 +69,7 @@ func _ready() -> void:
 	for n in [fx, bullets, pickups, player]: add_child(n)
 	streak.m = self
 	band.m = self
-	for q in [spawner, cues, spoils, graze]: q.m = self
+	for q in [spawner, cues, spoils, graze, plague]: q.m = self
 	if not preview:
 		surprise.plan(self)
 		scan.plan(self)
@@ -243,6 +244,7 @@ func step(dt: float) -> void:
 	surprise.step(dt)
 	scan.step(dt)
 	graze.step(dt)
+	plague.step(dt)
 	if grav: grav.step(dt)
 	for e in enemies:
 		if not e.dead and e.boss == null: e.step(dt * e.tempo)
@@ -315,6 +317,7 @@ func killed(e: Enemy) -> void:
 	player.guns.quirks.killed(e)
 	surprise.killed(e)
 	scan.killed(e)
+	plague.killed(e)
 	if e.lone():
 		if e.ground: tally.feat("ground")
 		if e.size_n() > 3.0: tally.feat("large")
@@ -345,7 +348,7 @@ func _pad_changed(_device: int, on: bool) -> void:
 func _ram(dt: float) -> void:
 	if player.dead or not player.control: return
 	for e in enemies:
-		if e.dead or e.off or e.ground or (e is Boss and e.dying > 0.0) or not e.touches(player.pos, player.r + 0.15): continue
+		if e.dead or e.off or e.ground or e.hired or (e is Boss and e.dying > 0.0) or not e.touches(player.pos, player.r + 0.15): continue
 		if player.perk == "ram":
 			e.hurt(((60.0 + player.hull_max * 0.3) * 60.0 if e.lone() else 540.0) * dt, player.pos)
 			if player.iframe <= 0.0:

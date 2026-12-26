@@ -39,6 +39,9 @@ var stun := 0.0
 var cold := 0.0             ## share of its health taken by freezing shots; below 0 = immune for a moment
 var elite: Elite = null     ## name, trait, glow, and a briefcase for whoever wins
 var rush := 1.0             ## own rate of fire
+var ill: Plague.Ill = null      ## fire, poison, viruses: play/plague.gd
+var mute := 0.0             ## seconds without shooting
+var hired := false          ## works for the player now
 var spared := false         ## homing shots leave it alone: hitting it is up to the pilot
 var gilded := false         ## golden aura only (contract riders)
 var tempo := 1.0            ## own speed of time
@@ -109,7 +112,8 @@ func step(dt: float) -> void:
 	off = pos.y < -16.0 or absf(pos.x) > 19.0 or (rising and pos.y > 11.0)
 	_looks(dt)
 	if elite: elite.step(dt)
-	if stun <= 0.0 and not off and pos.y < 6.5 and m.shooting_allowed: battery.step(dt)
+	mute -= dt
+	if stun <= 0.0 and mute <= 0.0 and not hired and not off and pos.y < 6.5 and m.shooting_allowed: battery.step(dt)
 	if ((pos.y > 13.0 + reach and not rising) or absf(pos.x) > 25.0) and t > 1.0: leave()
 
 func leave() -> void:

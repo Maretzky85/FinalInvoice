@@ -171,3 +171,10 @@ New, each in a class of its own:
 - Own small print: `core/pact.gd`, `ui/pact_sheet.gd`. Up to three riders on any normal or story job, from the third flight on. Sum of their pay = trouble: from 0 green, 0.6 blue, 1.1 purple, 1.8 orange every third time. A lost job keeps the small print.
 - Goals: `core/goals.gd`, `data/goals`. Three per story mission, 30% of the fee each, once; all three = a blue part or better; all 60 = paint "Employee of the Month". Numbers taken from bot flights.
 - Customs: `play/scan.gd`, `play/hud_scan.gd`, `core/customs.gd`. With contraband, 65% of the missions that can have a surprise get a patrol instead. Only 1.5 s of steady fire starts the fight; homing shots spare it (`Enemy.spared`). Demo: `contraband=6`.
+
+## Version 24 (2026-12-26): strange ammunition, viruses, eleven odd guns
+- `play/plague.gd`: everything a hit leaves on an enemy (burn, venom, volt, chill, virus spread / bug / turn, bits, lucky). Works for bullets, beams, lightning and blades. Bosses only burn and get poisoned.
+- `data/mods`: nine modifications marked `odd`. `Arms.mods_for` offers the same three as before plus up to two odd ones, so nothing chosen earlier changes. Kinetic guns are offered energy rounds first, energy guns kinetic ones.
+- `data/weapons/odd.json`: eleven ordinary guns (tiers 1 to 4, in shops and briefcases) with a rule each: soak, pop, return, strike, lucky, virus, chill, burn, pyramid. `odd` is the text on the card. Rules in `play/quirks.gd`.
+- Balance: measured with tools/range.gd, index 0.8 to 1.2 like the ordinary guns (the banana gun is lower at high levels, it lays traps).
+- `tools/same.sh` against v23: 36 of 36 the same without odd.json. With it, only flights that open a briefcase differ, because the loot pool is bigger.

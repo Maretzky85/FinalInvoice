@@ -116,3 +116,6 @@ Review: handbook page "Loot and extras", bounty goals that take more than one fl
 
 ## 17. Version 23
 Close calls, your own small print on any job, three optional goals per story mission, and a customs patrol for smugglers. Handbook page "Asking for trouble". Large cleanup of the code without any change in play.
+
+## 18. Version 24
+Nine strange modifications (energy rounds for kinetic guns, kinetic rounds for energy guns, fire, frost, three viruses, homing scraps, a lottery) and eleven odd guns sold in ordinary shops: popcorn, bowling balls, bananas, paper planes and worse. Handbook page "Strange things".

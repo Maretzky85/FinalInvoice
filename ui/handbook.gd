@@ -52,6 +52,13 @@ const PAGES := [
 		["special", "c45cff", "THE ENDLESS SHIFT", "Open after Earth. It gets harder until you drop. Every shift leaves a better briefcase."],
 		["up", "4dff9a", "ANOTHER YEAR", "After the ending: the story again, with your guns and tougher enemies."],
 		["ship", "ff7ac0", "PAINT SHOP", "In the hangar. Some paint is for sale, some is worn by elites, one waits at the ending."]]],
+	["STRANGE THINGS", "The shops sell them. Nobody asked why.", [
+		["star", "4dff9a", "MODIFICATIONS", "At levels 3, 5 and 7 you choose one, free. The last ones in the list are strange: other ammunition, fire, frost, viruses."],
+		["special", "ff8a2e", "FIRE AND POISON", "Keep working after the hit. Fire is orange, poison is green."],
+		["front", "8fe0ff", "FROST AND SPARKS", "Frost stops them for a moment. Sparks jump to the two nearest neighbours."],
+		["skull", "7dff4a", "VIRUS: CHAIN LETTER", "When an infected enemy dies, the virus jumps to the next two."],
+		["lock", "6aa8ff", "VIRUS: BLUE SCREEN", "Infected enemies cannot shoot for a moment. Bosses only laugh."],
+		["ship", "7fd4ff", "VIRUS: CAREER CHANGE", "Small enemies fight for you for 6 seconds. Then they are laid off, loudly."]]],
 	["ASKING FOR TROUBLE", "All of it is optional. All of it pays.", [
 		["special", "fff0a0", "CLOSE CALLS", "Bullets that just miss you fill the overtime bar a little and keep your combo alive."],
 		["star", "ff4f7b", "YOUR OWN SMALL PRINT", "On the jobs page, press {alt} on a job and make it harder. Each line raises the fee, and together they earn you an extra part."],

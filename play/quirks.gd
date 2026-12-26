@@ -1,6 +1,7 @@
 class_name Quirks
 extends RefCounted
-## The rules that legendary parts break (data/weapons/legends.json, data/gear/legends.json). Guns, Bullets, Player and Mission call in here.
+## The rules that legendary parts and odd guns break (legends.json, odd.json in data/weapons, legends.json in data/gear).
+## Guns, Bullets, Player and Mission call in here. What stays on an enemy after a hit is in Plague.
 const LUCK := [[0.5, 0.4], [1.0, 0.3], [2.0, 0.2], [5.0, 0.1]]       ## "gamble": [factor, chance]
 var pl: Player
 var m: Mission
@@ -28,6 +29,7 @@ func shot(b: Bullets.B) -> void:
 		var k := 1.0 + 0.1 * score
 		b.dmg *= k
 		b.col = b.col.lerp(Color.WHITE, 0.06 * score)
+	if b.w.has("lucky"): b.col = Color.from_hsv(randf(), 0.55, 1.0)
 	if b.w.has("gamble"):
 		var x := randf()
 		for l in LUCK:
@@ -47,13 +49,57 @@ func shot(b: Bullets.B) -> void:
 
 func hit(b: Bullets.B, en: Enemy) -> void:
 	if b.w.has("fee") and randf() < float(b.w.fee) and not en.unpaid: m.pickups.add("coin", en.pos, int(3.0 * float(Region.of(m.def.get("region", "earth")).wage)))
-	if not b.w.has("chill") or en.dead or not en.lone(): return
-	en.cold += b.dmg / en.hp_max
-	if en.cold < 0.2: return
-	en.cold = -0.6
-	en.stun = maxf(en.stun, float(b.w.chill) * (1.0 if en.size_n() < 3.0 else 0.5))
-	m.fx.p(Fx.RING, m.v3(en.pos, 0.6), Vector3.ZERO, en.r * 0.6, en.r * 2.2, 0.4, b.col)
-	Sfx.play("hit_armor", -8.0, 1.9)
+	if b.w.has("chill"): m.plague.chill(b.w, en, b.dmg)
+
+# ---------- odd guns: in every shop (data/weapons/odd.json) ----------
+## "soak": the shot swallows up to n enemy bullets and gets stronger with each.
+func soak(b: Bullets.B) -> void:
+	var keep: Array[Bullets.B] = []
+	for f in m.bullets.foe:
+		if b.gen >= int(b.w.soak) or f.pos.distance_squared_to(b.pos) > (b.r + f.r + 0.25) * (b.r + f.r + 0.25): keep.append(f)
+		else:
+			b.gen += 1
+			b.dmg *= 1.25
+			b.wid *= 1.1
+			b.len *= 1.1
+			b.r *= 1.1
+			m.fx.sparks(m.v3(f.pos, 0.4), 2, 5.0, b.col)
+	m.bullets.foe = keep
+
+## "pop": the shot ends in a ring of n small ones.
+func pop(b: Bullets.B) -> void:
+	var n := int(b.w.pop)
+	m.fx.p(Fx.FLASH, m.v3(b.pos, 0.4), Vector3.ZERO, 0.3, 1.3, 0.1, b.col)
+	Sfx.play("shot_scatter", -14.0, 1.5)
+	for k in n:
+		var c := pl.guns.shot(_small(b.w, 0.45, 0.55), b.pos, 360.0 / n * k + b.sd * 90.0, 1.0, b.col)
+		c.hits = b.hits.duplicate()
+
+## "pyramid": every hit recruits two more, n times over.
+func recruit(b: Bullets.B, en: Enemy) -> void:
+	if b.gen >= int(b.w.pyramid): return
+	for a in [-28.0, 28.0]:
+		var c := pl.guns.shot(b.w, b.pos, rad_to_deg(b.ang) + 90.0 + a, 1.0, b.col)
+		c.gen = b.gen + 1
+		c.dmg = b.dmg * 0.7
+		c.life = 0.8
+		c.wid = b.wid * 0.85
+		c.len = b.len * 0.85
+		c.hits[en] = m.clock
+
+## "strike": grows with everything it knocks over.
+func strike(b: Bullets.B) -> void:
+	b.dmg *= 1.0 + float(b.w.strike)
+	b.wid *= 1.08
+	b.len *= 1.08
+	b.r *= 1.08
+	if b.hits.size() == 5: m.comic("STRIKE!", b.pos, 1.0, b.col)
+
+## A plain little shot made from a gun, without its tricks.
+func _small(w: Dictionary, dmg: float, life: float) -> Dictionary:
+	var q := {"id": "crumb", "kind": "bullet", "class": Arms.cls_raw(w), "dmg": float(w.dmg) * dmg, "speed": 22.0, "size": 0.2, "life": life, "skin": "corn" if w.has("pop") else "pellet"}
+	for f in Plague.FIELDS: if w.has(f): q[f] = w[f]
+	return q
 
 ## The same shot once more; both turn a little away from each other.
 func copy(b: Bullets.B) -> Bullets.B:
@@ -103,6 +149,7 @@ func leash(w: Dictionary, o: Vector2, n: int, col: Color) -> void:
 		hit_list.append([e, d * 0.5])
 		m.arc(prey.pos, e.pos, Color("6fc8ff"))
 	m.fx.sparks(m.v3(to, 0.6), 2, 9.0, col)
+	if Plague.carries(w): m.plague.touch(w, prey, d)
 	for q in hit_list: q[0].hurt(q[1], q[0].pos, 0.0, Arms.cls(w))
 	Sfx.play(w.get("sfx", "shot_laser"), -13.0)
 

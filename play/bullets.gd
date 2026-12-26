@@ -136,7 +136,7 @@ func _sort_enemies() -> void:
 	_cols.clear()
 	for i in COLS: _cols.append([])
 	for en in m.enemies:
-		if en.dead or en.off: continue
+		if en.dead or en.off or en.hired: continue
 		for i in range(_col(en.pos.x - en.reach - pad), _col(en.pos.x + en.reach + pad) + 1): _cols[i].append(en)
 static func _col(x: float) -> int: return clampi(int(x / 4.0 + 7.0), 0, COLS - 1)
 
@@ -173,6 +173,7 @@ func _mine(dt: float) -> void:
 		b.pos += b.vel * dt
 		if b.w.has("copies") and b.gen < int(b.w.copies) and b.t > 0.13 * (b.gen + 1): _late.append(m.player.guns.quirks.copy(b))
 		if b.w.has("wrap") and b.pos.y < -15.5 and b.bounces > 0: m.player.guns.quirks.wrap(b)
+		if b.w.has("soak") and not foe.is_empty(): m.player.guns.quirks.soak(b)
 		if b.trail != "" and randf() < dt * 45.0: _trail(b)
 		if b.grow > 0.0:
 			b.wid += b.grow * dt
@@ -200,9 +201,12 @@ func _mine(dt: float) -> void:
 				if not en.touches(b.pos, b.r): continue
 				b.hits[en] = m.clock
 				if b.splash > 0.0: m.blast(b.pos, b.splash, b.dmg * (1.0 if b.shape == 4 else 0.5), en, b.col, b.cls)
+				if Plague.carries(b.w): m.plague.touch(b.w, en, b.dmg)
 				en.hurt(b.dmg, b.pos, b.knock, b.cls)
 				_impact(b)
-				if b.w.has("legend"): m.player.guns.quirks.hit(b, en)
+				if b.w.has("legend") or b.w.has("chill"): m.player.guns.quirks.hit(b, en)
+				if b.w.has("strike"): m.player.guns.quirks.strike(b)
+				if b.w.has("pyramid"): m.player.guns.quirks.recruit(b, en)
 				if b.w.has("vamp"): m.player.guns.feed(b.w, b.dmg)
 				if b.w.has("stun"):
 					for o in m.enemies: if not o.dead and not o.off and o.pos.distance_to(b.pos) < b.splash + o.r: o.stun = maxf(o.stun, float(b.w.stun) * (0.3 if o is Boss or o.boss else 1.0))
@@ -211,6 +215,7 @@ func _mine(dt: float) -> void:
 					alive = false
 					break
 				b.pierce -= 1
+		if not alive and b.w.has("pop") and absf(b.pos.y) < 13.5: m.player.guns.quirks.pop(b)
 		if alive: keep.append(b)
 		elif b.shape == 4 and b.life <= 0.0 and b.splash > 0.0: m.blast(b.pos, b.splash, b.dmg, null, b.col)
 	mine = keep
