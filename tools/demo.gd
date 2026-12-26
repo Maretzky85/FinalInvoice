@@ -4,6 +4,7 @@ extends Node
 ##  shots=DIR every=SECS (needs a display, e.g. xvfb-run)  god=1  diff=easy|normal|hard  from=SECS (skip the timeline ahead)  max=SECS  ship=ID
 ##  seed=N  flies the same mission every time and prints a fingerprint of the flight (tools/same.sh compares two versions of the code with it)
 ##  walk=1  a typical pilot for each story mission (Dev.pilot), as in the balance walk
+##  module=ram  crew=goose
 ##  or an explicit loadout: front=ID:LVL rear=ID:LVL left=.. right=.. special=.. shield=.. generator=..
 var a := {"kit": "0", "speed": "1", "skill": "0.8", "every": "5", "max": "420", "diff": "normal"}
 var m: Mission
@@ -72,6 +73,7 @@ func next() -> void:
 	if a.has("walk"):
 		Dev.pilot(m.def)
 		Game.slot = 99
+	for k in ["module", "crew"]: if a.has(k): Game.p.flags[k] = a[k]
 	if a.has("contraband"):
 		m.def = m.def.duplicate(true)
 		m.def.scan = true

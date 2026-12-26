@@ -124,11 +124,14 @@ Nine strange modifications (energy rounds for kinetic guns, kinetic rounds for e
 Test lab (F12: any part, any flight, any start, immortality, damage meter), Dolores answers "What should I do now?" in every port, a handbook page that explains the whole game, and a flight log for balancing.
 Balance walk: fly a war with a typical ship, answer two questions, and the war adjusts until it is right. Crazy missions: by your own language model, by paste from any chat, or by dice.
 
-## 20. Version 27
+## 20. Port menu, module bay, co-pilot (v30)
+PORT | MISSIONS: story, side jobs | SHIP: upgrades, ships, extras, paint | TOWN: market, bar, news. Module bay after Earth: one talent of another ship. Co-pilot after two Moon wars: Nanny Darn, Grandma Vortex or the Goose, for a cut of the pay.
+
+## 21. Version 27
 Every kind of gun has its own flash, trail and impact. Five rock tracks with guitars (four worlds and the mini-bosses) play in every second story mission and about half of the jobs; OPTIONS → MUSIC STYLE: mixed, synth or rock. (Version 26, the new menu, waits on its own branch.)
 
-## 21. Version 28
+## 22. Version 28
 26 guns got their own shot sound, and special shots are heard where they land (plasma splashes, ice tinkles, the bowling ball knocks over pins).
 
-## 22. Version 29
+## 23. Version 29
 Enemies die by what they are made of (fuel burns, letters scatter, files fall into squares), every world's guns have their own sound, big bosses end with slow motion and a last chord, and other people's convoys and battles pass far below.

@@ -54,6 +54,7 @@ var bot = null              ## tools: object with think(mission)
 var manual := false         ## tools call step() themselves
 var pause_ui: Control
 var lessons := Lessons.new()
+var mate: Copilot              ## null = the seat is empty
 var lab: DevFlight            ## only in the test lab
 var resumed := -9           ## frame in which the pause menu was closed
 var grav: Gravity = null      ## wells, slopes, frozen time (play/gravity.gd); see gravity()
@@ -87,6 +88,7 @@ func _ready() -> void:
 	Input.joy_connection_changed.connect(_pad_changed)
 	player.setup(self, Game.p.ship, duty.loadout(Game.p.loadout) if duty else Game.p.loadout)
 	if duty: duty.begin()
+	mate = Copilot.of(self)
 	if def.get("kind", "") == "rift": gravity()
 	Warmup.mission(self)
 	if pows: pows.add("m", Vector2(0, 4), 0.06, -1.6, "ABCDEFGHIKLMNOPRSTUVWYZ!-")      # too small to see: shader and letters are ready before the first wreck
@@ -251,6 +253,7 @@ func step(dt: float) -> void:
 	pending = _run_due(pending, dt)
 	later = _run_due(later, dt)
 	player.step(dt)
+	if mate: mate.step(dt)
 	if duty: duty.step(dt)
 	surprise.step(dt)
 	scan.step(dt)
@@ -360,7 +363,7 @@ func _ram(dt: float) -> void:
 	if player.dead or not player.control: return
 	for e in enemies:
 		if e.dead or e.off or e.ground or e.hired or (e is Boss and e.dying > 0.0) or not e.touches(player.pos, player.r + 0.15): continue
-		if player.perk == "ram":
+		if player.can("ram"):
 			e.hurt(((60.0 + player.hull_max * 0.3) * 60.0 if e.lone() else 540.0) * dt, player.pos)
 			if player.iframe <= 0.0:
 				player.iframe = 0.15

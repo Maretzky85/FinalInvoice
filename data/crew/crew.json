@@ -1,0 +1,5 @@
+[
+ {"id": "darn", "who": "darn", "name": "Nanny Darn", "cut": 0.10, "desc": "Patches the hull once per flight, when it gets low.", "text": "She mends socks, sails and people, with the same needle.", "col": "7dffb0", "says": ["Hold still, dear. This is wool.", "There. Good as somewhat new.", "I leave you alone for one minute."]},
+ {"id": "gran", "who": "gran", "name": "Grandma Vortex", "cut": 0.10, "desc": "Shoots at whatever is behind you.", "text": "Sits backwards. Always has. She says that is where they come from.", "col": "ff7ac0", "says": ["Behind you, dear. Do not turn round. I have it.", "They always come from behind. Like taxes."]},
+ {"id": "goose", "who": "goose", "name": "The Goose", "cut": 0.05, "desc": "Honks in a tight spot: bullets near you vanish.", "text": "The contract says bread. The contract was eaten. Needs 15 seconds between honks.", "col": "ffd23a", "says": ["HONK.", "Honk!", "HOOONK."]}
+]

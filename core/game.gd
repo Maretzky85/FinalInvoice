@@ -409,6 +409,7 @@ func finish_mission(def: Dictionary, r: Dictionary) -> Dictionary:
 	var paint := Paint.find(r)
 	if paint != "": r.paint = paint
 	_luck(def, r)
+	Crew.settle(r)
 	r.got = p.stash.slice(had)                    # the very parts that came aboard, for the loot screen
 	r.total_pay = 0
 	for l in r.lines: r.total_pay += int(l[1])

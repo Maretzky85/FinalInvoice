@@ -1,5 +1,6 @@
 extends UiPage
-## Story mission, contracts of the day with their riders, and the special jobs (the Endless Shift, the gold envelope).
+## Two pages with the same rows and the same sheet on the right. "story": the next war, how far you are, wars to fly again.
+## "jobs": contracts of the day with their riders, bounties and the special jobs (the Endless Shift, the gold envelope).
 var list: UiList
 var info: UiPanel
 var jobs := []
@@ -11,19 +12,31 @@ const WHO := {"patrol": "handler", "hunt": "accounts", "raze": "accounts", "cour
 func open() -> void:
 	list = UiList.make(self, Rect2(0, 0, 860, size.y))
 	info = UiPanel.make(self, Rect2(890, 10, size.x - 890, size.y - 16), Ui.CYAN, _draw_info)
-	var story := Game.next_story(base.loc.region)
-	if not story.is_empty():
-		list.heading("THE MAIN BILL" + ("" if Game.year() == 0 else ", YEAR %d" % (Game.year() + 1)), Ui.GOLD, "This one moves the story. Try to look surprised.")
-		_row(story, true)
+	if id == "story": _story()
+	else: _side()
+	list.done()
+	_prompts("")
+
+func _story() -> void:
+	var next := Game.next_story(base.loc.region)
+	list.heading("THE MAIN BILL" + ("" if Game.year() == 0 else ", YEAR %d" % (Game.year() + 1)), Ui.GOLD, "This one moves the story. Try to look surprised.")
+	if not next.is_empty(): _row(next, true)
 	else:
 		var far := UiEcon.story_target()
 		if not far.is_empty():
-			list.heading("THE MAIN BILL", Ui.GOLD)
 			var b := UiBtn.make(str(far.name).to_upper(), func(): base.leave("map", {"fly": Systems.story_stop()}), {"h": 104.0, "sub": "Waiting at: %s. Fly there." % str(DB.item("regions", far.region).name).capitalize(), "icon": "arrow", "accent": Ui.GOLD, "font_size": 38})
 			b.focus_entered.connect(func(): _select(far))
 			list.row("far", b)
+		else: list.row("side", UiBtn.make("NO MORE WARS", func(): base.show_tab("jobs"), {"h": 104.0, "sub": "Side jobs still pay.", "icon": "star", "accent": Ui.GOLD, "font_size": 38}))
+	for m in Contracts.specials(base.loc): if m.kind == "newyear": _row(m, false)
+	list.heading("HOW FAR YOU ARE", Ui.CYAN, "   ".join(DB.all("regions").map(func(r): return "%s %d/%d" % [str(r.name).capitalize(), Game.story(r.id).filter(func(m): return m.id in Game.p.done).size(), Game.story(r.id).size()])))
+	var again := Game.story(base.loc.region).filter(func(m): return m.id in Game.p.done)
+	if not again.is_empty(): list.heading("ALREADY PAID", Ui.DIM, "Do it again for 40% of the fee.")
+	for m in again: _row(m, false)
+
+func _side() -> void:
 	var envelope := Contracts.founder_state() if base.loc.id == Contracts.FOUNDER_AT else ""
-	var extra := Contracts.specials(base.loc)
+	var extra := Contracts.specials(base.loc).filter(func(m): return m.kind != "newyear")
 	if not extra.is_empty() and extra[0].kind == "founder":
 		list.heading("BY INVITATION ONLY", Ui.GOLD, "Dress code: armour.")
 		_row(extra.pop_front(), false)
@@ -38,18 +51,12 @@ func open() -> void:
 		list.heading("LOST PROPERTY", Ui.DIM, "Lady Variance is holding something for somebody.")
 		_row({"id": "sealed", "kind": "sealed", "region": "moon", "name": "A Gold Envelope", "reward": 0, "danger": 0,
 			"text": "Heavy paper, real gold edge. On the front, in ink that costs more than you: \"For the one who signs often and never stops for breath.\" The wax seal has two little dials."}, false)
-	for m in Game.story(base.loc.region):
-		if m.id in Game.p.done and list.rows.size() < 14:
-			if list.keys.find("again") < 0: list.heading("ALREADY PAID", Ui.DIM, "Do it again for 40% of the fee.")
-			_row(m, false, "again" if list.keys.find("again") < 0 else str(m.id))
-	list.done()
-	_prompts("")
 
 func _prompts(kind: String, m := {}) -> void:
 	var what: String = {"bounty": "Swap for another one", "newyear": "Read the contract", "sealed": "Look at it"}.get(kind, "Take the job")
 	var a := [["move", "Choose"], ["ui_accept", what]]
 	if not m.is_empty() and Pact.offered(m): a.append(["alt", "Make it harder"])
-	base.prompts(a + [["tabs", "Switch tab"], ["ui_cancel", "Dock"]])
+	base.prompts(a + [["tabs", "Switch page"], ["ui_cancel", "Dock"]])
 
 ## The pilot's own small print for this job.
 func _harder(m: Dictionary, key: String) -> void:
@@ -254,7 +261,7 @@ func _draw_power(c: Control, w: float, y: float) -> void:
 	var b := UiEcon.budget()
 	if b.draw <= b.power * 1.02 or y >= c.size.y - 60.0: return
 	Ui.icon(c, "energy", Vector2(56, c.size.y - 44), 18, Ui.ORANGE)
-	Ui.text(c, Vector2(86, c.size.y - 60), "Your guns want more power than you make. See the outfitter.", 26, Ui.ORANGE, {"w": w - 130.0})
+	Ui.text(c, Vector2(86, c.size.y - 60), "Your guns want more power than you make. See UPGRADES.", 26, Ui.ORANGE, {"w": w - 130.0})
 
 func _swap(m: Dictionary) -> void:
 	var nr := Bounties.board().find(m.bounty)

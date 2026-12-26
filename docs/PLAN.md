@@ -187,6 +187,12 @@ New, each in a class of its own:
 - Measured with tools/career.gd (real purse, 6 to 8 careers): a pilot who shops well has 370 dps at the Earth boss, 710 at the Moon's, 1330 on Mars, 1865 at the end; `Region.dps` says 55, 140, 300, 600. The bot wins all 20 wars at the first try with no death. That is why the story feels easy. Not changed yet: the walk decides.
 - Mission recipes and language models: `core/recipe.gd`, `core/muse.gd`, docs/RECIPES.md. Tried with a local Qwen 27B: 33 to 47 s per mission, corrects itself after the checker's answer.
 
+## v30 (merged from branch port-menu, first built as v26)
+- Port in four sections: `ui/port.gd` (UiPort) is the only list of pages; pages are known by id. New: `page_paint`, `page_extras`, `page_news`; `page_jobs` serves "story" and "jobs". Dock: town, ship, keeper, next job, nothing else. Below a page is one thing: a tip or the keeper (`base._below()`).
+- Module bay: `core/module.gd`, data/modules, `Player.can()`. Co-pilot: `core/crew.gd`, `play/copilot.gd`, data/crew. One choice each, no button, no levels. Keep it that way.
+- `tools/extras.py`: bots with each of them, wars 40% stronger: 12 to 18 of 20 won, 15 with nothing. All small helps, differences are within the noise.
+- `./build.sh NAME` builds next to the real one.
+
 ## Version 27 (2026-12-26): guns that look different, and a rock band
 Version 26 is the new menu on the branch `port-menu`; it is not merged yet.
 - `play/flair.gd`: muzzle flash, trail and impact for 20 families of guns. The family comes from the projectile picture, or from `fx` in the data. Ammunition (chill, burn, volt, venom, virus) changes the impact. Budget per step: 44 / 28 / 14 particles at high / medium / low graphics. Seven new particle shapes in play/fx.gdshader.

@@ -119,6 +119,11 @@ func clear_foe(to_coins := false) -> void:
 	lasers.clear()
 	wiped = true
 
+## Only those near p; lasers stay.
+func clear_near(p: Vector2, rad: float) -> void:
+	for b in foe: if b.pos.distance_to(p) < rad: m.fx.p(Fx.VOXEL, m.v3(b.pos), Vector3.ZERO, 0.3, 0.05, 0.4, b.col, 0.0, 1.0, 0.0, 6.0)
+	foe = foe.filter(func(b): return b.pos.distance_to(p) >= rad)
+
 # ---------- update ----------
 func step(dt: float) -> void:
 	for x in arcs: x[3] += dt

@@ -122,31 +122,44 @@ func run() -> void:
 		sample()
 		Game.p.stats.best_combo = 72
 		Streak.cycle(2, 1)
-		Game.goto("base", {"tab": 3})
+		Game.goto("base", {"tab": "hangar"})
 		await shot("scheme_hangar", 1.2)
 		UiScheme.open(Game.screen.stage)
 		await shot("scheme", 0.8)
-	for i in ["dock", "jobs", "outfitter", "hangar", "market"].size():
-		var n: String = ["dock", "jobs", "outfitter", "hangar", "market"][i]
+	for n: String in UiPort.PAGES:
 		if not want("base_" + n): continue
 		sample()
-		Game.goto("base", {"tab": i})
+		Game.goto("base", {"tab": n})
 		await shot("base_" + n, 1.4)
-		if n in ["outfitter", "hangar", "market"]:
+		if n in ["outfit", "hangar", "market"]:
 			await press("ui_right")
 			await press("ui_down")
 			await press("ui_down")
 			await shot("base_" + n + "_2", 0.5)
-			if n == "outfitter":
+			if n == "outfit":
 				await press("ui_down")
-				await shot("base_outfitter_3", 1.2)
+				await shot("base_outfit_3", 1.2)
 				await press("alt")
-				await shot("base_outfitter_4", 0.4)
+				await shot("base_outfit_4", 0.4)
+	if want("extras"):                                    # module bay and co-pilot, open and in use
+		sample()
+		Game.p.credits = 11000
+		Game.p.regions = ["earth", "moon", "mars"]
+		Game.p.flags.modules = ["magnet"]
+		Game.p.flags.module = "magnet"
+		Game.p.flags.crew = "gran"
+		Game.goto("base", {"tab": "extras"})
+		await shot("extras_module", 1.2)
+		for i in 7: await press("ui_down", 0.1)
+		await shot("extras_crew", 0.6)
+		Game.goto("base", {"tab": "news"})
+		await shot("extras_news", 1.2)
 	if want("mods"):
 		sample()
 		Game.p.loadout.front = {"id": "vulcan", "lvl": 5, "mods": {"3": Arms.mods_for("vulcan", 3)[0].id}}
 		Game.goto("base")
 		await get_tree().create_timer(0.8).timeout
+		await press("tab_next")
 		await press("tab_next")
 		await press("tab_next")
 		await press("ui_right")
@@ -167,7 +180,7 @@ func run() -> void:
 			travelled(q[0])
 			Game.p.day = q[1]
 			Game.p.flags.last_job = {"win": true, "grade": "A", "kind": "story", "name": "Rush Hour", "day": q[1], "hits": 3}
-			Game.goto("base", {"tab": 5})
+			Game.goto("base", {"tab": "bar"})
 			await shot("bar_" + q[0], 2.4)
 			await press("ui_accept")
 			await press("ui_accept", 1.8)
@@ -175,7 +188,7 @@ func run() -> void:
 	if want("bar_tender"):                                # charts for sale, a drink, a result
 		sample()
 		Game.p.loc = "earth_port"
-		Game.goto("base", {"tab": 5})
+		Game.goto("base", {"tab": "bar"})
 		await get_tree().create_timer(0.8).timeout
 		await press("ui_left")
 		await shot("bar_tender", 1.5)
@@ -244,7 +257,7 @@ func run() -> void:
 		await press("ui_up")
 		await press("ui_accept")
 		await shot("base_news_clients", 0.6)
-		Game.goto("base", {"tab": 4})
+		Game.goto("base", {"tab": "market"})
 		await shot("base_news_market", 1.2)
 		Game.goto("map")
 		await shot("base_news_map", 1.2)
@@ -301,11 +314,11 @@ func run() -> void:
 	if want("coach"):
 		Game.slot = 9
 		Game.p = Game.new_profile("normal")
-		for k in 6:
+		for k in ["dock", "story", "outfit"]:
 			Game.goto("base", {"tab": k})
-			await shot("coach_%d" % k, 2.6)
+			await shot("coach_%s" % k, 2.6)
 		Game.p.loadout.front.lvl = 3
-		Game.goto("base", {"tab": 0})
+		Game.goto("base", {"tab": "dock"})
 		await shot("coach_story", 2.6)
 		Game.goto("map")
 		await shot("coach_map", 1.5)
@@ -366,14 +379,14 @@ func contracts() -> void:
 		Game.p.day = 10 + d
 		var b := Game.contracts()
 		if b.any(func(m): return m.riders.size() == 2) and b.any(func(m): return m.has("part")): break
-	Game.goto("base", {"tab": 1})
+	Game.goto("base", {"tab": "jobs"})
 	await shot("contract_1", 1.4)
 	for i in 7:
 		await press("ui_down", 0.4)
 		await shot("contract_%d" % (i + 2), 0.2)
 	Game.p.stats.contracts = 5
 	Game.p.stats.best_combo = 120
-	Game.goto("base", {"tab": 1})
+	Game.goto("base", {"tab": "jobs"})
 	await get_tree().create_timer(1.0).timeout
 	await press("ui_down")
 	await shot("contract_founder", 0.5)

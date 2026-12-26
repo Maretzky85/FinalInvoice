@@ -105,7 +105,7 @@ func _fill() -> void:
 		a.focus_neighbor_right = a.get_path_to(a)
 	var last: Control = seats[-1]
 	last.focus_neighbor_right = last.get_path_to(acts[0] if not acts.is_empty() else last)
-	base.prompts([["move", "Who?"], ["ui_accept", "Answer"], ["tabs", "Switch tab"], ["ui_cancel", "Back to the dock"]])
+	base.prompts([["move", "Who?"], ["ui_accept", "Answer"], ["tabs", "Switch page"], ["ui_cancel", "Back to the dock"]])
 
 # ---------- what happens ----------
 func _act(i: int) -> void:

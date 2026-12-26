@@ -32,7 +32,7 @@ func step(dt: float) -> void:
 
 func _rate(g: Dictionary) -> float:
 	var k := float(pl.ship.get("fire", 1.0)) * (1.8 if pl.fury_t > 0.0 else 1.0) * (1.0 + m.streak.v("rate"))
-	if pl.perk == "drone_boost" and g.sl in ["left", "right"]: k *= 1.4
+	if pl.can("drone_boost") and g.sl in ["left", "right"]: k *= 1.4
 	k *= 1.0 + float(g.w.get("rampup", 0.0)) * g.heat
 	return k
 

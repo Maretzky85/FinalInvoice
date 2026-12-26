@@ -68,7 +68,7 @@ func _port() -> void:
 	_row("BALANCE WALK", _to.bind("walk"), "Fly, answer two questions, fly again. %d of 20 wars are right." % Tuning.settled(), ">", Ui.GOLD)
 	_row("CRAZY MISSIONS", _to.bind("yours"), "Written by your own language model, by you, or by chance.", ">")
 	_parts_rows()
-	_do("ALL SHIPS, PLACES AND PAINT JOBS", Dev.open_all, "Everything is open. The paint is in the hangar.")
+	_do("ALL SHIPS, PLACES AND PAINT JOBS", Dev.open_all, "Everything is open. The paint is under SHIP.")
 	_do("MORE MONEY", func(): Game.pay(100000), "Printed. Do not hold it against the light.", "", "+100 000")
 	_do("NEXT DAY", func():
 		Game.p.day = int(Game.p.day) + 1

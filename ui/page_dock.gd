@@ -1,14 +1,13 @@
 extends UiPage
 ## The station as a place: five buildings, your ship on its pad, the keeper, the next story job (focused on arrival, so a mission is one press away).
-## A hot spot opens the tab with the same content.
-const PARTS := {                 ## building: tab, left edge and width (of 1840), height share, how far in front, visible flank
-	"jobs": [1, 372, 288, 0.80, 14, 1], "hangar": [3, 706, 428, 0.84, 0, 0], "market": [4, 1180, 288, 0.80, 14, -1],
-	"bar": [5, 8, 312, 0.92, 28, 1], "outfit": [2, 1520, 312, 0.92, 28, -1]}
-const NAMES := {"bar": "BAR", "jobs": "JOBS", "hangar": "SHIP DEALER", "market": "EXCHANGE", "outfit": "OUTFITTER"}
+## A building opens the page of the same id (UiPort). Everything else has its own page: keep this one calm.
+const PARTS := {                 ## building: left edge and width (of 1840), height share, how far in front, visible flank
+	"jobs": [372, 288, 0.80, 14, 1], "hangar": [706, 428, 0.84, 0, 0], "market": [1180, 288, 0.80, 14, -1],
+	"bar": [8, 312, 0.92, 28, 1], "outfit": [1520, 312, 0.92, 28, -1]}
+const NAMES := {"bar": "BAR", "jobs": "SIDE JOBS", "hangar": "SHIPS", "market": "MARKET", "outfit": "UPGRADES"}
 var S := {}
 var ground := 0.0                ## baseline of the back row
 var spots := {}
-var corp: UiBtn
 var pad: UiBtn
 var plate: UiBtn
 var life: UiPanel
@@ -29,13 +28,13 @@ func open() -> void:
 		b.S = S
 		b.sign = str(base.loc.bar.name) if k == "bar" else str(S.signs[k])
 		b.note = _note(k)
-		var bh := minf((ground - 215.0) * float(a[3]), 330.0)
+		var bh := minf((ground - 215.0) * float(a[2]), 330.0)
 		var mx := 10.0 if k == "bar" else 56.0          # a layer left of the window edge would not be drawn at all
-		b.house = Rect2(mx, 150, a[2], bh)
-		b.side = a[5]
-		b.position = Vector2(float(a[1]) - mx, ground + float(a[4]) - bh - 150.0)
-		b.size = Vector2(float(a[2]) + 112.0, bh + 150.0 + 84.0)
-		b.go.connect(func(): base.show_tab(int(a[0])))
+		b.house = Rect2(mx, 150, a[1], bh)
+		b.side = a[4]
+		b.position = Vector2(float(a[0]) - mx, ground + float(a[3]) - bh - 150.0)
+		b.size = Vector2(float(a[1]) + 112.0, bh + 150.0 + 84.0)
+		b.go.connect(func(): base.show_tab(k))
 		add_child(b)
 		spots[k] = b
 	dark = PARTS.keys().filter(func(k): return not _open_now(k))
@@ -57,18 +56,16 @@ func open() -> void:
 	_pad(h)
 	_keeper(h)
 	_story(h)
-	_top()
+	_tags()
 	var row := ["bar", "jobs", "hangar", "market", "outfit"].map(func(k): return spots[k])
 	for i in row.size():
 		var b: Control = row[i]
 		b.focus_neighbor_left = b.get_path_to(row[posmod(i - 1, row.size())])
 		b.focus_neighbor_right = b.get_path_to(row[(i + 1) % row.size()])
-		b.focus_neighbor_top = b.get_path_to(corp)
 		b.focus_neighbor_bottom = b.get_path_to(pad if i < 3 else plate)
-	_nb(pad, plate, plate, spots.hangar, corp)
-	_nb(plate, pad, pad, spots.outfit, corp)
-	_nb(corp, corp, corp, plate, spots.market)
-	base.prompts([["move", "Choose"], ["ui_accept", "OK"], ["tabs", "Switch tab"], ["ui_cancel", "Menu: what now?"]])
+	_nb(pad, plate, plate, spots.hangar, spots.hangar)
+	_nb(plate, pad, pad, spots.outfit, spots.outfit)
+	base.prompts([["move", "Choose"], ["ui_accept", "OK"], ["tabs", "Switch page"], ["ui_cancel", "Menu: what now?"]])
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(base.loc.id)
 	for i in 9: folk.append([rng.randf_range(0, size.x), ground + rng.randf_range(30, 48) + (i % 2) * 14.0, rng.randf_range(38, 80) * (1.0 if i % 2 else -1.0), i + rng.randi() % 40, rng.randf() * 9.0, rng.randf() * 20.0])
@@ -173,13 +170,13 @@ func _keeper(h: float) -> void:
 		Ui.caption(c, Vector2(20, 192), base.loc.keeper.name, 26, face.col), {"frame": false, "live": true})
 
 func _story(h: float) -> void:
-	var r := Rect2(size.x - 616, h - 230, 612, 118)
+	var r := Rect2(size.x - 616, h - 176, 612, 140)
 	var o := {"accent": Ui.GOLD, "icon": "star", "font_size": 44, "badge": "NEXT JOB", "snd": "go"}
 	var stop := Systems.story_stop()
 	if stop == "":
 		o.erase("badge")
 		o.sub = "You have shot everything with a budget. Contracts still pay."
-		plate = UiBtn.at(self, r, "NO MORE WARS", func(): base.show_tab(1), o)
+		plate = UiBtn.at(self, r, "NO MORE WARS", func(): base.show_tab("jobs"), o)
 	elif stop == Game.p.loc:
 		var m := Game.next_story(base.loc.region)
 		o.sub = "Fly it now. Pays %s." % Ui.cr(int(m.reward))
@@ -192,28 +189,13 @@ func _story(h: float) -> void:
 		o.icon = "arrow"
 		o.sub = "Fly there: %s, %s" % [str(DB.item("locations", stop).name).capitalize(), "no time at all" if d == 0 else "%d day%s" % [d, "" if d == 1 else "s"]]
 		plate = UiBtn.at(self, r, str(m.name).to_upper(), func(): base.leave("map", {"fly": stop}), o)
-	UiPanel.make(self, Rect2(size.x - 616, h - 108, 612, 106), Ui.GOLD, func(c): base.draw_temptation(c, Vector2(22, 0), 572.0), {"fill": Color(Ui.INK, 0.9)})
 
-func _top() -> void:
-	var news := Trade.news()
-	UiPanel.make(self, Rect2(4, 4, 1150, 100), Ui.GOLD, func(c):
-		if news.is_empty(): Ui.text(c, Vector2(34, 32), "No news today. Prices are only normally unfair.", 28, Ui.DIM, {"w": 1070.0})
-		UiCorp.news_box(c, 1076.0, news), {"skew": 8.0, "fill": Color(Ui.INK, 0.88)})
-	var own := Corps.owner()
-	corp = UiBtn.at(self, Rect2(1170, 0, size.x - 1174, 112), "", func(): UiCorp.open(base, func(): if is_instance_valid(corp): corp.queue_redraw()), {"accent": UiCorp.col(own)})
-	corp.painter = func(c: UiBtn, heat: float, ink: Color):
-		var hot := heat > 0.5
-		var rv := Corps.rep(own)
-		var w := c.size.x
-		UiCorp.logo(c, own, Vector2(56, 52), 28, Ui.TEXT if hot else Color.TRANSPARENT)
-		Ui.text(c, Vector2(104, 4), "%s RUNS THIS PLACE" % DB.item("corps", own).name, 29, ink if hot else UiCorp.col(own), {"title": true, "w": w - 140.0})
-		Ui.text(c, Vector2(104, 38), "%s  %s" % [Corps.standing(own), UiCorp.signed(rv)], 26, ink if hot else UiCorp.tone(rv), {"title": true, "w": 210.0})
-		UiCorp.bar(c, Rect2(330, 50, w - 370.0, 13), own)
-		Ui.text(c, Vector2(104, 70), UiCorp.terms(own).left(1).to_upper() + UiCorp.terms(own).substr(1), 24, ink if hot else Ui.DIM, {"w": w - 140.0})
+## What waits for the next mission, and who is aboard.
+func _tags() -> void:
 	var tags := Encounters.buffs().map(func(b): return [DB.item("buffs", b).name, Ui.GREEN if DB.item("buffs", b).good else Ui.RED])
 	if Encounters.passenger() != "": tags.append([DB.item("passengers", Encounters.passenger()).name, Ui.GOLD])
 	for r in Systems.rifts(Systems.of()): tags.append(["Black hole here: %s" % str(r.name).capitalize(), Ui.PURPLE])
-	if not tags.is_empty(): UiPanel.make(self, Rect2(20, 112, 1600, 44), Ui.CYAN, func(c):      # what waits for the next mission, and who
+	if not tags.is_empty(): UiPanel.make(self, Rect2(20, 8, 1700, 44), Ui.CYAN, func(c):
 		var x := 0.0
 		for g in tags: x += Ui.caption(c, Vector2(x, 0), g[0], 25, g[1]) + 14.0, {"frame": false})
 

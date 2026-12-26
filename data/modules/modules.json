@@ -1,0 +1,8 @@
+[
+ {"id": "magnet", "name": "Magnet", "price": 4000, "desc": "Pickups fly to you from much further away.", "text": "Taken from a scrapyard crane. The crane is still looking for it."},
+ {"id": "ram", "name": "Ram Plate", "price": 7000, "desc": "Collisions hurt them, not you.", "text": "A front door for people who do not knock."},
+ {"id": "fury_plus", "name": "Overtime Clause", "price": 9000, "desc": "Overtime lasts 50% longer.", "text": "Nobody remembers agreeing to it. That is how clauses work."},
+ {"id": "combo_keep", "name": "Selective Memory", "price": 12000, "desc": "Hits never cost you a streak level.", "text": "It did not happen. Ask anybody. Ask the module."},
+ {"id": "drone_boost", "name": "Motivational Poster", "price": 15000, "desc": "Sidekicks fire 40% faster.", "text": "It shows a kitten on a branch. The sidekicks are terrified of it."},
+ {"id": "second_wind", "name": "Second Opinion", "price": 20000, "desc": "Survive death once per mission.", "text": "The first doctor said you were dead. This one disagrees."}
+]

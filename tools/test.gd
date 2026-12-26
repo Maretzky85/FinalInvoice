@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "lab", "advice", "recipes", "walk", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
+const GROUPS := ["scripts", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "lab", "advice", "recipes", "walk", "modules", "crew", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -672,6 +672,88 @@ func walk() -> void:
 	Logbook.rate(4, -1)
 	ok(FileAccess.get_file_as_string(Logbook.PATH).strip_edges().ends_with(",4,-1"), "the answer is in the log")
 
+func modules() -> void:
+	Game.p = Game.new_profile()
+	Game.p.credits = 100000
+	ok(not Module.is_open() and not Module.fit("magnet"), "no bay before the Moon")
+	Game.p.regions = ["earth", "moon"]
+	var perks := DB.all("ships").map(func(s): return s.get("perk", "")).filter(func(q): return q != "")
+	ok(perks.size() == DB.all("modules").size() and DB.all("modules").all(func(d): return d.id in perks), "every talent is a module")
+	ok(Module.fit("magnet") and Module.fitted() == "magnet" and int(Game.p.credits) == 96000, "bought and fitted")
+	ok(Module.fit("ram") and Module.fitted() == "ram", "one slot: the next one replaces it")
+	var c := int(Game.p.credits)
+	ok(Module.fit("magnet") and Module.fitted() == "magnet" and int(Game.p.credits) == c, "changing is free")
+	ok(Module.fit("magnet") and Module.fitted() == "", "again: out")
+	Game.p.credits = 10
+	ok(not Module.fit("second_wind") and Module.fitted() == "", "no money, no module")
+	Game.p.credits = 100000
+	Module.fit("second_wind")
+	var m := Mission.new()
+	m.manual = true
+	m.def = DB.item("missions", "earth_1")
+	add_child(m)
+	for i in 60: m.step(1.0 / 60)
+	ok(m.player.can("second_wind") and not m.player.can("ram") and not m.player.can("nothing"), "the pilot can do it")
+	m.player.shield = 0.0
+	m.player.hull = 1.0
+	m.player.iframe = 0.0
+	m.player.hurt(50.0, m.player.pos)
+	ok(not m.player.dead, "second wind from the module")
+	m.free()
+	Game.p.loadout.left = {"id": "side_drone", "lvl": 3}
+	var plain: float = UiEcon.budget().dps
+	Module.fit("drone_boost")
+	ok(UiEcon.budget().dps > plain, "the outfitter counts it")
+
+func crew() -> void:
+	Game.p = Game.new_profile()
+	Crew.hire("goose")
+	ok(Crew.aboard() == "", "no seat before the Moon")
+	Game.p.regions = ["earth", "moon", "mars"]
+	var r := {"lines": [["Fee", 1000], ["Repair", -200]]}
+	Crew.settle(r)
+	ok(r.lines.size() == 2, "nobody aboard, nobody paid")
+	Crew.hire("gran")
+	Crew.settle(r)
+	ok(r.lines.size() == 3 and int(r.lines[2][1]) == -80, "her cut: %s" % [r.lines])
+	r = {"lines": [["Repair", -200]]}
+	Crew.settle(r)
+	ok(r.lines.size() == 1, "nothing earned, nothing taken")
+	for id in ["darn", "gran", "goose"]:
+		Game.p.flags.crew = ""
+		Crew.hire(id)
+		var m := Mission.new()
+		m.manual = true
+		m.def = {"id": "x", "region": "earth", "events": [{"t": 60, "warn": "X"}]}
+		add_child(m)
+		for i in 120: m.step(1.0 / 60)
+		var p := m.player
+		ok(m.mate != null and m.mate.did == 0 and p.control, id + ": quiet while nothing happens")
+		match id:
+			"darn":
+				p.hull = p.hull_max * 0.3
+				m.step(1.0 / 60)
+				ok(p.hull > p.hull_max * 0.55, "darn mends: %s" % p.hull)
+				p.hull = p.hull_max * 0.3
+				m.step(1.0 / 60)
+				ok(p.hull < p.hull_max * 0.35, "darn: once")
+			"goose":
+				for i in 8: m.bullets.shoot(p.pos + Vector2(2.5, 0).rotated(i), 0.0, 0.01, 1.0, 0.2, Color.RED)
+				m.bullets.shoot(p.pos + Vector2(0, -12), 0.0, 0.01, 1.0, 0.2, Color.RED)
+				for i in 3: m.step(1.0 / 60)
+				ok(m.mate.did == 1 and m.bullets.foe.size() == 1, "goose: near ones gone, the far one stays: %d" % m.bullets.foe.size())
+			"gran":
+				p.pos = Vector2(0, -6)
+				m.spawn({"spawn": "earth_drone", "n": 1, "form": "line", "x": 0, "hp": 1000.0})
+				m.step(1.0 / 60)
+				for e in m.enemies: e.pos = Vector2(1, 2)
+				var had: float = m.enemies[0].hp if not m.enemies.is_empty() else 0.0
+				for i in 60:
+					for e in m.enemies: e.pos = Vector2(1, 2)
+					m.step(1.0 / 60)
+				ok(m.mate.did > 1 and not m.enemies.is_empty() and m.enemies[0].hp < had, "gran shoots backwards and hits: %d shots" % m.mate.did)
+		m.free()
+
 ## Every big boss changes at half health, and nothing of it is left when it dies.
 func forms() -> void:
 	Game.p = Game.new_profile()
@@ -773,7 +855,7 @@ func paints() -> void:
 		b.free()
 	ok(UiCoach.open_now("outfit") and not UiCoach.open_now("bar") and not UiCoach.open_now("jobs"), "a new pilot sees two places")
 	Game.p.stats.missions = 5
-	for k in UiCoach.PLACES: ok(UiCoach.open_now(k), k + " is open later")
+	for k in UiPort.PAGES: ok(UiCoach.open_now(k), k + " is open later")
 
 func new_year() -> void:
 	Game.p = Game.new_profile()

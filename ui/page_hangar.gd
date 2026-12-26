@@ -5,7 +5,6 @@ var view: UiModel
 var info: UiPanel
 var mid: UiPanel
 var sel := {}
-var paint := {}            ## paint job under the cursor
 
 func open() -> void:
 	list = UiList.make(self, Rect2(0, 0, 600, size.y))
@@ -13,7 +12,7 @@ func open() -> void:
 	view = UiModel.make(mid, Rect2(14, 80, 532, size.y - 250))
 	info = UiPanel.make(self, Rect2(1196, 10, size.x - 1196, size.y - 16), Ui.CYAN, _draw_info)
 	_fill()
-	base.prompts([["move", "Choose"], ["ui_accept", "Buy, board or paint"], ["tabs", "Switch tab"], ["ui_cancel", "Dock"]])
+	base.prompts([["move", "Choose"], ["ui_accept", "Buy or board"], ["tabs", "Switch page"], ["ui_cancel", "Dock"]])
 
 func _fill() -> void:
 	list.clear()
@@ -32,23 +31,6 @@ func _fill() -> void:
 		list.row(s.id, b)
 	var hidden := DB.all("ships").size() - Game.ship_stock().size()
 	if hidden > 0: list.heading("+%d MORE" % hidden, Ui.DIM, "in places with better technology")
-	list.heading("PILOT", Ui.GOLD, "Rewards for wrecks in a row.")
-	var sb := UiBtn.make("BONUS SCHEME", func(): UiScheme.open(base.stage), {"icon": "star", "h": 92.0, "accent": Ui.GOLD, "font_size": 36, "sub": "Choose what a combo gives you"})
-	list.row("scheme", sb)
-	list.heading("PAINT SHOP", Ui.PINK, "Changes nothing. Matters most.")
-	var cans := DB.all("paints")
-	cans.sort_custom(func(a, b): return _rank(a) < _rank(b))
-	for d in cans:
-		var mine := Paint.owned(d.id)
-		var on: bool = Paint.current() == d.id
-		var how: String = d.get("how", "")
-		var o := {"icon": "star", "h": 78.0, "snd": "", "accent": Ui.GREEN if on else (Color(d.main) if d.has("main") and Color(d.main).v > 0.4 else Paint.glow(d.id)), "font_size": 32,
-			"right": "WORN" if on else ("PUT ON" if mine else ({"found": "ON ELITES", "goals": "EVERY GOAL", "finale": "THE ENDING"}.get(how, ""))), "right_col": Ui.GREEN if mine else Ui.DIM,
-			"sub": "Yours" if mine else {"found": "Some elites have it", "goals": "Reach every extra goal: %d of %d" % [Goals.total(), Goals.most()], "finale": "Finish the story"}.get(how, "For every ship you own"), "dull": not mine and (how != "" or int(d.price) > int(Game.p.credits))}
-		if not mine and how == "": o.price = -int(d.price)
-		var b := UiBtn.make(d.name, _spray.bind(d), o)
-		b.focus_entered.connect(_try_on.bind(d))
-		list.row("paint_" + str(d.id), b)
 	list.done()
 
 func grab() -> void: list.grab(Game.p.ship)
@@ -59,29 +41,8 @@ func refresh() -> void:
 	_fill()
 	if i >= 0: list.grab(k, i)
 
-static func _rank(d: Dictionary) -> int: return int(d.price) + int({"found": 1000000, "goals": 1500000, "finale": 2000000}.get(d.get("how", ""), 0)) + absi(hash(d.id)) % 100
-
-## Your ship on the turntable in that paint.
-func _try_on(d: Dictionary) -> void:
-	_select(DB.item("ships", Game.p.ship))
-	paint = d
-	view.show_model(sel.model, Game.p.loadout, d.id)
-	mid.edge = Paint.glow(d.id)
-	mid.queue_redraw()
-
-func _spray(d: Dictionary) -> void:
-	var had := Paint.owned(d.id)
-	if not Paint.wear(d.id):
-		Sfx.play("ui_deny")
-		base.say({"found": "Not for sale. Somebody with a name and a glow is wearing it.", "goals": "Three goals in every story mission. All of them. Then we talk.", "finale": "That one is for people who finish things."}.get(d.get("how", ""), "The paint costs more than you have. Look at it a while, that is free."))
-		return
-	Sfx.play("ui_equip" if had else "ui_buy")
-	Game.save()
-	base.say("Do not touch it for an hour." if d.id != "factory" else "Back to beige. Brave.")
-
 func _select(s: Dictionary) -> void:
 	sel = s
-	paint = {}
 	view.show_model(s.model, Game.p.loadout if s.id == Game.p.ship else {}, Paint.current())
 	var c := Ui.GREEN if s.id == Game.p.ship else (Ui.CYAN if s.id in Game.p.ships else Ui.GOLD)
 	mid.edge = c
@@ -111,9 +72,8 @@ func _go(s: Dictionary) -> void:
 
 func _draw_mid(c: Control) -> void:
 	if sel.is_empty(): return
-	var d: Dictionary = sel if paint.is_empty() else paint
-	Ui.text(c, Vector2(20, 16), str(d.name).to_upper(), 58 if paint.is_empty() else 48, c.edge, {"title": true, "w": c.size.x - 40.0, "al": 1})
-	Ui.para(c, Vector2(44, c.size.y - 166), d.desc, c.size.x - 88.0, 26, Ui.TEXT, {"al": 1})
+	Ui.text(c, Vector2(20, 16), str(sel.name).to_upper(), 58, c.edge, {"title": true, "w": c.size.x - 40.0, "al": 1})
+	Ui.para(c, Vector2(44, c.size.y - 166), sel.desc, c.size.x - 88.0, 26, Ui.TEXT, {"al": 1})
 
 func _draw_info(c: Control) -> void:
 	if sel.is_empty(): return

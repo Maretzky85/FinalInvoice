@@ -119,11 +119,11 @@ func _prompts(ok := "", x := "") -> void:
 		var it = Game.p.loadout.get(slot)
 		var a := [["move", "Slot"], ["ui_accept", "Browse" if Arms.open_mods(it).is_empty() else "Pick a free modification"]]
 		if it != null and int(it.lvl) < Game.max_level(it.id): a.append(["alt", "Upgrade, %s" % Ui.cr(Game.upgrade_cost(it.id, int(it.lvl)))])
-		base.prompts(a + [["tabs", "Switch tab"], ["ui_cancel", "Dock"]])
+		base.prompts(a + [["tabs", "Switch page"], ["ui_cancel", "Dock"]])
 	else:
 		var a := [["ui_accept", ok]]
 		if x != "": a.append(["alt", x])
-		base.prompts(a + [["ui_cancel", "Back to slots"], ["tabs", "Switch tab"]])
+		base.prompts(a + [["ui_cancel", "Back to slots"], ["tabs", "Switch page"]])
 
 # ---------- middle ----------
 func _fill() -> void:
@@ -247,7 +247,7 @@ func _pick_mod(t: int, earned := false) -> void:
 	var o := []
 	for q in Arms.mods_for(it.id, t): o.append([q.name, func(): _did(Game.set_mod(slot, t, q.id), "ui_equip", ["Voids the warranty. There was no warranty."]), {"sub": q.desc, "accent": Ui.GOLD if it.get("mods", {}).get(str(t), "") == q.id else Ui.CYAN, "h": 88.0}])
 	o.append(["NOT NOW", Callable() if earned or in_list else _browse])
-	UiModal.ask(base.stage, "LEVEL %d: FREE MODIFICATION" % t, "Choose one extra for your %s. It costs nothing, and you can change it at any outfitter." % Arms.title(it), o, Ui.GOLD, o.size() - 1 if earned else 0)
+	UiModal.ask(base.stage, "LEVEL %d: FREE MODIFICATION" % t, "Choose one extra for your %s. It costs nothing, and you can change it in any port." % Arms.title(it), o, Ui.GOLD, o.size() - 1 if earned else 0)
 
 func _downgrade() -> void: _did(Game.downgrade(slot), "ui_sell", REFUND if randf() < 0.5 else [])
 func _buy(id: String) -> void: _did(Game.buy_part(id, slot), "ui_buy", SWEET)
@@ -315,7 +315,7 @@ func _stash_prompts(part: Dictionary) -> void:
 	var homes := Game.homes(part)
 	var a := [["ui_accept", "Fit"], ["alt", "Sell, %s" % Ui.cr(Game.value(part)) if Game.value(part) > 0 else "Throw it away"]]
 	if homes.size() > 1: a.append(["ui_right", "Compare with %s" % str(NAMES[homes[(home + 1) % homes.size()]]).to_lower()])
-	base.prompts(a + [["ui_cancel", "Back to slots"], ["tabs", "Switch tab"]])
+	base.prompts(a + [["ui_cancel", "Back to slots"], ["tabs", "Switch page"]])
 
 ## Everything that is stored, whatever slot it fits, and a reminder of the cargo.
 func _fill_stash(opt: Callable) -> void:
