@@ -93,6 +93,6 @@ func _hurt(d: float, at: Vector2) -> void:
 		Sfx.play("boom_huge")
 		m.shake(1.2)
 		m.slow(0.3, 0.7)
-		for k in 16: m.pickups.add("coin", pos + Vector2(randf_range(-2, 2), randf_range(-3, 3)), int(3 * Contracts.WAGE[duty.region]))
+		for k in 16: m.pickups.add("coin", pos + Vector2(randf_range(-2, 2), randf_range(-3, 3)), int(3 * Region.of(duty.region).wage))
 		m.say("Well. That is the end of the pension plan. And of the pension.", "handler")
 		m.wrap_up("CLIENT LOST", Color("ff5a6a"), "lose")

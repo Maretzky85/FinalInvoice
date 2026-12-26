@@ -2,9 +2,6 @@ class_name Duty
 extends HudPart
 ## The fine print of a contract: riders (data/riders) and their display. What has to be done is a Job (play/jobs).
 ## The mission calls the hooks below; anything a story mission needs does not depend on this. New rider effect: add a key to "fx" and use fx() here.
-const SMALL := {"earth": 6.0, "moon": 9.0, "mars": 13.0, "ledger": 17.0}      # damage of a small bullet
-const HP := {"earth": 1.0, "moon": 3.7, "mars": 6.0, "ledger": 14.0}           # for enemies marked "scaled" (data/enemies/secret.json)
-const LOAN := {"earth": ["side_drone", 3], "moon": ["side_missile", 3], "mars": ["side_gatling", 4], "ledger": ["side_rocket", 5]}
 var kind := ""
 var job: Job
 var riders := []
@@ -41,14 +38,14 @@ func start(mission: Mission) -> void:
 
 func fx(k: String, def = 0.0): return effects.get(k, def)
 func has(k: String) -> bool: return effects.has(k)
-func small() -> float: return float(SMALL.get(region, 6.0)) * float(m.diff.dmg)
+func small() -> float: return float(Region.of(region).shot) * float(m.diff.dmg)
 
 # ---------- set-up hooks ----------
 func loadout(lo: Dictionary) -> Dictionary:
 	if not has("union"): return lo
 	lo = lo.duplicate()
 	for sl in ["left", "right"]:
-		if lo.get(sl) == null: lo[sl] = {"id": LOAN[region][0], "lvl": LOAN[region][1]}
+		if lo.get(sl) == null: lo[sl] = {"id": Region.of(region).loan[0], "lvl": Region.of(region).loan[1]}
 	return lo
 
 func begin() -> void:
@@ -134,12 +131,12 @@ func bait() -> Vector2: return job.bait()
 ## Every ordinary enemy passes here once.
 func spawned(e: Enemy, ev: Dictionary) -> void:
 	if e.def.get("scaled", false):
-		var q := float(HP[region])
+		var q := float(Region.of(region).scaled)
 		e.hp_max *= q
 		e.hp = e.hp_max
 		e.def = e.def.duplicate(true)
-		e.def.pay = float(e.def.pay) * float(Contracts.WAGE[region])
-		for g in e.def.get("guns", []): g.dmg = float(g.get("dmg", 6)) * float(SMALL[region]) / 6.0
+		e.def.pay = float(e.def.pay) * float(Region.of(region).wage)
+		for g in e.def.get("guns", []): g.dmg = float(g.get("dmg", 6)) * float(Region.of(region).shot) / 6.0
 		e.battery.list = e.def.get("guns", [])
 	job.spawned(e, ev)
 	if has("gild") and not (e.def.get("scaled", false) and e.battery.list.is_empty()): e.gilded = true      # not the scenery

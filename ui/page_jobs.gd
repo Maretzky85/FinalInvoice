@@ -106,7 +106,7 @@ func _select(m: Dictionary) -> void:
 	info.queue_redraw()
 	_prompts(kind)
 	var who: String = WHO.get(kind, "accounts")
-	if kind == "duel": who = DB.item("bosses", Contracts.RIVALS[m.region]).who
+	if kind == "duel": who = DB.item("bosses", Region.of(m.region).rival).who
 	if m.has("brief") and m.brief.size() > 0: who = m.brief[0].get("who", "accounts")
 	if info.get_child_count() == 0: UiPortrait.make(info, Rect2(32, 30, 230, 230), who)
 	elif info.get_child(0).who != who: info.get_child(0).set_who(who)

@@ -6,7 +6,6 @@ extends Node3D
 ## Scenery built by a terrain script takes part too: scatter(...).set_meta("break", [radius, height, hit points]).
 const CAP := 40
 const GROUND := Terrain.GROUND
-const TOUGH := {"earth": 1.0, "moon": 2.0, "mars": 3.0, "ledger": 4.5}
 ## Per scene, "region" = every other scene there. kinds, x = strips where they stand (mirrored), n = tries per stretch of 32, tint = colour of the white parts.
 const LAND := {
 	"earth": {"kinds": ["shed", "gas", "depot", "tower", "crates"], "x": [[6, 17]], "n": 9, "tint": ["d8d0c4", "a8b0b8", "c8a888"]},
@@ -71,7 +70,7 @@ var quiet := 0.0
 
 func setup(region: String, scene: String, sd: int) -> void:
 	land = LAND.get(region + "/" + scene, LAND.get(region, {}))
-	tough = TOUGH.get(region, 2.0)
+	tough = Region.TABLE.get(region, Region.TABLE.moon).scenery          # the small systems are as solid as the Moon
 	fixed = region == "ledger" or scene == "payroll"
 	rng.seed = sd
 	position.y = GROUND

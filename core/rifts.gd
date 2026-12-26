@@ -4,7 +4,6 @@ class_name Rifts
 ## Game.p.flags.rifts = {from: day of the first round, done: {mission id: times cleared}, shut: id of the rift last closed by clearing it}
 const ROUND := 10
 const AFTER := 3              ## story missions before the first one
-const FEE := {"earth": 1.7, "moon": 1.1, "mars": 1.1, "ledger": 1.25}      ## compared to a contract's base fee; with the wrecks this makes about 1.3 times a contract
 
 static func _state() -> Dictionary:
 	if Game.p.is_empty(): return {}
@@ -56,12 +55,12 @@ static func enter(id: String) -> Dictionary:
 	for r in open(): if r.id == id: return build(r.mission, r.system, cleared(r.mission), int(id.get_slice("_", 2)))
 	return {}
 
-## Scaled to the pilot, like the Founder: data is written for a pilot of the Moon (Contracts.DPS, TOUGH, WAGE).
+## Scaled to the pilot, like the Founder: data is written for a pilot of the Moon (core/region.gd).
 static func build(mission: String, system: String, lv := 0, sd := 0) -> Dictionary:
 	var m: Dictionary = DB.item("missions", mission).duplicate(true)
 	if m.is_empty(): return m
 	var s := Contracts.strength()
-	var hp := clampf(s.dps / Contracts.DPS.moon, 0.28, 8.0) * 1.15 * (1.0 + 0.18 * mini(lv, 4))
+	var hp := clampf(s.dps / Region.of("moon").dps, 0.28, 8.0) * 1.15 * (1.0 + 0.18 * mini(lv, 4))
 	var top := system
 	for r in DB.all("regions"): if r.id in Game.p.regions: top = r.id
 	for e in m.events: if e.has("spawn") or e.has("boss"): e.hp = float(e.get("hp", 1.0)) * hp
@@ -71,8 +70,8 @@ static func build(mission: String, system: String, lv := 0, sd := 0) -> Dictiona
 	m.level = lv
 	m.name = title(m, lv)
 	m.danger = _danger(m, lv)
-	m.tune = {"dmg": clampf(s.tough / Contracts.TOUGH.moon, 0.62, 3.2) * (1.2 + 0.4 * Game.power()) * float(m.get("ease", 1.0)) * (1.0 + 0.08 * mini(lv, 4)), "pay": float(Contracts.WAGE[top]) / Contracts.WAGE.moon}
-	m.reward = int(Contracts.PAY[top] * FEE.get(top, 1.2) * (0.7 + 0.22 * m.danger) / 10.0) * 10
+	m.tune = {"dmg": clampf(s.tough / Region.of("moon").tough, 0.62, 3.2) * (1.2 + 0.4 * Game.power()) * float(m.get("ease", 1.0)) * (1.0 + 0.08 * mini(lv, 4)), "pay": float(Region.of(top).wage) / Region.of("moon").wage}
+	m.reward = int(Region.of(top).pay * Region.of(top).rift * (0.7 + 0.22 * m.danger) / 10.0) * 10
 	if lv == 0: m.part = {"id": m.gift, "lvl": clampi(1 + int(Game.power() * 4.0), 1, 4), "clause": "", "found": true}
 	else:
 		m.erase("brief")

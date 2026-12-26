@@ -1,7 +1,7 @@
 class_name Mission
 extends Node3D
 ## One flight. Everything runs in step(dt), so tools can run it faster than real time.
-## Game.args.mission = definition (docs/CONTRACT.md). New event types: add a method ev_<key>(event) here.
+## Game.args.mission = definition (docs/CONTRACT.md). The parts: Cues (timeline), Spawner, Tally (bill), Spoils (what wrecks leave), Surprise, Duty (contracts), Warmup (loading).
 const CAM_H := 30.0
 const CAM_Z := 11.5
 var wrecks: Array[Shatter] = []      ## bosses falling to bits
@@ -36,6 +36,8 @@ var collect_all := false
 var streak := Streak.new()    ## bonuses for combo levels
 var tally := Tally.new()      ## wrecks, pay, combo
 var spawner := Spawner.new()
+var cues := Cues.new()
+var spoils := Spoils.new()
 var surprise := Surprise.new()
 var year := {}               ## New Game+: strength and pay on top, see Contracts.year_scale
 var duty: Duty              ## contract kinds and riders; null in story missions
@@ -53,24 +55,8 @@ var grav: Gravity = null      ## wells, slopes, frozen time (play/gravity.gd); s
 func _ready() -> void:
 	lessons.m = self
 	if def.is_empty(): def = Game.args.get("mission", {})
-	if not preview and not def.get("events", []).is_empty() and def.get("flanks", true):
-		var story: bool = def.get("story", false)
-		var nr := int(def.get("order", 9)) if def.get("region", "") == "earth" and story else 9
-		def = def.duplicate()                # the first mission is all from the front, the second adds the sides, then from behind too
-		def.events = Flanks.mix(def.events, str(def.get("id", "")), 0.0 if nr < 2 else 0.2, 0.0 if nr < 3 else (0.0 if def.get("kind", "") == "escort" else 0.12))
-	diff = (Game.diff() if not Game.p.is_empty() else Game.DIFF.normal).duplicate()
-	var tries := Game.mercy(def)          # each lost try at a story mission makes the next a little easier
-	diff.dmg = float(diff.dmg) * (1.0 - 0.12 * tries)
-	diff.hp = float(diff.hp) * (1.0 - 0.08 * tries)
-	for k in def.get("foe", {}): diff[k] = float(diff[k]) * float(def.foe[k])          # this mission's own strength
-	if Duty.wanted(def) and not preview:
-		duty = Duty.new()
-		duty.start(self)
-	year = Contracts.year_scale(def) if not preview and not Game.p.is_empty() else {}
-	if not year.is_empty():
-		diff.hp = float(diff.hp) * year.hp
-		diff.dmg = float(diff.dmg) * year.dmg
-		tally.wage *= year.pay
+	_mix_flanks()
+	_set_strength()
 	_scene()
 	bullets = Bullets.new()
 	fx = Fx.new()
@@ -80,7 +66,7 @@ func _ready() -> void:
 	for n in [fx, bullets, pickups, player]: add_child(n)
 	streak.m = self
 	band.m = self
-	spawner.m = self
+	for q in [spawner, cues, spoils]: q.m = self
 	if not preview: surprise.plan(self)
 	tally.m = self
 	if not preview and DisplayServer.get_name() != "headless":
@@ -92,7 +78,7 @@ func _ready() -> void:
 	player.setup(self, Game.p.ship, duty.loadout(Game.p.loadout) if duty else Game.p.loadout)
 	if duty: duty.begin()
 	if def.get("kind", "") == "rift": gravity()
-	_preload()
+	Warmup.mission(self)
 	if pows: pows.add("m", Vector2(0, 4), 0.06, -1.6, "ABCDEFGHIKLMNOPRSTUVWYZ!-")      # too small to see: shader and letters are ready before the first wreck
 	for e in def.get("events", []):
 		if e.has("spawn"): tally.total += int(e.get("n", 1))
@@ -106,27 +92,29 @@ func _ready() -> void:
 	Sfx.play("go")
 	hud.banner(str(def.get("name", "")).to_upper(), 2.4, Color("28e6ff"))
 
-## Builds every model and landscape of this mission now, so nothing stutters in flight.
-func _preload() -> void:
-	var foes := {}
-	for e in def.get("events", []):
-		if e.has("spawn"): foes[e.spawn] = true
-		if e.has("scene") and not lands.has(e.scene):
-			lands[e.scene] = terrain.get_script().new()
-			lands[e.scene].setup(e.scene, hash(e.scene))
-		if e.has("boss") and DB.has("bosses", e.boss):
-			var b := DB.item("bosses", e.boss)
-			for q in [b] + b.get("parts", []):
-				if q.has("model"): Kit.model(q.model).free()
-			Shatter.cut(b.model)
-			for ph in b.phases:
-				if ph.has("adds"): foes[ph.adds.enemy] = true
-	for id in foes:
-		if not DB.has("enemies", id): continue
-		var d := DB.item("enemies", id)
-		Kit.model(d.model).free()
-		if d.has("turret"): Kit.model(d.turret).free()
-	for k in ["coin", "repair", "shield", "energy", "fury", "crate", "case"]: Kit.model("pickups/" + k).free()
+## Some waves come from the sides and from behind: not in the first mission, only the sides in the second.
+func _mix_flanks() -> void:
+	if preview or def.get("events", []).is_empty() or not def.get("flanks", true): return
+	var story: bool = def.get("story", false)
+	var nr := int(def.get("order", 9)) if def.get("region", "") == "earth" and story else 9
+	def = def.duplicate()
+	def.events = Flanks.mix(def.events, str(def.get("id", "")), 0.0 if nr < 2 else 0.2, 0.0 if nr < 3 else (0.0 if def.get("kind", "") == "escort" else 0.12))
+
+## How hard they hit and how much they take: chosen difficulty, lost tries, the mission itself, small print, New Game+.
+func _set_strength() -> void:
+	diff = (Game.diff() if not Game.p.is_empty() else Game.DIFF.normal).duplicate()
+	var tries := Game.mercy(def)          # each lost try at a story mission makes the next a little easier
+	diff.dmg = float(diff.dmg) * (1.0 - 0.12 * tries)
+	diff.hp = float(diff.hp) * (1.0 - 0.08 * tries)
+	for k in def.get("foe", {}): diff[k] = float(diff[k]) * float(def.foe[k])          # this mission's own strength
+	if Duty.wanted(def) and not preview:
+		duty = Duty.new()
+		duty.start(self)
+	year = Contracts.year_scale(def) if not preview and not Game.p.is_empty() else {}
+	if not year.is_empty():
+		diff.hp = float(diff.hp) * year.hp
+		diff.dmg = float(diff.dmg) * year.dmg
+		tally.wage *= year.pay
 
 func _scene() -> void:
 	var reg: String = def.get("region", "earth")
@@ -279,8 +267,7 @@ func _timeline() -> void:
 	while idx < ev.size() and float(ev[idx].t) <= t:
 		var e: Dictionary = ev[idx]
 		idx += 1
-		for k in ["spawn", "boss", "say", "warn", "drop", "speed", "scene", "music", "well", "rift"]:
-			if e.has(k): call("ev_" + k, e)
+		cues.run(e)
 		if duty and e.has("duty"): duty.event(e)
 		if e.has("boss"): break
 	if state == "play" and idx >= ev.size() and bosses.is_empty() and pending.is_empty():
@@ -303,55 +290,7 @@ func wrap_up(text := "CONTRACT FULFILLED", col := Color("7dffb0"), music := "win
 	hud.banner(text, 2.4, col)
 	if not wrecks.is_empty(): hud.ban.t = -0.9            # first the boss comes down
 
-# ---------- events ----------
-func ev_spawn(e: Dictionary) -> void: spawn(e)
 func spawn(e: Dictionary) -> void: spawner.spawn(e)
-func ev_well(e: Dictionary) -> void: gravity().add_well(e.well)
-func ev_rift(e: Dictionary) -> void: gravity().event(e.rift)
-func ev_say(e: Dictionary) -> void: say(e.say, e.get("who", "handler"))
-func ev_warn(e: Dictionary) -> void:
-	hud.warning(e.warn)
-	Sfx.play("warn")
-func ev_drop(e: Dictionary) -> void: pickups.add(e.drop, Vector2(float(e.get("x", 0)), -13), 20)
-func ev_speed(e: Dictionary) -> void: terrain.ease_speed(float(e.speed), 1.5)
-func ev_music(e: Dictionary) -> void: Sfx.play_music(e.music)
-func ev_scene(e: Dictionary) -> void:
-	white(1.0, Color.WHITE)
-	Sfx.play("glitch")
-	if lands.has(e.scene):
-		var sp := terrain.speed
-		var change := terrain.speed_to
-		terrain.queue_free()
-		terrain = lands[e.scene]
-		lands.erase(e.scene)
-		terrain.speed = sp
-		terrain.speed_to = change
-		add_child(terrain)
-	else: terrain.change_scene(e.scene)
-	stage.look(e.scene)
-	Gfx.mission(self)
-
-func ev_boss(e: Dictionary) -> void:
-	var d := DB.item("bosses", e.boss)
-	if d.is_empty(): return
-	var mini: bool = e.get("mini", false)
-	hud.warning("%s\n%s" % [["INCOMING INVOICE", "SOMETHING OVERDUE", "A LARGE ITEM"][absi(hash(e.boss)) % 3], "Look at the ground. That shadow is not yours."])
-	hud.warn_t = 1.4
-	if DisplayServer.get_name() != "headless":
-		omen = Omen.new()
-		omen.start(self, d.model)
-	Sfx.play("boss_warn")
-	var reg: Dictionary = DB.item("regions", def.get("region", "earth"))
-	Sfx.play_music(d.get("music", "boss_mini" if mini else reg.get("boss_music", "boss_earth")))
-	bosses.append(null)
-	pending.append([2.2, func():
-		var b := Boss.new()
-		add_child(b)
-		b.start(self, d, mini, float(e.get("hp", 1.0)))
-		hud.present(str(d.name).to_upper(), str(d.get("title", "")), int(tally.pay_of(d, 500)), 1.1)
-		bosses[-1] = b
-		enemies.append(b)
-		Sfx.play("boss_enter")])
 
 # ---------- combat events ----------
 func killed(e: Enemy) -> void:
@@ -374,19 +313,7 @@ func killed(e: Enemy) -> void:
 	if duty: duty.killed(e)
 	if terrain.props: terrain.props.blast(self, e.pos, 1.0 + e.size_n(), 9.0 * e.size_n() * terrain.props.tough)      # the wreck comes down on something
 	if grav: grav.killed(e)
-	var pay := 0.0 if e.unpaid else tally.pay_of(e.def, 10)
-	tally.earn(pay * tally.multiplier())
-	player.add_fury(1.2 + e.size_n() * 1.1)
-	var s := e.size_n()
-	var coins := int(s * 1.6) if s > 1.0 else (1 if randf() < 0.3 else 0)
-	if e.unpaid: coins = 0
-	for i in coins: pickups.add("coin", e.pos + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * e.r, maxi(2, int(pay * 0.35 / maxf(1.0, s))))
-	if e.elite: e.elite.died()
-	for k in ({} if e.unpaid else e.def.get("drop", {})):
-		if randf() < float(e.def.drop[k]): pickups.add(k, e.pos, int(pay))
-	if randf() < 0.012 * s:
-		var need: String = "repair" if player.hull < player.hull_max * 0.5 else ["shield", "energy", "fury"].pick_random()
-		pickups.add(need, e.pos)
+	spoils.wreck(e)
 
 ## Splash damage around a point.
 func blast(p: Vector2, rad: float, dmg: float, skip: Enemy, col: Color, cls := "explosive") -> void:
@@ -435,13 +362,8 @@ func boss_dead(b: Boss) -> void:
 	if pows: pows.add("xl", b.pos + Vector2(0, 2.0), 6.0 if b.mini else 9.5, 2.0, "PAID IN FULL!" if not b.mini else "SETTLED!")
 	if duty: duty.boss_dead(b)
 	if terrain.props: terrain.props.shock(b.pos, 16.0 if b.mini else 40.0)
-	var pay := tally.pay_of(b.def, 500)
-	for i in (14 if b.mini else 34): pickups.add("coin", b.pos + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * b.reach, int(pay / (18.0 if b.mini else 40.0)))
-	pickups.add("repair", b.pos)
-	if state != "play": return            # you died first: no trophy, and the sad music goes on
-	if b.def.has("loot") and not Game.p.is_empty():
-		var nm := tally.trophy(b.def.loot)
-		if nm != "": hud.banner("SALVAGED: " + nm.to_upper(), 3.0, Color("ffd23a"))
+	spoils.boss(b)
+	if state != "play": return            # you died first: the sad music goes on
 	if idx < def.get("events", []).size(): Sfx.play_music(band.tune())
 
 func player_dead() -> void:

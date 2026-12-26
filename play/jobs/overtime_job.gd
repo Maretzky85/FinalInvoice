@@ -36,12 +36,7 @@ func _build_worlds() -> void:
 	worlds[duty.region] = [m.terrain, m.def.scene]
 	for reg in Game.p.regions:
 		var pool: Dictionary = DB.item("pools", reg)
-		for g in ["small", "medium", "large", "ground"]:
-			for id in pool.get(g, []):
-				Kit.model(DB.item("enemies", id).model).free()
-				if DB.item("enemies", id).has("turret"): Kit.model(DB.item("enemies", id).turret).free()
-		for id in pool.get("mini", []):
-			for q in [DB.item("bosses", id)] + DB.item("bosses", id).get("parts", []): if q.has("model"): Kit.model(q.model).free()
+		Warmup.pool(pool)
 		if worlds.has(reg): continue
 		var sc: String = pool.scenes[duty.rng.randi() % pool.scenes.size()]
 		var tr: Terrain = load("res://terrain/%s.gd" % DB.item("regions", reg).get("terrain", reg)).new()

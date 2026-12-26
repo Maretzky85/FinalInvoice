@@ -18,7 +18,7 @@ func take(c: Dictionary) -> bool:
 	if c.kind != "secret/salvage": return false
 	got += 1
 	duty.pulse = 1.0
-	m.tally.earn(6.0 * float(Contracts.WAGE[duty.region]))
+	m.tally.earn(6.0 * float(Region.of(duty.region).wage))
 	m.comic("%d / %d" % [got, quota] if got <= quota else "BONUS CRATE", c.pos, 0.8, GREEN if got >= quota else AMBER)
 	if got == quota: m.hud.banner("QUOTA FILLED. KEEP GOING.", 2.2, GREEN)
 	Sfx.play("crate", 0.0, 1.0 + minf(0.4, got * 0.02))

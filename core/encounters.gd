@@ -6,11 +6,10 @@ class_name Encounters
 ## fx: cr(units), goods{id: n}, lose(share of the cargo), lose_illegal, part(tier above the region's), rep{corp: n}, buff[ids], news(id), flag[names], unflag[names],
 ##     passenger(id or ""), days, intel(prices of the neighbours), fight{pay(units), hp, name, text, win{fx}}
 ## A money unit (cr) is worth unit(region): the same joke costs more on Mars.
-const UNIT := {"earth": 250, "moon": 600, "mars": 1400, "ledger": 2800}
 const CHANCE := 0.6          ## per hop, never twice in a row: about 4 hops in 10
 
 static func unit(region := "") -> int:
-	return UNIT.get(region if region != "" else DB.item("locations", Game.p.loc).region, 250)
+	return Region.of(region if region != "" else DB.item("locations", Game.p.loc).region).unit
 
 static func money(units: float) -> int:
 	return int(round(units * unit() / 10.0)) * 10

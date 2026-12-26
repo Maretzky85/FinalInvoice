@@ -2,7 +2,6 @@ class_name Surprise
 extends RefCounted
 ## At most one thing per mission that nobody ordered: an audit from all sides, a payroll convoy to rob, or a looter who takes what you dropped.
 const KINDS := ["audit", "convoy", "looter"]
-const HP := {"earth": 1.0, "moon": 2.6, "mars": 5.0, "ledger": 10.0}       ## the vans and the looter have Earth numbers in the data
 const CROOKS := ["HARRY & MARV, LLC", "THE WET BANDIT", "HANS SOLO TRADER", "BIFF'S RECOVERY", "THE BURDEN BROTHERS", "CASTOR TROI-OUNCE"]
 var m: Mission
 var kind := ""
@@ -43,7 +42,7 @@ func step(dt: float) -> void:
 func joined(e: Enemy) -> void:
 	mine.append(e)
 	if kind == "audit": return
-	var k: float = HP.get(m.def.get("region", "earth"), 1.0) * (2.0 if kind == "looter" else 1.0)
+	var k: float = Region.of(m.def.get("region", "earth")).guest * (2.0 if kind == "looter" else 1.0)
 	e.hp_max *= k
 	e.hp = e.hp_max
 	e.gilded = kind == "convoy"
@@ -60,7 +59,7 @@ func killed(e: Enemy) -> void:
 		_give_back(e)
 		return
 	mine.erase(e)
-	if kind == "convoy": for i in 6: m.pickups.add("coin", e.pos + Vector2(randf_range(-1, 1), randf_range(-1, 1)), int(float(Contracts.WAGE.get(m.def.get("region", "earth"), 1.0)) * 12.0))
+	if kind == "convoy": for i in 6: m.pickups.add("coin", e.pos + Vector2(randf_range(-1, 1), randf_range(-1, 1)), int(float(Region.of(m.def.get("region", "earth")).wage) * 12.0))
 	got += 1
 	if got < want: return
 	m.tally.feat(kind)

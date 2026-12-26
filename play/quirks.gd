@@ -46,7 +46,7 @@ func shot(b: Bullets.B) -> void:
 			break
 
 func hit(b: Bullets.B, en: Enemy) -> void:
-	if b.w.has("fee") and randf() < float(b.w.fee) and not en.unpaid: m.pickups.add("coin", en.pos, int(3.0 * float(Contracts.WAGE.get(m.def.get("region", "earth"), 1.0))))
+	if b.w.has("fee") and randf() < float(b.w.fee) and not en.unpaid: m.pickups.add("coin", en.pos, int(3.0 * float(Region.of(m.def.get("region", "earth")).wage)))
 	if not b.w.has("chill") or en.dead or not en.lone(): return
 	en.cold += b.dmg / en.hp_max
 	if en.cold < 0.2: return

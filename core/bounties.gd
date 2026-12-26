@@ -13,7 +13,7 @@ static func board() -> Array:
 static func _fresh(busy: Array) -> Dictionary:
 	var pool := DB.all("bounties").filter(func(b): return not b.id in busy and b.id != Game.p.flags.get("bounty_last", ""))
 	var paid := int(Game.p.flags.get("bounties_paid", 0))
-	var tier: float = {"earth": 2.0, "moon": 2.0, "mars": 3.0, "ledger": 4.0}.get(Game.p.regions[-1], 2.0) if Game.year() == 0 else 4.0
+	var tier: float = Region.of(Game.p.regions[-1]).tier if Game.year() == 0 else 4.0
 	var part: Dictionary = Arms.legend(tier) if paid % 5 == 4 and not Game.p.flags.get("bounties", []).any(func(b): return Rarity.of(b.part) == 4) else Arms.roll(tier, 0.7)
 	if int(part.rare) < 2:
 		part.rare = 2
