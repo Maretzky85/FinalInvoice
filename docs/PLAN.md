@@ -102,3 +102,7 @@ Feature list for Maro: docs/FEATURES.md. Structure: end of docs/CONTRACT.md.
 - Every price has an icon: red coin with an arrow leaving it = pay, green coin with an arrow coming in = get (`Ui.cash_icon`).
 - Modifications: OK on a gun with a free one opens the choice at once; it also opens when an upgrade reaches level 3, 5 or 7.
 - `build.sh` waits for the running game to close and then replaces build/FinalInvoice.x86_64. That name is always the newest version.
+
+## Version 13 (2026-12-26)
+- Map: jump gates say "GATE TO ...", the title says "... SYSTEM", the station Lost Luggage is now Baggage Claim (id unchanged). Maro thought Earth and Lost & Found existed twice.
+- The title screen shows the version: `config/version` in project.godot, raise it with every build.

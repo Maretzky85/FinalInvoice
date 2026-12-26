@@ -101,7 +101,7 @@ func _fill() -> void:
 		for h in rifts: if r.has(h.system): _node("rift:" + str(h.id), "", Ui.PURPLE)
 	else:
 		for l in Systems.stations(sys): _node("loc:" + l.id, l.name, Ui.color_loc(l))
-		for s in Systems.next_to(sys): _node("gate:" + s, Systems.info(s).name, Ui.col_of(Systems.info(s)))
+		for s in Systems.next_to(sys): _node("gate:" + s, "GATE TO " + str(Systems.info(s).name), Ui.col_of(Systems.info(s)))
 		for h in rifts: if h.system == sys: _node("rift:" + str(h.id), str(h.name).to_upper(), Ui.PURPLE)
 	for a in nodes:
 		for d in [[Vector2.LEFT, "left"], [Vector2.RIGHT, "right"], [Vector2.UP, "top"], [Vector2.DOWN, "bottom"]]:
@@ -451,7 +451,7 @@ func _draw_system(c: UiPanel) -> void:
 		while u < a.distance_to(b):
 			c.draw_line(a.move_toward(b, u), a.move_toward(b, minf(a.distance_to(b), u + 14.0)), Ui.GOLD, 5.0, true)
 			u += 26.0
-	Ui.text(c, zone.position + Vector2(40, 16), s.name, 54, col, {"title": true, "ink": 10})
+	Ui.text(c, zone.position + Vector2(40, 16), "%s SYSTEM" % s.name, 54, col, {"title": true, "ink": 10})
 	Ui.text(c, zone.position + Vector2(42, 78), s.tagline, 26, Ui.TEXT)
 	var m := Game.next_story(sys) if s.get("main", false) else {}
 	var x := zone.position.x + 40.0
@@ -676,7 +676,7 @@ class MapNode extends UiBtn:
 		if map.story != "" and _leads(id, kind): Ui.icon(self, "star", c + (Vector2(-r - 28 - 4.0 * absf(sin(t * 3.0)), 0) if kind == "gate" else Vector2(0, -r - 24 - 4.0 * absf(sin(t * 3.0)))), 16, Ui.GOLD)
 		if label == "": return
 		var fs := 27
-		var tw := minf(size.x - 40.0, Ui.title_font().get_string_size(label, 0, -1, fs).x)
+		var tw := minf(size.x - (0.0 if key.begins_with("gate:") else 40.0), Ui.title_font().get_string_size(label, 0, -1, fs).x)
 		var y := 100.0 if big else 84.0
 		var q := Ui.quad(Rect2(size.x * 0.5 - tw * 0.5 - 14, y, tw + 28, 42), 7.0, 1.5, 3)
 		draw_colored_polygon(q, Ui.INK.lerp(Ui.CYAN, heat))

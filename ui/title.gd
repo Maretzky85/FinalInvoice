@@ -26,6 +26,7 @@ func build() -> void:
 		b.painter = _card.bind(i, d)
 		cards.append(b)
 		Ui.pop(b, 0.1 + i * 0.07)
+	UiPanel.make(stage, Rect2(W - 330, 14, 300, 40), Ui.DIM, func(c): Ui.text(c, Vector2(0, 4), "VERSION %s" % ProjectSettings.get_setting("application/config/version", "?"), 26, Ui.DIM, {"title": true, "w": 300.0, "al": 2}), {"frame": false})
 	var low := []
 	for q in [["OPTIONS", show_options, Ui.CYAN], ["STORY", _story, Ui.GOLD], ["RESIGN", _quit, Ui.RED]]:
 		low.append(UiBtn.at(stage, Rect2(150 + low.size() * 600, y + 292, 420, 84), q[0], q[1], {"center": true, "font_size": 40, "accent": q[2], "on_focus": func(): _prompt(-1)}))

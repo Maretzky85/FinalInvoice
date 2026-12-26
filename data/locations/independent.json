@@ -1,5 +1,5 @@
 [
-{"id":"lost_luggage","corp":"parcel","order":20,"system":"lost","name":"LOST LUGGAGE","region":"earth","tech":2,"pos":[0.32,0.40],"look":"lost","loves":["salvage","courier"],"perks":{"fee":{"salvage":1.2}},
+{"id":"lost_luggage","corp":"parcel","order":20,"system":"lost","name":"BAGGAGE CLAIM","region":"earth","tech":2,"pos":[0.32,0.40],"look":"lost","loves":["salvage","courier"],"perks":{"fee":{"salvage":1.2}},
  "desc":"The galaxy's largest baggage carousel. It was already turning when they built the station around it.",
  "bar":{"name":"GATE ZERO","drink":{"name":"Somebody Else's Gin","buff":"tonic","cr":1.0,"line":"It has another person's name on it. You drink their half as well."}},
  "keeper":{"id":"odette","name":"ODETTE CLAIM","lines":["Describe the item. No. Describe it with hope.","Your bag is on belt four. Your bag has always been on belt four.","We found a husband last week. Nobody has claimed him. Lovely condition.","If it is yours, prove it. If it is not, forty credits.","Unattended children are entered in the system under S, for small."]}},
