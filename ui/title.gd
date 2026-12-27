@@ -44,8 +44,11 @@ func build() -> void:
 		low[i].focus_neighbor_top = low[i].get_path_to(up)
 		low[i].focus_neighbor_bottom = low[i].get_path_to(up)
 	var lab := UiBtn.at(stage, Rect2(W - 330, 60, 286, 58), "TEST LAB", func(): UiDev.enter(self), {"center": true, "accent": Ui.GREEN, "font_size": 28, "on_focus": func(): _prompt(-1)})
-	cards[2].focus_neighbor_top = cards[2].get_path_to(lab)
-	for d in ["left", "right", "top", "bottom"]: lab.set("focus_neighbor_" + d, lab.get_path_to(cards[2]))
+	var who := UiBtn.at(stage, Rect2(W - 330, 126, 286, 58), "CREDITS", func(): UiCredits.open(stage), {"center": true, "accent": Ui.GOLD, "font_size": 28, "on_focus": func(): _prompt(-1)})
+	for b in [lab, who]: for d in ["left", "right", "top", "bottom"]: b.set("focus_neighbor_" + d, b.get_path_to(cards[2]))
+	lab.focus_neighbor_bottom = lab.get_path_to(who)
+	who.focus_neighbor_top = who.get_path_to(lab)
+	cards[2].focus_neighbor_top = cards[2].get_path_to(who)
 	var newest := 0
 	var when := -1
 	for i in 3:
@@ -67,7 +70,7 @@ func _story() -> void:
 ## Nobody at the controls: the intro runs by itself, like a demo in a shop window.
 func _process(dt: float) -> void:
 	t += dt
-	if t > 45.0 and not leaving and stage.get_children().all(func(c): return not c is UiModal and not c is UiOptions): leave("tale", {"tale": "intro", "to": "title"})
+	if t > 45.0 and not leaving and stage.get_children().all(func(c): return not c is UiModal and not c is UiOptions and not c is UiCredits): leave("tale", {"tale": "intro", "to": "title"})
 
 func _input(e: InputEvent) -> void:
 	super(e)

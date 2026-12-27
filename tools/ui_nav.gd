@@ -21,6 +21,7 @@ func _ready() -> void:
 	await tour()
 	await chapters()
 	await controls()
+	await credits()
 	await answers()
 	await monkey()
 	Game.settings = keep
@@ -154,6 +155,21 @@ func controls() -> void:
 	check(focus() == was, "handbook: closes and gives the focus back")
 
 ## Boss -> invoice -> story scene -> next screen, for every chapter.
+## The licences are there, on four pages, and Escape leads back to the title.
+func credits() -> void:
+	Game.goto("title")
+	await wait(0.8)
+	var before := focus()
+	var c := UiCredits.open(Game.screen.stage)
+	await wait(0.2)
+	for i in 4:
+		check(c.page == i and c.body.text.length() > [200, 8000, 900, 20000][i], "credits: page %d has %d letters" % [i, c.body.text.length()])
+		await hits("r")
+	check(c.page == 0, "credits: round and round")
+	await hits("no")
+	await wait(0.3)
+	check(not is_instance_valid(c) and focus() == before, "credits: back to the title")
+
 ## The questions after a flight, with the window changing its shape in the middle of them: nothing may get lost.
 func answers() -> void:
 	Game.settings.rate = true

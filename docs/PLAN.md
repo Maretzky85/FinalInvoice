@@ -231,3 +231,6 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 
 ## Windows (2026-12-27)
 `./build_windows.sh` makes `build/windows/FinalInvoice.exe` (one file, not signed). The Windows export templates of Godot 4.8 are installed in ~/.local/share/godot/export_templates. Start-tested in Wine only.
+
+## v34
+- `ui/credits.gd`: CREDITS on the title. Licences of the fonts and of Godot travel with every build (`include_filter` in export_presets.cfg).

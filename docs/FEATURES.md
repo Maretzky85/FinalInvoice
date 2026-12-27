@@ -141,3 +141,6 @@ Longer bosses that survive overtime. B (R3 on a pad) turns rear gun or sidekicks
 
 ## 25. Version 33
 Question boxes stay open, with what was typed, when the window changes its size.
+
+## 26. Version 34
+CREDITS on the title screen, with all licence texts. The game can be shared.
