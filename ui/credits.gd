@@ -4,11 +4,11 @@ extends Control
 ## Left / right = page, up / down = scroll.
 const WHO := """FINAL INVOICE
 
-Idea, direction and test flights
+Game design, creative direction and playtesting
 Maro
 
-Code, graphics, sounds, music and jokes
-made with Claude, an AI by Anthropic
+Built together with
+Claude, an AI by Anthropic
 
 Engine
 Godot Engine, godotengine.org

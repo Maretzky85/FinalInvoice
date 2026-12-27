@@ -234,3 +234,6 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 
 ## v34
 - `ui/credits.gd`: CREDITS on the title. Licences of the fonts and of Godot travel with every build (`include_filter` in export_presets.cfg).
+
+## v35
+- New wording on the first credits page.
