@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
 to="${1:?usage: tools/to_deck.sh deck@ADDRESS}"
-bin=build/FinalInvoice.x86_64
+bin=build/game/FinalInvoice.x86_64
 [ -s "$bin" ] || { echo "No build yet: run ./build.sh first" >&2; exit 1; }
 if [ -n "$(find . -path ./build -prune -o -path ./.git -prune -o -path ./.godot -prune -o -path ./tools -prune -o -type f -newer "$bin" -not -name '*.md' -print -quit)" ]; then
 	echo "Note: the game changed since this build; ./build.sh makes a new one." >&2

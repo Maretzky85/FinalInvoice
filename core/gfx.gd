@@ -17,6 +17,12 @@ func _ready() -> void:
 	add_child(label)
 	apply()
 
+## Which graphics card draws this, in words: the built-in one of a laptop has no model number, only "Radeon Graphics".
+static func card() -> String:
+	var n := RenderingServer.get_video_adapter_name().get_slice("(", 0).strip_edges()
+	if n.ends_with("Radeon Graphics") or (n.contains("Intel") and not n.contains("Arc")): return "WEAK built-in card"
+	return n.replace("AMD ", "").replace("NVIDIA ", "").replace("/PCIe/SSE2", "")
+
 func level() -> int:
 	return {"high": 0, "medium": 1, "low": 2}.get(Game.settings.get("quality", "auto"), auto_level)
 
@@ -40,7 +46,7 @@ func mission(m: Mission) -> void:
 	if m.stage.weather and m.stage.weather.sheet: m.stage.weather.sheet.visible = l < 2
 
 func _process(dt: float) -> void:
-	if label.visible: label.text = "%d fps  %s  %s" % [Engine.get_frames_per_second(), ["high", "medium", "low"][level()], RenderingServer.get_video_adapter_name().get_slice("(", 0).strip_edges()]
+	if label.visible: label.text = "%d fps  %s  %s" % [Engine.get_frames_per_second(), ["high", "medium", "low"][level()], card()]
 	var m = Game.screen
 	if not m is Mission or m.manual or get_tree().paused or Game.settings.get("quality", "auto") != "auto" or auto_level >= 2:
 		seen = 0.0

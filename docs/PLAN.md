@@ -222,3 +222,6 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - HUD: `HudPart.fit()`, OPTIONS: SIZE OF DISPLAY (large by default). Combo bonuses say what they do.
 - `play.sh` starts the build with DRI_PRIME=1: the laptop gave the game the weak card. Medium graphics render at most 1080 lines, low 810; less smoke below high.
 - Your shots have ten sound players of their own and are 8 dB louder: before, explosions took all places and shots were dropped.
+
+## v32
+- `build/FinalInvoice.x86_64` is `tools/launcher.sh`, the game is `build/game/FinalInvoice.x86_64` (to_deck.sh copies that one). SHOW FPS says "WEAK built-in card" or the model.
