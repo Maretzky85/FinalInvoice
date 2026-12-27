@@ -21,6 +21,7 @@ func _ready() -> void:
 	await tour()
 	await chapters()
 	await controls()
+	await answers()
 	await monkey()
 	Game.settings = keep
 	Game.save_settings()
@@ -153,6 +154,48 @@ func controls() -> void:
 	check(focus() == was, "handbook: closes and gives the focus back")
 
 ## Boss -> invoice -> story scene -> next screen, for every chapter.
+## The questions after a flight, with the window changing its shape in the middle of them: nothing may get lost.
+func answers() -> void:
+	Game.settings.rate = true
+	var m := DB.item("missions", "earth_2")
+	var r := {"win": true, "money": 1, "kills": 1, "total": 1, "lines": [["Wrecks", 100]], "total_pay": 100, "grade": "A"}
+	Logbook.write(m, r)
+	Game.goto("results", {"mission": m, "result": r})
+	await wait(0.6)
+	Game.screen._finish()
+	await wait(1.0)
+	Game.screen._dock()
+	await wait(0.3)
+	await hits("d d")
+	var on: String = focus().get("title") if focus() else "nothing"
+	Game.screen._rebuild()
+	await wait(0.3)
+	check(focus() != null and focus().get("title") == on, "answers: a new window shape keeps the question and the choice")
+	await hits("ok")
+	await wait(0.3)
+	await hits("ok")
+	await wait(0.3)
+	await hits("u ok")
+	await wait(0.3)
+	var box: Array = Game.screen.find_children("*", "UiAsk", true, false)
+	check(box.size() == 1, "answers: the note box is there")
+	if box.is_empty(): return
+	box[0].line.text = "half a sentence"
+	Game.screen._rebuild()
+	await wait(0.3)
+	check(is_instance_valid(box[0]) and box[0].line.has_focus() and box[0].line.text == "half a sentence", "answers: a new window shape keeps the note")
+	box[0].line.release_focus()
+	await press_key(KEY_SPACE)
+	await press_key(KEY_P)
+	await wait(0.2)
+	check(is_instance_valid(box[0]) and not Game.screen.leaving, "answers: keys do not get past the note")
+	box[0].line.text_submitted.emit("half a sentence")
+	await wait(0.3)
+	var log_end := FileAccess.get_file_as_string(Logbook.PATH).strip_edges().right(26)
+	check(log_end.ends_with(",0,-1,\"half a sentence\""), "answers: all in the log, is " + log_end)
+	Game.settings.rate = false
+	await wait(0.8)
+
 func chapters() -> void:
 	for id in ["earth_5", "moon_5", "mars_5", "ledger_5"]:
 		Game.p = Game.new_profile()

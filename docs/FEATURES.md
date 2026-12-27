@@ -138,3 +138,6 @@ Enemies die by what they are made of (fuel burns, letters scatter, files fall in
 
 ## 24. Version 31
 Longer bosses that survive overtime. B (R3 on a pad) turns rear gun or sidekicks. Bigger display, size in the options. Dolores explains everything once, not during bosses, and can be told to stop. Combo bonuses say what they do. Better questions after a balance flight: five answers, the boss separately, a note. Your guns are louder. Start with ./play.sh to use the strong graphics card.
+
+## 25. Version 33
+Question boxes stay open, with what was typed, when the window changes its size.

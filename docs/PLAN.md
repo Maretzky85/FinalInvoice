@@ -225,3 +225,6 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 
 ## v32
 - `build/FinalInvoice.x86_64` is `tools/launcher.sh`, the game is `build/game/FinalInvoice.x86_64` (to_deck.sh copies that one). SHOW FPS says "WEAK built-in card" or the model.
+
+## v33
+- A question box survives a change of the window (`UiScreen._rebuild`); before, going back to full screen threw it away and the answers were lost. No key gets past `UiAsk` to the page behind it.

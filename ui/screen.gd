@@ -25,6 +25,10 @@ func _ready() -> void:
 func _rebuild() -> void:
 	_shape = get_viewport_rect().size
 	H = _shape.y
+	# an open question survives a change of the window: it moves over to the new stage, with its focus and what was typed
+	var open := stage.get_children().filter(func(c): return (c is UiModal or c is UiAsk) and not c.is_queued_for_deletion()) if is_instance_valid(stage) else []
+	var held := get_viewport().gui_get_focus_owner() if not open.is_empty() else null
+	for c in open: c.get_parent().remove_child(c)
 	for c in get_children():
 		if c != wipe:            # deferred: a button inside may be the caller
 			c.hide()
@@ -41,6 +45,10 @@ func _rebuild() -> void:
 	stage.add_child(footer)
 	UiReceipt.make(stage, Rect2(W - 1040, H - 51, 1000, 46))
 	build()
+	for c in open:
+		stage.add_child(c)
+		c.size.y = H
+	if is_instance_valid(held) and held.is_inside_tree(): held.grab_focus.call_deferred()
 	if wipe: move_child(wipe, -1)
 
 func backdrop() -> void: pass

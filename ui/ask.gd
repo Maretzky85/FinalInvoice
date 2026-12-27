@@ -47,4 +47,10 @@ func _input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_done(line.text)
 
+## No key gets past the box to the page behind it, where a space or a P would sign and leave.
+func _unhandled_input(e: InputEvent) -> void:
+	if not e is InputEventKey and not e is InputEventJoypadButton: return
+	get_viewport().set_input_as_handled()
+	if not line.has_focus(): line.grab_focus()
+
 func _draw() -> void: draw_rect(Rect2(Vector2(-900, 0), size + Vector2(1800, 0)), Color(Ui.INK, 0.7))
