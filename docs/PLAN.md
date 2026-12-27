@@ -213,3 +213,12 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - `play/finale.gd`: big bosses only. Music steps back (`Sfx.calm`), light flows in, time almost stops for 1.25 s, last blast with a power chord. Slow motion is real time only, the game seconds are unchanged. Mini-bosses: a small version without the pause.
 - `play/far.gd`: convoys and battles between ground and clouds, own dice, off at low graphics, never pink or orange.
 - `tools/show_shots.tscn -- DIR wrecks | boss=ID | far=REGION:SCENE | real=BOSS`: photographs or times these.
+
+## v31 (Maro's playtest of v30, 2026-12-27)
+- Bosses last longer (health of three chapter bosses, `boss` per war in data/tuning/story.json) and take 65% damage during overtime (`Boss.BRACED`). Only earth_5 got +20% pressure: with Maro's real ship (159 dps) the bot lost every Moon war at +20%, so Moon and later stay as they were.
+- `play/stance.gd`: one button (B / R3) turns the rear gun forward or the sidekicks back.
+- Balance walk: five answers, the boss asked separately, a note. Log columns boss and note. `tools/tune.py` prints the notes.
+- Dolores: cards once per player (settings.cards), never during a boss, pause on a card = no more of them; OPTIONS: DOLORES explains / chats / silent. No port tips in the test lab.
+- HUD: `HudPart.fit()`, OPTIONS: SIZE OF DISPLAY (large by default). Combo bonuses say what they do.
+- `play.sh` starts the build with DRI_PRIME=1: the laptop gave the game the weak card. Medium graphics render at most 1080 lines, low 810; less smoke below high.
+- Your shots have ten sound players of their own and are 8 dB louder: before, explosions took all places and shots were dropped.

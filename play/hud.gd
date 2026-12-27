@@ -8,6 +8,7 @@ var scan := HudScan.new()
 var hints := []         # first mission only
 var hint_t := 0.0
 var fury_hint := false
+var mode_hint := false
 var words := []         # {text, p, size, col, t, rot}
 var ban := {}
 var warn_t := 0.0
@@ -91,6 +92,7 @@ func _watch(dt: float) -> void:
 	was = now
 
 func step(dt: float) -> void:
+	fit()
 	_fade(dt)
 	_watch(dt)
 	if not hints.is_empty() and m.state == "play":
@@ -100,7 +102,11 @@ func step(dt: float) -> void:
 			hints.pop_front()
 	if m.player.fury >= 100.0 and not fury_hint and not m.manual and not Game.p.flags.get("used_fury", false):
 		fury_hint = true
-		hints = ["OVERTIME IS FULL. PRESS %s: ALL BULLETS VANISH, SIX SECONDS OF MUCH STRONGER FIRE" % Pad.glyph("fury")]
+		hints = ["OVERTIME IS FULL: PRESS %s" % Pad.glyph("fury")]
+		hint_t = 0.0
+	if not mode_hint and m.clock > 12.0 and hints.is_empty() and not m.manual and m.bosses.is_empty() and m.player.guns.stance.offered() and not Game.p.flags.get("used_mode", false):
+		mode_hint = true
+		hints = ["PRESS %s TO TURN SIDE AND REAR GUNS" % Pad.glyph("mode")]
 		hint_t = 0.0
 	if m.player.fury_t > 0.0 and fury_hint and not hints.is_empty(): hints = []
 	for w in words: w.t += dt
@@ -200,11 +206,15 @@ func _streak() -> void:
 	for i in 5:
 		var pc := PackedVector2Array([Vector2(100 + i * 36, 256), Vector2(130 + i * 36, 256), Vector2(124 + i * 36, 272), Vector2(94 + i * 36, 272)])
 		draw_colored_polygon(pc, Streak.color(i + 1) if i < lv else Color(INK, 0.7))
+	var gap := 32.0 if m.duty else 44.0          # a contract needs the room below
 	for i in lv:
 		var o: Dictionary = m.streak.picks[i]
 		var nm: String = o.name
-		if o.fx.has("guard"): nm += ": READY" if m.streak.guard else ": %d TO GO" % maxi(1, int(o.fx.guard) - m.streak.since)
-		txt(Vector2(EDGE + 34, 308 + i * 34), nm, 28, Streak.color(i + 1), F, HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
+		var does: String = o.short          # they all work by themselves: say what they do, not that they are "ready"
+		if o.fx.has("guard") and not m.streak.guard: does = "USED UP. BACK IN %d WRECKS" % maxi(1, int(o.fx.guard) - m.streak.since)
+		txt(Vector2(EDGE + 34, 306 + i * gap), nm, 28, Streak.color(i + 1), F, HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
+		if m.duty: continue
+		txt(Vector2(EDGE + 34, 326 + i * gap), does, 19, Color(1, 1, 1, 0.85), F, HORIZONTAL_ALIGNMENT_LEFT, -1, 6)
 
 func _hint(W: float, H: float) -> void:
 	if hints.is_empty() or m.state != "play": return

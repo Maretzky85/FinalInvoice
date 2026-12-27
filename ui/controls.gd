@@ -1,7 +1,7 @@
 class_name UiControls
 extends Control
 ## Every flight action with its key and its gamepad button; accept on a cell, then press the new one. Opened from the options.
-const NAMES := {"fire": "FIRE", "swap": "SWAP MAIN GUN", "missile": "MISSILE", "special": "SPECIAL", "fury": "OVERTIME", "up": "UP", "down": "DOWN", "left": "LEFT", "right": "RIGHT"}
+const NAMES := {"fire": "FIRE", "swap": "SWAP MAIN GUN", "missile": "MISSILE", "special": "SPECIAL", "fury": "OVERTIME", "mode": "TURN SIDE GUNS", "up": "UP", "down": "DOWN", "left": "LEFT", "right": "RIGHT"}
 const PADS := ["auto", "xbox", "deck", "8bitdo"]
 const PAD_NAMES := {"auto": "AUTOMATIC", "xbox": "XBOX", "deck": "STEAM DECK", "8bitdo": "8BITDO / SWITCH"}
 const TIPS := {
@@ -26,7 +26,7 @@ static func open(parent: Control) -> UiControls:
 
 func _ready() -> void:
 	var w := 1360.0
-	var h := 948.0
+	var h := 1008.0
 	box = UiPanel.make(self, Rect2((size.x - w) * 0.5, (size.y - h) * 0.5, w, h), Ui.CYAN, _paint)
 	Pad.device_changed.connect(_redraw)
 	var top := UiBtn.at(box, Rect2(44, 112, w - 88, 64), "", func(): _pad(1), {"snd": "", "on_side": _pad})
@@ -70,8 +70,8 @@ func _paint(c: Control) -> void:
 	Ui.text(c, Vector2(900, 196), "GAMEPAD", 32, Ui.GOLD, {"title": true, "w": 400.0, "al": 1})
 	for i in Pad.FLIGHT.size():
 		Ui.text(c, Vector2(74, 262 + i * 60), NAMES[Pad.FLIGHT[i]], 34, Ui.TEXT, {"title": true})
-		if i >= 5: Ui.text(c, Vector2(900, 268 + i * 60), "STICK OR D-PAD", 26, Ui.DIM, {"w": 400.0, "al": 1})
-	Ui.text(c, Vector2(50, 806), TIPS[Pad.model()], 26, Ui.DIM, {"w": 1260.0, "al": 1})
+		if i >= 6: Ui.text(c, Vector2(900, 268 + i * 60), "STICK OR D-PAD", 26, Ui.DIM, {"w": 400.0, "al": 1})
+	Ui.text(c, Vector2(50, 866), TIPS[Pad.model()], 26, Ui.DIM, {"w": 1260.0, "al": 1})
 
 func _cell(c: UiBtn, _heat: float, ink: Color, a: String, on_pad: bool) -> void:
 	var s := ""

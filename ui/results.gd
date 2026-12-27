@@ -300,19 +300,30 @@ func on_action(a: String) -> void:
 		else: _dock()
 	else: _dock()
 
-## Two quick questions for the flight log (core/logbook.gd): was it fun, was it too hard?
+## Quick questions for the flight log (core/logbook.gd): was it fun, how hard was the way, how hard was the boss, anything to add?
+const FUN := [["GREAT, AGAIN!", 5, Ui.GOLD], ["GOOD", 4, Ui.GREEN], ["IT WAS OK", 3, Ui.CYAN], ["MEH", 2, Ui.DIM], ["BORING", 1, Ui.DIM]]
+const HARD := [["FAR TOO EASY", -2, Ui.CYAN], ["A BIT TOO EASY", -1, Ui.CYAN], ["JUST RIGHT", 0, Ui.GREEN], ["A BIT TOO HARD", 1, Ui.ORANGE], ["FAR TOO HARD", 2, Ui.RED]]
 func _rate() -> void:
-	var hard := func(fun: int):
-		var o := [["TOO EASY", -1, Ui.CYAN], ["JUST RIGHT", 0, Ui.GREEN], ["TOO HARD", 1, Ui.RED]].map(func(q): return [q[0], func():
-			Logbook.rate(fun, q[1])
-			if m.get("walk", false):
-				Tuning.answer(m.id, fun, q[1])
-				_walk_on()
-			else: _dock(), {"accent": q[2]}])
-		_second.call_deferred(o)
-	var o := [["GREAT, AGAIN!", 4, Ui.GOLD], ["GOOD", 3, Ui.GREEN], ["IT WAS OK", 2, Ui.CYAN], ["BORING", 1, Ui.DIM]].map(func(q): return [q[0], hard.bind(q[1]), {"accent": q[2]}])
-	o.push_front(["DO NOT COUNT THIS ONE", _walk_on.bind() if m.get("walk", false) else _dock])          # preselected: somebody hammering Enter must not balance the game
-	UiModal.ask(stage, "WAS IT FUN?", "For the flight log. It stays on this computer.", o, Ui.GOLD).on_cancel = _dock
+	var boss := Tuning.has_boss(m)
+	_question("WAS IT FUN?", FUN, 0, func(fun: int):
+		_question("THE WAY TO THE BOSS: HOW HARD?" if boss else "HOW HARD WAS IT?", HARD, 2, func(hard: int):
+			if not boss: _note(Tuning.NONE, fun, hard)
+			else: _question("AND THE BOSS?", HARD, 2, _note.bind(fun, hard)), false), true)
+
+## Deferred: the question before is still closing.
+func _question(title: String, answers: Array, start: int, then: Callable, skip := false) -> void:
+	var o := answers.map(func(q): return [q[0], func(): then.call(q[1]), {"accent": q[2]}])
+	if skip: o.push_front(["DO NOT COUNT THIS ONE", _walk_on if m.get("walk", false) else _dock])          # preselected: somebody hammering Enter must not balance the game
+	(func(): UiModal.ask(stage, title, "For the flight log. It stays on this computer." if skip else "", o, Ui.GOLD, start).on_cancel = _dock).call_deferred()
+
+func _note(boss: int, fun: int, hard: int) -> void:
+	var done := func(s: String):
+		Logbook.rate(fun, hard, boss, s.strip_edges())
+		if m.get("walk", false):
+			Tuning.answer(m.id, fun, hard, boss)
+			_walk_on()
+		else: _dock()
+	(func(): UiAsk.open(stage, "ANYTHING TO ADD?", "What was good, what was annoying, what is missing. Enter goes on, also with nothing.", "", done, true)).call_deferred()
 
 ## The balance walk goes on: the same war once more, or the next one.
 func _walk_on() -> void: _offer.call_deferred()          # the question is still closing
@@ -326,7 +337,6 @@ func _offer() -> void:
 	o.append(["ENOUGH FOR TODAY", func(): leave("base", {"lab": true})])
 	UiModal.ask(stage, "%d OF 20 ARE RIGHT" % Tuning.settled(), "", o, Ui.GOLD).on_cancel = func(): leave("base", {"lab": true})
 
-func _second(o: Array) -> void: UiModal.ask(stage, "AND HOW HARD?", "", o, Ui.GOLD, 1).on_cancel = _dock
 
 ## To the dock, past the loot if there is some.
 func _dock() -> void:

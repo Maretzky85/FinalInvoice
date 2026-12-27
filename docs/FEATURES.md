@@ -135,3 +135,6 @@ Every kind of gun has its own flash, trail and impact. Five rock tracks with gui
 
 ## 23. Version 29
 Enemies die by what they are made of (fuel burns, letters scatter, files fall into squares), every world's guns have their own sound, big bosses end with slow motion and a last chord, and other people's convoys and battles pass far below.
+
+## 24. Version 31
+Longer bosses that survive overtime. B (R3 on a pad) turns rear gun or sidekicks. Bigger display, size in the options. Dolores explains everything once, not during bosses, and can be told to stop. Combo bonuses say what they do. Better questions after a balance flight: five answers, the boss separately, a note. Your guns are louder. Start with ./play.sh to use the strong graphics card.

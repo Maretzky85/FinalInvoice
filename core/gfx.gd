@@ -24,7 +24,7 @@ func apply() -> void:
 	var l := level()
 	var v := get_viewport()
 	v.msaa_3d = [Viewport.MSAA_4X, Viewport.MSAA_2X, Viewport.MSAA_DISABLED][l]
-	v.scaling_3d_scale = [1.0, 1.0, 0.75][l]
+	v.scaling_3d_scale = minf(1.0, [9999.0, 1080.0, 810.0][l] / maxf(1.0, DisplayServer.window_get_size().y))          # lines of the picture: 1440 are almost twice the work of 1080
 	RenderingServer.directional_shadow_atlas_set_size([2048, 1024, 1024][l], true)
 	label.visible = Game.settings.get("fps", false)
 	var m = Game.screen
@@ -40,7 +40,7 @@ func mission(m: Mission) -> void:
 	if m.stage.weather and m.stage.weather.sheet: m.stage.weather.sheet.visible = l < 2
 
 func _process(dt: float) -> void:
-	if label.visible: label.text = "%d fps  %s" % [Engine.get_frames_per_second(), ["high", "medium", "low"][level()]]
+	if label.visible: label.text = "%d fps  %s  %s" % [Engine.get_frames_per_second(), ["high", "medium", "low"][level()], RenderingServer.get_video_adapter_name().get_slice("(", 0).strip_edges()]
 	var m = Game.screen
 	if not m is Mission or m.manual or get_tree().paused or Game.settings.get("quality", "auto") != "auto" or auto_level >= 2:
 		seen = 0.0

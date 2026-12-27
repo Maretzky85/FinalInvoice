@@ -1,0 +1,11 @@
+[
+  {"id": "earth_2", "boss": 1.6},
+  {"id": "earth_4", "boss": 1.6},
+  {"id": "earth_5", "k": 1.2, "step": 0.2, "last": -1, "ok": false},
+  {"id": "moon_3", "boss": 1.3},
+  {"id": "moon_4", "boss": 1.3},
+  {"id": "mars_2", "boss": 1.4},
+  {"id": "mars_4", "boss": 1.4},
+  {"id": "ledger_2", "boss": 1.4},
+  {"id": "ledger_4", "boss": 1.4}
+]

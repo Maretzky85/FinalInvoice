@@ -13,6 +13,7 @@ var next_shot := 0.5
 var n := 0
 var wall := 0
 var peak := 0.0
+var duel := 0.0             ## seconds from a boss taking its first hit to the last one, all bosses together
 var trace := 0              ## fingerprint of everything that happened so far, with seed=N
 
 func _ready() -> void:
@@ -68,6 +69,7 @@ func next() -> void:
 		return
 	if a.has("seed"): seed(int(a.seed))
 	trace = 0
+	duel = 0.0
 	m = Mission.new()
 	m.def = queue.pop_front()
 	if a.has("walk"):
@@ -97,6 +99,7 @@ func _process(_dt: float) -> void:
 		var t0 := Time.get_ticks_usec()
 		m.bot.think(m)
 		m.step(1.0 / 60.0)
+		if m.bosses.any(func(b): return b != null and b.hp < b.hp_max and b.dying <= 0.0): duel += 1.0 / 60.0
 		if a.has("seed"): trace = hash([trace, m.player.pos, m.player.hull, m.player.shield, m.player.energy, m.tally.money, m.enemies.size(), m.bullets.foe.size(), m.bullets.mine.size(), m.tally.hits, m.state])
 		peak = maxf(peak, (Time.get_ticks_usec() - t0) / 1000.0)
 		n = maxi(n, m.bullets.foe.size())
@@ -110,6 +113,6 @@ func _process(_dt: float) -> void:
 		var r: Dictionary = m.get_meta("result", {"win": "TIMEOUT", "money": m.tally.money, "kills": m.tally.kills, "total": m.tally.total})
 		var pay := int(r.money) + (int(m.def.get("reward", 0)) if r.win is bool and r.win else 0)
 		if r.has("job"): print("  job: %s fee=%s cuts=%s" % [r.job, r.get("fee"), r.get("cuts")])
-		print("MISSION %s win=%s t=%.0f kills=%s/%s money=%d (with fee %d) combo=%d elites=%d loot=%d hits=%d close=%d razed=%d low=%d%% cases=%d fury=%d hull=%d%% customs=%s dps=%.0f bullets_peak=%d step_peak=%.1fms wall=%.1fs" % [m.def.id, r.win, m.clock, r.kills, r.total, r.money, pay, m.tally.best_combo, m.spawner.elites, m.tally.loot.size(), m.tally.hits, m.tally.close, m.tally.razed, int(100 * m.tally.low), int(m.tally.feats.get("cases", 0)), m.tally.fury, int(100 * m.player.hull / m.player.hull_max), m.tally.customs, m.tally.dealt / maxf(1.0, m.clock), n, peak, (Time.get_ticks_msec() - wall) / 1000.0])
+		print("MISSION %s win=%s t=%.0f kills=%s/%s money=%d (with fee %d) combo=%d elites=%d loot=%d hits=%d close=%d razed=%d low=%d%% cases=%d fury=%d boss=%.0fs hull=%d%% customs=%s dps=%.0f bullets_peak=%d step_peak=%.1fms wall=%.1fs" % [m.def.id, r.win, m.clock, r.kills, r.total, r.money, pay, m.tally.best_combo, m.spawner.elites, m.tally.loot.size(), m.tally.hits, m.tally.close, m.tally.razed, int(100 * m.tally.low), int(m.tally.feats.get("cases", 0)), m.tally.fury, duel, int(100 * m.player.hull / m.player.hull_max), m.tally.customs, m.tally.dealt / maxf(1.0, m.clock), n, peak, (Time.get_ticks_msec() - wall) / 1000.0])
 		if a.has("seed"): print("TRACE %s seed=%s %d" % [m.def.id, a.seed, trace])
 		next()

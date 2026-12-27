@@ -27,7 +27,7 @@ func paint(_p: Player, _W: float, H: float, _blink: bool) -> void:
 	var col := Color("ff4f7b") if not DB.has("characters", q.who) else Color(DB.item("characters", q.who).get("color", "28e6ff"))
 	panel(Rect2(rx, ry, 440, rh), col)
 	if DB.has("characters", q.who):
-		var pr := Rect2(rx + 8, ry - 176, 170, 170)
+		var pr := Rect2(rx + 8, ry - 126, 120, 120)
 		draw_rect(pr.grow(6), INK)
 		draw_rect(pr, col.darkened(0.75))
 		Portraits.draw(self, q.who, pr, m.clock, q.t * CPS < q.text.length())

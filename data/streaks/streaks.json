@@ -1,6 +1,7 @@
 [
  {
   "id": "hourly",
+  "short": "+12% DAMAGE",
   "level": 1,
   "order": 0,
   "at": 10,
@@ -13,6 +14,7 @@
  },
  {
   "id": "fingers",
+  "short": "PICKUPS COME TO YOU",
   "level": 1,
   "order": 1,
   "at": 10,
@@ -26,6 +28,7 @@
  },
  {
   "id": "nap",
+  "short": "+35% ENERGY",
   "level": 1,
   "order": 2,
   "at": 10,
@@ -38,6 +41,7 @@
  },
  {
   "id": "rush",
+  "short": "+15% FIRE RATE",
   "level": 2,
   "order": 0,
   "at": 30,
@@ -50,6 +54,7 @@
  },
  {
   "id": "skin",
+  "short": "-25% DAMAGE TAKEN",
   "level": 2,
   "order": 1,
   "at": 30,
@@ -62,6 +67,7 @@
  },
  {
   "id": "achiever",
+  "short": "OVERTIME FILLS FASTER",
   "level": 2,
   "order": 2,
   "at": 30,
@@ -74,6 +80,7 @@
  },
  {
   "id": "paper",
+  "short": "NEXT HULL HIT IS FREE",
   "level": 3,
   "order": 0,
   "at": 60,
@@ -86,6 +93,7 @@
  },
  {
   "id": "stamps",
+  "short": "A GIFT EVERY 15 WRECKS",
   "level": 3,
   "order": 1,
   "at": 60,
@@ -98,6 +106,7 @@
  },
  {
   "id": "notice",
+  "short": "WRECKS EXPLODE",
   "level": 3,
   "order": 2,
   "at": 60,
@@ -110,6 +119,7 @@
  },
  {
   "id": "health",
+  "short": "WRECKS REPAIR YOU",
   "level": 4,
   "order": 0,
   "at": 100,
@@ -122,6 +132,7 @@
  },
  {
   "id": "takeover",
+  "short": "+20% DAMAGE",
   "level": 4,
   "order": 1,
   "at": 100,
@@ -134,6 +145,7 @@
  },
  {
   "id": "shredder",
+  "short": "EVERY 20 WRECKS: NO BULLETS",
   "level": 4,
   "order": 2,
   "at": 100,
@@ -146,6 +158,7 @@
  },
  {
   "id": "golden",
+  "short": "+15% DAMAGE AND FIRE RATE",
   "level": 5,
   "order": 0,
   "at": 150,
@@ -159,6 +172,7 @@
  },
  {
   "id": "double",
+  "short": "OVERTIME LASTS TWICE AS LONG",
   "level": 5,
   "order": 1,
   "at": 150,
@@ -171,6 +185,7 @@
  },
  {
   "id": "tenure",
+  "short": "HITS COST NO BONUS",
   "level": 5,
   "order": 2,
   "at": 150,

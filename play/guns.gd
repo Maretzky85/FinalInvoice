@@ -9,6 +9,7 @@ var m: Mission
 var list := []              ## [{w, sl, cd, x, mag, rl, idle}]
 var active := "front"       ## which main gun fires: front or front2
 var swap_t := 0.0
+var stance: Stance          ## where rear and side guns point
 var quirks := Quirks.new()   ## what legendary guns do differently
 var _ticks := {}
 
@@ -22,9 +23,11 @@ func start(player: Player, lo: Dictionary, ship_id: String) -> void:
 		var w := Arms.of(lo[sl])
 		list.append({"w": w, "sl": sl, "cd": 0.2, "x": ARM.get(sl, 0.0), "mag": int(w.get("mag", 0)), "rl": 0.0, "idle": 0.0, "heat": 0.0})
 	if not list.any(func(q): return q.sl == "front") and list.any(func(q): return q.sl == "front2"): active = "front2"
+	stance = Stance.new(list)
 
 func step(dt: float) -> void:
 	swap_t -= dt
+	stance.wait -= dt
 	quirks.step(dt)
 	for g in list:
 		if g.sl.begins_with("front") and g.sl != active: _holster(g, dt)
@@ -123,6 +126,12 @@ func swap() -> void:
 	for g in list: if g.sl == to: g.cd = maxf(g.cd, 0.1)
 	Sfx.play("gun_swap", -4.0)
 	m.fx.p(Fx.RING, m.v3(pl.pos), Vector3.ZERO, 0.6, 2.2, 0.2, color())
+
+## The next stance of rear and side guns.
+func turn() -> void:
+	if not stance.next(): return
+	Sfx.play("gun_swap", -5.0, 1.25)
+	m.fx.p(Fx.RING, m.v3(pl.pos), Vector3.ZERO, 0.6, 2.2, 0.2, Color("7dffb0"))
 
 func at(sl := active) -> Dictionary:
 	for g in list: if g.sl == sl: return g

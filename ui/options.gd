@@ -2,8 +2,8 @@ class_name UiOptions
 extends Control
 ## Settings panel, used by the title and the pause menu. Emits closed.
 signal closed
-const CHOICES := {"quality": Gfx.LEVELS, "band": ["mixed", "synth", "rock"]}
-const ROWS := [["music", "MUSIC", "s"], ["band", "MUSIC STYLE", "c"], ["sfx", "SOUND EFFECTS", "s"], ["voice", "VOICES", "s"], ["shake", "SCREEN SHAKE", "s"], ["autofire", "AUTOFIRE", "b"], ["rumble", "RUMBLE", "b"], ["fullscreen", "FULLSCREEN", "b"], ["quality", "GRAPHICS", "c"], ["fps", "SHOW FPS", "b"]]
+const CHOICES := {"quality": Gfx.LEVELS, "band": ["mixed", "synth", "rock"], "hud": ["normal", "large", "huge"], "dolores": ["explains", "chats", "silent"]}
+const ROWS := [["music", "MUSIC", "s"], ["band", "MUSIC STYLE", "c"], ["sfx", "SOUND EFFECTS", "s"], ["voice", "VOICES", "s"], ["shake", "SCREEN SHAKE", "s"], ["dolores", "DOLORES", "c"], ["hud", "SIZE OF DISPLAY", "c"], ["autofire", "AUTOFIRE", "b"], ["rumble", "RUMBLE", "b"], ["fullscreen", "FULLSCREEN", "b"], ["quality", "GRAPHICS", "c"], ["fps", "SHOW FPS", "b"]]
 var back: Control
 var btns := []
 
@@ -17,7 +17,7 @@ static func open(parent: Control) -> UiOptions:
 
 func _ready() -> void:
 	var w := 900.0
-	var h := 136.0 + 12 * 72.0
+	var h := 126.0 + 14 * 64.0
 	var box := UiPanel.make(self, Rect2((size.x - w) * 0.5, (size.y - h) * 0.5, w, h), Ui.CYAN, func(c):
 		Ui.text(c, Vector2(50, 26), "OPTIONS", 60, Ui.CYAN, {"title": true})
 		Ui.text(c, Vector2(320, 48), "Complaints are not among them.", 26, Ui.DIM))
@@ -25,24 +25,24 @@ func _ready() -> void:
 	for r in ROWS:
 		var key: String = r[0]
 		var slider: bool = r[2] == "s"
-		var b := UiBtn.at(box, Rect2(44, y, w - 88, 66), "", func(): _change(key, 1, true), {"snd": "", "on_side": func(d): _change(key, d, false)})
+		var b := UiBtn.at(box, Rect2(44, y, w - 88, 58), "", func(): _change(key, 1, true), {"snd": "", "on_side": func(d): _change(key, d, false)})
 		b.painter = func(c: UiBtn, heat: float, ink: Color):
-			Ui.text(c, Vector2(30, 11), r[1], 32, ink, {"title": true})
+			Ui.text(c, Vector2(30, 7), r[1], 32, ink, {"title": true})
 			var x := c.size.x - 360.0
 			if slider:
 				var v: float = Game.settings.get(key, 1.0)
-				Ui.bar(c, Rect2(x, 24, 230, 22), v, Ui.CYAN if heat < 0.5 else Ui.INK)
-				Ui.text(c, Vector2(x + 250, 17), "%d%%" % int(round(v * 100.0)), 28, ink)
+				Ui.bar(c, Rect2(x, 19, 230, 22), v, Ui.CYAN if heat < 0.5 else Ui.INK)
+				Ui.text(c, Vector2(x + 250, 12), "%d%%" % int(round(v * 100.0)), 28, ink)
 			elif r[2] == "c":
-				Ui.text(c, Vector2(x, 14), str(Game.settings.get(key, CHOICES[key][0])).to_upper(), 32, ink if heat > 0.5 else Ui.CYAN, {"title": true, "w": 230.0, "al": 1})
+				Ui.text(c, Vector2(x, 9), str(Game.settings.get(key, CHOICES[key][0])).to_upper(), 32, ink if heat > 0.5 else Ui.CYAN, {"title": true, "w": 230.0, "al": 1})
 			else:
 				var on: bool = Game.settings.get(key, false)
-				Ui.text(c, Vector2(x, 14), "ON" if on else "OFF", 32, ink if heat > 0.5 else (Ui.GREEN if on else Ui.DIM), {"title": true, "w": 230.0, "al": 1})
+				Ui.text(c, Vector2(x, 9), "ON" if on else "OFF", 32, ink if heat > 0.5 else (Ui.GREEN if on else Ui.DIM), {"title": true, "w": 230.0, "al": 1})
 		btns.append(b)
-		y += 72.0
-	btns.append(UiBtn.at(box, Rect2(44, y, w - 88, 66), "CONTROLS", func(): UiControls.open(self)))
-	y += 72.0
-	btns.append(UiBtn.at(box, Rect2(44, y, w - 88, 66), "DONE", close, {"center": true, "accent": Ui.GOLD, "snd": "ui_back"}))
+		y += 64.0
+	btns.append(UiBtn.at(box, Rect2(44, y, w - 88, 58), "CONTROLS", func(): UiControls.open(self)))
+	y += 64.0
+	btns.append(UiBtn.at(box, Rect2(44, y, w - 88, 58), "DONE", close, {"center": true, "accent": Ui.GOLD, "snd": "ui_back"}))
 	Ui.chain(btns)
 	Ui.grab(btns[0])
 	Ui.pop(box)

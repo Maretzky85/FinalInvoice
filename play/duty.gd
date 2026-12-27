@@ -94,6 +94,7 @@ void fragment() {
 
 # ---------- in flight ----------
 func step(dt: float) -> void:
+	fit()
 	goal_t += dt
 	pulse = maxf(0.0, pulse - dt * 3.0)
 	var p := m.player

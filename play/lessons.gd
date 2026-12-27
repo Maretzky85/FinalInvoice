@@ -1,6 +1,7 @@
 class_name Lessons
 extends RefCounted
-## Explains a thing the first time it matters, once per career. The flight stops until the player has read the card (ui/lesson.gd).
+## Explains a thing the first time it matters, once per player (Game.settings.cards): a new pilot or the test lab does not start from the beginning. Options: DOLORES. The flight stops until the player has read the card (ui/lesson.gd).
+## Never while a boss is there or announced: what comes up then is taught at the next occasion.
 ## [title, text]. {fire}, {missile}... become the button the player really has.
 const CARDS := {
 	"start": ["HOW THIS WORKS", "Hold {fire} to shoot. Only the middle of your ship can be hit.\nMissile: {missile}. Wait for the red brackets, then it hits harder.\nFly close to coins to collect them. Shoot anything red and round."],
@@ -25,13 +26,22 @@ var last := -GAP
 
 func teach(what: String) -> void:
 	if m.preview or m.manual or m.state != "play" or Game.p.is_empty(): return
-	var flags: Dictionary = Game.p.flags
-	if flags.get("card_" + what, false): return
-	flags["card_" + what] = true
+	if Game.settings.get("dolores", "explains") != "explains" or what in known() or what in queue or not m.bosses.is_empty(): return
 	queue.append(what)
 
+## The cards this player has read. The first time: collected from the three files, where they were kept before version 31.
+static func known() -> Array:
+	if not Game.settings.has("cards"):
+		var a := []
+		for i in 3:
+			for k: String in Game.peek_slot(i).get("flags", {}): if k.begins_with("card_") and not k.trim_prefix("card_") in a: a.append(k.trim_prefix("card_"))
+		Game.settings.cards = a
+	return Game.settings.cards
+
 func step() -> void:
-	if queue.is_empty() or m.state != "play" or m.clock - last < GAP: return
+	if queue.is_empty() or not m.bosses.is_empty() or m.state != "play" or m.clock - last < GAP: return
 	last = m.clock
 	var what: String = queue.pop_front()
+	known().append(what)
+	Game.save_settings()
 	m.hold(UiLesson.make(m.hud, what, CARDS[what]))

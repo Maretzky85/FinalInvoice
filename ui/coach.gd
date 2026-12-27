@@ -38,7 +38,7 @@ static func rookie() -> bool: return int(Game.p.stats.missions) < LAST
 
 ## What to say on a page of the port: [id, text, control to point at] or [].
 static func for_page(page: UiPage) -> Array:
-	if not rookie(): return []
+	if not rookie() or Dev.on() or Game.settings.get("dolores", "explains") != "explains": return []
 	var gun = Game.p.loadout.front
 	var up: int = Game.upgrade_cost(gun.id, int(gun.lvl)) if gun != null and int(gun.lvl) < 3 else 0
 	var can_up: bool = up > 0 and up <= int(Game.p.credits)

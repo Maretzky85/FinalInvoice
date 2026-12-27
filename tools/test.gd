@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "lab", "advice", "recipes", "walk", "modules", "crew", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
+const GROUPS := ["scripts", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -657,6 +657,10 @@ func walk() -> void:
 	var q := {"dmg": 1.0, "hp": 1.0, "fire": 1.0}
 	Tuning.apply(q, DB.item("missions", "earth_2"))
 	ok(q.dmg > q.hp and q.hp > 1.0, "more pressure than health: %s" % q)
+	var k0: float = Tuning.of("earth_2").k
+	var b0: float = Tuning.of("earth_2").boss
+	Tuning.answer("earth_2", 4, 0, -2)
+	ok(is_equal_approx(Tuning.of("earth_2").k, k0) and is_equal_approx(Tuning.of("earth_2").boss, b0 * 1.4) and not Tuning.of("earth_2").ok, "way right, boss far too easy: only the boss changes")
 	Tuning.forget("earth_2")
 	ok(is_equal_approx(Tuning.of("earth_2").k, was), "forgotten")
 	var last := 0.0
@@ -669,8 +673,47 @@ func walk() -> void:
 		last = dps
 	print("PILOTS ", told)
 	Logbook.write(DB.item("missions", "earth_1"), {"win": true, "money": 1, "kills": 1, "total": 1})
-	Logbook.rate(4, -1)
-	ok(FileAccess.get_file_as_string(Logbook.PATH).strip_edges().ends_with(",4,-1"), "the answer is in the log")
+	Logbook.rate(4, -1, 2, "boss \"too\" hard, honestly")
+	ok(FileAccess.get_file_as_string(Logbook.PATH).strip_edges().ends_with(",4,-1,2,\"boss 'too' hard, honestly\""), "the answer is in the log")
+
+## Rear gun to the front, sidekicks to the back, all as before; cards wait until the boss is gone.
+func stance() -> void:
+	Game.p = Game.new_profile()
+	Game.p.ship = "pickpocket"
+	Game.p.loadout.rear = {"id": "rear_tail", "lvl": 2}
+	Game.p.loadout.left = {"id": "side_drone", "lvl": 2}
+	var m := _flight()
+	var g: Guns = m.player.guns
+	var angles := func(sl): return g.at(sl).w.shots.map(func(x): return absf(wrapf(float(x[1]), -180.0, 180.0)))
+	var tail: Array = angles.call("rear")
+	ok(g.stance.can == ["round", "front", "back"] and tail.max() > 170.0, "stance: all three with a rear gun and a sidekick")
+	g.turn()
+	ok(g.stance.now == "front" and angles.call("rear").max() < 35.0 and angles.call("left").max() < 90.0, "stance: rear gun points forward")
+	g.turn()
+	ok(g.stance.now == "front", "stance: one press, one step")
+	g.stance.wait = 0.0
+	g.turn()
+	ok(g.stance.now == "back" and angles.call("rear") == tail and angles.call("left").min() > 170.0, "stance: sidekicks point back, rear gun as built")
+	g.stance.wait = 0.0
+	g.turn()
+	ok(g.stance.now == "round" and angles.call("left").max() < 90.0, "stance: as before")
+	Game.p.loadout.rear = null
+	Game.p.loadout.left = null
+	ok(not _flight().player.guns.stance.offered(), "stance: nothing to turn, no button")
+	m.manual = false
+	m.state = "play"
+	m.bosses = [null]
+	m.teach("close")
+	ok(m.lessons.queue.is_empty() and not "close" in Lessons.known(), "no card during a boss, and it is not used up")
+	m.bosses = []
+	m.teach("close")
+	ok(m.lessons.queue == ["close"], "after the boss it is taught")
+	m.lessons.queue.clear()
+	Game.settings.dolores = "chats"
+	m.teach("close")
+	ok(m.lessons.queue.is_empty(), "no cards when Dolores was told to stop")
+	Game.settings.dolores = "explains"
+	m.manual = true
 
 func modules() -> void:
 	Game.p = Game.new_profile()

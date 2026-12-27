@@ -73,6 +73,6 @@ func launch() -> void:
 		elif lock != null: b.target = lock
 		i += 1
 	if full: lock_t = 0.35
-	Sfx.play(w.get("sfx", "shot_missile"), -2.0)
+	Sfx.play(w.get("sfx", "shot_missile"), -9.0)
 	m.shake(0.12)
 	for k in 4: m.fx.p(Fx.SMOKE, m.v3(pl.pos), Vector3(randf_range(-3, 3), 0, randf_range(2, 6)), 0.3, 0.9, 0.5, Color(0.5, 0.55, 0.65, 0.5))

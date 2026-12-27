@@ -177,13 +177,15 @@ func _read_input() -> void:
 	i.move = Input.get_vector("left", "right", "up", "down")
 	i.fire = Input.is_action_pressed("fire") != bool(Game.settings.get("autofire", false))
 	if Engine.get_process_frames() <= resumed + 1:          # the button that closed the pause menu is not meant for the ship
-		for k in ["special", "fury", "swap", "missile"]: i[k] = false
+		for k in ["special", "fury", "swap", "missile", "mode"]: i[k] = false
 		return
 	i.special = Input.is_action_just_pressed("special")
 	i.fury = Input.is_action_just_pressed("fury")
 	i.swap = Input.is_action_just_pressed("swap")
 	i.dump = Input.is_action_pressed("swap")
 	i.missile = Input.is_action_just_pressed("missile")
+	i.mode = Input.is_action_just_pressed("mode")
+	if i.mode: Game.p.flags["used_mode"] = true
 
 func _unhandled_input(e: InputEvent) -> void:
 	if preview or manual: return
@@ -213,7 +215,13 @@ func hold(card: UiLesson) -> void:
 		card.queue_free()
 		resumed = Engine.get_process_frames()
 		get_tree().paused = false
-		if a == "fury": player.use_fury()
+		if a == "pause":          # enough of that
+			Game.settings.dolores = "chats"
+			Game.save_settings()
+			lessons.queue.clear()
+			hud.hints = ["SHE WILL NOT EXPLAIN ANY MORE. SEE OPTIONS"]
+			hud.hint_t = 0.0
+		elif a == "fury": player.use_fury()
 		elif a == "special": player.special.use()
 		elif a == "swap": player.guns.swap())
 
@@ -446,6 +454,7 @@ var alerts := []           ## warning arrows at the edge: {side, at, t}
 func teach(what: String) -> void: lessons.teach(what)
 
 func say(text: String, who := "handler", nm := "") -> void:
+	if who == "handler" and Game.settings.get("dolores", "") == "silent": return
 	if hud: hud.radio.say(text, who, nm)
 func comic(text: String, p: Vector2, size := 1.0, col := Color.WHITE) -> void:
 	if hud: hud.comic(text, p, size, col)

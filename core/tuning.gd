@@ -1,6 +1,6 @@
 class_name Tuning
 ## The balance walk: how strong each story war is, found by flying it and saying "too easy", "too hard" or "just right".
-## Every answer moves that war one step; a change of direction halves the step, so it settles. Data: data/tuning (built in) and user://tuning.json (since then).
+## Every answer moves that war one step ("far too..." two); its boss has a strength of its own. A change of direction halves the step, so it settles. Data: data/tuning (built in) and user://tuning.json (since then).
 ## tools/tune.sh has bots check the result and moves it into data/tuning.
 const PATH := "user://tuning.json"
 const STEP := 0.2
@@ -18,24 +18,37 @@ static func table() -> Dictionary:
 
 ## {k: strength, step, last: direction of the last answer, ok, fun: last answer, n: flights}
 static func of(id: String) -> Dictionary:
-	var e := {"k": 1.0, "step": STEP, "last": 0, "ok": false, "fun": 0, "n": 0}
+	var e := {"k": 1.0, "step": STEP, "last": 0, "boss": 1.0, "boss_step": STEP, "boss_last": 0, "ok": false, "fun": 0, "n": 0}
 	if DB.has("tuning", id): e.merge(DB.item("tuning", id), true)
 	e.merge(table().get(id, {}), true)
 	return e
 
-## hard: -1 too easy, 0 right, 1 too hard.
-static func answer(id: String, fun: int, hard: int) -> void:
+## hard and boss: -2 far too easy, -1 a bit, 0 right, 1 a bit too hard, 2 far too hard. NONE = there was no boss.
+const NONE := 9
+static func answer(id: String, fun: int, hard: int, boss := NONE) -> void:
 	var e := of(id)
 	e.erase("id")
 	e.n = int(e.n) + 1
 	e.fun = fun
-	if hard != 0:
-		if int(e.last) == -hard: e.step = float(e.step) * 0.5
-		e.last = hard
-		e.k = clampf(float(e.k) * (1.0 + float(e.step)) if hard < 0 else float(e.k) / (1.0 + float(e.step)), RANGE[0], RANGE[1])
-	e.ok = hard == 0 or float(e.step) < FINE
+	var right := _move(e, "k", "step", "last", hard)
+	e.ok = (boss == NONE or _move(e, "boss", "boss_step", "boss_last", boss)) and right
 	table()[id] = e
 	_save()
+
+## One step for one strength. True if it is settled.
+static func _move(e: Dictionary, k: String, step: String, last: String, hard: int) -> bool:
+	if hard == 0: return true
+	var d := signi(hard)
+	if int(e[last]) == -d: e[step] = float(e[step]) * 0.5
+	e[last] = d
+	var f := 1.0 + float(e[step]) * absi(hard)
+	e[k] = clampf(float(e[k]) * f if d < 0 else float(e[k]) / f, RANGE[0], RANGE[1])
+	return float(e[step]) < FINE
+
+## Health of the bosses of this war.
+static func boss(def: Dictionary) -> float: return float(of(str(def.get("id", ""))).boss) if def.get("story", false) else 1.0
+
+static func has_boss(def: Dictionary) -> bool: return def.get("events", []).any(func(q): return q.has("boss"))
 
 static func forget(id: String) -> void:
 	table().erase(id)
@@ -75,4 +88,4 @@ static func state(id: String) -> String:
 	var e := of(id)
 	if int(e.n) == 0: return "NOT FLOWN"
 	var s := "" if is_equal_approx(float(e.k), 1.0) else " %+d%%" % int(round((float(e.k) - 1.0) * 100.0))
-	return ("BORING" if int(e.fun) == 1 else "RIGHT" if e.ok else "TOO EASY" if int(e.last) < 0 else "TOO HARD") + s
+	return ("BORING" if int(e.fun) == 1 else "RIGHT" if e.ok else "TOO EASY" if int(e.last) < 0 else "TOO HARD" if int(e.last) > 0 else "BOSS TOO EASY" if int(e.boss_last) < 0 else "BOSS TOO HARD") + s

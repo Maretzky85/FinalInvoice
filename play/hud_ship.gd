@@ -29,9 +29,17 @@ func paint(p: Player, W: float, H: float, blink: bool) -> void:
 	if p.special.cd > 0.0: draw_rect(Rect2(bx, y + 234, bw * (1.0 - clampf(p.special.cd / float(p.special.w.cooldown), 0, 1)), 5), Color(p.special.w.color))
 	txt(Vector2(bx, y + 226), "[%s]" % Pad.glyph("special"), 24, Color(1, 1, 1, 0.7), F, HORIZONTAL_ALIGNMENT_RIGHT, bw)
 
+## Where rear and side guns point.
+func _draw_stance(p: Player, x: float, y: float) -> void:
+	panel(Rect2(x, y, 272, 34), CY)
+	var on := p.guns.stance.now != "round"
+	txt(Vector2(x + 16, y + 25), "GUNS: " + Stance.NAMES[p.guns.stance.now], 20, Color("7dffb0") if on else Color(1, 1, 1, 0.75))
+	txt(Vector2(x + 26, y + 25), "[%s]" % Pad.glyph("mode"), 19, Color(1, 1, 1, 0.6), F, HORIZONTAL_ALIGNMENT_RIGHT, 226)
+
 ## Main guns (the one in use is lit) and the missile rack.
 func _draw_arms(p: Player, x: float, y: float) -> void:
 	var two: bool = not p.guns.at("front2").is_empty() and not p.guns.at("front").is_empty()
+	if p.guns.stance.offered(): _draw_stance(p, x, y - (40.0 if two or p.rack else -72.0))
 	if not two and p.rack == null: return
 	panel(Rect2(x, y, 272, 112), CY)
 	var ly := y + 32.0

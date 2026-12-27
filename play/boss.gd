@@ -12,6 +12,7 @@ var dying := 0.0
 var adds_t := 0.0
 var add_waves := 0
 const PAID_WAVES := 8
+const BRACED := 0.65             ## share of the damage a boss takes during overtime: still a feast, no longer the whole meal
 var charge := 0.0
 var base := Vector2.ZERO
 var hp_mul := 1.0
@@ -23,6 +24,7 @@ var bits: Shatter                ## what is left of it
 func start(mission: Mission, d: Dictionary, is_mini: bool, hpm := 1.0) -> void:
 	mini = is_mini
 	hp_mul = hpm
+	hpm *= Tuning.boss(mission.def)          # its helpers stay as they are
 	setup(mission, d, Vector2(0, -24), hpm)
 	mv = {"type": "hold"}
 	base = Vector2(d.get("enter", [0, -7])[0], d.get("enter", [0, -7])[1])
@@ -56,6 +58,7 @@ func shielded() -> bool:
 
 func hurt(d: float, p := Vector2.ZERO, knock := 0.0, cls := "") -> void:
 	if entering or dying > 0.0: return
+	if m.player.fury_t > 0.0: d *= BRACED
 	if pilot: d = pilot.absorb(d, cls)
 	if d <= 0.0: return
 	if shielded():

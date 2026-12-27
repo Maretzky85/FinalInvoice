@@ -25,13 +25,16 @@ def report():
         for r in csv.DictReader(open(f"{USER}/flights.csv")): log.setdefault(r["mission"], []).append(r)
     mean = lambda a: sum(a) / len(a) if a else None
     show = lambda v, f: "-" if v is None else format(v, f)
-    print(f"{'war':10}{'strength':>9}{'state':>10}{'flights':>8}{'won':>5}{'lowest hull':>12}{'fun 1-4':>8}")
+    print(f"{'war':10}{'strength':>9}{'state':>10}{'flights':>8}{'won':>5}{'lowest hull':>12}{'fun 1-5':>8}{'boss':>6}")
     for w in WARS:
         e, fl = t.get(w, {}), log.get(w, [])
         state = "-" if not e.get("n") else "right" if e.get("ok") else "too easy" if e.get("last", 0) < 0 else "too hard"
         fun = mean([int(r["fun"]) for r in fl if r.get("fun")])
-        print(f"{w:10}{e.get('k', 1.0):>9.2f}{state:>10}{len(fl):>8}{sum(r['won'] == '1' for r in fl):>5}{show(mean([float(r['lowest_hull']) for r in fl]), '.0%'):>12}{show(fun, '.1f'):>8}"
+        print(f"{w:10}{e.get('k', 1.0):>9.2f}{state:>10}{len(fl):>8}{sum(r['won'] == '1' for r in fl):>5}{show(mean([float(r['lowest_hull']) for r in fl]), '.0%'):>12}{show(fun, '.1f'):>8}{e.get('boss', 1.0):>6.2f}"
               + ("   <-- boring: needs an idea, not numbers" if fun is not None and fun < 2 else ""))
+    for w in WARS:
+        for r in log.get(w, []):
+            if r.get("note"): print(f"  {w}: {r['note']}")
     print(f"\n{sum(bool(e.get('ok')) for e in t.values())} of 20 are right.")
 
 def check():
@@ -66,7 +69,7 @@ def keep():
     t = tuned()
     if not t: return print("Nothing to keep yet: fly the balance walk first.")
     os.makedirs(os.path.dirname(KEPT), exist_ok=True)
-    out = [{k: t[w][k] for k in ("id", "k", "step", "last", "ok", "fun", "n") if k in t[w]} for w in WARS if w in t]
+    out = [{k: t[w][k] for k in ("id", "k", "step", "last", "boss", "boss_step", "boss_last", "ok", "fun", "n") if k in t[w]} for w in WARS if w in t]
     open(KEPT, "w").write("[\n" + ",\n".join("  " + json.dumps(e) for e in out) + "\n]\n")
     print(f"{len(out)} wars written to data/tuning/story.json. Build with ./build.sh.")
 

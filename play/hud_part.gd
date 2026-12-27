@@ -6,6 +6,7 @@ const T := preload("res://fonts/ComicNeue-Bold.ttf")
 const CY := Color("28e6ff")
 const INK := Color("07060e")
 const EDGE := 60.0                           ## room for the two edge bars
+const SIZES := {"normal": 1.0, "large": 1.3, "huge": 1.5}      ## Game.settings.hud
 var m: Mission
 
 func _ready() -> void:
@@ -14,6 +15,15 @@ func _ready() -> void:
 
 func _draw() -> void:
 	if m and m.player: paint(m.player, size.x, size.y, fmod(m.clock, 0.4) < 0.2)
+
+## For the parts that are not inside another one: the chosen size, filling the screen.
+func fit() -> void:
+	var k: float = SIZES.get(Game.settings.get("hud", "large"), 1.0)
+	var room := get_viewport_rect().size / k
+	if is_equal_approx(scale.x, k) and size.is_equal_approx(room): return
+	set_anchors_preset(PRESET_TOP_LEFT)
+	scale = Vector2(k, k)
+	size = room
 
 ## Override. W and H are the size of the screen; blink is true for half of every 0.4 seconds.
 func paint(_p: Player, _W: float, _H: float, _blink: bool) -> void: pass

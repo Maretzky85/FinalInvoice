@@ -1,6 +1,6 @@
 class_name UiLesson
 extends Control
-## A card from Dolores over the stopped flight. Closes with the fire or OK button, or with the button it is about, which then works at once.
+## A card from Dolores over the stopped flight. Closes with the fire or OK button, with pause for good (no more cards), or with the button it is about, which then works at once.
 signal done(action: String)
 const WAIT := 0.7           ## the fire button is hammered in a fight: no closing by accident
 const CPS := 45.0
@@ -14,7 +14,7 @@ static func make(hud: Control, id: String, card: Array) -> UiLesson:
 	o.what = id
 	o.title = card[0]
 	o.text = UiHandbook.words(card[1])
-	o.size = hud.size
+	o.size = hud.get_viewport_rect().size
 	hud.get_parent().add_child(o)
 	return o
 
@@ -31,7 +31,7 @@ func _process(dt: float) -> void:
 
 func _input(e: InputEvent) -> void:
 	if e.is_echo() or e is InputEventMouseMotion: return
-	for a in ["fire", "ui_accept", what]:
+	for a in ["fire", "ui_accept", "pause", what]:
 		if InputMap.has_action(a) and e.is_action_pressed(a):
 			get_viewport().set_input_as_handled()
 			if t > WAIT:
@@ -55,4 +55,5 @@ func _draw() -> void:
 	draw_rect(face, Ui.GOLD, false, 4.0)
 	Ui.text(self, r.position + Vector2(316, 28), title, 72, Ui.GOLD, {"title": true, "w": w - 360.0})
 	Ui.para(self, r.position + Vector2(318, 128), text, w - 380.0, 40)
+	if t > WAIT: Ui.text(self, Vector2(r.position.x + 40, r.end.y - 48), "%s  SHUT UP, DOLORES" % Pad.glyph("pause"), 32, Ui.TEXT, {"title": true})
 	if t > WAIT: Ui.text(self, Vector2(r.position.x + 316, r.end.y - 64), "%s  GO ON" % Pad.glyph("fire"), 38, Color(Ui.GREEN, 0.7 + 0.3 * sin(t * 6.0)), {"title": true, "w": w - 360.0, "al": 2})

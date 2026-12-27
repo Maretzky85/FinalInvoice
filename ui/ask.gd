@@ -1,13 +1,15 @@
 class_name UiAsk
 extends Control
-## One line of text from the player: UiAsk.open(parent, title, example, start, func(s)). Enter = done, Escape = never mind.
+## One line of text from the player: UiAsk.open(parent, title, example, start, func(s)). Enter = done, Escape = never mind (with `always`: the same as nothing written; a pad can close it with any of its two buttons).
 var back: Control
 var line: LineEdit
 var cb: Callable
+var always := false
 
-static func open(parent: Control, title: String, hint: String, start: String, then: Callable) -> UiAsk:
+static func open(parent: Control, title: String, hint: String, start: String, then: Callable, always := false) -> UiAsk:
 	var o := UiAsk.new()
 	o.cb = then
+	o.always = always
 	o.back = parent.get_viewport().gui_get_focus_owner()
 	o.size = parent.size
 	o.z_index = 5
@@ -39,6 +41,10 @@ func _shut() -> void:
 func _input(e: InputEvent) -> void:
 	if e.is_action_pressed("ui_cancel") and not (e is InputEventKey and e.keycode != KEY_ESCAPE):
 		get_viewport().set_input_as_handled()
-		_shut()
+		if always: _done("")
+		else: _shut()
+	elif always and e is InputEventJoypadButton and e.is_action_pressed("ui_accept"):
+		get_viewport().set_input_as_handled()
+		_done(line.text)
 
 func _draw() -> void: draw_rect(Rect2(Vector2(-900, 0), size + Vector2(1800, 0)), Color(Ui.INK, 0.7))

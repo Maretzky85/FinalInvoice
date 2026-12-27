@@ -5,6 +5,7 @@ var streams := {}
 var last := {}
 var pool: Array[AudioStreamPlayer] = []
 var music: Array[AudioStreamPlayer] = []
+var guns: Array[AudioStreamPlayer] = []        ## your own shots: explosions cannot take their places, the oldest shot makes room
 var alerts: Array[AudioStreamPlayer] = []      ## what happens to YOUR ship: never dropped, everything else steps back
 var mouths: Array[AudioStreamPlayer] = []     ## voices: own players and volume, so explosions cannot crowd them out
 var duck: Tween
@@ -37,6 +38,11 @@ func _ready() -> void:
 		p.bus = "Effects"
 		add_child(p)
 		pool.append(p)
+	for i in 10:
+		var p := AudioStreamPlayer.new()
+		p.bus = "Effects"
+		add_child(p)
+		guns.append(p)
 	for i in 4:
 		var p := AudioStreamPlayer.new()
 		p.bus = "Alerts"
@@ -68,6 +74,21 @@ func _stream(path: String) -> AudioStream:
 	if not streams.has(path): streams[path] = load(path) if ResourceLoader.exists(path) else null
 	return streams[path]
 
+## Your guns against the explosions: all of them this much louder than asked for, and the quiet ones a little more (measured, loudest 50 ms).
+const SHOTS_UP := 8.0
+const LIFT := {"shot_blade": 2, "shot_copier": 1, "shot_disco": 1, "shot_flame": 2, "shot_gossip": 4, "shot_help": 3, "shot_laser": 4, "shot_lightning": 1, "shot_plane": 3, "shot_pulse": 1, "shot_pyramid": 2, "shot_spread": 1, "shot_stapler": 3}
+func _shot(n: String, vol: float, pitch: float, s: AudioStream) -> void:
+	var p := guns[0]
+	for q in guns:
+		if not q.playing:
+			p = q
+			break
+		if q.get_playback_position() > p.get_playback_position(): p = q
+	p.stream = s
+	p.volume_db = vol + SHOTS_UP + float(LIFT.get(n, 0.0))
+	p.pitch_scale = pitch * dice.randf_range(0.95, 1.05)
+	p.play()
+
 ## The same sound is never retriggered within 45 ms, so mass explosions do not clip.
 func play(n: String, vol := 0.0, pitch := 1.0) -> void:
 	if muted or hush: return
@@ -76,6 +97,9 @@ func play(n: String, vol := 0.0, pitch := 1.0) -> void:
 	var now := Time.get_ticks_msec()
 	if now - int(last.get(n, -999)) < 45: return
 	last[n] = now
+	if n.begins_with("shot_"):
+		_shot(n, vol, pitch, s)
+		return
 	for p in pool:
 		if not p.playing:
 			p.stream = s
