@@ -63,7 +63,7 @@ func hit(a: String) -> void:
 
 func hits(s: String) -> void:
 	for a in s.split(" ", false):
-		await hit({"l": "ui_left", "r": "ui_right", "u": "ui_up", "d": "ui_down", "ok": "ui_accept", "no": "ui_cancel", "<": "tab_prev", ">": "tab_next", "x": "alt"}.get(a, a))
+		await hit({"l": "ui_left", "r": "ui_right", "u": "ui_up", "d": "ui_down", "ok": "ui_accept", "no": "ui_cancel", "<": "tab_prev", ">": "tab_next", "x": "alt", "y": "sell"}.get(a, a))
 
 func focus() -> Control: return get_viewport().gui_get_focus_owner()
 
@@ -262,14 +262,23 @@ func tour() -> void:
 		await hits("x")
 		check(int(Game.p.credits) == c - up and int(Game.p.loadout.front.lvl) == 2, n + ": alt upgrades the front gun")
 		check(Game.screen.coach.id == "up2", n + ": and she goes on to the next upgrade, is " + Game.screen.coach.id)
-		await hits("r u")
-		check(Game.screen.page.list.keys[Game.screen.page.list.focused()] == "down", n + ": right enters the list, up wraps to the SELL section")
+		await hits("y")
+		check(int(Game.p.credits) == c and int(Game.p.loadout.front.lvl) == 1, n + ": the sell key gives the level back")
+		await hits("y")
+		check(int(Game.p.credits) == c and Game.p.loadout.front != null and focus() == Game.screen.page.slots.front, n + ": but never the main gun itself")
+		await hits("x r d")
+		check(Game.screen.page.list.keys[Game.screen.page.list.focused()] == "down", n + ": right enters the list, SELL is the next row")
 		await hits("ok")
 		check(int(Game.p.credits) == c and int(Game.p.loadout.front.lvl) == 1, n + ": downgrade refunds")
-		await hits("no")
+		check(focus() == Game.screen.page.slots.front, n + ": after the last level the focus is not on something to buy")
 		check(focus() == Game.screen.page.slots.front, n + ": cancel returns to the slot")
 		await hits("d d d r ok")
 		check(Game.p.loadout.left != null, n + ": buy a sidekick")
+		await hits("y ok")
+		check(Game.p.loadout.left != null, n + ": the sell key asks before it takes a whole part, KEEP IT is chosen")
+		await hits("y d ok")
+		await wait(0.1)
+		check(Game.p.loadout.left == null and int(Game.p.credits) == c, n + ": sold for the full price")
 		await hits("no >")
 		check(Game.screen.tab == "hangar", n + ": hangar")
 		await hits("d ok u > > >")
@@ -442,7 +451,7 @@ func monkey() -> void:
 	Game.goto("title")
 	await wait(0.5)
 	for l in Systems.lanes(): if randf() < 0.5 and not Game.p.is_empty(): Systems.reveal(l.id)
-	var acts := ["ui_left", "ui_right", "ui_up", "ui_down", "ui_down", "ui_right", "ui_accept", "ui_accept", "ui_accept", "ui_cancel", "tab_next", "tab_next", "alt", "pause"]
+	var acts := ["ui_left", "ui_right", "ui_up", "ui_down", "ui_down", "ui_right", "ui_accept", "ui_accept", "ui_accept", "ui_cancel", "tab_next", "tab_next", "alt", "sell", "pause"]
 	for i in steps:
 		var s := at()
 		seen[s] = int(seen.get(s, 0)) + 1

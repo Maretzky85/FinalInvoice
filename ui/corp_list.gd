@@ -72,7 +72,7 @@ func _gift(id: String) -> void:
 	for b in btns: b.queue_redraw()
 
 func _unhandled_input(e: InputEvent) -> void:
-	for a in ["ui_cancel", "tab_prev", "tab_next", "alt", "pause", "ui_accept"]:
+	for a in Pad.MENU:
 		if e.is_action_pressed(a):
 			get_viewport().set_input_as_handled()
 			if a in ["ui_cancel", "pause"]: close()

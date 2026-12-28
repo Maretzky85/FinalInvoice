@@ -119,11 +119,11 @@ func _prompts(ok := "", x := "") -> void:
 		var it = Game.p.loadout.get(slot)
 		var a := [["move", "Slot"], ["ui_accept", "Browse" if Arms.open_mods(it).is_empty() else "Pick a free modification"]]
 		if it != null and int(it.lvl) < Game.max_level(it.id): a.append(["alt", "Upgrade, %s" % Ui.cr(Game.upgrade_cost(it.id, int(it.lvl)))])
-		base.prompts(a + [["tabs", "Switch page"], ["ui_cancel", "Dock"]])
+		base.prompts(a + _sell_prompt() + [["tabs", "Switch page"], ["ui_cancel", "Dock"]])
 	else:
 		var a := [["ui_accept", ok]]
 		if x != "": a.append(["alt", x])
-		base.prompts(a + [["ui_cancel", "Back to slots"], ["tabs", "Switch page"]])
+		base.prompts(a + _sell_prompt() + [["ui_cancel", "Back to slots"], ["tabs", "Switch page"]])
 
 # ---------- middle ----------
 func _fill() -> void:
@@ -163,6 +163,7 @@ func _fill() -> void:
 			opt.call("mod%d" % t, DB.item("mods", got).name if got != "" else "CHOOSE A MODIFICATION", _pick_mod.bind(t), {"icon": "star", "accent": Ui.GOLD if got == "" else Ui.CYAN, "sub": DB.item("mods", got).desc if got != "" else "Free extra for this gun. Change it whenever you like.", "right": "LEVEL %d" % t, "snd": "", "h": 76.0}, it, "Modification", "Choose")
 		if not slot in ["front", "shield", "generator"] and UiEcon.irreplaceable(it):
 			opt.call("off", "PUT IT IN THE STASH", _stow, {"icon": "cross", "accent": Ui.RED, "snd": "", "h": 70.0}, null, "It stays yours. Nobody else would understand it.", "Take off")
+	_sell_rows(opt, it)
 	var stash := []
 	for i in Game.p.stash.size():
 		if Game.fits(Game.p.stash[i].id, slot): stash.append(i)
@@ -185,13 +186,34 @@ func _fill() -> void:
 		if it != null and it.id == w.id: b_o.right_sub = "same as fitted"
 		opt.call("buy" + str(w.id), w.name, _buy.bind(str(w.id)), b_o, {"id": w.id, "lvl": 1}, "New, level 1", "Buy and fit", x)
 	if not had: list.heading("Nothing for this slot here.", Ui.DIM)
-	if it != null:                                  # selling has its own section, away from everything that costs money
-		var lv := int(it.lvl)
-		var whole: bool = not slot in ["front", "shield", "generator"] and not UiEcon.irreplaceable(it)
-		if whole or lv > int(it.get("lvl0", 1)): list.heading("SELL", Ui.GREEN, "You get back all you paid.")
-		if lv > int(it.get("lvl0", 1)): opt.call("down", "DOWNGRADE TO LEVEL %d" % (lv - 1), _downgrade, {"icon": "down", "accent": Ui.ORANGE, "price": Game.upgrade_cost(it.id, lv - 1), "snd": "", "h": 70.0}, _at_level(it, lv - 1), "Level %d" % (lv - 1), "Downgrade")
-		if whole: opt.call("off", "SELL " + str(DB.part(it.id).name).to_upper(), _sell_fitted, {"icon": slot, "accent": Ui.GREEN, "price": Game.value(it), "snd": "", "h": 70.0, "on_alt": _stow}, null, "Sold for everything you paid.", "Sell", "Put in stash")
 	_link()
+
+## What can be given back, right under the fitted part: nobody scrolls past the whole shop to find it.
+func _sell_rows(opt: Callable, it) -> void:
+	if not _can_sell_level(it) and not _can_sell_whole(it): return
+	list.heading("SELL", Ui.GREEN, "All your money back. Quick key: %s" % Pad.glyph("sell"))
+	if _can_sell_level(it):
+		var lv := int(it.lvl)
+		opt.call("down", "SELL LEVEL %d" % lv, _downgrade, {"icon": "down", "accent": Ui.ORANGE, "price": Game.upgrade_cost(it.id, lv - 1), "snd": "", "h": 70.0}, _at_level(it, lv - 1), "Back to level %d" % (lv - 1), "Sell this level")
+	if _can_sell_whole(it): opt.call("off", "SELL " + str(DB.part(it.id).name).to_upper(), _sell_fitted, {"icon": slot, "accent": Ui.GREEN, "price": Game.value(it), "snd": "", "h": 70.0, "on_alt": _stow}, null, "Sold for everything you paid.", "Sell", "Put in stash")
+
+func _can_sell_level(it) -> bool: return it != null and int(it.lvl) > int(it.get("lvl0", 1))
+func _can_sell_whole(it) -> bool: return it != null and not slot in ["front", "shield", "generator"] and not UiEcon.irreplaceable(it)
+
+## The sell key, the opposite of the upgrade key: one level back, and at level 1 the part itself, after a question.
+func sell() -> void:
+	var it = Game.p.loadout.get(slot)
+	if _can_sell_level(it): _downgrade()
+	elif _can_sell_whole(it):
+		UiModal.ask(base.stage, "SELL IT?", "%s. You get back all you paid." % Arms.title(it), [["KEEP IT", Callable()], ["SELL IT", _sell_fitted, {"accent": Ui.GREEN, "price": Game.value(it)}]], Ui.GREEN)
+	else:
+		Sfx.play("ui_deny")
+		if it != null: base.say("Nothing to sell here. You need that to fly, dear." if slot in ["front", "shield", "generator"] else "That one was found, not bought. Put it in the stash first.")
+
+func _sell_prompt() -> Array:
+	var it = Game.p.loadout.get(slot)
+	if _can_sell_level(it): return [["sell", "Sell level %d, %s" % [int(it.lvl), Ui.cr(Game.upgrade_cost(it.id, int(it.lvl) - 1))]]]
+	return [["sell", "Sell, %s" % Ui.cr(Game.value(it))]] if _can_sell_whole(it) else []
 
 func _link() -> void:
 	list.done()
@@ -208,7 +230,7 @@ func refresh() -> void:
 	_fill()
 	for sl in slots: slots[sl].queue_redraw()
 	if i < 0: _slot_focus(slot)
-	elif key == "off" and not key in list.keys: Ui.grab(slots[slot])       # sold: a second Enter must not buy something
+	elif key in ["off", "down"] and not key in list.keys: Ui.grab(slots[slot])       # sold: a second Enter must not buy something
 	elif not list.grab(key, i): Ui.grab(slots[slot])
 	info.queue_redraw()
 

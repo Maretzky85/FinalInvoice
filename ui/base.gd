@@ -225,6 +225,7 @@ func on_action(a: String) -> void:
 		"tab_prev": _step_tab(-1)
 		"tab_next": _step_tab(1)
 		"alt": page.alt()
+		"sell": page.sell()
 		"pause": menu()
 
 func _step_tab(d: int) -> void: show_tab(UiPort.step(tab, d))

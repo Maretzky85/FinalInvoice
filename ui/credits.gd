@@ -14,7 +14,7 @@ Engine
 Godot Engine, godotengine.org
 
 Fonts
-Bangers, by The Bangers Project Authors
+Bangers, by The Bangers Project Authors (our 1 has a foot)
 Comic Neue, by The Comic Neue Project Authors
 
 Bows to

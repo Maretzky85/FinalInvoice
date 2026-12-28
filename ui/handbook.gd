@@ -46,7 +46,7 @@ const PAGES := [
 	["MONEY", "The actual war.", [
 		["star", "ffd23a", "STORY JOBS", "The big yellow sign in the dock. They open new worlds."],
 		["crate", "ff5fa8", "EXTRA JOBS", "A new list after every flight. The skulls show the danger. One or two at the start."],
-		["up", "4dff9a", "UPGRADES", "The first levels are the cheapest. You can sell them back for the same money, so try things."],
+		["up", "4dff9a", "UPGRADES", "The first levels are the cheapest. {sell} sells one back for the same money, so try things."],
 		["front", "28e6ff", "LEVELS 3, 5 AND 7", "A gun gets one free modification at each. Under UPGRADES, choose the gun and press OK. You can change it any time."],
 		["crate", "ffb35a", "TRADE", "Optional. Buy where it is cheap and sell where it is dear."],
 		["skull", "ff4a5a", "WHEN YOU CRASH", "You lose some money, never your ship or guns. A story job gets a little easier with every try."]]],
@@ -155,7 +155,7 @@ func _paint(c: Control) -> void:
 		Ui.para(c, r.position + Vector2(124, 48), words(q[3]), r.size.x - 140.0, 28, Ui.TEXT)
 
 static func words(s: String) -> String:
-	for a in ["fire", "swap", "missile", "special", "fury", "mode", "alt"]: s = s.replace("{%s}" % a, Pad.glyph(a))
+	for a in ["fire", "swap", "missile", "special", "fury", "mode", "alt", "sell"]: s = s.replace("{%s}" % a, Pad.glyph(a))
 	return s
 
 ## An enemy shot flying down the screen, at three times its size.
@@ -184,7 +184,7 @@ func close() -> void:
 func _draw() -> void: draw_rect(Rect2(Vector2(-900, 0), size + Vector2(1800, 0)), Color(Ui.INK, 0.8))
 
 func _unhandled_input(e: InputEvent) -> void:
-	for a in ["ui_cancel", "tab_prev", "tab_next", "alt", "pause", "ui_accept"]:
+	for a in Pad.MENU:
 		if e.is_action_pressed(a):
 			get_viewport().set_input_as_handled()
 			if a == "tab_prev": turn(-1)

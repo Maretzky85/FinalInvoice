@@ -1,7 +1,7 @@
 class_name HudPart
 extends Control
 ## One layer of the in-flight display: fonts, colours and the shapes they all share. Override paint().
-const F := preload("res://fonts/Bangers-Regular.ttf")
+const F := preload("res://fonts/InvoiceTitle.ttf")
 const T := preload("res://fonts/ComicNeue-Bold.ttf")
 const CY := Color("28e6ff")
 const INK := Color("07060e")

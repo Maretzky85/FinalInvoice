@@ -50,7 +50,7 @@ static func for_page(page: UiPage) -> Array:
 			if int(Game.p.stats.missions) > 0: o.append(["jobs", "Need money? This office has extra jobs, a new list every day. Look at the skulls before you sign.", page.spots.jobs])
 		"jobs": o.append(["skulls", "The skulls show the danger. Take one or two for now. Three or more is for pilots with better guns, or worse luck.", page.list])
 		"outfit":
-			if can_up: o.append(["up%d" % int(gun.lvl), "This is your main gun. Press %s to upgrade it for %s. If you do not like it, you can sell the level again for the same money." % [Pad.glyph("alt"), Ui.cr(up)], page.slots.front])
+			if can_up: o.append(["up%d" % int(gun.lvl), "This is your main gun. Press %s to upgrade it for %s. If you do not like it, %s sells the level again for the same money." % [Pad.glyph("alt"), Ui.cr(up), Pad.glyph("sell")], page.slots.front])
 			o.append(["colours", "Two kinds of guns. ENERGY eats blue shields. KINETIC breaks steel plates and reloads. Later you want one of each.", page.slots.get("front2")])
 			o.append(["rear", "This one shoots backwards. Remember it when somebody comes from behind.", page.slots.get("rear")])
 		"hangar": o.append(["ships", "Ships. Too dear for now, dear. Each one has a trick of its own, so have a look and save up.", null])

@@ -5,13 +5,13 @@ var using_pad := false
 const KEYS := {
 	"left": [KEY_LEFT, KEY_A], "right": [KEY_RIGHT, KEY_D], "up": [KEY_UP, KEY_W], "down": [KEY_DOWN, KEY_S],
 	"fire": [KEY_SPACE, KEY_J], "special": [KEY_X, KEY_K, KEY_SHIFT], "fury": [KEY_C, KEY_L, KEY_CTRL], "swap": [KEY_Z, KEY_U], "missile": [KEY_V, KEY_I], "mode": [KEY_B, KEY_O],
-	"pause": [KEY_ESCAPE, KEY_P], "tab_prev": [KEY_Q], "tab_next": [KEY_E], "alt": [KEY_F],
+	"pause": [KEY_ESCAPE, KEY_P], "tab_prev": [KEY_Q], "tab_next": [KEY_E], "alt": [KEY_F], "sell": [KEY_R],
 	"ui_accept": [KEY_ENTER, KEY_SPACE, KEY_KP_ENTER], "ui_cancel": [KEY_ESCAPE, KEY_BACKSPACE],
 	"ui_left": [KEY_LEFT, KEY_A], "ui_right": [KEY_RIGHT, KEY_D], "ui_up": [KEY_UP, KEY_W], "ui_down": [KEY_DOWN, KEY_S]}
 const BUTTONS := {
 	"left": [JOY_BUTTON_DPAD_LEFT], "right": [JOY_BUTTON_DPAD_RIGHT], "up": [JOY_BUTTON_DPAD_UP], "down": [JOY_BUTTON_DPAD_DOWN],
 	"fire": [JOY_BUTTON_A], "special": [JOY_BUTTON_X], "fury": [JOY_BUTTON_Y], "swap": [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_B], "missile": [JOY_BUTTON_RIGHT_SHOULDER], "mode": [JOY_BUTTON_RIGHT_STICK],
-	"pause": [JOY_BUTTON_START], "tab_prev": [JOY_BUTTON_LEFT_SHOULDER], "tab_next": [JOY_BUTTON_RIGHT_SHOULDER], "alt": [JOY_BUTTON_X],
+	"pause": [JOY_BUTTON_START], "tab_prev": [JOY_BUTTON_LEFT_SHOULDER], "tab_next": [JOY_BUTTON_RIGHT_SHOULDER], "alt": [JOY_BUTTON_X], "sell": [JOY_BUTTON_Y],
 	"ui_accept": [JOY_BUTTON_A], "ui_cancel": [JOY_BUTTON_B],
 	"ui_left": [JOY_BUTTON_DPAD_LEFT], "ui_right": [JOY_BUTTON_DPAD_RIGHT], "ui_up": [JOY_BUTTON_DPAD_UP], "ui_down": [JOY_BUTTON_DPAD_DOWN]}
 const AXES := {
@@ -19,6 +19,8 @@ const AXES := {
 	"fire": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "special": [JOY_AXIS_TRIGGER_LEFT, 1.0],
 	"ui_left": [JOY_AXIS_LEFT_X, -1.0], "ui_right": [JOY_AXIS_LEFT_X, 1.0], "ui_up": [JOY_AXIS_LEFT_Y, -1.0], "ui_down": [JOY_AXIS_LEFT_Y, 1.0]}
 
+## What a menu listens to; a window on top of another one swallows all of it.
+const MENU := ["ui_cancel", "tab_prev", "tab_next", "alt", "sell", "pause", "ui_accept"]
 ## Actions the player may change (ui/controls.gd). Changes live in Game.settings: "keys" {action: [physical keycodes]}, "pads" {action: ["b0", "a5"]}.
 ## Menus, sticks, d-pad, Esc and Start always keep working, so nobody can lock themselves out.
 const FLIGHT := ["fire", "swap", "missile", "special", "fury", "mode", "up", "down", "left", "right"]

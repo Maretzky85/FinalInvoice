@@ -28,7 +28,7 @@ static var quiet := false   ## true while focus is moved by code: no ui_move sou
 static func title_font() -> Font:
 	if _title == null:
 		var v := FontVariation.new()
-		v.base_font = load("res://fonts/Bangers-Regular.ttf")
+		v.base_font = load("res://fonts/InvoiceTitle.ttf")
 		v.spacing_glyph = 2
 		_title = v
 	return _title

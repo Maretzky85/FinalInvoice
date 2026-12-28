@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://c2m30v6808k00"
-path="res://.godot/imported/Bangers-Regular.ttf-002d1040d6acd3ea7ce54fa6e2945de2.fontdata"
+uid="uid://ninfawcbe4rj"
+path="res://.godot/imported/Bangers-Regular.ttf-be1558814e816cccd586f3d3f063ae68.fontdata"
 
 [deps]
 
-source_file="res://fonts/Bangers-Regular.ttf"
-dest_files=["res://.godot/imported/Bangers-Regular.ttf-002d1040d6acd3ea7ce54fa6e2945de2.fontdata"]
+source_file="res://tools/Bangers-Regular.ttf"
+dest_files=["res://.godot/imported/Bangers-Regular.ttf-be1558814e816cccd586f3d3f063ae68.fontdata"]
 
 [params]
 

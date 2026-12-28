@@ -63,7 +63,7 @@ func close() -> void:
 func _draw() -> void: draw_rect(Rect2(Vector2(-900, 0), size + Vector2(1800, 0)), Color(Ui.INK, 0.72))
 
 func _unhandled_input(e: InputEvent) -> void:
-	for a in ["ui_cancel", "tab_prev", "tab_next", "alt", "pause", "ui_accept"]:
+	for a in Pad.MENU:
 		if e.is_action_pressed(a):
 			get_viewport().set_input_as_handled()
 			if a in ["ui_cancel", "pause"]:

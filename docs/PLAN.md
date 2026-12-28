@@ -237,3 +237,7 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 
 ## v35
 - New wording on the first credits page.
+
+## v36 (first feedback from a friend)
+- `fonts/InvoiceTitle.ttf`: Bangers with a foot under the 1 (1 and 7 looked the same), made by tools/gen_font.py.
+- Sell key (R / Y) on the UPGRADES page, SELL section above BUY NEW, focus never falls from SELL onto something to buy. `Pad.MENU` is the one list of menu actions.

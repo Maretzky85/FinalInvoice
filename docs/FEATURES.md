@@ -144,3 +144,6 @@ Question boxes stay open, with what was typed, when the window changes its size.
 
 ## 26. Version 34
 CREDITS on the title screen, with all licence texts. The game can be shared.
+
+## 27. Version 36
+Sell key for upgrades, and a 1 that does not look like a 7.
