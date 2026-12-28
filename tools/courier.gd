@@ -39,35 +39,32 @@ func answer(i: int) -> void:
 func _ready() -> void:
 	port = OS.get_cmdline_user_args()[0]
 	Game.host = self
-	Game.settings.erase("send")
-	Game.settings.track = "no"
+	Game.settings.erase("agreed")
 	fb = UiFeedback.new()
 	add_child(fb)
 	Game.start_new(7, "normal")
 	Game.goto("title")
 	await wait(0.6)
 	Courier.conf = {}
-	Game.settings.send = "yes"
 	await note("no server")
 	check(not fb.busy, "without a server there is no question")
 	Courier.conf = {"url": "http://127.0.0.1:%s/api/v1/feedback" % port, "key": "test-key"}
-	Game.settings.erase("send")
-	await now()
-	await note("one")
-	check(fb.busy and (await server()).log.is_empty(), "nothing goes out before the answer")
-	check("127.0.0.1" in Courier.terms(), "the question names the address")
-	check(fb.get_viewport().gui_get_focus_owner().title == "ASK ME NEXT TIME", "a second Enter agrees to nothing")
-	await answer(2)
-	check(not fb.busy and Game.settings.get("send", "ask") == "ask" and (await server()).log.is_empty(), "later: nothing sent, nothing decided")
-	await note("one again")
-	await answer(1)
-	check(not fb.busy and Game.settings.send == "no", "no is remembered")
-	await note("two")
-	await now()
-	check(not fb.busy and (await server()).log.is_empty(), "no means no")
-	Game.settings.send = "ask"
-	await note("three")
+	await wait(0.3)
+	var left := [0]
+	fb.quit = func(): left[0] += 1
+	check(fb.busy and "127.0.0.1" in Courier.terms() and "90 days" in Courier.terms(), "the first screen says where to and for how long")
+	Recorder.note("press", {"what": "early"})
 	await answer(0)
+	check(not Courier.allowed(), "a key hammered through the start is no answer")
+	await answer(1)
+	check(left[0] == 1 and not Courier.allowed(), "quit quits")
+	fb._close()
+	await wait(1.6)
+	check(fb.busy and Recorder.me.events.is_empty() and (await server()).log.is_empty(), "nothing is recorded or sent before the agreement, and it asks again")
+	await answer(0)
+	check(not fb.busy and Courier.allowed(), "agreed")
+	await note("three")
+	await wait(0.5)
 	var st := await server()
 	check(st.notes.size() == 1 and st.notes.values()[0].text == "three", "yes sends this note and none of the older ones, has %d" % st.notes.size())
 	check(Notebook.all()[-1].state == "sent", "marked as sent")
@@ -83,11 +80,13 @@ func _ready() -> void:
 	await now()
 	st = await server()
 	check(st.notes.size() == 2 and st.notes[Notebook.all()[-1].id].text == "better words", "changed here, changed there")
-	Game.settings.send = "no"
+	Game.settings.erase("agreed")
+	Game.goto("base")
+	await wait(0.6)
 	Notebook.remove(Notebook.count() - 1)
 	await now()
-	check((await server()).notes.size() == 1 and Notebook.gone().is_empty(), "deleted here, deleted there, even after a no")
-	Game.settings.send = "yes"
+	check((await server()).notes.size() == 1 and Notebook.gone().is_empty(), "deleted here, deleted there, even without an agreement")
+	Game.settings.agreed = Courier.TERMS
 	Notebook.add("note", "gone soon", Notebook.place())
 	await now()
 	Notebook.remove(Notebook.count() - 1)
@@ -118,15 +117,12 @@ func _ready() -> void:
 
 ## How the game is played: nothing before a yes, no typed words ever, and gone when the player wants it gone.
 func recordings() -> void:
-	Game.settings.erase("track")
-	Game.goto("title")
-	await wait(0.8)
-	check(fb.busy and get_viewport().gui_get_focus_owner().title == "ASK ME NEXT TIME", "the first start asks, and a hasty Enter agrees to nothing")
-	check("127.0.0.1" in Recorder.terms() and "90 days" in Recorder.terms(), "the question says where to and for how long")
-	Recorder.note("press", {"what": "early"})
-	check(Recorder.me.events.is_empty(), "nothing is recorded before the answer")
-	await answer(0)
-	check(Game.settings.track == "yes", "yes is remembered")
+	Recorder.me._flush()
+	await now()
+	await now()
+	Recorder.wipe()
+	await now()
+	check((await server()).parts.is_empty(), "a clean start")
 	Game.goto("base")
 	await wait(1.6)
 	Game.screen.show_tab("outfit")
@@ -168,8 +164,13 @@ func recordings() -> void:
 	Recorder.me._flush()
 	await now()
 	check(Recorder.files().size() == 1, "server down: it waits here")
-	Game.settings.track = "no"
-	Recorder.stop(true)
+	Game.goto("base")
+	await wait(0.6)
+	var left := [0]
+	fb.quit = func(): left[0] += 1
+	var o := UiOptions.open(Game.screen.stage)
+	await o._stop()
+	check(left[0] == 1 and not Courier.allowed(), "delete and stop ends the game and the agreement")
 	await now()
 	check(Recorder.files().is_empty() and (await server()).parts.is_empty() and not Game.settings.has("wipe"), "deleted here and there")
 	Recorder.note("press", {"what": "late"})

@@ -156,3 +156,6 @@ Feedback can be sent over the internet, only after the player says yes.
 
 ## 30. Version 0.39
 Players who agree help with recordings of how they play. A red dot on the FEEDBACK tab shows that it is on.
+
+## 31. Version 0.41
+A test version starts with one screen: what is sent, agree or quit.

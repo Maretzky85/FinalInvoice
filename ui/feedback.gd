@@ -12,7 +12,6 @@ var was_paused := false
 var asleep := []                 ## [node, mode]: what would have gone on running behind the questions
 var shot: Image
 var where := {}
-var asked := false
 
 func _ready() -> void:
 	me = self
@@ -40,19 +39,23 @@ func _place() -> void:
 func _process(_dt: float) -> void:
 	tab.visible = not busy and not Game.screen is Mission          # in flight the hull bar is there
 	if Input.is_action_just_pressed("feedback"): open()
-	if not asked and not busy and Courier.ready() and Game.settings.get("track", "ask") == "ask" and Game.screen is UiScreen and not Game.screen.leaving and Game.screen.get_script().resource_path == Game.SCREENS.title:
-		asked = true
+	if not busy and Courier.ready() and not Courier.allowed() and Game.screen is UiScreen and not Game.screen.leaving and Game.screen.get_script().resource_path == Game.SCREENS.title:
 		_welcome()
 
-## At the first start: may the game record how it is played? Nothing is recorded before a yes.
+## The first screen of a test version: agree, or quit. Nothing is recorded or sent before.
 func _welcome() -> void:
 	_begin()
-	var answer := func(v: String):
-		Game.settings.track = v
-		Game.save_settings()
-		tab.queue_redraw()
+	var since := Time.get_ticks_msec()
+	var agree := func():
+		if Time.get_ticks_msec() - since > 1000:          # a key hammered through the start is no answer: it asks again
+			Game.settings.agreed = Courier.TERMS
+			Game.save_settings()
+			tab.queue_redraw()
 		_close()
-	UiModal.ask(stage, "HELP TO MAKE THIS GAME BETTER?", Recorder.terms(), [["YES, RECORD HOW I PLAY", answer.bind("yes"), {"accent": Ui.GREEN}], ["NO, JUST PLAY", answer.bind("no"), {"accent": Ui.RED}], ["ASK ME NEXT TIME", _close]], Ui.GOLD, 2, 1400.0).on_cancel = _close
+	UiModal.ask(stage, "THIS IS A TEST VERSION", Courier.terms(), [["I AGREE, LET ME PLAY", agree, {"accent": Ui.GREEN}], ["QUIT", quit, {"accent": Ui.RED}]], Ui.GOLD, 0, 1500.0).on_cancel = _close
+
+## Tests put their own here.
+var quit := func(): get_tree().quit()
 
 ## cover: something to leave out of the picture, like the pause menu.
 func open(cover: CanvasItem = null) -> void:
@@ -107,22 +110,8 @@ func _words(mood: String, title: String) -> void:
 			Notebook.add(mood, s.strip_edges(), where, shot)
 			Sfx.play("ui_stamp")
 			if Courier.allowed(): Courier.me.hurry()
-			elif Courier.ready() and Game.settings.get("send", "ask") == "ask":
-				_may_i.call_deferred()
-				return
 		_close(), true)
 	a.line.max_length = 600
-
-## Once, after the first note: may it leave this computer? Saying nothing means no, and the question comes back with the next note.
-func _may_i() -> void:
-	var answer := func(yes: bool):
-		Game.settings.send = "yes" if yes else "no"
-		Game.save_settings()
-		if yes:
-			Notebook.send_last()
-			Courier.me.hurry()
-		_close()
-	UiModal.ask(stage, "SEND IT TO THE MAKER?", Courier.terms(), [["YES, SEND THIS NOTE AND LATER ONES", answer.bind(true), {"accent": Ui.GREEN}], ["NO, KEEP THEM ON THIS COMPUTER", answer.bind(false), {"accent": Ui.RED}], ["ASK ME NEXT TIME", _close]], Ui.GOLD, 2, 1300.0)          # preselected: a second Enter must not agree to anything.on_cancel = _close
 
 func _close() -> void:
 	for q in asleep: if is_instance_valid(q[0]): q[0].process_mode = q[1]

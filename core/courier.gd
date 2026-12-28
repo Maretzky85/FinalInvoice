@@ -2,8 +2,9 @@ class_name Courier
 extends Node
 ## Brings notes (core/notebook.gd) to the maker's server, one at a time, and tries again later when there is no internet. Contract: docs/feedback-server-prompt.md.
 ## Address and key: res://server.json {"url", "key"}, not in git; without it nothing is ever sent and nothing here shows. The key can be dug out of the game: it keeps out noise, it is no secret.
-## Sends notes written after the player said yes (Game.settings.send: "ask", "yes", "no"), and recordings (core/recorder.gd) under a yes of their own.
+## Sends notes and recordings (core/recorder.gd) only after the player agreed on the first screen; who does not agree does not play this test version (ui/feedback.gd).
 const FILE := "res://server.json"
+const TERMS := 1                 ## raise it when terms() says something new: everybody is asked again
 const AGAIN := 60.0              ## seconds until the next try, doubled up to MAX
 const MAX := 960.0
 static var conf := {}            ## tests put their own here
@@ -20,12 +21,12 @@ static func setup() -> void:
 		if d is Dictionary and str(d.get("url", "")).begins_with("https://") and str(d.get("key", "")) != "": conf = d
 
 static func ready() -> bool: return not conf.is_empty()
-static func allowed() -> bool: return ready() and Game.settings.get("send", "ask") == "yes"
+static func allowed() -> bool: return ready() and int(Game.settings.get("agreed", 0)) >= TERMS
 static func host() -> String: return str(conf.get("url", "")).get_slice("://", 1).get_slice("/", 0)
 
-## What the player reads before saying yes. If more is ever sent, it has to be said here.
+## What the player agrees to. Everything that is ever sent has to be named here.
 static func terms() -> String:
-	return "Your notes would go over the internet to the maker of this game, to %s.\n\nWith each note: your words, one picture of the game, the place in the game, date, version, Windows or Linux, your ship and progress, and a random number for this installation.\n\nNot your name, no files, nothing else on your screen. The server sees your internet address, like every website does. You can change your mind under OPTIONS." % host()
+	return "While you play, the game sends anonymous reports over the internet to its maker, to %s. They show what is boring, too hard or confusing.\n\nIn the reports: the screens and buttons you use and for how long, what you buy, your flights (path, hits, weapons, results), breaks, how smoothly the game runs, gamepad or keyboard, window size, a few game settings, version, Windows or Linux. Random numbers tell which reports belong to one session and one installation. Deleted after 90 days.\n\nYou can also send feedback, on every screen, with %s: your words, a picture of the game, and where you are in it.\n\nNever: your name, or anything outside the game. The server sees your internet address, like every website does. Under OPTIONS you can delete your reports or stop." % [host(), Pad.glyph("feedback")]
 
 func _ready() -> void:
 	me = self

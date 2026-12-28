@@ -61,13 +61,6 @@ static func edit(i: int, text: String) -> void:
 	a[i].state = ""          # goes out again under the same id
 	_put(a)
 
-## The player said yes right after writing this one.
-static func send_last() -> void:
-	var a := all()
-	if a.is_empty() or not a[-1].has("id"): return
-	a[-1].send = true
-	_put(a)
-
 ## The server has answered. Changed in the meantime: it has to go again.
 static func mark(id: String, state: String, text: String) -> void:
 	var a := all()

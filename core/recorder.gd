@@ -1,8 +1,8 @@
 class_name Recorder
 extends Node
-## Writes down how the game is played, so that the maker can see where people are stuck: only if the player said yes (Game.settings.track), only with a server (core/courier.gd), never in the test lab.
+## Writes down how the game is played, so that the maker can see where people are stuck: only if the player agreed (Courier.allowed()), never in the test lab.
 ## An event is [seconds since the start, kind, {..}]. A part per minute goes to user://recordings; Courier sends it and deletes the file. Read by tools/sessions.py.
-## What is recorded has to be named in terms(). Never anything the player typed.
+## What is recorded has to be named in Courier.terms(). Never anything the player typed.
 const DIR := "user://recordings"
 const PART := 60.0
 const FULL := 2500               ## events in a part
@@ -24,19 +24,22 @@ var device := false
 var state := ""
 var ended := false
 
-static func allowed() -> bool: return Courier.ready() and Game.settings.get("track", "ask") == "yes"
-static func terms() -> String:
-	return "This is a test version. May the game record how you play? It shows the maker what is boring, too hard or confusing.\n\nRecorded: the screens and buttons you use and for how long, what you buy, your flights (path, hits, weapons, results), breaks, how smoothly the game runs, gamepad or keyboard, window size, a few game settings, version, Windows or Linux, and a random number for this installation, the same as on your notes.\n\nNever: what you type, your name, anything outside the game.\n\nIt goes over the internet to %s and is deleted after 90 days. The server sees your internet address, like every website does. OPTIONS turns it off, and can delete it all." % Courier.host()
-
+static func allowed() -> bool: return Courier.allowed()
 static func note(kind: String, d := {}) -> void:
 	if me and allowed() and not Dev.on(): me._add(kind, d)
 
-## The player said no: nothing stays here, and if they like, nothing stays there.
-static func stop(everywhere: bool) -> void:
-	if me: me.events.clear()
+## Deletes all recordings of this player, here and on the server.
+static func wipe() -> void:
+	if me:          # what follows belongs to a new session
+		me.events.clear()
+		me.session = Notebook.new_id()
+		me.started = Time.get_datetime_string_from_system()
+		me.part = 0
+		me.place = ""
 	for f in files(): DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
-	if everywhere: Game.settings.wipe = true
+	Game.settings.wipe = true
 	Game.save_settings()
+	if Courier.me: Courier.me.hurry()
 
 static func files() -> Array:
 	var a := Array(DirAccess.get_files_at(DIR)) if DirAccess.dir_exists_absolute(DIR) else []

@@ -2,7 +2,7 @@ class_name UiOptions
 extends Control
 ## Settings panel, used by the title and the pause menu. Emits closed.
 signal closed
-const CHOICES := {"quality": Gfx.LEVELS, "band": ["mixed", "synth", "rock"], "hud": ["normal", "large", "huge"], "dolores": ["explains", "chats", "silent"], "send": ["ask", "yes", "no"], "track": ["ask", "yes", "no"]}
+const CHOICES := {"quality": Gfx.LEVELS, "band": ["mixed", "synth", "rock"], "hud": ["normal", "large", "huge"], "dolores": ["explains", "chats", "silent"]}
 const ROWS := [["music", "MUSIC", "s"], ["band", "MUSIC STYLE", "c"], ["sfx", "SOUND EFFECTS", "s"], ["voice", "VOICES", "s"], ["shake", "SCREEN SHAKE", "s"], ["dolores", "DOLORES", "c"], ["hud", "SIZE OF DISPLAY", "c"], ["autofire", "AUTOFIRE", "b"], ["rumble", "RUMBLE", "b"], ["fullscreen", "FULLSCREEN", "b"], ["quality", "GRAPHICS", "c"], ["fps", "SHOW FPS", "b"]]
 var back: Control
 var btns := []
@@ -17,14 +17,13 @@ static func open(parent: Control) -> UiOptions:
 
 func _ready() -> void:
 	var w := 900.0
-	var rows := ROWS + ([["send", "SEND FEEDBACK", "c"], ["track", "RECORD HOW I PLAY", "c"]] if Courier.ready() else [])
-	var pitch := 64.0 if rows.size() < 13 else 56.0
-	var h := 126.0 + (rows.size() + 2) * pitch
+	var pitch := 60.0 if Courier.ready() else 64.0
+	var h := 126.0 + (ROWS.size() + (3 if Courier.ready() else 2)) * pitch
 	var box := UiPanel.make(self, Rect2((size.x - w) * 0.5, (size.y - h) * 0.5, w, h), Ui.CYAN, func(c):
 		Ui.text(c, Vector2(50, 26), "OPTIONS", 60, Ui.CYAN, {"title": true})
 		Ui.text(c, Vector2(320, 48), "Complaints are not among them.", 26, Ui.DIM))
 	var y := 112.0
-	for r in rows:
+	for r in ROWS:
 		var key: String = r[0]
 		var slider: bool = r[2] == "s"
 		var b := UiBtn.at(box, Rect2(44, y, w - 88, pitch - 6.0), "", func(): _change(key, 1, true), {"snd": "", "on_side": func(d): _change(key, d, false)})
@@ -44,6 +43,9 @@ func _ready() -> void:
 		y += pitch
 	btns.append(UiBtn.at(box, Rect2(44, y, w - 88, pitch - 6.0), "CONTROLS", func(): UiControls.open(self)))
 	y += pitch
+	if Courier.ready():
+		btns.append(UiBtn.at(box, Rect2(44, y, w - 88, pitch - 6.0), "MY REPORTS", _reports))
+		y += pitch
 	btns.append(UiBtn.at(box, Rect2(44, y, w - 88, pitch - 6.0), "DONE", close, {"center": true, "accent": Ui.GOLD, "snd": "ui_back"}))
 	Ui.chain(btns)
 	Ui.grab(btns[0])
@@ -57,10 +59,6 @@ func _change(key: String, d: int, wrap_it: bool) -> void:
 		v = snappedf(float(v) + 0.1 * d, 0.1)
 		if v > 1.001: v = 0.0 if wrap_it else 1.0
 		v = maxf(0.0, v)
-	if key == "track" and Game.settings.get(key, "ask") == "yes" and v != "yes": _forget.call_deferred()
-	if key in ["send", "track"] and v is String and v == "yes":          # not without reading what it means
-		_agree.call_deferred(key)
-		return
 	Game.settings[key] = v
 	Game.save_settings()
 	if key == "fullscreen": Ui.apply_window()
@@ -71,16 +69,22 @@ func _change(key: String, d: int, wrap_it: bool) -> void:
 	else: Sfx.play("ui_move")
 	for b in btns: b.queue_redraw()
 
-func _agree(key: String) -> void:
-	var set_to := func(v: String):
-		Game.settings[key] = v
-		Game.save_settings()
-		for b in btns: b.queue_redraw()
-	UiModal.ask(self, "RECORD HOW YOU PLAY?" if key == "track" else "SEND YOUR NOTES?", Recorder.terms() if key == "track" else Courier.terms(), [["NO", set_to.bind("no")], ["YES", set_to.bind("yes"), {"accent": Ui.GREEN}]], Ui.GOLD, 0, 1400.0)
+## What is sent, and the way out of it.
+func _reports() -> void:
+	UiModal.ask(self, "MY REPORTS", Courier.terms(), [["BACK", Callable()], ["DELETE MY REPORTS SO FAR", _wipe], ["DELETE THEM AND STOP: ENDS THE GAME", _stop, {"accent": Ui.RED}]], Ui.CYAN, 0, 1500.0)
 
-func _forget() -> void:
-	Recorder.stop(false)
-	UiModal.ask(self, "RECORDING IS OFF", "What was not sent yet is deleted. Delete the recordings on the server as well?", [["LEAVE THEM, THEY HELP", Callable()], ["DELETE THEM ALL", func(): Recorder.stop(true), {"accent": Ui.RED}]], Ui.CYAN)
+func _wipe() -> void:
+	Recorder.wipe()
+	UiModal.ask(self, "DELETED HERE", "The server is told right away, or as soon as there is internet while the game runs. Your notes are not touched: delete those under MY NOTES.", [["OK", Callable()]], Ui.CYAN)
+
+## Waits a little for the server, so that nothing is left behind; if it does not answer, it is told at the next start.
+func _stop() -> void:
+	Game.settings.erase("agreed")
+	Recorder.wipe()
+	for i in 30:
+		await get_tree().create_timer(0.1).timeout
+		if not Game.settings.has("wipe"): break
+	UiFeedback.me.quit.call()
 
 func close() -> void:
 	if is_queued_for_deletion(): return
