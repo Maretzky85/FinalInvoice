@@ -198,6 +198,9 @@ func hurt(d: float, from: Vector2, steady := false, leak := 0.0) -> void:
 	if not steady and d > shield and m.streak.block():
 		iframe = 0.5
 		return
+	if Recorder.me and not steady:
+		var by := m.nearest(from, 8.0)
+		Recorder.note("hit", {"at": snappedf(m.clock, 0.1), "dmg": snappedf(d, 0.1), "x": snappedf(pos.x, 0.1), "y": snappedf(pos.y, 0.1), "near": str(by.def.get("id", "")) if by else ""})
 	sh_wait = float(sh.get("delay", 2.0))
 	if shield > 0.0:
 		var a := minf(shield, d * (1.0 - leak))

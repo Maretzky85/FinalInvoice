@@ -2,7 +2,7 @@ class_name UiOptions
 extends Control
 ## Settings panel, used by the title and the pause menu. Emits closed.
 signal closed
-const CHOICES := {"quality": Gfx.LEVELS, "band": ["mixed", "synth", "rock"], "hud": ["normal", "large", "huge"], "dolores": ["explains", "chats", "silent"], "send": ["ask", "yes", "no"]}
+const CHOICES := {"quality": Gfx.LEVELS, "band": ["mixed", "synth", "rock"], "hud": ["normal", "large", "huge"], "dolores": ["explains", "chats", "silent"], "send": ["ask", "yes", "no"], "track": ["ask", "yes", "no"]}
 const ROWS := [["music", "MUSIC", "s"], ["band", "MUSIC STYLE", "c"], ["sfx", "SOUND EFFECTS", "s"], ["voice", "VOICES", "s"], ["shake", "SCREEN SHAKE", "s"], ["dolores", "DOLORES", "c"], ["hud", "SIZE OF DISPLAY", "c"], ["autofire", "AUTOFIRE", "b"], ["rumble", "RUMBLE", "b"], ["fullscreen", "FULLSCREEN", "b"], ["quality", "GRAPHICS", "c"], ["fps", "SHOW FPS", "b"]]
 var back: Control
 var btns := []
@@ -17,8 +17,8 @@ static func open(parent: Control) -> UiOptions:
 
 func _ready() -> void:
 	var w := 900.0
-	var rows := ROWS + ([["send", "SEND FEEDBACK", "c"]] if Courier.ready() else [])
-	var pitch := 64.0 if rows.size() < 13 else 60.0
+	var rows := ROWS + ([["send", "SEND FEEDBACK", "c"], ["track", "RECORD HOW I PLAY", "c"]] if Courier.ready() else [])
+	var pitch := 64.0 if rows.size() < 13 else 56.0
 	var h := 126.0 + (rows.size() + 2) * pitch
 	var box := UiPanel.make(self, Rect2((size.x - w) * 0.5, (size.y - h) * 0.5, w, h), Ui.CYAN, func(c):
 		Ui.text(c, Vector2(50, 26), "OPTIONS", 60, Ui.CYAN, {"title": true})
@@ -57,6 +57,10 @@ func _change(key: String, d: int, wrap_it: bool) -> void:
 		v = snappedf(float(v) + 0.1 * d, 0.1)
 		if v > 1.001: v = 0.0 if wrap_it else 1.0
 		v = maxf(0.0, v)
+	if key == "track" and Game.settings.get(key, "ask") == "yes" and v != "yes": _forget.call_deferred()
+	if key in ["send", "track"] and v is String and v == "yes":          # not without reading what it means
+		_agree.call_deferred(key)
+		return
 	Game.settings[key] = v
 	Game.save_settings()
 	if key == "fullscreen": Ui.apply_window()
@@ -66,6 +70,17 @@ func _change(key: String, d: int, wrap_it: bool) -> void:
 	if key == "voice": Sfx.talk("handler", "a", 0, 1)
 	else: Sfx.play("ui_move")
 	for b in btns: b.queue_redraw()
+
+func _agree(key: String) -> void:
+	var set_to := func(v: String):
+		Game.settings[key] = v
+		Game.save_settings()
+		for b in btns: b.queue_redraw()
+	UiModal.ask(self, "RECORD HOW YOU PLAY?" if key == "track" else "SEND YOUR NOTES?", Recorder.terms() if key == "track" else Courier.terms(), [["NO", set_to.bind("no")], ["YES", set_to.bind("yes"), {"accent": Ui.GREEN}]], Ui.GOLD, 0, 1400.0)
+
+func _forget() -> void:
+	Recorder.stop(false)
+	UiModal.ask(self, "RECORDING IS OFF", "What was not sent yet is deleted. Delete the recordings on the server as well?", [["LEAVE THEM, THEY HELP", Callable()], ["DELETE THEM ALL", func(): Recorder.stop(true), {"accent": Ui.RED}]], Ui.CYAN)
 
 func close() -> void:
 	if is_queued_for_deletion(): return

@@ -247,3 +247,6 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 
 ## v0.38
 - Notes can go to a server: `core/courier.gd`, off until `server.json` exists (not in git, exported). The player is asked once, with address and contents (`Courier.terms()`); OPTIONS > SEND FEEDBACK. Contract and prompt for the server: docs/feedback-server-prompt.md. Test: tools/courier.sh with tools/fake_server.py.
+
+## v0.39
+- Recording of play: `core/recorder.gd`, asked at the first start, off without `server.json` or without a yes. Never typed words. OPTIONS > RECORD HOW I PLAY switches it off and can delete everything on the server. Read with tools/sessions.py (--server, --story). Whatever is recorded must be named in `Recorder.terms()`.

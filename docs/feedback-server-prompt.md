@@ -40,6 +40,25 @@ What the game does with your answer, so choose codes with care:
 | 400, 413, 415, 422 | gives up on this note for ever: only for a letter that can never be right |
 | anything else (401, 403, 409, 429, 5xx, no answer) | keeps the note and tries again after 1, 2, 4 ... 16 minutes |
 
+## Part 2: recordings of play sessions
+Players who agree also send how they play, so that I can see where they are stuck. Same host, same `X-Api-Key`, same limits idea, same rules about hostile input.
+
+`POST /api/v1/sessions`
+```json
+{"session": "32 hex", "install": "32 hex", "part": 0, "version": "0.39", "system": "Windows", "started": "2026-12-28T17:55:05",
+ "events": [[0.0, "screen", {"to": "title"}], [12.4, "press", {"what": "NEW HIRE"}]]}
+```
+- An event is `[seconds since the start, kind, object]`. `kind` matches `^[a-z_]{1,20}$`. New kinds will come: store what you do not know. Values are numbers, strings up to 200 characters, true/false, or flat lists of numbers up to 20 long; objects have at most 20 keys and are not nested.
+- About one part a minute, usually 5 to 40 kB. Largest body 256 kB, at most 3000 events in a part, at most 1000 parts in a session. Suggestion for the limit: 10 parts a minute per installation. Count these separately from the notes, so that recordings can never block a note.
+- **201** = new part, **200** = this part (`session` + `part`) of the same `install` is already here, nothing changed. **409** = `session` belongs to another `install`. Parts may arrive late, twice or out of order, and some may never come.
+- The table of answers above holds here too: 400, 413, 415 and 422 mean that the game throws the part away.
+
+`DELETE /api/v1/installs/{install}/sessions`: **204**, also if there was nothing. Deletes all recordings of this installation, not its notes. The player pressed "delete my recordings".
+
+Reading, with `X-Read-Key`: `GET /api/v1/sessions?since=` (session, install, version, system, started, received, parts, last second) and `GET /api/v1/sessions/{session}` (all events in order of part). On the web page: a list of sessions and a simple timeline of one, with the notes of the same installation from that time in between. No charts needed, `tools/sessions.py` in the game does the thinking.
+
+Delete recordings by themselves after **90 days**: the game promises that to the player.
+
 ## For reading the notes (me and my agent)
 - `GET /api/v1/feedback?since=<your arrival time>` and `GET /api/v1/feedback/{id}/picture` with a **second, different key** in `X-Read-Key`. The game's key must never be able to read anything. List newest last, without pictures, with `received` and `has_picture`.
 - A web page at `/` (behind Authentik): newest first, picture small and large on click, text, mood, section, place, version, system, ship and gear; filter by section, mood, version and installation; mark as done; delete. Works on a phone. The section names: A Flying and fighting, B Upgrades, C Ships, D Loot, E Story, F Side missions, G Town, H Trade and travel, I First steps and menus.

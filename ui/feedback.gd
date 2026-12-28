@@ -12,16 +12,19 @@ var was_paused := false
 var asleep := []                 ## [node, mode]: what would have gone on running behind the questions
 var shot: Image
 var where := {}
+var asked := false
 
 func _ready() -> void:
 	me = self
 	Courier.setup()
 	add_child(Courier.new())
+	add_child(Recorder.new())
 	layer = 90
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	tab = UiPanel.make(self, Rect2(0, 0, 30, 176), Ui.GOLD, func(c):
 		c.draw_set_transform(Vector2(1, 170), -PI / 2, Vector2.ONE)
 		Ui.text(c, Vector2.ZERO, "FEEDBACK  %s" % Pad.glyph("feedback"), 23, Ui.GOLD, {"title": true, "w": 164.0, "al": 1})
+		if Recorder.allowed(): c.draw_circle(Vector2(158, 13), 5.0, Ui.RED)          # as on a camera: it is recording
 		c.draw_set_transform(Vector2.ZERO), {"fill": Ui.INK})
 	tab.mouse_filter = Control.MOUSE_FILTER_STOP
 	tab.gui_input.connect(func(e: InputEvent): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: open())
@@ -37,6 +40,19 @@ func _place() -> void:
 func _process(_dt: float) -> void:
 	tab.visible = not busy and not Game.screen is Mission          # in flight the hull bar is there
 	if Input.is_action_just_pressed("feedback"): open()
+	if not asked and not busy and Courier.ready() and Game.settings.get("track", "ask") == "ask" and Game.screen is UiScreen and not Game.screen.leaving and Game.screen.get_script().resource_path == Game.SCREENS.title:
+		asked = true
+		_welcome()
+
+## At the first start: may the game record how it is played? Nothing is recorded before a yes.
+func _welcome() -> void:
+	_begin()
+	var answer := func(v: String):
+		Game.settings.track = v
+		Game.save_settings()
+		tab.queue_redraw()
+		_close()
+	UiModal.ask(stage, "HELP TO MAKE THIS GAME BETTER?", Recorder.terms(), [["YES, RECORD HOW I PLAY", answer.bind("yes"), {"accent": Ui.GREEN}], ["NO, JUST PLAY", answer.bind("no"), {"accent": Ui.RED}], ["ASK ME NEXT TIME", _close]], Ui.GOLD, 2, 1400.0).on_cancel = _close
 
 ## cover: something to leave out of the picture, like the pause menu.
 func open(cover: CanvasItem = null) -> void:
@@ -56,13 +72,20 @@ func open(cover: CanvasItem = null) -> void:
 	if m and m.pause_ui == null and not was_paused and m.state in ["play", "intro"]:          # back to the pause menu afterwards, not into the bullets
 		m.pause()
 		was_paused = true
+	_begin()
+	_ask()
+
+## Everything below stands still; questions go on `stage`.
+func _begin() -> void:
+	if not busy:
+		busy = true
+		was_paused = get_tree().paused
+		get_tree().paused = true
 	_sleep(Game.screen)
-	var vs := get_viewport().get_visible_rect().size
 	stage = Control.new()
-	stage.size = Vector2(1920, vs.y)
+	stage.size = Vector2(1920, get_viewport().get_visible_rect().size.y)
 	add_child(stage)
 	_place()
-	_ask()
 
 func _sleep(n: Node) -> void:
 	for c in n.get_children(): _sleep(c)

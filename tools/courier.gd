@@ -40,6 +40,7 @@ func _ready() -> void:
 	port = OS.get_cmdline_user_args()[0]
 	Game.host = self
 	Game.settings.erase("send")
+	Game.settings.track = "no"
 	fb = UiFeedback.new()
 	add_child(fb)
 	Game.start_new(7, "normal")
@@ -93,6 +94,58 @@ func _ready() -> void:
 	var n: int = (await server()).log.size()
 	await now()
 	check(Notebook.all()[-1].state == "refused" and (await server()).log.size() == n, "refused: not sent again and again")
+	await recordings()
 	print("courier ok" if fails == 0 else "courier FAILED: %d" % fails)
 	print("all done")
 	get_tree().quit()
+
+## How the game is played: nothing before a yes, no typed words ever, and gone when the player wants it gone.
+func recordings() -> void:
+	Game.settings.erase("track")
+	Game.goto("title")
+	await wait(0.8)
+	check(fb.busy and get_viewport().gui_get_focus_owner().title == "ASK ME NEXT TIME", "the first start asks, and a hasty Enter agrees to nothing")
+	check("127.0.0.1" in Recorder.terms() and "90 days" in Recorder.terms(), "the question says where to and for how long")
+	Recorder.note("press", {"what": "early"})
+	check(Recorder.me.events.is_empty(), "nothing is recorded before the answer")
+	await answer(0)
+	check(Game.settings.track == "yes", "yes is remembered")
+	Game.goto("base")
+	await wait(1.6)
+	Game.screen.show_tab("outfit")
+	await wait(1.2)
+	Game.upgrade("front")
+	Sfx.play("ui_deny")
+	await note("secret words")
+	Game.goto("title")
+	await wait(0.6)
+	var mine := UiNotes.open(Game.screen.stage)
+	await wait(0.3)
+	mine.list.rows[1].go.emit()
+	Recorder.press(mine.list.rows[1])
+	Game.goto("mission", {"mission": DB.item("missions", "earth_1")})
+	await wait(4.0)
+	Game.screen.player.hurt(5.0, Vector2.ZERO)
+	Recorder.me._flush()
+	check(Recorder.files().size() == 1, "a part is written")
+	await now()
+	var st := await server()
+	check(st.parts.size() == 1 and Recorder.files().is_empty(), "and sent, and gone from here")
+	if st.parts.is_empty(): return
+	var ev: Array = st.parts.values()[0].events
+	var kinds := {}
+	for e in ev: kinds[e[1]] = int(kinds.get(e[1], 0)) + 1
+	for k in ["start", "screen", "press", "deny", "money", "fly", "flight", "hit"]: check(kinds.has(k), "recorded: " + k + " in " + str(kinds))
+	check(not "secret words" in JSON.stringify(ev), "never what was typed")
+	print("a part: ", JSON.stringify(st.parts.values()[0]).length(), " bytes, ", kinds)
+	await server("/_fail/503")
+	Recorder.note("press", {"what": "x"})
+	Recorder.me._flush()
+	await now()
+	check(Recorder.files().size() == 1, "server down: it waits here")
+	Game.settings.track = "no"
+	Recorder.stop(true)
+	await now()
+	check(Recorder.files().is_empty() and (await server()).parts.is_empty() and not Game.settings.has("wipe"), "deleted here and there")
+	Recorder.note("press", {"what": "late"})
+	check(Recorder.me.events.is_empty(), "and nothing more is recorded")

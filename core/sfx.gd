@@ -91,6 +91,7 @@ func _shot(n: String, vol: float, pitch: float, s: AudioStream) -> void:
 
 ## The same sound is never retriggered within 45 ms, so mass explosions do not clip.
 func play(n: String, vol := 0.0, pitch := 1.0) -> void:
+	if n == "ui_deny" and Recorder.me: Recorder.note("deny", {"at": Recorder.me.place})
 	if muted or hush: return
 	var s := _stream("res://audio/%s.wav" % n)
 	if s == null: return

@@ -67,6 +67,7 @@ func _pressed() -> void:
 		Ui.shake(self, 8.0, 0.2)
 		return
 	if snd != "": Sfx.play(snd)
+	Recorder.press(self)
 	go.emit()
 
 func _gui_input(e: InputEvent) -> void:

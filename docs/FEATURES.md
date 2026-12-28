@@ -153,3 +153,6 @@ Feedback button everywhere, MY NOTES on the title screen.
 
 ## 29. Version 0.38
 Feedback can be sent over the internet, only after the player says yes.
+
+## 30. Version 0.39
+Players who agree help with recordings of how they play. A red dot on the FEEDBACK tab shows that it is on.

@@ -212,6 +212,7 @@ func pause() -> void:
 func hold(card: UiLesson) -> void:
 	get_tree().paused = true
 	card.done.connect(func(a: String):
+		Recorder.note("card", {"what": card.what, "secs": snappedf(card.t, 0.1), "closed_with": a})
 		card.queue_free()
 		resumed = Engine.get_process_frames()
 		get_tree().paused = false
