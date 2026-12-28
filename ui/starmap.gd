@@ -186,7 +186,7 @@ func _select(key: String) -> void:
 			act = "Land" if id == Game.p.loc else ("Fly there, %s" % ("no time at all" if d == 0 else "%d day%s" % [d, "" if d == 1 else "s"]))
 		"gate":
 			var n := Systems.path(Systems.of(), id).size() - 1
-			act = "Jump, %d day%s" % [n, "" if n == 1 else "s"] if n > 0 else "Go back to a station here"
+			act = "Look through, %d day%s away" % [n, "" if n == 1 else "s"] if n > 0 else "Back to where you are"
 		"sys": act = "Look closer"
 		"rift": act = "Look into it"
 	var a := [["move", "Choose"], ["ui_accept", act]]
@@ -201,9 +201,7 @@ func _go(key: String) -> void:
 		"sys":
 			if Systems.reach().has(id): look(false, id)
 			else: Sfx.play("ui_deny")
-		"gate":
-			if id == Systems.of(): look(false, id)
-			else: fly(Systems.stations(id)[0].id)
+		"gate": look(false, id)      # shows the system behind it; choosing a station there is the jump
 		"loc":
 			if id == Game.p.loc: leave("base")
 			else: fly(id)
@@ -544,7 +542,7 @@ func _info_system(c: UiPanel, s: Dictionary, gate: bool) -> void:
 		Ui.text(c, Vector2(84, y), l.name, 30, Ui.TEXT, {"title": true, "w": w - 260.0})
 		for i in 4: Ui.icon(c, "special", Vector2(w - 158 + i * 32, y + 19), 11, Ui.CYAN if i < int(l.tech) else Color("3a3464"))
 		y += 38.0
-		var note: String = "You are here" if l.id == Game.p.loc else ("The gate leads here" if gate and l.id == st[0].id else UiCorp.terms(Corps.owner(l.id)))
+		var note: String = "You are here" if l.id == Game.p.loc else UiCorp.terms(Corps.owner(l.id))
 		Ui.text(c, Vector2(84, y), note, 24, Ui.CYAN if l.id == Game.p.loc else Ui.DIM, {"w": w - 130.0})
 		y += 42.0
 	for h in rifts:

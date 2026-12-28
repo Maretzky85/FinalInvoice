@@ -422,6 +422,10 @@ func tour() -> void:
 		Ui.grab(Game.screen.nodes["gate:lost"])
 		await hits("ok")
 		await wait(0.3)
+		check(at() == "starmap" and Game.screen.sys == "lost" and Systems.of() == "earth" and not Game.screen.flying, n + ": a gate shows the system, nobody has jumped")
+		check(focus() == Game.screen.nodes["loc:" + str(Systems.stations("lost")[0].id)], n + ": and the cursor is on a station")
+		await hits("ok")
+		await wait(0.3)
 		await hits("ok")                                              # hurry
 		await wait(1.6)
 		check(Systems.of() == "lost" and at() in ["base", "mission", "encounter", "starmap"], n + ": a jump arrives, is %s at %s" % [at(), Game.p.loc])
