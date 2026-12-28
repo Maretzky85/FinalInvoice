@@ -159,3 +159,6 @@ Players who agree help with recordings of how they play. A red dot on the FEEDBA
 
 ## 31. Version 0.41
 A test version starts with one screen: what is sent, agree or quit.
+
+## 32. Version 0.42
+A question before every mission, a menu on every screen, the small print enlarged, and a Mac version.

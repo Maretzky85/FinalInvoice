@@ -63,6 +63,7 @@ func flash(a: float, c: Color) -> void:
 	fl_col = c
 func comic(text: String, p: Vector2, size: float, col: Color) -> void:
 	if words.size() > 9: words.pop_front()
+	if size >= 1.5: words = words.filter(func(w): return w.size < 1.5)          # one big word at a time
 	words.append({"text": text, "p": p, "size": size, "col": col, "t": 0.0, "rot": randf_range(-0.22, 0.22)})
 ## The ship panel and the radio fade when the ship is under them.
 func _fade(dt: float) -> void:
@@ -95,7 +96,7 @@ func step(dt: float) -> void:
 	fit()
 	_fade(dt)
 	_watch(dt)
-	if not hints.is_empty() and m.state == "play":
+	if not hints.is_empty() and m.state == "play" and radio.talk.is_empty():
 		hint_t += dt
 		if hint_t > 8.0:
 			hint_t = 0.0
@@ -217,7 +218,7 @@ func _streak() -> void:
 		txt(Vector2(EDGE + 34, 326 + i * gap), does, 19, Color(1, 1, 1, 0.85), F, HORIZONTAL_ALIGNMENT_LEFT, -1, 6)
 
 func _hint(W: float, H: float) -> void:
-	if hints.is_empty() or m.state != "play": return
+	if hints.is_empty() or m.state != "play" or not radio.talk.is_empty(): return          # one text at a time: the radio first
 	var ha := clampf(minf(hint_t * 4.0, (8.0 - hint_t) * 3.0), 0.0, 1.0)
 	var x0 := EDGE + 468.0                                  # between the radio and the ship panel
 	var room := W - EDGE - 302.0 - x0

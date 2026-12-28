@@ -75,7 +75,7 @@ func _reports() -> void:
 
 func _wipe() -> void:
 	Recorder.wipe()
-	UiModal.ask(self, "DELETED HERE", "The server is told right away, or as soon as there is internet while the game runs. Your notes are not touched: delete those under MY NOTES.", [["OK", Callable()]], Ui.CYAN)
+	UiModal.ask(self, "SHREDDED", "Nobody saw anything. Officially, you have never missed.\n\nIn plain words: your reports are deleted on this computer. The server is told to delete them right away, or as soon as there is internet while the game runs. Your notes are not touched: delete those under MY NOTES.", [["OK", Callable()]], Ui.CYAN)
 
 ## Waits a little for the server, so that nothing is left behind; if it does not answer, it is told at the next start.
 func _stop() -> void:

@@ -147,7 +147,6 @@ func on_action(a: String) -> void:
 	if a == "ui_accept":
 		if words.chars < words.text.length(): typed = 9999.0
 		else: _next(true)
-	elif a == "pause": _end()
 
 func on_cancel() -> void: _end()
 

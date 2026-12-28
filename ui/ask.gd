@@ -5,6 +5,7 @@ var back: Control
 var line: LineEdit
 var cb: Callable
 var always := false
+var on_cancel := Callable()      ## instead of what Escape or B would do
 
 static func open(parent: Control, title: String, hint: String, start: String, then: Callable, always := false) -> UiAsk:
 	var o := UiAsk.new()
@@ -39,9 +40,17 @@ func _shut() -> void:
 	if back and is_instance_valid(back): Ui.grab(back)
 
 func _input(e: InputEvent) -> void:
-	if e.is_action_pressed("ui_cancel") and not (e is InputEventKey and e.keycode != KEY_ESCAPE):
+	if e is InputEventKey and e.keycode == KEY_BACKSPACE:          # also means "back" in the menus, and then a LineEdit stops typing
 		get_viewport().set_input_as_handled()
-		if always: _done("")
+		if not e.pressed: return
+		if line.has_selection(): line.delete_text(line.get_selection_from_column(), line.get_selection_to_column())
+		else: line.delete_char_at_caret()
+	elif e.is_action_pressed("ui_cancel") and not (e is InputEventKey and e.keycode != KEY_ESCAPE):
+		get_viewport().set_input_as_handled()
+		if on_cancel.is_valid():
+			_shut()
+			on_cancel.call()
+		elif always: _done("")
 		else: _shut()
 	elif always and e is InputEventJoypadButton and e.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()

@@ -179,11 +179,33 @@ func feedback() -> void:
 	check(q is Dictionary and q.mood == "note" and q.section == "B" and q.text == "za \"du\u017co\", tekstu" and q.place.begins_with("port: outfit, "), "feedback: mood, words and place, is " + str(q))
 	await hit("feedback")
 	await wait(0.2)
+	var box: UiAsk = fb.stage.find_children("*", "UiAsk", true, false)[0]
+	for k in [KEY_A, KEY_B, KEY_BACKSPACE, KEY_C]:
+		for down in [true, false]:
+			var e := InputEventKey.new()
+			e.keycode = k
+			e.physical_keycode = k
+			e.unicode = k + 32 if k < 128 else 0
+			e.pressed = down
+			Input.parse_input_event(e)
+			await get_tree().process_frame
+	check(box.line.text == "ac", "feedback: backspace deletes a letter and typing goes on, is " + box.line.text)
 	await hits("no")
 	await wait(0.2)
 	check(not fb.busy and not get_tree().paused and at() == "base" and Notebook.count() == n + 1, "feedback: escape writes nothing and stays here")
 	var z := ZIPReader.new()
 	check(z.open(Notebook.pack()) == OK and "notes.jsonl" in z.get_files(), "feedback: packed")
+	for to in [["brief", {"mission": DB.item("missions", "earth_1")}], ["title", {}], ["map", {}]]:
+		Game.goto(to[0], to[1])
+		await wait(0.8)
+		await press_pad(JOY_BUTTON_START)
+		check(at() != "base" and get_tree().paused, "menu: opens on " + to[0])
+		await hits("d ok")
+		await wait(0.4)
+		check(fb.busy, "menu: feedback from " + to[0])
+		await hits("no")
+		await wait(0.3)
+		check(not fb.busy and not get_tree().paused, "menu: everything goes on in " + to[0])
 	Game.goto("mission", {"mission": DB.item("missions", "earth_1")})
 	await wait(1.5)
 	await hit("feedback")
@@ -362,8 +384,8 @@ func tour() -> void:
 		check(Game.cargo_used() == had + 0 or Game.cargo_used() < 8, n + ": market sells")
 		await hits("no")
 		check(Game.screen.tab == "dock", n + ": cancel goes to the dock")
-		check(focus() == Game.screen.page.plate, n + ": the dock starts on the story job")
-		await hits("u l l l l ok")                                    # outfitter, exchange, dealer, jobs, bar
+		check(focus() == Game.screen.page.spots.market, n + ": back in front of the building you came from")
+		await hits("l l l ok")                                    # outfitter, exchange, dealer, jobs, bar
 		await wait(0.2)
 		check(Game.screen.tab == "bar", n + ": the bar opens from the dock")
 		var seats: Array = Game.screen.page.seats
@@ -379,6 +401,8 @@ func tour() -> void:
 			check(not Game.screen.page.out.is_empty() and focus() == seats[1], n + ": a guest talks")
 		await hits("no")
 		check(Game.screen.tab == "dock", n + ": cancel leaves the bar")
+		check(focus() == Game.screen.page.spots.bar, n + ": and in front of the bar")
+		Game.screen.page.plate.grab_focus()
 		await hits("l ok")                                            # the pad: star map
 		await wait(0.8)
 		check(at() == "starmap", n + ": star map opens, is " + at())
@@ -438,7 +462,12 @@ func tour() -> void:
 		Game.p.loc = "earth_port"
 		Game.goto("base")
 		await wait(0.6)
-		await hits("ok")                                              # at home one press starts it
+		await hits("ok")
+		check(at() == "base", n + ": a mission asks before it starts")
+		await hits("no")
+		await wait(0.3)
+		check(at() == "base", n + ": and takes no for an answer")
+		await hits("ok ok")
 		await wait(0.8)
 		check(at() == "briefing", n + ": story job opens the briefing, is " + at())
 		var m: Dictionary = Game.screen.m if at() == "briefing" else Game.next_story("earth")

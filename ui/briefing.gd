@@ -79,7 +79,7 @@ func _process(dt: float) -> void:
 		last_blip = p.chars
 
 func on_action(a: String) -> void:
-	if a in ["ui_accept", "alt", "pause"]:
+	if a in ["ui_accept", "alt"]:
 		var p: ComicPanel = panels[shown]
 		if p.chars < p.text.length(): typed = 9999.0
 		else: _next()

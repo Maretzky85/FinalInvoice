@@ -15,8 +15,9 @@ var job := {}                    ## what is on its way: {lane, key, text}
 var rest := {}                   ## lane -> {until, pause}: deleted notes, wiping, notes and recordings wait each on their own
 var tried := {}                  ## key -> failed tries
 
+## Finished builds only: tests and the editor must never reach the real server.
 static func setup() -> void:
-	if conf.is_empty() and FileAccess.file_exists(FILE):
+	if conf.is_empty() and OS.has_feature("template") and FileAccess.file_exists(FILE):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(FILE))
 		if d is Dictionary and str(d.get("url", "")).begins_with("https://") and str(d.get("key", "")) != "": conf = d
 
@@ -25,8 +26,9 @@ static func allowed() -> bool: return ready() and int(Game.settings.get("agreed"
 static func host() -> String: return str(conf.get("url", "")).get_slice("://", 1).get_slice("/", 0)
 
 ## What the player agrees to. Everything that is ever sent has to be named here.
+## The joke comes first, the facts after it: a joke must never replace one.
 static func terms() -> String:
-	return "While you play, the game sends anonymous reports over the internet to its maker, to %s. They show what is boring, too hard or confusing.\n\nIn the reports: the screens and buttons you use and for how long, what you buy, your flights (path, hits, weapons, results), breaks, how smoothly the game runs, gamepad or keyboard, window size, a few game settings, version, Windows or Linux. Random numbers tell which reports belong to one session and one installation. Deleted after 90 days.\n\nYou can also send feedback, on every screen, with %s: your words, a picture of the game, and where you are in it.\n\nNever: your name, or anything outside the game. The server sees your internet address, like every website does. Under OPTIONS you can delete your reports or stop." % [host(), Pad.glyph("feedback")]
+	return "Congratulations, you are our new unpaid tester. Management will watch you work. It does not know who you are and, in line with company tradition, has not asked.\n\nIN PLAIN WORDS (Legal was at lunch):\nWhile you play, the game sends anonymous reports over the internet to its maker, to %s. They show what is boring, too hard or confusing.\nIn them: the screens and buttons you use and for how long, what you buy, your flights (path, hits, weapons, results), breaks, how smoothly the game runs, gamepad or keyboard, window size, a few game settings, version, Windows, Mac or Linux. Random numbers tell which reports belong to one session and one installation. Shredded after 90 days.\n\nComplaints are welcome, for once: %s sends feedback from every screen. Your words, a picture of the game, and where you are in it.\n\nNever: your name, or anything outside the game. We have enough problems of our own. The server sees your internet address, like every website does. Under OPTIONS you can delete your reports or stop." % [host(), Pad.glyph("feedback")]
 
 func _ready() -> void:
 	me = self

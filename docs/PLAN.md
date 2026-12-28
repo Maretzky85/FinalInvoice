@@ -256,3 +256,12 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 
 ## v0.41
 - One first screen (AGREE or QUIT) instead of two questions: `Courier.terms()`, `settings.agreed`; raise `Courier.TERMS` when more is sent. OPTIONS > MY REPORTS: read it again, delete, or delete and stop. Sessions are told apart by random numbers (session, install), no fingerprint of the computer.
+
+## v0.42 (Maro's notes from the Deck, 2026-12-28)
+- START opens a menu with FEEDBACK and OPTIONS on every screen (`UiScreen.menu()`); it no longer skips conversations.
+- A mission asks before it starts and shows its small print (`base.sign_on()`); the results repeat it in large letters. Coming back to the dock, the focus stays at the building.
+- Backspace deletes letters in every text box (`ui/ask.gd`); B goes one step back in the feedback box and writes nothing.
+- One text at a time at the bottom of a flight: a hint waits for the radio. One big comic word at a time.
+- Bounties say what to do (nothing) and what a swap costs.
+- The first screen: joke first, then the facts. A joke must never replace a fact.
+- `build_mac.sh`. Only finished builds read server.json: tests must never reach the real server.

@@ -52,7 +52,7 @@ func _welcome() -> void:
 			Game.save_settings()
 			tab.queue_redraw()
 		_close()
-	UiModal.ask(stage, "THIS IS A TEST VERSION", Courier.terms(), [["I AGREE, LET ME PLAY", agree, {"accent": Ui.GREEN}], ["QUIT", quit, {"accent": Ui.RED}]], Ui.GOLD, 0, 1500.0).on_cancel = _close
+	UiModal.ask(stage, "THIS IS A TEST VERSION", Courier.terms(), [["I AGREE, WATCH ME CRASH", agree, {"accent": Ui.GREEN}], ["NO, I QUIT", quit, {"accent": Ui.RED}]], Ui.GOLD, 0, 1500.0).on_cancel = _close
 
 ## Tests put their own here.
 var quit := func(): get_tree().quit()
@@ -105,13 +105,14 @@ func _ask() -> void:
 	UiModal.ask(stage, "FEEDBACK", "About this place, right now. A picture of it is added. " + ("It goes to %s." % Courier.host() if Courier.allowed() else "It stays on this computer."), o, Ui.GOLD, 0, 1000.0).on_cancel = _close
 
 func _words(mood: String, title: String) -> void:
-	var a := UiAsk.open(stage, title, "%s Enter %s, Escape forgets it." % ["What is good, annoying, unclear or broken here?" if mood == "note" else "A few words, if you like.", "sends it with a picture to " + Courier.host() if Courier.allowed() else "saves it with a picture on this computer"], "", func(s: String):
+	var a := UiAsk.open(stage, title, "%s %s %s, %s." % ["What is good, annoying, unclear or broken here?" if mood == "note" else "A few words, if you like.", "A or Enter" if Pad.using_pad else "Enter", "sends it with a picture to " + Courier.host() if Courier.allowed() else "saves it with a picture on this computer", "B goes back" if Pad.using_pad else "Escape forgets it"], "", func(s: String):
 		if mood != "note" or s.strip_edges() != "":
 			Notebook.add(mood, s.strip_edges(), where, shot)
 			Sfx.play("ui_stamp")
 			if Courier.allowed(): Courier.me.hurry()
 		_close(), true)
 	a.line.max_length = 600
+	a.on_cancel = _close if mood == "note" else (func(): _ask.call_deferred())          # one step back, nothing is written
 
 func _close() -> void:
 	for q in asleep: if is_instance_valid(q[0]): q[0].process_mode = q[1]

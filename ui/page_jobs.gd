@@ -42,7 +42,7 @@ func _side() -> void:
 		_row(extra.pop_front(), false)
 	list.heading("TODAY'S CONTRACTS", Ui.PINK, "New ones after every flight or job.")
 	for m in (Game.contracts() if DB.has("pools", base.loc.region) else []): _row(m, false)
-	list.heading("BOUNTY BOARD", Ui.GOLD, "They count in every job. Paid in parts.")
+	list.heading("BOUNTY BOARD", Ui.GOLD, "Nothing to do here: fly, they count by themselves.")
 	for b in Bounties.board(): _row(Bounties.as_job(b), false)
 	if not extra.is_empty():
 		list.heading("NO END IN SIGHT", Ui.CYAN, "Keep everything you earn. Except the time.")
@@ -53,7 +53,7 @@ func _side() -> void:
 			"text": "Heavy paper, real gold edge. On the front, in ink that costs more than you: \"For the one who signs often and never stops for breath.\" The wax seal has two little dials."}, false)
 
 func _prompts(kind: String, m := {}) -> void:
-	var what: String = {"bounty": "Swap for another one", "newyear": "Read the contract", "sealed": "Look at it"}.get(kind, "Take the job")
+	var what: String = {"bounty": "Not this one? Swap it", "newyear": "Read the contract", "sealed": "Look at it"}.get(kind, "Take the job")
 	var a := [["move", "Choose"], ["ui_accept", what]]
 	if not m.is_empty() and Pact.offered(m): a.append(["alt", "Make it harder"])
 	base.prompts(a + [["tabs", "Switch page"], ["ui_cancel", "Dock"]])
@@ -75,7 +75,7 @@ func _row(plain: Dictionary, story: bool, key := "") -> void:
 	var kind: String = "story" if m.get("story", false) else str(m.get("kind", "patrol"))
 	var look: Array = KIND.get(kind, ["ship", kind.to_upper()])
 	var acc := Ui.GOLD if story or kind in ["founder", "bounty", "newyear"] else (Ui.CYAN if kind == "overtime" else (Ui.DIM if m.id in Game.p.done or kind == "sealed" else Ui.PINK))
-	var b := UiBtn.make("", func(): _go(plain), {"on_alt": _harder.bind(plain, key), "h": 118.0 if story else 98.0, "accent": acc, "snd": "go", "dull": kind == "sealed"})
+	var b := UiBtn.make("", func(): _go(plain), {"on_alt": _harder.bind(plain, key), "h": 118.0 if story else 98.0, "accent": acc, "dull": kind == "sealed"})
 	var riders: Array = m.get("riders", []).map(func(id): return DB.item("riders", id))
 	b.painter = func(c: UiBtn, heat: float, ink: Color):
 		var hot := heat > 0.5
@@ -180,9 +180,9 @@ func _facts() -> Array:
 		"bounty":
 			var d: Dictionary = DB.item("bounties", sel.bounty.id)
 			rows.append(["SO FAR", "%d of %d%s" % [mini(int(sel.bounty.have), int(d.n)), int(d.n), ", best try" if d.get("once", false) else ""], Ui.GOLD])
-			rows.append(["COUNTS IN", "Every job you come home from", Ui.TEXT])
-			rows.append(["NOT YOURS?", "Enter swaps it for another one, once a day" if Bounties.can_swap() else "Already swapped one today", Ui.TEXT if Bounties.can_swap() else Ui.DIM])
-			rows.append(["PAID WITH", "This part:", Ui.GREEN])
+			rows.append(["TO DO", "Nothing here. Fly any job and win: it counts by itself", Ui.TEXT])
+			rows.append(["NO FUN?", "Swap it: this goal and its count are gone, you get another" if Bounties.can_swap() else "Already swapped one today", Ui.TEXT if Bounties.can_swap() else Ui.DIM])
+			rows.append(["THEN YOU GET", "This part, by itself, into your stash:", Ui.GREEN])
 		"newyear":
 			rows.append(["YOU KEEP", "Ships, guns, money, cargo, friends", Ui.GREEN])
 			rows.append(["YOU LOSE", "The way to the other systems: you unlock them again", Ui.RED])
@@ -279,14 +279,13 @@ func _go(m: Dictionary) -> void:
 				Sfx.play("ui_deny")
 				base.say("One swap a day. Fly something, then ask again.")
 				return
-			UiModal.ask(base.stage, "SWAP THIS BOUNTY?", "%s goes, and so does its reward: %s. You get another one. One swap a day." % [m.name, Arms.title(m.part)],
+			UiModal.ask(base.stage, "SWAP THIS BOUNTY?", "You do not need this to earn it: just fly.\n\nSwapping is for a goal you do not like. You lose: %s, the %d you have so far, and its reward, %s.\nYou get: another goal from zero, with another reward. Once a day." % [m.name, int(m.bounty.have), Arms.title(m.part)],
 				[["KEEP IT", Callable()], ["SWAP IT", _swap.bind(m)]], Ui.GOLD)
 			return
 		"newyear":
 			UiModal.ask(base.stage, "SIGN FOR ANOTHER YEAR?", "The story starts again at Baggage Claim. You keep ships, guns and money. The other systems close until you open them again.",
 				[["NOT TODAY", Callable()], ["SIGN IT", func(): base.leave_by(func(): Game.new_year(); Game.goto("base"))]], Ui.GOLD)
 			return
-	Game.save()
-	base.leave_by(func(): Game.start_mission(m))
+	base.sign_on(m)
 
 func grab() -> void: list.grab()

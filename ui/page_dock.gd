@@ -171,7 +171,7 @@ func _keeper(h: float) -> void:
 
 func _story(h: float) -> void:
 	var r := Rect2(size.x - 616, h - 176, 612, 140)
-	var o := {"accent": Ui.GOLD, "icon": "star", "font_size": 44, "badge": "NEXT JOB", "snd": "go"}
+	var o := {"accent": Ui.GOLD, "icon": "star", "font_size": 44, "badge": "NEXT JOB"}
 	var stop := Systems.story_stop()
 	if stop == "":
 		o.erase("badge")
@@ -181,8 +181,7 @@ func _story(h: float) -> void:
 		var m := Game.next_story(base.loc.region)
 		o.sub = "Fly it now. Pays %s." % Ui.cr(int(m.reward))
 		plate = UiBtn.at(self, r, str(m.name).to_upper(), func():
-			Game.save()
-			base.leave_by(func(): Game.start_mission(m)), o)
+			base.sign_on(m), o)
 	else:
 		var m := Game.next_story(DB.item("locations", stop).region)
 		var d := Systems.days_total(Game.p.loc, stop)
@@ -199,7 +198,10 @@ func _tags() -> void:
 		var x := 0.0
 		for g in tags: x += Ui.caption(c, Vector2(x, 0), g[0], 25, g[1]) + 14.0, {"frame": false})
 
-func grab() -> void: Ui.grab(plate)
+## Back from a building: still in front of it. On arrival: the next job.
+func grab() -> void:
+	var k: String = {"story": "jobs", "extras": "outfit", "paint": "hangar", "news": "bar"}.get(base.came, base.came)
+	Ui.grab(spots.get(k, plate))
 
 func refresh() -> void:
 	for k in spots:

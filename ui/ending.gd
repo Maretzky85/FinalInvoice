@@ -64,5 +64,5 @@ func _launch() -> void:
 
 func on_action(a: String) -> void:
 	if final_page:
-		if a in ["ui_accept", "alt", "pause"]: _launch()
+		if a in ["ui_accept", "alt"]: _launch()
 	else: super(a)

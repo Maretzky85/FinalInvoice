@@ -2,6 +2,7 @@ extends UiScreen
 ## A station: header with four sections and their pages (UiPort), one page, the keeper below.
 ## args: {"tab": page id}
 const MID := 990.0            ## middle of the header tabs
+var came := ""               ## the page before this one
 var loc := {}
 var tab := "dock"
 var page: UiPage
@@ -103,6 +104,7 @@ func show_tab(id: String, first := false) -> void:
 	if not first:
 		Sfx.play("ui_page")
 		UiCoach.done(coach.id)              # the page was seen, the tip was read
+	came = "" if first else tab
 	tab = id
 	said = 99.0
 	if page:                     # never free() here: one of its buttons may be the one being pressed
@@ -226,7 +228,6 @@ func on_action(a: String) -> void:
 		"tab_next": _step_tab(1)
 		"alt": page.alt()
 		"sell": page.sell()
-		"pause": menu()
 
 func _step_tab(d: int) -> void: show_tab(UiPort.step(tab, d))
 
@@ -237,6 +238,18 @@ func on_cancel() -> void:
 	Sfx.play("ui_back")
 	if tab != "dock": show_tab("dock")
 	else: menu()
+
+## Before a mission: what it is, and its small print in plain sight. One press more, but nobody flies by accident.
+func sign_on(plain: Dictionary) -> void:
+	var m := Pact.sign_job(plain)
+	var s := "" if not m.has("goal") else "Goal: %s\n" % m.goal
+	s += "You keep what you find." if m.get("kind", "") == "overtime" else "Pays %s." % Ui.cr(load("res://ui/page_jobs.gd").fee(m))
+	var print_ := Array(m.get("riders", [])).map(func(id): return DB.item("riders", id))
+	if not print_.is_empty(): s += "\n\nSMALL PRINT"
+	for r in print_: s += "\n%s: %s" % [str(r.name).to_upper(), r.desc]
+	UiModal.ask(stage, str(m.get("name", "A job")).to_upper(), s, [["FLY IT", func():
+		Game.save()
+		leave_by(func(): Game.start_mission(plain)), {"accent": Ui.GREEN, "snd": "go"}], ["NOT NOW", Callable()]], Ui.GOLD, 0, 1150.0)
 
 func menu() -> void:
 	var o := [["BACK TO WORK", Callable()], ["WHAT SHOULD I DO NOW?", advise.bind(), {"accent": Ui.GREEN}], ["HANDBOOK", func(): UiHandbook.open.call_deferred(stage), {"accent": Ui.GOLD}], ["OPTIONS", func(): UiOptions.open.call_deferred(stage)]]

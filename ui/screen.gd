@@ -26,7 +26,7 @@ func _rebuild() -> void:
 	_shape = get_viewport_rect().size
 	H = _shape.y
 	# an open question survives a change of the window: it moves over to the new stage, with its focus and what was typed
-	var open := stage.get_children().filter(func(c): return (c is UiModal or c is UiAsk or c is UiNotes) and not c.is_queued_for_deletion()) if is_instance_valid(stage) else []
+	var open := stage.get_children().filter(func(c): return (c is UiModal or c is UiAsk or c is UiNotes or c.has_meta("hold")) and not c.is_queued_for_deletion()) if is_instance_valid(stage) else []
 	var held := get_viewport().gui_get_focus_owner() if not open.is_empty() else null
 	for c in open: c.get_parent().remove_child(c)
 	for c in get_children():
@@ -57,7 +57,27 @@ func refocus() -> void: pass          ## a direction was pressed while nothing h
 func on_cancel() -> void: pass
 func on_action(_a: String) -> void: pass
 
-func prompts(a: Array) -> void: footer.show_prompts(a)
+func prompts(a: Array) -> void: footer.show_prompts(a + ([["pause", "Menu"]] if Pad.using_pad and a.size() < 4 else []))
+
+## START, or P: the same small menu everywhere, everything behind it stands still. The port and the flight have larger ones.
+func menu() -> void:
+	get_tree().paused = true
+	var hold := Control.new()
+	hold.set_meta("hold", true)
+	hold.size = stage.size
+	hold.z_index = 45
+	hold.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hold.process_mode = Node.PROCESS_MODE_ALWAYS
+	stage.add_child(hold)
+	var done := func():
+		get_tree().paused = false
+		hold.queue_free()
+	var o := [["GO ON", done]]
+	if UiFeedback.me: o.append(["FEEDBACK", func():
+		done.call()
+		UiFeedback.me.open.call_deferred(), {"accent": Ui.GOLD}])
+	o.append(["OPTIONS", func(): (func(): UiOptions.open(hold).closed.connect(done)).call_deferred()])
+	UiModal.ask(hold, "ONE MOMENT", "Everything waits for you.", o).on_cancel = done
 
 func leave(to: String, a := {}) -> void:
 	leave_by(func(): Game.goto(to, a))
@@ -82,6 +102,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		if e.is_action_pressed(a):
 			get_viewport().set_input_as_handled()
 			if a == "ui_cancel": on_cancel()
+			elif a == "pause": menu()
 			else: on_action(a)
 			return
 

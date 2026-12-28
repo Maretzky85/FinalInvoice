@@ -80,6 +80,7 @@ func _build_side() -> void:
 	if r.get("grade", "") == "O":
 		_records(y)
 		y += 372.0
+	y = _small_print(y)
 	for q in r.get("bounties", []): cards.append([DB.part(q[1].id).slot, Arms.title(q[1]).to_upper(), "Bounty paid: %s." % q[0], UiEcon.part_color(q[1]), q[1]])
 	if r.has("paint"): cards.append(["star", str(r.paint).to_upper(), "A paint job, found on a wreck. It waits under SHIP, PAINT.", Ui.PINK])
 	for g in r.get("goals", []): cards.append(["check", "GOAL REACHED", g + ".", Ui.GOLD])
@@ -131,6 +132,23 @@ func _build_side() -> void:
 			Ui.text(c, Vector2(34, 12), "ONLY %s FROM" % Ui.cr(t.next.short), 26, Ui.DIM, {"title": true})
 			Ui.text(c, Vector2(34, 42), str(t.next.name).to_upper(), 38, Ui.GOLD, {"title": true, "w": 660.0})
 			Ui.bar(c, Rect2(36, 94, 660, 16), float(Game.p.credits) / t.next.cost, Ui.GOLD))
+
+## What was odd about this job, for those who signed without reading.
+func _small_print(y: float) -> float:
+	var all := Array(m.get("riders", [])).map(func(id): return DB.item("riders", id))
+	if all.is_empty(): return y
+	var h := 66.0
+	for q in all: h += 44.0 + Ui.para_h(q.desc, 690.0, 26) + 8.0
+	UiPanel.make(side, Rect2(0, y, 750, h), Ui.PINK, func(c):
+		Ui.text(c, Vector2(30, 12), "THE SMALL PRINT, ENLARGED", 34, Ui.PINK, {"title": true, "w": 690.0})
+		var ty := 58.0
+		for q in all:
+			Ui.text(c, Vector2(30, ty), str(q.name).to_upper(), 36, Color(q.color), {"title": true, "w": 560.0})
+			Ui.text(c, Vector2(590, ty), "+%d%%" % int(round(float(q.pay) * 100.0)), 36, Ui.GOLD, {"title": true, "w": 130.0, "al": 2})
+			ty += 44.0
+			Ui.para(c, Vector2(30, ty), q.desc, 690.0, 26)
+			ty += Ui.para_h(q.desc, 690.0, 26) + 8.0)
+	return y + h + 14.0
 
 ## Height of a line; with a photo to clip on they move together.
 func _lh(h: float) -> float: return clampf((h - 160.0 - (440.0 if Game.photo else 230.0)) / maxf(1.0, lines.size()), 40.0, 58.0)
@@ -288,7 +306,7 @@ func _finish() -> void:
 	prompts([["ui_accept", "Sign"]])
 
 func on_action(a: String) -> void:
-	if not a in ["ui_accept", "alt", "pause"]: return
+	if not a in ["ui_accept", "alt"]: return
 	if phase == 0: _finish()
 	elif phase == 1:
 		if stamp_t < 0.15: return
