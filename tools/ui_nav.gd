@@ -62,7 +62,17 @@ func hit(a: String) -> void:
 		await get_tree().process_frame
 	await get_tree().process_frame
 
+## The banner on landing takes the first press, and only that.
+func landed() -> void:
+	if get_tree().paused: return
+	for b in get_tree().root.find_children("*", "UiArrival", true, false):
+		if not b.is_processing(): continue
+		var was := [at(), focus(), Game.screen.get("tab")]
+		await hit("ui_accept")
+		check(was == [at(), focus(), Game.screen.get("tab")] and (not is_instance_valid(b) or not b.is_processing()), "arrival: a press sends the banner away and does nothing else")
+
 func hits(s: String) -> void:
+	await landed()
 	for a in s.split(" ", false):
 		await hit({"l": "ui_left", "r": "ui_right", "u": "ui_up", "d": "ui_down", "ok": "ui_accept", "no": "ui_cancel", "<": "tab_prev", ">": "tab_next", "x": "alt", "y": "sell"}.get(a, a))
 
@@ -355,24 +365,24 @@ func tour() -> void:
 		await hits("x")
 		check(int(Game.p.credits) == c - up and int(Game.p.loadout.front.lvl) == 2, n + ": alt upgrades the front gun")
 		check(Game.screen.coach.id == "up2", n + ": and she goes on to the next upgrade, is " + Game.screen.coach.id)
-		await hits("y")
-		check(int(Game.p.credits) == c and int(Game.p.loadout.front.lvl) == 1, n + ": the sell key gives the level back")
-		await hits("y")
-		check(int(Game.p.credits) == c and Game.p.loadout.front != null and focus() == Game.screen.page.slots.front, n + ": but never the main gun itself")
-		await hits("x r d")
-		check(Game.screen.page.list.keys[Game.screen.page.list.focused()] == "down", n + ": right enters the list, SELL is the next row")
-		await hits("ok")
-		check(int(Game.p.credits) == c and int(Game.p.loadout.front.lvl) == 1, n + ": downgrade refunds")
-		check(focus() == Game.screen.page.slots.front, n + ": after the last level the focus is not on something to buy")
-		check(focus() == Game.screen.page.slots.front, n + ": cancel returns to the slot")
+		await hits("> >")
+		check(Game.screen.tab == "sell" and Game.screen.page.list.keys[Game.screen.page.list.focused()] == "on_front", n + ": the third page sells, first the main gun")
+		await hits("ok ok")
+		check(int(Game.p.loadout.front.lvl) == 2, n + ": asks first, KEEP IT is chosen")
+		await hits("ok d ok")
+		await wait(0.1)
+		check(int(Game.p.credits) == c and int(Game.p.loadout.front.lvl) == 1, n + ": the level is refunded")
+		check(not "on_front" in Game.screen.page.list.keys, n + ": but the main gun itself is not for sale")
+		await hits("<")
+		check(Game.screen.tab == "buy" and focus() == Game.screen.page.slots.front, n + ": the second page buys")
 		await hits("d d d r ok")
 		check(Game.p.loadout.left != null, n + ": buy a sidekick")
-		await hits("y ok")
-		check(Game.p.loadout.left != null, n + ": the sell key asks before it takes a whole part, KEEP IT is chosen")
-		await hits("y d ok")
+		await hits(">")
+		await hits("ok d ok")
 		await wait(0.1)
 		check(Game.p.loadout.left == null and int(Game.p.credits) == c, n + ": sold for the full price")
-		await hits("no >")
+		check(focus() != null or Game.screen.page.list.rows.is_empty(), n + ": focus stays in the list")
+		await hits(">")
 		check(Game.screen.tab == "hangar", n + ": hangar")
 		await hits("d ok u > > >")
 		check(Game.screen.tab == "market", n + ": extras, paint, market, is " + Game.screen.tab)

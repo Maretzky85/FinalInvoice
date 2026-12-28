@@ -273,3 +273,7 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 
 ## v0.44
 - Star map: a gate shows the system behind it; the jump happens when a station there is chosen.
+
+## v0.45
+- Arrival banner (`ui/arrival.gd`): stays as long as its text needs (about 7 seconds), any button closes it and does nothing else.
+- The workshop is three pages with one job each, Maro's idea after Borderlands: UPGRADES (level, modification, swap for an own part), BUY (the shelf), SELL (everything owned, with its price; asks "only the last level or all of it"). One script, `ui/page_outfitter.gd`, by page id. Trade-in is gone: sell first, then buy.

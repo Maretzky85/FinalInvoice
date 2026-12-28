@@ -165,3 +165,6 @@ A question before every mission, a menu on every screen, the small print enlarge
 
 ## 33. Version 0.43
 Choose the slot for a found part, side jobs that take a strong ship seriously, and hunts with changing targets.
+
+## 34. Versions 0.44 and 0.45
+Gates show the system before you jump. Arrival banners wait for you. The workshop has pages: UPGRADES, BUY and SELL.

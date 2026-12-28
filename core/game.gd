@@ -167,16 +167,6 @@ func buy_part(id: String, sl: String) -> bool:
 	changed.emit()
 	return true
 
-## Sells the fitted part and buys another in its place, in one move.
-func trade_in(id: String, sl: String) -> bool:
-	var old = p.loadout[sl]
-	var back := value(old)
-	if part_price(id) - back > int(p.credits) or not fits(id, sl): return false
-	p.credits = int(p.credits) + back
-	if back > 0: receipt.emit(back, "%s, sold back" % DB.part(old.id).name)
-	p.loadout[sl] = null
-	return buy_part(id, sl)
-
 func upgrade(sl: String) -> bool:
 	var it = p.loadout[sl]
 	if it == null or int(it.lvl) >= max_level(it.id): return false

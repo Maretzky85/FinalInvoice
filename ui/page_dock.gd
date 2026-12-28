@@ -200,7 +200,7 @@ func _tags() -> void:
 
 ## Back from a building: still in front of it. On arrival: the next job.
 func grab() -> void:
-	var k: String = {"story": "jobs", "extras": "outfit", "paint": "hangar", "news": "bar"}.get(base.came, base.came)
+	var k: String = {"story": "jobs", "extras": "outfit", "buy": "outfit", "sell": "outfit", "paint": "hangar", "news": "bar"}.get(base.came, base.came)
 	Ui.grab(spots.get(k, plate))
 
 func refresh() -> void:

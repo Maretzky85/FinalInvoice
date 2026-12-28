@@ -37,7 +37,7 @@ func _init() -> void:
 func _ready() -> void:
 	super()
 	Game.changed.connect(_changed)
-	if arriving: _welcome()
+	if arriving: UiArrival.show_in(self, loc)
 	if Game.args.get("lab", false):
 		Game.args.erase("lab")
 		UiDev.open.call_deferred(stage)
@@ -206,22 +206,6 @@ func draw_temptation(c: Control, at: Vector2, w: float) -> void:
 	Ui.text(c, at + Vector2(w - 270, 42), "only %s short" % Ui.cr(n.short), 26, Ui.TEXT, {"w": 260.0, "al": 2})
 	Ui.bar(c, Rect2(at + Vector2(2, 84), Vector2(w - 14, 18)), float(Game.p.credits) / float(n.cost), Ui.GOLD)
 
-func _welcome() -> void:
-	var p := UiPanel.make(stage, Rect2(0, H * 0.5 - 130, W, 250), Ui.color_loc(loc), func(c):
-		c.draw_colored_polygon(PackedVector2Array([Vector2(-700, 20), Vector2(W + 700, 0), Vector2(W + 700, 220), Vector2(-700, 250)]), Color(Ui.INK, 0.94))
-		Ui.neon(c, PackedVector2Array([Vector2(-700, 20), Vector2(W + 700, 0)]), Ui.color_loc(loc), 5.0)
-		Ui.neon(c, PackedVector2Array([Vector2(-700, 250), Vector2(W + 700, 220)]), Ui.color_loc(loc), 5.0)
-		Ui.text(c, Vector2(0, 32), loc.name, 120, Ui.color_loc(loc), {"title": true, "w": W, "al": 1, "ink": 16})
-		Ui.text(c, Vector2(0, 178), loc.desc, 32, Ui.TEXT, {"w": W, "al": 1}), {"frame": false})
-	p.z_index = 30
-	var tw := p.create_tween()
-	p.position.x = -W * 1.2
-	tw.tween_property(p, "position:x", 0.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(1.5)
-	tw.tween_property(p, "position:x", W * 1.4, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_callback(p.queue_free)
-	Sfx.play("ui_stamp")
-
 func on_action(a: String) -> void:
 	match a:
 		"tab_prev": _step_tab(-1)
@@ -271,7 +255,7 @@ func _take(go: String) -> void:
 		"story":
 			show_tab("dock")
 			page.grab.call_deferred()
-		"jobs", "outfit": show_tab(go)
+		"jobs", "outfit", "buy": show_tab(go)
 
 class UiTab extends Control:
 	signal pick

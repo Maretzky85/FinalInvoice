@@ -91,9 +91,10 @@ func economy() -> void:
 	Game.upgrade("front")
 	ok(bills.size() == 1 and bills[0][0] == int(Game.p.credits) - before and "level 2" in bills[0][1], "an upgrade tells what was paid for: %s" % [bills])
 	Game.downgrade("front")
-	Game.trade_in("pulse", "front")
-	Game.trade_in("spread", "front")
-	ok(int(Game.p.credits) == before, "trading in there and back costs nothing")
+	for q in ["pulse", "spread"]:
+		Game.buy_part(q, "front")
+		Game.sell_stash(Game.p.stash.size() - 1)
+	ok(int(Game.p.credits) == before, "buying and selling there and back costs nothing")
 	Game.receipt.disconnect(note)
 	Game.p.credits = 10
 	ok(not Game.upgrade("front"), "no credit, no upgrade")

@@ -1,5 +1,6 @@
 extends UiPage
-## Tinkering: slots on the left, choices in the middle, what it does on the right.
+## The workshop, three pages with one job each (id). Slots on the left, choices in the middle, what it does on the right.
+## "outfit": make what you have better, or swap it for a part you own. "buy": what the shop has. "sell": everything you own, with its price.
 const NAMES := {"front": "MAIN GUN 1", "front2": "MAIN GUN 2", "missile": "MISSILES", "rear": "REAR GUN", "left": "LEFT SIDEKICK", "right": "RIGHT SIDEKICK", "special": "SPECIAL", "shield": "SHIELD", "generator": "GENERATOR", "stash": "YOUR STASH"}
 const SWEET := ["Good choice. Terrible for everyone else.", "Sold. The previous owner won't be needing it.", "Keep the receipt. Bring back whatever is left of you.", "That one hums. It is not supposed to hum.", "An excellent way to spend money you'd otherwise leave to family."]
 const REFUND := ["100% refund. Our lawyer quit.", "Full refund. I hate this policy.", "Every credit back. Do not tell anyone. Everyone knows."]
@@ -17,17 +18,18 @@ var in_list := false
 var aim := ""             ## slot that the part on the right would go into
 
 func open() -> void:
+	if slot == "stash" and id != "outfit": slot = "front"
 	if not Game.has_slot(slot): slot = "shield" if Game.has_slot("shield") else "generator"
 	var h := size.y
-	var all: Array = Game.SLOTS + ["stash"]
-	var sh := (h - 6.0) / all.size()
+	var all: Array = {"outfit": Game.SLOTS + ["stash"], "buy": Game.SLOTS, "sell": []}[id]
+	var sh := (h - 6.0) / maxi(1, all.size())
 	for i in all.size():
 		var sl: String = all[i]
 		var b := UiBtn.at(self, Rect2(0, i * sh, 440, sh), "", _enter, {"on_alt": _quick, "on_focus": _slot_focus.bind(sl)})
 		b.painter = _draw_slot.bind(sl)
 		slots[sl] = b
 	Ui.chain(slots.values())
-	list = UiList.make(self, Rect2(452, 0, 650, h))
+	list = UiList.make(self, Rect2(452, 0, 650, h) if id != "sell" else Rect2(0, 0, 1102, h))
 	info = UiPanel.make(self, Rect2(1122, 10, size.x - 1122, h - 16), Ui.CYAN, _draw_info)
 	preview = _make_preview()
 	other = _make_preview()
@@ -48,7 +50,9 @@ func _place(v: WeaponPreview, r: Rect2, part) -> void:
 	if v.visible: v.show_part(part)
 	else: v.stop()
 
-func grab() -> void: Ui.grab(slots[slot])
+func grab() -> void:
+	if id != "sell": Ui.grab(slots[slot])
+	elif not list.grab(): base.prompts([["tabs", "Switch page"], ["ui_cancel", "Dock"]])
 
 func _at_level(it: Dictionary, l: int) -> Dictionary:
 	var q := it.duplicate()
@@ -62,7 +66,6 @@ func _draw_slot(c: UiBtn, heat: float, ink: Color, sl: String) -> void:
 	var cur: bool = in_list and sl == slot
 	var ac := UiEcon.part_color(it) if it != null else Color("6a6a95")
 	var cy := c.size.y * 0.5 - 2.0
-	var spare: int = Game.p.stash.filter(func(q): return Game.fits(q.id, sl)).size() if sl != "stash" and Game.has_slot(sl) else 0
 	Ui.icon(c, sl if sl != "stash" else "crate", Vector2(46, cy), 21, ac if not hot else Ui.TEXT)
 	Ui.text(c, Vector2(86, cy - 28), NAMES[sl], 17, ink if hot else Ui.DIM)
 	if not Game.has_slot(sl): Ui.text(c, Vector2(86, cy - 11), "WELDED SHUT", 27, ink if hot else Color("6a6a95"), {"title": true})
@@ -71,15 +74,11 @@ func _draw_slot(c: UiBtn, heat: float, ink: Color, sl: String) -> void:
 		Ui.text(c, Vector2(86, cy - 11), "EMPTY" if n == 0 else "%d PART%s" % [n, "" if n == 1 else "S"], 27, ink if hot else (Ui.CYAN if n > 0 else Color("8a8ab0")), {"title": true})
 	elif it == null: Ui.text(c, Vector2(86, cy - 11), "EMPTY", 27, ink if hot else Color("8a8ab0"), {"title": true})
 	else:
-		Ui.text(c, Vector2(86, cy - 11), Arms.title(it), 26, ink if hot else Ui.TEXT, {"title": true, "w": 320.0 if spare == 0 else 246.0})
+		Ui.text(c, Vector2(86, cy - 11), Arms.title(it), 26, ink if hot else Ui.TEXT, {"title": true, "w": 270.0})
 		Ui.level_pips(c, Vector2(88, cy + 19), int(it.lvl), Game.max_level(it.id), ac if not hot else Ui.TEXT, 9.0)
-		if int(it.lvl) < Game.max_level(it.id) and Game.upgrade_cost(it.id, int(it.lvl)) <= int(Game.p.credits):
+		if id == "outfit" and int(it.lvl) < Game.max_level(it.id) and Game.upgrade_cost(it.id, int(it.lvl)) <= int(Game.p.credits):
 			Ui.icon(c, "up", Vector2(c.size.x - 44, cy + 8), 12, Ui.GREEN if not hot else Ui.INK)
-		if UiEcon.irreplaceable(it): Ui.icon(c, "star", Vector2(104 + Game.max_level(it.id) * 17, cy + 23), 8, Ui.GOLD if not hot else Ui.INK)
-	if not Arms.open_mods(it).is_empty(): Ui.text(c, Vector2(c.size.x - 230, cy - 29), "FREE MOD: %s" % Pad.glyph("ui_accept") if hot else "FREE MOD", 20, Ui.GOLD if not hot else Ui.INK, {"title": true, "w": 190.0, "al": 2})
-	if spare > 0:                                   # stored parts that fit here
-		Ui.icon(c, "crate", Vector2(c.size.x - 98, cy + 8), 11, Ui.CYAN if not hot else Ui.INK)
-		Ui.text(c, Vector2(c.size.x - 82, cy - 7), str(spare), 24, Ui.CYAN if not hot else Ui.INK, {"title": true})
+	if id == "outfit" and not Arms.open_mods(it).is_empty(): Ui.text(c, Vector2(c.size.x - 230, cy - 29), "FREE MOD: %s" % Pad.glyph("ui_accept") if hot else "FREE MOD", 20, Ui.GOLD if not hot else Ui.INK, {"title": true, "w": 190.0, "al": 2})
 	if cur: Ui.icon(c, "arrow", Vector2(c.size.x - 36, cy - 8), 16, Ui.GOLD)
 
 func _slot_focus(sl: String) -> void:
@@ -88,11 +87,11 @@ func _slot_focus(sl: String) -> void:
 		slot = sl
 		_fill()
 	var it = Game.p.loadout.get(sl)
-	_show(it, "" if it != null else ("Spare parts and cargo. Everything here is yours." if sl == "stash" else "Nothing fitted."))
+	_show(it, "" if it != null else ("Spare parts. Everything here is yours." if sl == "stash" else "Nothing fitted."))
 	_prompts()
 
 func _enter() -> void:
-	var open_mods := Arms.open_mods(Game.p.loadout.get(slot))
+	var open_mods := Arms.open_mods(Game.p.loadout.get(slot)) if id == "outfit" else []
 	if not open_mods.is_empty():
 		_pick_mod(open_mods[0])
 		return
@@ -103,11 +102,11 @@ func _browse() -> void:
 
 func _quick() -> void:
 	var it = Game.p.loadout.get(slot)
-	if it == null or int(it.lvl) >= Game.max_level(it.id): Sfx.play("ui_deny")
+	if id != "outfit" or it == null or int(it.lvl) >= Game.max_level(it.id): Sfx.play("ui_deny")
 	else: _upgrade()
 
 func back() -> bool:
-	if list.focused() < 0: return false
+	if id == "sell" or list.focused() < 0: return false
 	Sfx.play("ui_back")
 	Ui.grab(slots[slot])
 	return true
@@ -117,19 +116,19 @@ func alt() -> void: Sfx.play("ui_deny")
 func _prompts(ok := "", x := "") -> void:
 	if not in_list:
 		var it = Game.p.loadout.get(slot)
-		var a := [["move", "Slot"], ["ui_accept", "Browse" if Arms.open_mods(it).is_empty() else "Pick a free modification"]]
-		if it != null and int(it.lvl) < Game.max_level(it.id): a.append(["alt", "Upgrade, %s" % Ui.cr(Game.upgrade_cost(it.id, int(it.lvl)))])
-		base.prompts(a + _sell_prompt() + [["tabs", "Switch page"], ["ui_cancel", "Dock"]])
+		var a := [["move", "Slot"], ["ui_accept", "Look at the shelf" if id == "buy" else ("Choose" if Arms.open_mods(it).is_empty() else "Pick a free modification")]]
+		if id == "outfit" and it != null and int(it.lvl) < Game.max_level(it.id): a.append(["alt", "Upgrade, %s" % Ui.cr(Game.upgrade_cost(it.id, int(it.lvl)))])
+		base.prompts(a + [["tabs", "Switch page"], ["ui_cancel", "Dock"]])
 	else:
 		var a := [["ui_accept", ok]]
 		if x != "": a.append(["alt", x])
-		base.prompts(a + _sell_prompt() + [["ui_cancel", "Back to slots"], ["tabs", "Switch page"]])
+		base.prompts(a + [["ui_cancel", "Back to slots" if id != "sell" else "Dock"], ["tabs", "Switch page"]])
 
 # ---------- middle ----------
 func _fill() -> void:
 	var it = Game.p.loadout.get(slot)
 	list.clear()
-	if not Game.has_slot(slot): return
+	if id != "sell" and not Game.has_slot(slot): return
 	var opt := func(key: String, title: String, cb: Callable, o: Dictionary, c, n: String, ok: String, x := ""):
 		var b := UiBtn.make(title, cb, o)
 		b.focus_entered.connect(func():
@@ -137,12 +136,15 @@ func _fill() -> void:
 			home = 0
 			_show(c, n)
 			_prompts(ok, x)
-			slots[slot].queue_redraw())
+			if slots.has(slot): slots[slot].queue_redraw())
 		list.row(key, b)
-	if slot == "stash":
-		_fill_stash(opt)
-		_link()
-		return
+	if id == "sell": _fill_sell(opt)
+	elif id == "buy": _fill_buy(opt, it)
+	elif slot == "stash": _fill_stash(opt)
+	else: _fill_mine(opt, it)
+	_link()
+
+func _fill_mine(opt: Callable, it) -> void:
 	if it != null:
 		var p := DB.part(it.id)
 		var lv := int(it.lvl)
@@ -161,62 +163,67 @@ func _fill() -> void:
 				if t == Arms.TIERS.filter(func(q): return q > lv)[0]: list.heading("NEXT MODIFICATION AT LEVEL %d" % t, Ui.DIM)
 				continue
 			opt.call("mod%d" % t, DB.item("mods", got).name if got != "" else "CHOOSE A MODIFICATION", _pick_mod.bind(t), {"icon": "star", "accent": Ui.GOLD if got == "" else Ui.CYAN, "sub": DB.item("mods", got).desc if got != "" else "Free extra for this gun. Change it whenever you like.", "right": "LEVEL %d" % t, "snd": "", "h": 76.0}, it, "Modification", "Choose")
-		if not slot in ["front", "shield", "generator"] and UiEcon.irreplaceable(it):
-			opt.call("off", "PUT IT IN THE STASH", _stow, {"icon": "cross", "accent": Ui.RED, "snd": "", "h": 70.0}, null, "It stays yours. Nobody else would understand it.", "Take off")
-	_sell_rows(opt, it)
 	var stash := []
 	for i in Game.p.stash.size():
 		if Game.fits(Game.p.stash[i].id, slot): stash.append(i)
 	if not stash.is_empty():
-		list.heading("YOUR STASH", Ui.CYAN, "Already paid for.")
+		list.heading("SWAP IT FOR" if it != null else "FIT ONE OF YOURS", Ui.CYAN, "Already paid for.")
 		for i in stash: _stash_row(opt, i)
-	list.heading("BUY NEW", Ui.GOLD, Corps.discount_note() if Corps.discount_note() != "" else "100% refund on anything bought. Our lawyer quit.")
+	elif it == null: list.heading("You own nothing for this slot. BUY is the next page.", Ui.DIM)
+	if it != null and not slot in ["front", "shield", "generator"]:
+		opt.call("off", "TAKE IT OFF", _stow, {"icon": "cross", "accent": Ui.RED, "sub": "It waits in your stash.", "snd": "", "h": 76.0}, null, "It stays yours.", "Take off")
+
+func _fill_buy(opt: Callable, it) -> void:
+	list.heading("ON THE SHELF", Ui.GOLD, Corps.discount_note() if Corps.discount_note() != "" else "100% refund on anything bought. Our lawyer quit.")
 	var had := false
 	for w in Game.stock(slot):
 		had = true
 		var dear := Game.part_price(w.id) > int(Game.p.credits)
 		var b_o := {"icon": slot, "accent": Ui.col_of(w), "price": -Game.part_price(w.id), "dull": dear, "h": 84.0, "snd": "", "sub": UiEcon.traits({"id": w.id, "lvl": 1}) if w.has("kind") else _gear_line(w), "badge": ""}
-		var x := ""
-		if it != null and it.id != w.id and not UiEcon.irreplaceable(it):
-			var net := Game.part_price(w.id) - Game.value(it)
-			b_o.on_alt = _trade.bind(str(w.id))
-			x = "Trade in the old one, you %s %s" % ["pay" if net >= 0 else "get", Ui.cr(net)]
-			if dear and net <= int(Game.p.credits): b_o.right_sub = "trade-in: %s" % Ui.num(net)
-		if dear and not b_o.has("right_sub"): b_o.right_sub = "%s short" % Ui.num(Game.part_price(w.id) - int(Game.p.credits))
+		if dear and it != null and _can_sell(slot) and Game.part_price(w.id) - Game.value(it) <= int(Game.p.credits): b_o.right_sub = "sell the old one first"
+		elif dear: b_o.right_sub = "%s short" % Ui.num(Game.part_price(w.id) - int(Game.p.credits))
 		if it != null and it.id == w.id: b_o.right_sub = "same as fitted"
-		opt.call("buy" + str(w.id), w.name, _buy.bind(str(w.id)), b_o, {"id": w.id, "lvl": 1}, "New, level 1", "Buy and fit", x)
+		opt.call("buy" + str(w.id), w.name, _buy.bind(str(w.id)), b_o, {"id": w.id, "lvl": 1}, "New, level 1", "Buy and fit")
 	if not had: list.heading("Nothing for this slot here.", Ui.DIM)
-	_link()
 
-## What can be given back, right under the fitted part: nobody scrolls past the whole shop to find it.
-func _sell_rows(opt: Callable, it) -> void:
-	if not _can_sell_level(it) and not _can_sell_whole(it): return
-	list.heading("SELL", Ui.GREEN, "All your money back. Quick key: %s" % Pad.glyph("sell"))
-	if _can_sell_level(it):
-		var lv := int(it.lvl)
-		opt.call("down", "SELL LEVEL %d" % lv, _downgrade, {"icon": "down", "accent": Ui.ORANGE, "price": Game.upgrade_cost(it.id, lv - 1), "snd": "", "h": 70.0}, _at_level(it, lv - 1), "Back to level %d" % (lv - 1), "Sell this level")
-	if _can_sell_whole(it): opt.call("off", "SELL " + str(DB.part(it.id).name).to_upper(), _sell_fitted, {"icon": slot, "accent": Ui.GREEN, "price": Game.value(it), "snd": "", "h": 70.0, "on_alt": _stow}, null, "Sold for everything you paid.", "Sell", "Put in stash")
+## Everything that can be turned into money. Ship first, then the stash.
+func _fill_sell(opt: Callable) -> void:
+	list.heading("ON YOUR SHIP", Ui.GREEN, "All you paid comes back. Finds only bring scrap value.")
+	for sl in Game.SLOTS:
+		var it = Game.p.loadout[sl]
+		if it == null or not (_can_sell(sl) or _can_lower(sl)): continue
+		var most: int = Game.value(it) if _can_sell(sl) else Game.upgrade_cost(it.id, int(it.lvl) - 1)
+		opt.call("on_" + sl, Arms.title(it), _ask_sell.bind(sl), _sale(it, most, NAMES[sl].capitalize() + ("" if _can_sell(sl) else ", only its last level")), it, "On your ship", "Sell")
+	list.heading("IN YOUR STASH", Ui.CYAN, "Nothing. Tidy." if Game.p.stash.is_empty() else "")
+	for i in Game.p.stash.size():
+		var s: Dictionary = Game.p.stash[i]
+		opt.call("st%d" % i, Arms.title(s), _sell_stash.bind(i), _sale(s, Game.value(s), "%s, level %d" % [str(Rarity.info(s).name).capitalize() if Rarity.has(s) else "Bought", int(s.lvl)]), s, "In your stash", "Sell" if Game.value(s) > 0 else "Throw it away")
 
-func _can_sell_level(it) -> bool: return it != null and int(it.lvl) > int(it.get("lvl0", 1))
-func _can_sell_whole(it) -> bool: return it != null and not slot in ["front", "shield", "generator"] and not UiEcon.irreplaceable(it)
+func _sale(it: Dictionary, money: int, sub: String) -> Dictionary:
+	var o := {"icon": DB.part(it.id).slot, "accent": UiEcon.part_color(it), "sub": sub, "snd": "", "h": 84.0}
+	if money > 0: o.price = money
+	else: o.right = "NO VALUE"
+	return o
 
-## The sell key, the opposite of the upgrade key: one level back, and at level 1 the part itself, after a question.
-func sell() -> void:
-	var it = Game.p.loadout.get(slot)
-	if _can_sell_level(it): _downgrade()
-	elif _can_sell_whole(it):
-		UiModal.ask(base.stage, "SELL IT?", "%s. You get back all you paid." % Arms.title(it), [["KEEP IT", Callable()], ["SELL IT", _sell_fitted, {"accent": Ui.GREEN, "price": Game.value(it)}]], Ui.GREEN)
-	else:
-		Sfx.play("ui_deny")
-		if it != null: base.say("Nothing to sell here. You need that to fly, dear." if slot in ["front", "shield", "generator"] else "That one was found, not bought. Put it in the stash first.")
+func _can_sell(sl: String) -> bool: return not sl in ["front", "shield", "generator"]      # nobody flies without these
+func _can_lower(sl: String) -> bool: return int(Game.p.loadout[sl].lvl) > int(Game.p.loadout[sl].get("lvl0", 1))
 
-func _sell_prompt() -> Array:
-	var it = Game.p.loadout.get(slot)
-	if _can_sell_level(it): return [["sell", "Sell level %d, %s" % [int(it.lvl), Ui.cr(Game.upgrade_cost(it.id, int(it.lvl) - 1))]]]
-	return [["sell", "Sell, %s" % Ui.cr(Game.value(it))]] if _can_sell_whole(it) else []
+## A fitted part: all of it, or only the last level.
+func _ask_sell(sl: String) -> void:
+	var it: Dictionary = Game.p.loadout[sl]
+	var o := [["KEEP IT", Callable()]]
+	if _can_lower(sl): o.append(["ONLY LEVEL %d" % int(it.lvl), func(): _did(Game.downgrade(sl), "ui_sell", REFUND), {"accent": Ui.ORANGE, "price": Game.upgrade_cost(it.id, int(it.lvl) - 1), "sub": "It stays on your ship, at level %d." % (int(it.lvl) - 1)}])
+	if _can_sell(sl): o.append(["ALL OF IT", _sell_fitted.bind(sl), {"accent": Ui.GREEN, "price": Game.value(it), "sub": "The slot will be empty."} if Game.value(it) > 0 else {"accent": Ui.RED, "sub": "It is worth nothing. The slot will be empty."}])
+	UiModal.ask(base.stage, "SELL IT?", "%s. %s" % [Arms.title(it), "This one was found. No shop sells another." if UiEcon.irreplaceable(it) else "You get back all you paid."], o, Ui.GREEN)
+
+func _sell_fitted(sl: String) -> void:
+	if not Game.unequip(sl): return
+	Game.sell_stash(Game.p.stash.size() - 1)
+	_did(true, "ui_sell", REFUND)
 
 func _link() -> void:
 	list.done()
+	if id == "sell": return
 	for b in list.rows: b.focus_neighbor_left = b.get_path_to(slots[slot])
 	slots[slot].focus_neighbor_right = slots[slot].get_path_to(slots[slot] if list.rows.is_empty() else list.rows[0])
 
@@ -229,12 +236,15 @@ func refresh() -> void:
 	var key: String = list.keys[i] if i >= 0 else ""
 	_fill()
 	for sl in slots: slots[sl].queue_redraw()
-	if i < 0: _slot_focus(slot)
-	elif key in ["off", "down"] and not key in list.keys: Ui.grab(slots[slot])       # sold: a second Enter must not buy something
+	if id == "sell":
+		if i >= 0 and not list.grab(key, i): _show(null, "Sold out. You own what you wear.")
+	elif i < 0: _slot_focus(slot)
+	elif key == "off" and not key in list.keys: Ui.grab(slots[slot])                # a second Enter must not fit something
 	elif not list.grab(key, i): Ui.grab(slots[slot])
 	info.queue_redraw()
 
 func _flash(sl := slot) -> void:
+	if not slots.has(sl): return
 	var b: UiBtn = slots[sl]
 	var f := ColorRect.new()
 	f.color = Color(1, 1, 1, 0.8)
@@ -271,8 +281,10 @@ func _pick_mod(t: int, earned := false) -> void:
 	o.append(["NOT NOW", Callable() if earned or in_list else _browse])
 	UiModal.ask(base.stage, "LEVEL %d: FREE MODIFICATION" % t, "Choose one extra for your %s. It costs nothing, and you can change it in any port." % Arms.title(it), o, Ui.GOLD, o.size() - 1 if earned else 0)
 
-func _downgrade() -> void: _did(Game.downgrade(slot), "ui_sell", REFUND if randf() < 0.5 else [])
-func _buy(id: String) -> void: _did(Game.buy_part(id, slot), "ui_buy", SWEET)
+func _buy(what: String) -> void:
+	var old = Game.p.loadout.get(slot)
+	var ok := Game.buy_part(what, slot)
+	_did(ok, "ui_buy", SWEET if old == null else ["Fitted. The old one is in your stash. SELL is the next page."])
 func _fit(i: int) -> void:
 	var part: Dictionary = Game.p.stash[i]
 	var homes := Game.homes(part) if slot == "stash" else [slot]
@@ -305,19 +317,12 @@ func _sell_stash(i: int) -> void:
 			if k >= 0: Game.sell_stash(k)
 			_did(k >= 0, "ui_sell", ["I'll put it with the other things people regret selling."]), {"accent": Ui.RED, "price": v} if v > 0 else {"accent": Ui.RED}]], Ui.GOLD)
 
-func _sell_fitted() -> void:
-	if Game.unequip(slot): _sell_stash(Game.p.stash.size() - 1)
-
-## Sells the fitted part and buys the new one in one move.
-func _trade(id: String) -> void:
-	_did(Game.trade_in(id, slot), "ui_buy", ["Old one in, new one out. Like marriage, but with a refund."] + SWEET)
-
 ## One stored part as a row; Enter fits it, alt sells it.
 func _stash_row(opt: Callable, i: int) -> void:
 	var s: Dictionary = Game.p.stash[i]
 	var homes := Game.homes(s)
 	var ok := not homes.is_empty()
-	opt.call("st%s%d" % [Arms.key(s), int(s.lvl)], Arms.title(s), _fit.bind(i), {"icon": DB.part(s.id).slot, "accent": UiEcon.part_color(s), "pips": Vector2i(int(s.lvl), Game.max_level(s.id)), "right": "FIT" if ok else "NO SLOT", "dull": not ok, "right_sub": UiEcon.sale_text(s), "h": 84.0, "snd": "", "on_alt": _sell_stash.bind(i)}, s, "From your stash" if ok else "This ship has no slot for it.", "Fit", ("Sell, %s" % Ui.cr(Game.value(s))) if Game.value(s) > 0 else "Throw it away")
+	opt.call("st%s%d" % [Arms.key(s), int(s.lvl)], Arms.title(s), _fit.bind(i), {"icon": DB.part(s.id).slot, "accent": UiEcon.part_color(s), "pips": Vector2i(int(s.lvl), Game.max_level(s.id)), "right": "FIT" if ok else "NO SLOT", "dull": not ok, "h": 84.0, "snd": ""}, s, "From your stash" if ok else "This ship has no slot for it.", "Fit")
 	if slot == "stash" and homes.size() > 1:
 		var b: UiBtn = list.rows[-1]
 		b.on_side = _side.bind(s)
@@ -335,23 +340,21 @@ func _side(d: int, part: Dictionary) -> void:
 
 func _stash_prompts(part: Dictionary) -> void:
 	var homes := Game.homes(part)
-	var a := [["ui_accept", "Fit"], ["alt", "Sell, %s" % Ui.cr(Game.value(part)) if Game.value(part) > 0 else "Throw it away"]]
+	var a := [["ui_accept", "Fit"]]
 	if homes.size() > 1: a.append(["ui_right", "Compare with %s" % str(NAMES[homes[(home + 1) % homes.size()]]).to_lower()])
 	base.prompts(a + [["ui_cancel", "Back to slots"], ["tabs", "Switch page"]])
 
-## Everything that is stored, whatever slot it fits, and a reminder of the cargo.
+## Everything that is stored, whatever slot it fits.
 func _fill_stash(opt: Callable) -> void:
 	list.heading("YOUR STASH", Ui.CYAN, "Already paid for.")
 	for i in Game.p.stash.size(): _stash_row(opt, i)
 	if Game.p.stash.is_empty(): list.heading("Empty. Not even dust.", Ui.DIM)
-	list.heading("CARGO", Ui.GOLD, "You trade it at the market." if not Game.p.cargo.is_empty() else "None aboard.")
-	for g in Game.p.cargo: list.heading("%d x %s" % [int(Game.p.cargo[g]), DB.item("goods", g).name], Ui.DIM)
 
 # ---------- right ----------
 func _show(c, n: String) -> void:
 	cand = c
 	note = n
-	aim = slot
+	aim = slot if id != "sell" else ""
 	if slot == "stash": aim = "" if Game.homes(c).is_empty() else str(Game.homes(c)[home % Game.homes(c).size()])
 	var it = Game.p.loadout.get(aim)
 	duel = UiCompare.needed(it, c)
@@ -364,7 +367,7 @@ func _draw_info(c: Control) -> void:
 	var w := c.size.x
 	var it = Game.p.loadout.get(aim)
 	if cand == null:
-		Ui.text(c, Vector2(34, 22), "YOUR STASH" if slot == "stash" else ("NOTHING" if Game.has_slot(slot) else "NO SUCH SLOT"), 52, Ui.DIM, {"title": true})
+		Ui.text(c, Vector2(34, 22), "YOUR STASH" if slot == "stash" else "SOLD OUT" if id == "sell" else ("NOTHING" if Game.has_slot(slot) else "NO SUCH SLOT"), 52, Ui.DIM, {"title": true})
 		Ui.para(c, Vector2(36, 92), "An empty slot. Aerodynamic, cheap, and useless." if note == "Nothing fitted." else note, w - 80.0, 28)
 	elif duel: UiCompare.draw(c, w, it, cand, "%s NOW" % NAMES[aim], note.to_upper())
 	else:
@@ -375,10 +378,13 @@ func _draw_info(c: Control) -> void:
 		if ex.is_empty(): Ui.para(c, Vector2(36, 84), p.desc, w - 76.0, 26, Ui.TEXT)
 		else:
 			var cw := Ui.caption(c, Vector2(34, 82), "%s: %s" % [Rarity.info(cand).name, " + ".join(ex.map(func(x): return x[0]))], 24, c.edge)
-			Ui.text(c, Vector2(52 + cw, 86), UiEcon.extras_text(cand), 26, ex[0][2], {"w": w - cw - 90.0})
 			var d: String = p.desc
+			var what := UiEcon.extras_text(cand)
+			var long := Ui.wrap_text(what, w - cw - 90.0, 26).size() > 1      # what it does matters more than the joke
+			if long: Ui.para(c, Vector2(36, 126), what, w - 76.0, 25, ex[0][2])
+			else: Ui.text(c, Vector2(52 + cw, 86), what, 26, ex[0][2], {"w": w - cw - 90.0})
 			while Ui.wrap_text(d, w - 76.0, 24).size() > 2 and d.trim_suffix(".").rfind(". ") > 0: d = d.left(d.trim_suffix(".").rfind(". ") + 1)
-			Ui.para(c, Vector2(36, 128), d, w - 76.0, 24, Ui.DIM)
+			if not long: Ui.para(c, Vector2(36, 128), d, w - 76.0, 24, Ui.DIM)
 		var weapon: bool = p.has("kind")
 		var x := 340.0 if weapon else 40.0
 		var y := 200.0
@@ -387,7 +393,7 @@ func _draw_info(c: Control) -> void:
 			y += 58.0
 		var now := UiEcon.stats(cand)
 		var old := UiEcon.stats(it) if it != null else []
-		var same: bool = it != null and int(it.lvl) == int(cand.lvl) and Arms.key(it) == Arms.key(cand)
+		var same: bool = id == "sell" or it != null and int(it.lvl) == int(cand.lvl) and Arms.key(it) == Arms.key(cand)
 		for i in now.size():
 			var v: float = now[i][1]
 			var o: float = old[i][1] if i < old.size() else 0.0
