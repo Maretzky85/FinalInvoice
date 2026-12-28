@@ -15,6 +15,8 @@ var where := {}
 
 func _ready() -> void:
 	me = self
+	Courier.setup()
+	add_child(Courier.new())
 	layer = 90
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	tab = UiPanel.make(self, Rect2(0, 0, 30, 176), Ui.GOLD, func(c):
@@ -74,15 +76,30 @@ func _ask() -> void:
 		_words("note", "FEEDBACK")
 		return
 	var o := MOODS.map(func(q): return [q[0], _words.bind(q[1], q[0]), {"sub": q[2], "accent": q[3], "h": 88.0}])
-	UiModal.ask(stage, "FEEDBACK", "About this place, right now. A picture of it is added. Nothing is sent anywhere by itself.", o, Ui.GOLD, 0, 1000.0).on_cancel = _close
+	UiModal.ask(stage, "FEEDBACK", "About this place, right now. A picture of it is added. " + ("It goes to %s." % Courier.host() if Courier.allowed() else "It stays on this computer."), o, Ui.GOLD, 0, 1000.0).on_cancel = _close
 
 func _words(mood: String, title: String) -> void:
-	var a := UiAsk.open(stage, title, "What is good, annoying, unclear or broken here? Any language. Enter saves it with a picture, Escape forgets it." if mood == "note" else "A few words, if you like. Enter saves it, also with nothing written.", "", func(s: String):
+	var a := UiAsk.open(stage, title, "%s Enter %s, Escape forgets it." % ["What is good, annoying, unclear or broken here?" if mood == "note" else "A few words, if you like.", "sends it with a picture to " + Courier.host() if Courier.allowed() else "saves it with a picture on this computer"], "", func(s: String):
 		if mood != "note" or s.strip_edges() != "":
 			Notebook.add(mood, s.strip_edges(), where, shot)
 			Sfx.play("ui_stamp")
+			if Courier.allowed(): Courier.me.hurry()
+			elif Courier.ready() and Game.settings.get("send", "ask") == "ask":
+				_may_i.call_deferred()
+				return
 		_close(), true)
 	a.line.max_length = 600
+
+## Once, after the first note: may it leave this computer? Saying nothing means no, and the question comes back with the next note.
+func _may_i() -> void:
+	var answer := func(yes: bool):
+		Game.settings.send = "yes" if yes else "no"
+		Game.save_settings()
+		if yes:
+			Notebook.send_last()
+			Courier.me.hurry()
+		_close()
+	UiModal.ask(stage, "SEND IT TO THE MAKER?", Courier.terms(), [["YES, SEND THIS NOTE AND LATER ONES", answer.bind(true), {"accent": Ui.GREEN}], ["NO, KEEP THEM ON THIS COMPUTER", answer.bind(false), {"accent": Ui.RED}], ["ASK ME NEXT TIME", _close]], Ui.GOLD, 2, 1300.0)          # preselected: a second Enter must not agree to anything.on_cancel = _close
 
 func _close() -> void:
 	for q in asleep: if is_instance_valid(q[0]): q[0].process_mode = q[1]

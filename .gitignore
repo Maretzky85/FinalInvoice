@@ -3,3 +3,4 @@ build/*
 !build/.gdignore
 shots/
 __pycache__/
+server.json

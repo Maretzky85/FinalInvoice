@@ -244,3 +244,6 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 
 ## v0.37 (from now on 0.x, before launch)
 - Feedback: F1 / VIEW / tab at the right edge / pause and port menu (`ui/feedback.gd`), notes in user://feedback (`core/notebook.gd`), MY NOTES on the title (`ui/notes.gd`), collected with `tools/feedback.py [deck@...] [zip ...]`. `UiFeedback.ON = false` removes it for a release.
+
+## v0.38
+- Notes can go to a server: `core/courier.gd`, off until `server.json` exists (not in git, exported). The player is asked once, with address and contents (`Courier.terms()`); OPTIONS > SEND FEEDBACK. Contract and prompt for the server: docs/feedback-server-prompt.md. Test: tools/courier.sh with tools/fake_server.py.

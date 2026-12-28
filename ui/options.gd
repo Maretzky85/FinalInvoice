@@ -2,7 +2,7 @@ class_name UiOptions
 extends Control
 ## Settings panel, used by the title and the pause menu. Emits closed.
 signal closed
-const CHOICES := {"quality": Gfx.LEVELS, "band": ["mixed", "synth", "rock"], "hud": ["normal", "large", "huge"], "dolores": ["explains", "chats", "silent"]}
+const CHOICES := {"quality": Gfx.LEVELS, "band": ["mixed", "synth", "rock"], "hud": ["normal", "large", "huge"], "dolores": ["explains", "chats", "silent"], "send": ["ask", "yes", "no"]}
 const ROWS := [["music", "MUSIC", "s"], ["band", "MUSIC STYLE", "c"], ["sfx", "SOUND EFFECTS", "s"], ["voice", "VOICES", "s"], ["shake", "SCREEN SHAKE", "s"], ["dolores", "DOLORES", "c"], ["hud", "SIZE OF DISPLAY", "c"], ["autofire", "AUTOFIRE", "b"], ["rumble", "RUMBLE", "b"], ["fullscreen", "FULLSCREEN", "b"], ["quality", "GRAPHICS", "c"], ["fps", "SHOW FPS", "b"]]
 var back: Control
 var btns := []
@@ -17,15 +17,17 @@ static func open(parent: Control) -> UiOptions:
 
 func _ready() -> void:
 	var w := 900.0
-	var h := 126.0 + 14 * 64.0
+	var rows := ROWS + ([["send", "SEND FEEDBACK", "c"]] if Courier.ready() else [])
+	var pitch := 64.0 if rows.size() < 13 else 60.0
+	var h := 126.0 + (rows.size() + 2) * pitch
 	var box := UiPanel.make(self, Rect2((size.x - w) * 0.5, (size.y - h) * 0.5, w, h), Ui.CYAN, func(c):
 		Ui.text(c, Vector2(50, 26), "OPTIONS", 60, Ui.CYAN, {"title": true})
 		Ui.text(c, Vector2(320, 48), "Complaints are not among them.", 26, Ui.DIM))
 	var y := 112.0
-	for r in ROWS:
+	for r in rows:
 		var key: String = r[0]
 		var slider: bool = r[2] == "s"
-		var b := UiBtn.at(box, Rect2(44, y, w - 88, 58), "", func(): _change(key, 1, true), {"snd": "", "on_side": func(d): _change(key, d, false)})
+		var b := UiBtn.at(box, Rect2(44, y, w - 88, pitch - 6.0), "", func(): _change(key, 1, true), {"snd": "", "on_side": func(d): _change(key, d, false)})
 		b.painter = func(c: UiBtn, heat: float, ink: Color):
 			Ui.text(c, Vector2(30, 7), r[1], 32, ink, {"title": true})
 			var x := c.size.x - 360.0
@@ -39,10 +41,10 @@ func _ready() -> void:
 				var on: bool = Game.settings.get(key, false)
 				Ui.text(c, Vector2(x, 9), "ON" if on else "OFF", 32, ink if heat > 0.5 else (Ui.GREEN if on else Ui.DIM), {"title": true, "w": 230.0, "al": 1})
 		btns.append(b)
-		y += 64.0
-	btns.append(UiBtn.at(box, Rect2(44, y, w - 88, 58), "CONTROLS", func(): UiControls.open(self)))
-	y += 64.0
-	btns.append(UiBtn.at(box, Rect2(44, y, w - 88, 58), "DONE", close, {"center": true, "accent": Ui.GOLD, "snd": "ui_back"}))
+		y += pitch
+	btns.append(UiBtn.at(box, Rect2(44, y, w - 88, pitch - 6.0), "CONTROLS", func(): UiControls.open(self)))
+	y += pitch
+	btns.append(UiBtn.at(box, Rect2(44, y, w - 88, pitch - 6.0), "DONE", close, {"center": true, "accent": Ui.GOLD, "snd": "ui_back"}))
 	Ui.chain(btns)
 	Ui.grab(btns[0])
 	Ui.pop(box)

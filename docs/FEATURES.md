@@ -150,3 +150,6 @@ Sell key for upgrades, and a 1 that does not look like a 7.
 
 ## 28. Version 0.37
 Feedback button everywhere, MY NOTES on the title screen.
+
+## 29. Version 0.38
+Feedback can be sent over the internet, only after the player says yes.

@@ -1,7 +1,9 @@
 class_name Notebook
-## The player's notes: user://feedback/notes.jsonl, one per line, with a picture each. Stays on this computer until the player sends it. Read by tools/feedback.py.
+## The player's notes: user://feedback/notes.jsonl, one per line, with a picture each. Read by tools/feedback.py.
+## A note leaves this computer only if the player said yes (send = true), see core/courier.gd. state: "" = waiting, "sent", "refused".
 const DIR := "user://feedback"
 const PATH := DIR + "/notes.jsonl"
+const GONE := DIR + "/gone.json"          ## ids of deleted notes that the server still has
 ## Sections of the game, as in the plan: A flying, B upgrades, C ships, D loot, E story, F side missions, G town, H trade and travel, I first steps and menus.
 const PAGES := {"dock": "I", "story": "E", "jobs": "F", "outfit": "B", "hangar": "C", "extras": "B", "paint": "C", "market": "H", "bar": "G", "news": "G"}
 const SCREENS := {"title": "I", "map": "H", "brief": "E", "mission": "A", "results": "A", "encounter": "H", "tale": "E", "loot": "D"}
@@ -28,7 +30,7 @@ static func place() -> Dictionary:
 
 static func add(mood: String, text: String, where: Dictionary, shot: Image = null) -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
-	var d := {"version": ProjectSettings.get_setting("application/config/version", "?"), "date": Time.get_datetime_string_from_system(), "mood": mood, "text": text}
+	var d := {"id": new_id(), "send": Courier.allowed(), "state": "", "version": ProjectSettings.get_setting("application/config/version", "?"), "date": Time.get_datetime_string_from_system(), "mood": mood, "text": text}
 	d.merge(where)
 	if not Game.p.is_empty():
 		var gear := {}
@@ -50,15 +52,46 @@ static func all() -> Array:
 	if not FileAccess.file_exists(PATH): return []
 	return Array(FileAccess.get_file_as_string(PATH).split("\n", false)).map(func(x): return JSON.parse_string(x)).filter(func(q): return q is Dictionary and q.has_all(["text", "mood", "date"]))
 
+static func new_id() -> String: return Crypto.new().generate_random_bytes(16).hex_encode()
+
 static func edit(i: int, text: String) -> void:
 	var a := all()
+	if a[i].text == text: return
 	a[i].text = text
+	a[i].state = ""          # goes out again under the same id
 	_put(a)
+
+## The player said yes right after writing this one.
+static func send_last() -> void:
+	var a := all()
+	if a.is_empty() or not a[-1].has("id"): return
+	a[-1].send = true
+	_put(a)
+
+## The server has answered. Changed in the meantime: it has to go again.
+static func mark(id: String, state: String, text: String) -> void:
+	var a := all()
+	for q in a: if q.get("id", "") == id and q.text == text: q.state = state
+	_put(a)
+
+static func gone() -> Array:
+	var d = JSON.parse_string(FileAccess.get_file_as_string(GONE)) if FileAccess.file_exists(GONE) else []
+	return d if d is Array else []
+
+static func forget(id: String) -> void: _gone(gone().filter(func(x): return x != id))
+
+static func _gone(a: Array) -> void:
+	var f := FileAccess.open(GONE, FileAccess.WRITE)
+	if f: f.store_string(JSON.stringify(a))
+
+static func picture(q: Dictionary) -> String:
+	var pic: String = q.get("picture", "")
+	return DIR + "/" + pic if pic != "" and pic == pic.get_file() and FileAccess.file_exists(DIR + "/" + pic) else ""
 
 static func remove(i: int) -> void:
 	var a := all()
-	var pic: String = a[i].get("picture", "")
-	if pic != "" and pic == pic.get_file(): DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR + "/" + pic))
+	if picture(a[i]) != "": DirAccess.remove_absolute(ProjectSettings.globalize_path(picture(a[i])))
+	if a[i].get("send", false): _gone(gone() + [a[i].id])          # also if it seems unsent: an answer may have been lost
 	a.remove_at(i)
 	_put(a)
 

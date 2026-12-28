@@ -19,7 +19,7 @@ func _ready() -> void:
 	var h := minf(960.0, size.y - 80.0)
 	var box := UiPanel.make(self, Rect2(260, (size.y - h) * 0.5, 1400, h), Ui.GOLD, func(c):
 		Ui.text(c, Vector2(50, 24), "MY NOTES", 60, Ui.GOLD, {"title": true})
-		Ui.text(c, Vector2(52, 98), "Only on this computer, until you send them yourself. Choose one to change or delete it.", 26, Ui.DIM)
+		Ui.text(c, Vector2(52, 98), ("New ones go to %s. Change or delete one here, and it changes there too." % Courier.host() if Courier.allowed() else "Only on this computer, until you send them yourself. Choose one to change or delete it."), 26, Ui.DIM)
 		Ui.text(c, Vector2(50, h - 52), "%s: OPEN     %s: BACK" % [Pad.glyph("ui_accept"), Pad.glyph("ui_cancel")], 26, Ui.DIM, {"title": true}), {"fill": Ui.INK})
 	list = UiList.make(box, Rect2(40, 140, 1320, h - 210))
 	_fill()
@@ -32,9 +32,14 @@ func _fill() -> void:
 	if not all.is_empty(): list.row("pack", UiBtn.make("PACK THEM INTO ONE FILE", _pack, {"accent": Ui.GOLD, "icon": "crate", "sub": "Then send that file to the maker.", "h": 84.0}))
 	for i in range(all.size() - 1, -1, -1):
 		var q: Dictionary = all[i]
-		list.row(str(i), UiBtn.make(q.text if q.text != "" else str(q.mood).to_upper(), _one.bind(i), {"plain": true, "font_size": 28, "accent": COLORS.get(q.mood, Ui.DIM), "sub": "%s   %s" % [q.get("place", ""), str(q.date).replace("T", " ").left(16)], "h": 84.0}))
+		list.row(str(i), UiBtn.make(q.text if q.text != "" else str(q.mood).to_upper(), _one.bind(i), {"plain": true, "font_size": 28, "accent": COLORS.get(q.mood, Ui.DIM), "sub": "%s   %s" % [q.get("place", ""), str(q.date).replace("T", " ").left(16)], "right": _state(q), "right_col": Ui.DIM, "h": 84.0}))
 	list.row("close", UiBtn.make("BACK" if not all.is_empty() else "NOTHING WRITTEN YET. BACK", close, {"accent": Ui.DIM, "h": 70.0}))
 	list.done()
+
+func _state(q: Dictionary) -> String:
+	if not Courier.ready(): return ""
+	if not q.get("send", false): return "ONLY HERE"
+	return {"sent": "SENT", "refused": "REFUSED"}.get(q.get("state", ""), "WAITING")
 
 func _one(i: int) -> void:
 	var q: Dictionary = Notebook.all()[i]
@@ -45,6 +50,7 @@ func _one(i: int) -> void:
 func _change(s: String, i: int, gone := false) -> void:
 	if gone: Notebook.remove(i)
 	else: Notebook.edit(i, s.strip_edges())
+	if Courier.me: Courier.me.hurry()
 	_fill()
 	list.grab.call_deferred("" if gone else str(i))
 
