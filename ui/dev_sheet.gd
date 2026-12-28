@@ -246,7 +246,7 @@ static func key() -> void:
 			s.pause()
 			open(s.pause_ui.root, s)
 	elif s is UiScreen and not s.leaving:
-		if s.stage.get_children().any(func(c): return c is UiModal or c is UiOptions or c is UiHandbook or c is UiCredits or c is UiDev): return
+		if s.stage.get_children().any(func(c): return c is UiModal or c is UiOptions or c is UiHandbook or c is UiCredits or c is UiNotes or c is UiDev): return
 		if s.scene_file_path == "" and s.get_script().resource_path == Game.SCREENS.title: enter(s)
 		elif Dev.on() and s.get_script().resource_path == Game.SCREENS.base: open(s.stage)
 

@@ -27,7 +27,7 @@ func build() -> void:
 		b.painter = _card.bind(i, d)
 		cards.append(b)
 		Ui.pop(b, 0.1 + i * 0.07)
-	UiPanel.make(stage, Rect2(W - 330, 14, 300, 40), Ui.DIM, func(c): Ui.text(c, Vector2(0, 4), "VERSION %s" % ProjectSettings.get_setting("application/config/version", "?"), 26, Ui.DIM, {"title": true, "w": 300.0, "al": 2}), {"frame": false})
+	UiPanel.make(stage, Rect2(W - 330, 14, 300, 40), Ui.DIM, func(c): Ui.text(c, Vector2(0, 4), "VERSION %s%s" % [ProjectSettings.get_setting("application/config/version", "?"), ", DEV" if UiFeedback.ON else ""], 26, Ui.DIM, {"title": true, "w": 300.0, "al": 2}), {"frame": false})
 	var low := []
 	for q in [["OPTIONS", show_options, Ui.CYAN], ["STORY", _story, Ui.GOLD], ["RESIGN", _quit, Ui.RED]]:
 		low.append(UiBtn.at(stage, Rect2(150 + low.size() * 600, y + 292, 420, 84), q[0], q[1], {"center": true, "font_size": 40, "accent": q[2], "on_focus": func(): _prompt(-1)}))
@@ -45,10 +45,17 @@ func build() -> void:
 		low[i].focus_neighbor_bottom = low[i].get_path_to(up)
 	var lab := UiBtn.at(stage, Rect2(W - 330, 60, 286, 58), "TEST LAB", func(): UiDev.enter(self), {"center": true, "accent": Ui.GREEN, "font_size": 28, "on_focus": func(): _prompt(-1)})
 	var who := UiBtn.at(stage, Rect2(W - 330, 126, 286, 58), "CREDITS", func(): UiCredits.open(stage), {"center": true, "accent": Ui.GOLD, "font_size": 28, "on_focus": func(): _prompt(-1)})
-	for b in [lab, who]: for d in ["left", "right", "top", "bottom"]: b.set("focus_neighbor_" + d, b.get_path_to(cards[2]))
+	var low_one := who
+	if UiFeedback.ON:
+		var n := Notebook.count()
+		low_one = UiBtn.at(stage, Rect2(W - 330, 192, 286, 58), "MY NOTES (%d)" % n if n > 0 else "MY NOTES", func(): UiNotes.open(stage), {"center": true, "accent": Ui.PINK, "font_size": 28, "on_focus": func(): _prompt(-1)})
+	for b in [lab, who, low_one]: for d in ["left", "right", "top", "bottom"]: b.set("focus_neighbor_" + d, b.get_path_to(cards[2]))
 	lab.focus_neighbor_bottom = lab.get_path_to(who)
 	who.focus_neighbor_top = who.get_path_to(lab)
-	cards[2].focus_neighbor_top = cards[2].get_path_to(who)
+	if low_one != who:
+		who.focus_neighbor_bottom = who.get_path_to(low_one)
+		low_one.focus_neighbor_top = low_one.get_path_to(who)
+	cards[2].focus_neighbor_top = cards[2].get_path_to(low_one)
 	var newest := 0
 	var when := -1
 	for i in 3:
@@ -70,7 +77,7 @@ func _story() -> void:
 ## Nobody at the controls: the intro runs by itself, like a demo in a shop window.
 func _process(dt: float) -> void:
 	t += dt
-	if t > 45.0 and not leaving and stage.get_children().all(func(c): return not c is UiModal and not c is UiOptions and not c is UiCredits): leave("tale", {"tale": "intro", "to": "title"})
+	if t > 45.0 and not leaving and stage.get_children().all(func(c): return not c is UiModal and not c is UiOptions and not c is UiCredits and not c is UiNotes): leave("tale", {"tale": "intro", "to": "title"})
 
 func _input(e: InputEvent) -> void:
 	super(e)

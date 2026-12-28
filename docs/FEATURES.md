@@ -147,3 +147,6 @@ CREDITS on the title screen, with all licence texts. The game can be shared.
 
 ## 27. Version 36
 Sell key for upgrades, and a 1 that does not look like a 7.
+
+## 28. Version 0.37
+Feedback button everywhere, MY NOTES on the title screen.

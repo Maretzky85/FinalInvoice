@@ -26,7 +26,7 @@ func _rebuild() -> void:
 	_shape = get_viewport_rect().size
 	H = _shape.y
 	# an open question survives a change of the window: it moves over to the new stage, with its focus and what was typed
-	var open := stage.get_children().filter(func(c): return (c is UiModal or c is UiAsk) and not c.is_queued_for_deletion()) if is_instance_valid(stage) else []
+	var open := stage.get_children().filter(func(c): return (c is UiModal or c is UiAsk or c is UiNotes) and not c.is_queued_for_deletion()) if is_instance_valid(stage) else []
 	var held := get_viewport().gui_get_focus_owner() if not open.is_empty() else null
 	for c in open: c.get_parent().remove_child(c)
 	for c in get_children():

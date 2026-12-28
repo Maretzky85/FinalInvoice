@@ -241,3 +241,6 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 ## v36 (first feedback from a friend)
 - `fonts/InvoiceTitle.ttf`: Bangers with a foot under the 1 (1 and 7 looked the same), made by tools/gen_font.py.
 - Sell key (R / Y) on the UPGRADES page, SELL section above BUY NEW, focus never falls from SELL onto something to buy. `Pad.MENU` is the one list of menu actions.
+
+## v0.37 (from now on 0.x, before launch)
+- Feedback: F1 / VIEW / tab at the right edge / pause and port menu (`ui/feedback.gd`), notes in user://feedback (`core/notebook.gd`), MY NOTES on the title (`ui/notes.gd`), collected with `tools/feedback.py [deck@...] [zip ...]`. `UiFeedback.ON = false` removes it for a release.

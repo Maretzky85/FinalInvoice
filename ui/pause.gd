@@ -20,11 +20,10 @@ func _ready() -> void:
 	var box := UiPanel.make(root, Rect2(560, vs.y * 0.5 - 319, 800, 618), Ui.CYAN, func(c):
 		Ui.text(c, Vector2(0, 26), "UNPAID BREAK", 84, Ui.CYAN, {"title": true, "w": 800.0, "al": 1})
 		Ui.text(c, Vector2(0, 126), "The war is on hold. Your invoice is not.", 28, Ui.DIM, {"w": 800.0, "al": 1}))
-	btns = [
-		UiBtn.at(box, Rect2(80, 190, 640, 88), "BACK TO WORK", func(): resume.emit(), {"center": true, "accent": Ui.GREEN, "font_size": 42}),
-		UiBtn.at(box, Rect2(80, 288, 640, 88), "HANDBOOK", func(): UiHandbook.open(root), {"center": true, "accent": Ui.GOLD, "font_size": 42}),
-		UiBtn.at(box, Rect2(80, 386, 640, 88), "OPTIONS", func(): UiOptions.open(root), {"center": true, "font_size": 42}),
-		UiBtn.at(box, Rect2(80, 484, 640, 88), "ABANDON CONTRACT", _ask, {"center": true, "accent": Ui.RED, "font_size": 42})]
+	var rows := [["BACK TO WORK", func(): resume.emit(), Ui.GREEN], ["HANDBOOK", func(): UiHandbook.open(root), Ui.GOLD], ["OPTIONS", func(): UiOptions.open(root), Ui.CYAN], ["ABANDON CONTRACT", _ask, Ui.RED]]
+	if UiFeedback.me: rows.insert(3, ["FEEDBACK", func(): UiFeedback.me.open(self), Ui.GOLD])
+	var step := 392.0 / rows.size()
+	for i in rows.size(): btns.append(UiBtn.at(box, Rect2(80, 190 + i * step, 640, step - 8.0), rows[i][0], rows[i][1], {"center": true, "accent": rows[i][2], "font_size": 42}))
 	if Dev.on(): btns.append(UiBtn.at(root, Rect2(1400, vs.y * 0.5 - 319, 420, 84), "TEST LAB", func(): UiDev.open(root, Game.screen), {"center": true, "accent": Ui.GREEN, "font_size": 38}))
 	Ui.chain(btns)
 	_goals(vs)

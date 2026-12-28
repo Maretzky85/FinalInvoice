@@ -240,6 +240,7 @@ func on_cancel() -> void:
 
 func menu() -> void:
 	var o := [["BACK TO WORK", Callable()], ["WHAT SHOULD I DO NOW?", advise.bind(), {"accent": Ui.GREEN}], ["HANDBOOK", func(): UiHandbook.open.call_deferred(stage), {"accent": Ui.GOLD}], ["OPTIONS", func(): UiOptions.open.call_deferred(stage)]]
+	if UiFeedback.me: o.append(["FEEDBACK", func(): UiFeedback.me.open.call_deferred(), {"accent": Ui.GOLD}])
 	if Dev.on(): o.append(["TEST LAB", func(): UiDev.open.call_deferred(stage), {"accent": Ui.GREEN}])
 	o.append(["LEAVE TO TITLE", func():
 		Game.save()
