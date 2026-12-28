@@ -162,3 +162,6 @@ A test version starts with one screen: what is sent, agree or quit.
 
 ## 32. Version 0.42
 A question before every mission, a menu on every screen, the small print enlarged, and a Mac version.
+
+## 33. Version 0.43
+Choose the slot for a found part, side jobs that take a strong ship seriously, and hunts with changing targets.

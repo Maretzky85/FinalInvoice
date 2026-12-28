@@ -5,6 +5,7 @@ extends Node
 ##  seed=N  flies the same mission every time and prints a fingerprint of the flight (tools/same.sh compares two versions of the code with it)
 ##  walk=1  a typical pilot for each story mission (Dev.pilot), as in the balance walk
 ##  module=ram  crew=goose
+##  save=FILE  the ship from a real save file (it is only read)   match=0  jobs without Contracts.match_scale   tun=HP,HP_PER_SKULL,DMG,DMG_PER_SKULL
 ##  or an explicit loadout: front=ID:LVL rear=ID:LVL left=.. right=.. special=.. shield=.. generator=..
 var a := {"kit": "0", "speed": "1", "skill": "0.8", "every": "5", "max": "420", "diff": "normal"}
 var m: Mission
@@ -39,6 +40,14 @@ func _ready() -> void:
 			for i in range(3, q.size()):
 				if not Game.p.loadout[sl].has("mods"): Game.p.loadout[sl].mods = {}
 				Game.p.loadout[sl].mods[str(i * 2 - 3)] = q[i]
+	if a.has("save"):
+		var real: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(a.save))
+		for key in ["ship", "loadout", "regions"]: Game.p[key] = real[key]
+	if a.has("tun"):
+		var u: PackedStringArray = str(a.tun).split(",")
+		Contracts.HP = Vector2(float(u[0]), float(u[1]))
+		Contracts.DMG = Vector2(float(u[2]), float(u[3]))
+	Contracts.matching = a.get("match", "1") == "1"
 	if a.has("contraband"): Game.p.cargo = {"fun": int(a.contraband)}          # customs will want a look
 	if a.has("contract"):
 		var c: PackedStringArray = a.contract.split(":")

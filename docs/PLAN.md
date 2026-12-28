@@ -265,3 +265,8 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - Bounties say what to do (nothing) and what a swap costs.
 - The first screen: joke first, then the facts. A joke must never replace a fact.
 - `build_mac.sh`. Only finished builds read server.json: tests must never reach the real server.
+
+## v0.43 (Maro's notes after 0.42)
+- Loot screen: a part that fits two full slots asks "FIT IT WHERE?" (as the outfitter does).
+- Side jobs match a strong pilot (`Contracts.match_scale`): enemy health and damage follow the real DPS, only upwards. Story missions are untouched. Checked with Maro's save: `tools/demo.gd save=FILE`.
+- Hunts in small systems also use the mini-bosses of their region; never the same one twice in a row (`flags.last_mini`).

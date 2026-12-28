@@ -44,7 +44,7 @@ var surprise := Surprise.new()
 var scan := Scan.new()        ## the customs patrol, if there is something to find
 var plague := Plague.new()    ## fire, frost, viruses on enemies
 var graze := Graze.new()      ## close calls
-var year := {}               ## New Game+: strength and pay on top, see Contracts.year_scale
+var year := {}               ## strength and pay on top: New Game+ (Contracts.year_scale) or a strong pilot on a side job (match_scale)
 var duty: Duty              ## contract kinds and riders; null in story missions
 var blades := []            ## drawn this frame: [pos, size, colour, age]
 var slow_t := 0.0
@@ -127,6 +127,7 @@ func _set_strength() -> void:
 		duty = Duty.new()
 		duty.start(self)
 	year = Contracts.year_scale(def) if not preview and not Game.p.is_empty() else {}
+	if year.is_empty() and not preview and not Game.p.is_empty(): year = Contracts.match_scale(def)
 	if not year.is_empty():
 		diff.hp = float(diff.hp) * year.hp
 		diff.dmg = float(diff.dmg) * year.dmg

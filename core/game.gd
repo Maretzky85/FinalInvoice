@@ -400,6 +400,7 @@ func finish_mission(def: Dictionary, r: Dictionary) -> Dictionary:
 		_stow(r)
 		Contracts.clock_out(r)
 	else: _lost(def, r)
+	for e in def.get("events", []): if e.has("boss") and e.get("mini", false): p.flags.last_mini = e.boss
 	p.flags.last_job = {"win": r.win, "grade": r.grade, "kind": def.get("kind", "story"), "name": def.get("name", ""), "day": int(p.day), "hits": int(r.get("hits", 1))}      # the bartender reads this
 	Corps.on_mission(def, r)
 	Encounters.settle(def, r)

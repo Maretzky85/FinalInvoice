@@ -193,6 +193,22 @@ func campaign() -> void:
 		ok(c.size() >= 2, "contracts at " + l.id)
 		for m in c: ok(m.events.size() > 10, "contract content at " + l.id)
 	ok(Contracts.make("ambush", "earth", 4, 0.3).events.size() > 5, "ambush")
+	var was: Dictionary = Game.p.loadout.duplicate(true)
+	for sl in ["front", "front2", "rear", "left", "right"]: Game.p.loadout[sl] = null
+	var weak := Contracts.match_scale(Contracts.make("patrol", "earth", 4, 0.2, 3))
+	Game.p.loadout.front = {"id": "vulcan", "lvl": 9}
+	var strong := Contracts.match_scale(Contracts.make("patrol", "earth", 4, 0.2, 3))
+	ok(weak.is_empty() and float(strong.get("hp", 1.0)) > 1.1 and Contracts.match_scale(DB.item("missions", "earth_2")).is_empty(), "side jobs match a strong pilot, never a weak one, never the story: %s %s" % [weak, strong])
+	Game.p.loadout = was
+	var last := ""
+	for i in 12:
+		for e in Contracts.make("hunt", "lost", i, 0.2).events:
+			if not e.has("boss"): continue
+			ok(e.boss != last, "never the same target twice in a row")
+			last = e.boss
+			Game.p.flags.last_mini = last
+	ok(last != "", "a hunt has a target")
+	Game.p.flags.erase("last_mini")
 
 func clauses() -> void:
 	for i in 300:

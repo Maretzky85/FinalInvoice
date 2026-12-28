@@ -539,7 +539,18 @@ func loot(n: String) -> void:
 	check(int(Game.p.credits) > c and Game.p.stash.size() == had - 2, n + ": loot is sold")
 	await hits("x")
 	check(Game.p.stash.size() == had - 2, n + ": a good find is not sold without asking")
-	await hits("no r no")
+	await hits("no")
+	var gun: Dictionary = {"id": "spread", "lvl": 2, "clause": "", "found": true, "rare": 0}
+	Game.give_part(gun)
+	Game.p.loadout.front = {"id": "vulcan", "lvl": 1}
+	Game.p.loadout.front2 = {"id": "wave", "lvl": 1}
+	Game.goto("loot", {"parts": Game.p.stash.slice(-1), "to": "base"})
+	await wait(1.3)
+	await hits("ok")
+	check(Game.p.loadout.front.id == "vulcan" and Game.p.loadout.front2.id == "wave", n + ": two gun slots: asks first")
+	await hits("d ok")
+	check(Game.p.loadout.front.id == "vulcan" and Game.p.loadout.front2.id == "spread", n + ": the second gun was chosen, is " + str(Game.p.loadout.front2.id))
+	await hits("no")
 	await wait(0.8)
 	check(at() == "base", n + ": loot leads to base, is " + at())
 

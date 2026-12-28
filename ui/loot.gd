@@ -128,9 +128,19 @@ func _side(d: int) -> void:
 	Sfx.play("ui_move")
 	_show()
 
+## Two slots, both taken: ask which one, like the outfitter does.
 func _fit(i: int) -> void:
+	var h := Game.homes(parts[i])
+	if fate.has(i) or h.size() < 2 or Game.p.loadout[h[0]] == null:
+		_fit_to(i, _slot())
+		return
+	h = Game.SLOTS.filter(func(sl): return sl in h)      # always in the same order
+	var o := h.map(func(sl): return [NAMES[sl], _fit_to.bind(i, sl), {"sub": "Replaces %s, level %d" % [Arms.title(Game.p.loadout[sl]), int(Game.p.loadout[sl].lvl)]}])
+	o.append(["NOT NOW", Callable()])
+	UiModal.ask(stage, "FIT IT WHERE?", "%s fits in two places. The old part goes into your stash." % Arms.title(parts[i]), o, Ui.CYAN, maxi(0, h.find(_slot())))
+
+func _fit_to(i: int, sl: String) -> void:
 	var k := _find(i)
-	var sl := _slot()
 	if fate.has(i) or k < 0 or sl == "" or not Game.equip_from_stash(k, sl):
 		Sfx.play("ui_deny")
 		return
