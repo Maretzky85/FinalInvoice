@@ -29,7 +29,7 @@ All bodies are JSON in UTF-8. The game sends `X-Api-Key` with every write. No re
 - Pictures are up to 1280 px wide, usually 100 to 250 kB. Largest body to accept: 2 MB.
 - **201** `{"id": ...}` = new. **200** = the same `id` and the same `install` again: replace the text and the rest (the player changed the note, or our answer got lost). Same `id` with another `install`: **409**, change nothing.
 
-`DELETE /api/v1/feedback/{id}`: **204** = note and picture are gone for good, **404** = not there. No soft delete: the player asked for it.
+`DELETE /api/v1/feedback/{id}`: **204** = note and picture are gone for good, **404** with `{"error": "not there"}` = not there (a bare 404 is a proxy, the game tries again). No soft delete: the player asked for it.
 
 `GET /api/v1/health`: **200** `{"ok": true}`, no key, says nothing else.
 

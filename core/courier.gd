@@ -10,8 +10,9 @@ static var conf := {}            ## tests put their own here
 static var me: Courier
 var http := HTTPRequest.new()
 var wait := 2.0
-var pause := AGAIN
-var job := {}                    ## what is on its way: {id, gone, text}
+var job := {}                    ## what is on its way: {lane, key, text}
+var rest := {}                   ## lane -> {until, pause}: deleted notes, wiping, notes and recordings wait each on their own
+var tried := {}                  ## key -> failed tries
 
 static func setup() -> void:
 	if conf.is_empty() and FileAccess.file_exists(FILE):
@@ -37,29 +38,38 @@ func _ready() -> void:
 ## Something new to send.
 func hurry() -> void:
 	wait = 0.0
-	pause = AGAIN
+	rest.clear()
 
 func _process(dt: float) -> void:
 	if not ready() or not job.is_empty(): return
 	wait -= dt
 	if wait > 0.0: return
-	wait = 5.0
-	_next()
+	wait = 1.0
+	for lane in ["gone", "wipe", "note", "part"]:
+		if Time.get_ticks_msec() < int(rest.get(lane, {}).get("until", 0)): continue
+		_next(lane)
+		if not job.is_empty(): return
 
-func _next() -> void:
-	var gone := Notebook.gone()          # taking something back needs no permission
-	if not gone.is_empty():
-		_go({"id": gone[0], "gone": true}, HTTPClient.METHOD_DELETE, "/" + str(gone[0]).uri_encode(), "")
-		return
-	if Game.settings.get("wipe", false):
-		_go({"wipe": true}, HTTPClient.METHOD_DELETE, "", "", "/installs/%s/sessions" % install())
-		return
-	for q in Notebook.all() if allowed() else []:
-		if q.get("send", false) and str(q.get("state", "")) == "":
-			_go({"id": q.id, "gone": false, "text": q.text}, HTTPClient.METHOD_POST, "", JSON.stringify(_letter(q)))
-			return
-	var parts := Recorder.files() if Recorder.allowed() else []
-	if not parts.is_empty(): _go({"part": parts[0]}, HTTPClient.METHOD_POST, "", FileAccess.get_file_as_string(parts[0]), "/sessions")
+## The next thing of this kind, the least tried one first: nothing can block what is behind it.
+func _next(lane: String) -> void:
+	match lane:
+		"gone":          # taking something back needs no permission
+			var id = _least(Notebook.gone())
+			if id != null: _go({"lane": lane, "key": id}, HTTPClient.METHOD_DELETE, "/feedback/" + str(id).uri_encode())
+		"wipe":
+			if Game.settings.get("wipe", false): _go({"lane": lane, "key": lane}, HTTPClient.METHOD_DELETE, "/installs/%s/sessions" % install())
+		"note":
+			var a := Notebook.all().filter(func(q): return q.get("send", false) and str(q.get("state", "")) == "") if allowed() else []
+			var id = _least(a.map(func(q): return q.id))
+			for q in a: if q.id == id: _go({"lane": lane, "key": id, "text": q.text}, HTTPClient.METHOD_POST, "/feedback", JSON.stringify(_letter(q)))
+		"part":
+			var f = _least(Recorder.files() if Recorder.allowed() else [])
+			if f != null: _go({"lane": lane, "key": f}, HTTPClient.METHOD_POST, "/sessions", FileAccess.get_file_as_string(f))
+
+func _least(a: Array):
+	var best = null
+	for k in a: if best == null or int(tried.get(k, 0)) < int(tried.get(best, 0)): best = k
+	return best
 
 func _letter(q: Dictionary) -> Dictionary:
 	var d := {"id": q.id, "install": install(), "system": OS.get_name(), "picture": null}
@@ -75,32 +85,30 @@ static func install() -> String:
 		Game.save_settings()
 	return Game.settings.install
 
-## other: a place beside /feedback on the server.
-func _go(j: Dictionary, method: int, path: String, body: String, other := "") -> void:
+## The address in server.json ends in /feedback; the rest of the server is beside it.
+func _go(j: Dictionary, method: int, path: String, body := "") -> void:
 	job = j
-	if http.request((str(conf.url) if other == "" else str(conf.url).get_base_dir() + other) + path, ["Content-Type: application/json", "X-Api-Key: " + str(conf.key), "User-Agent: FinalInvoice/" + str(ProjectSettings.get_setting("application/config/version", "?"))], method, body) != OK: _back(HTTPRequest.RESULT_CANT_CONNECT, 0, [], [])
+	if http.request(str(conf.url).get_base_dir() + path, ["Content-Type: application/json", "X-Api-Key: " + str(conf.key), "User-Agent: FinalInvoice/" + str(ProjectSettings.get_setting("application/config/version", "?"))], method, body) != OK: _back(HTTPRequest.RESULT_CANT_CONNECT, 0, [], [])
 
-func _back(result: int, code: int, _h: PackedStringArray, _b: PackedByteArray) -> void:
+func _back(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
 	var j := job
 	job = {}
-	var ok := result == HTTPRequest.RESULT_SUCCESS and code in [200, 201, 204]
-	var never := result == HTTPRequest.RESULT_SUCCESS and code in [400, 413, 415, 422]          # the same letter would be refused again
-	if j.has("part"):
-		if ok or never: DirAccess.remove_absolute(ProjectSettings.globalize_path(j.part))
-		else: _later()
-	elif j.has("wipe"):
-		if ok:
+	if result != HTTPRequest.RESULT_SUCCESS: code = 0
+	var ok := code in [200, 201, 204]
+	var never := code in [400, 413, 415, 422]          # the same letter would be refused again
+	# A proxy also says 404 while the server is being restarted: only our own server's words count.
+	if j.lane == "gone" and code == 404 and "not there" in body.get_string_from_utf8(): ok = true
+	if not ok and not (never and j.lane in ["note", "part"]):
+		tried[j.key] = int(tried.get(j.key, 0)) + 1
+		var pause := AGAIN if code == 429 else float(rest.get(j.lane, {}).get("pause", AGAIN))
+		rest[j.lane] = {"until": Time.get_ticks_msec() + int(pause * 1000.0), "pause": minf(pause * 2.0, MAX)}
+		return
+	rest.erase(j.lane)
+	wait = 0.0
+	match j.lane:
+		"gone": Notebook.forget(j.key)
+		"wipe":
 			Game.settings.erase("wipe")
 			Game.save_settings()
-		else: _later()
-	elif j.gone:
-		if ok or (result == HTTPRequest.RESULT_SUCCESS and code == 404): Notebook.forget(j.id)
-		else: _later()
-	elif ok: Notebook.mark(j.id, "sent", j.text)
-	elif never: Notebook.mark(j.id, "refused", j.text)
-	else: _later()
-	if ok: hurry()
-
-func _later() -> void:
-	wait = pause
-	pause = minf(pause * 2.0, MAX)
+		"note": Notebook.mark(j.key, "sent" if ok else "refused", j.text)
+		"part": DirAccess.remove_absolute(ProjectSettings.globalize_path(j.key))

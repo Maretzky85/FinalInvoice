@@ -250,3 +250,6 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 
 ## v0.39
 - Recording of play: `core/recorder.gd`, asked at the first start, off without `server.json` or without a yes. Never typed words. OPTIONS > RECORD HOW I PLAY switches it off and can delete everything on the server. Read with tools/sessions.py (--server, --story). Whatever is recorded must be named in `Recorder.terms()`.
+
+## v0.40
+- Sending: deleted notes, notes and recordings wait each on their own, the least tried first; a delete counts only when our server confirms it. tools/feedback.py --server.

@@ -37,5 +37,5 @@ class H(BaseHTTPRequestHandler):
         if m:
             for k in [k for k, d in parts.items() if d["install"] == m[1]]: del parts[k]
             return self.out(204)
-        self.out(204 if notes.pop(self.path.split("/")[-1], None) else 404)
+        self.out(204) if notes.pop(self.path.split("/")[-1], None) else self.out(404, {"error": "not there"})
 HTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
