@@ -35,3 +35,4 @@ Status: scenario in progress. Nothing is built yet.
 - data/tales, intro: "Eleven years ago you blew up a bridge for a client." (there was no client for it)
 - data/tales, to_moon: General Overhead was billed for the bridge eleven times. Still fits: the machine kept trying to find a buyer for it.
 - Check the ending and the Ledger missions for the same idea.
+- data/people/story_chats, w_former_1: the Previous Contractor says "they offered me a bridge, and I said no". Nobody ordered the bridge now, so this must change.
