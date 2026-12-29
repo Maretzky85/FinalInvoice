@@ -34,13 +34,18 @@ static func draw(c: Control, a: String, t: float) -> void:
 	var r := RandomNumberGenerator.new()
 	r.seed = hash(a)
 	match a:
+		"earth": _earth(c, r, t)
+		"tender": _tender(c, r, t)
+		"battle": _battle(c, r, t)
 		"parked": _parked(c, r, t)
+		"bridge": _bridge(c, r, t)
 		"invoice": _invoice(c, r, t, false)
 		"paid": _invoice(c, r, t, true)
 		"years": _years(c, r, t)
 		"phone": _phone(c, r, t)
 		"cabin": _cabin(c, r, t, false)
 		"cabin_paid": _cabin(c, r, t, true)
+		"cockpit": _cockpit(c, r, t)
 		"launch": _launch(c, r, t)
 		"eye": _eye(c, r, t, 1.0)
 		"eye_off": _eye(c, r, t, clampf(1.0 - (t - 4.5) / 3.0, 0.0, 1.0))
@@ -55,7 +60,6 @@ static func draw(c: Control, a: String, t: float) -> void:
 		"dunes": _dunes(c, r, t)
 		"worlds": _worlds(c, r, t)
 		"sunset": _sunset(c, r, t)
-		_: BridgeArt.draw(c, a, t)
 
 # ---------- pens ----------
 static func pv(a: Array, o := Vector2.ZERO, s := 1.0) -> PackedVector2Array:
@@ -130,6 +134,64 @@ static func floor_grid(c: Control, hy: float, col: Color, t: float, sp := 0.4) -
 		c.draw_line(Vector2(0, hy + u * (H - hy)), Vector2(W, hy + u * (H - hy)), Color(col, 0.15 + u * 0.5), 1.5 + u * 3.0, true)
 
 # ---------- the intro ----------
+static func _earth(c: Control, r: RandomNumberGenerator, t: float) -> void:
+	sky(c, Color("03020a"), Color("150a2e"))
+	stars(c, r, 170, t)
+	var p := Vector2(960, 470)
+	Celestial.body(c, "earth", p, 330.0, Color("28e6ff"), t * 0.6)
+	for i in 9:                                     # wars, seen from far away
+		var u := fmod(t * 0.33 + i * 0.37, 1.0)
+		var a := r.randf() * TAU
+		var from := p + Vector2.from_angle(a) * r.randf_range(90, 260)
+		var to := p + Vector2.from_angle(a + r.randf_range(1.2, 2.6)) * r.randf_range(90, 270)
+		var mid := (from + to) * 0.5 + ((from + to) * 0.5 - p).normalized() * 190.0
+		var q := PackedVector2Array()
+		for k in 15:
+			var v := k / 14.0 * minf(1.0, u * 1.7)
+			q.append(from.lerp(mid, v).lerp(mid.lerp(to, v), v))
+		c.draw_polyline(q, Color(Color("ff5f8a"), 1.0 - u), 4.0, true)
+		boom(c, to, 46.0, (u - 0.58) / 0.42, i)
+
+static func _tender(c: Control, r: RandomNumberGenerator, t: float) -> void:
+	sky(c, Color("0b0a22"), Color("1c1140"))
+	box(c, 220, 80, 1480, 420, Color("0a1430"), 10.0)
+	towers(c, r, 500, 60, 260, Color("101a40"), Color("5a7cff"), 0.3, 224, 1590)
+	box(c, 700, 110, 520, 340, Color("f4ead0"), 8.0)
+	Ui.text(c, Vector2(700, 124), "WAR, 3RD QUARTER", 42, Color("2a2140"), {"title": true, "w": 520.0, "al": 1})
+	for i in 5:
+		var h := (60.0 + i * 42.0) * clampf(t * 1.4 - i * 0.35, 0.0, 1.0)
+		c.draw_rect(Rect2(750 + i * 88, 420 - h, 62, h), Color(["28b6d8", "28b6d8", "f0a020", "f0a020", "e0264a"][i]))
+	if t > 2.7:
+		c.draw_set_transform(Vector2(960, 290), -0.16, Vector2.ONE * lerpf(2.0, 1.0, minf(1.0, (t - 2.7) * 7.0)))
+		Ui.text(c, Vector2(-330, -46), "LOWEST BID WINS", 84, Color("e0264a"), {"title": true, "w": 660.0, "al": 1, "ink": 16})
+		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	for i in 8: person(c, Vector2(330 + i * 180, 560 + sin(t * 2.0 + i * 1.7) * 3.0), 1.15, Color("241a48").lerp(Color("4a3a80"), 0.25 * (i % 3)), Color(["e0264a", "f0a020", "28b6d8"][i % 3]))
+	c.draw_colored_polygon(pv([[120, 650], [1800, 650], [2000, 1080], [-80, 1080]]), Color("3a1c30"))
+	c.draw_line(Vector2(120, 650), Vector2(1800, 650), Color("ff8a5a"), 6.0)
+	for i in 8:
+		var up := maxf(0.0, sin(t * 1.9 - i * 0.8))         # hands with bids
+		var x := 385.0 + i * 180.0
+		c.draw_line(Vector2(x, 640), Vector2(x + 10, 600 - up * 110), Color("4a3a80"), 16.0, true)
+		c.draw_set_transform(Vector2(x + 10, 580 - up * 110), 0.1 * sin(t * 3.0 + i), Vector2.ONE)
+		box(c, -30, -24, 60, 42, Color("f4ead0"), 4.0)
+		Ui.text(c, Vector2(-30, -22), str(9 - i), 32, Color("2a2140"), {"title": true, "w": 60.0, "al": 1})
+		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+static func _battle(c: Control, r: RandomNumberGenerator, t: float) -> void:
+	sky(c, Color("1a0830"), Color("ff5a3c"), 0, 900)
+	c.draw_circle(Vector2(960, 700), 210, Color("ffc24d"), true, -1.0, true)
+	towers(c, r, 900, 80, 300, Color("1c0c2c"), Color("ff8a5a"), 0.12)
+	for i in 7:
+		for side in [1.0, -1.0]:
+			var col := Color("28e6ff") if side > 0 else Color("ff2e88")
+			var p := Vector2(960 - side * (820 - r.randf() * 260 - t * 34.0), 130 + i * 88 + r.randf_range(-24, 24) + sin(t * 2.0 + i) * 9.0)
+			craft(c, p, r.randf_range(0.9, 1.7), side, col.lerp(Color("4a4468"), 0.35))
+			var u := fmod(t * 1.5 + r.randf(), 1.0)
+			var x: float = p.x + side * (80.0 + u * 900.0)
+			c.draw_line(Vector2(x, p.y), Vector2(x + side * 90.0, p.y), Color(col, 0.35), 14.0, true)
+			c.draw_line(Vector2(x, p.y), Vector2(x + side * 90.0, p.y), col.lerp(Color.WHITE, 0.7), 5.0, true)
+	for i in 8: boom(c, Vector2(r.randf_range(420, 1500), r.randf_range(140, 660)), r.randf_range(70, 160), fmod(t * 0.75 + i * 0.29, 1.0), i)
+
 static func _parked(c: Control, r: RandomNumberGenerator, t: float) -> void:
 	sky(c, Color("060814"), Color("1b2440"))
 	towers(c, r, 640, 120, 420, Color("0c1022"), Color("ffd27a"), 0.13)
@@ -155,6 +217,30 @@ static func _parked(c: Control, r: RandomNumberGenerator, t: float) -> void:
 		var y := fmod(r.randf() * H + t * r.randf_range(1300, 1900), H)
 		c.draw_line(Vector2(x, y), Vector2(x - 9, y + 44), Color(0.65, 0.8, 1.0, 0.28), 2.0)
 
+static func _bridge(c: Control, r: RandomNumberGenerator, t: float) -> void:
+	sky(c, Color("2a0d3a"), Color("ff9a4a"), 0, 760)
+	towers(c, r, 700, 40, 170, Color("4a1c48"), Color("ffc24d"), 0.1)
+	c.draw_rect(Rect2(0, 740, W, 340), Color("3a1440"))
+	for i in 12: c.draw_line(Vector2(r.randf() * W, 760 + i * 24), Vector2(r.randf() * W, 760 + i * 24), Color("ff9a4a", 0.25), 4.0)
+	var fall := maxf(0.0, t - 0.15)
+	for x in [420.0, 1500.0]:
+		box(c, x - 26, 270, 52, 560, Color("170a22"), 0.0)
+		for k in 6: c.draw_line(Vector2(x, 280), Vector2(x + (k + 1) * 78.0 * (-1.0 if x > 900 else 1.0) * (0.55 if fall > 0 else 1.0), 620), Color("170a22"), 5.0, true)
+		for k in 5: c.draw_line(Vector2(x, 280), Vector2(x - (k + 1) * 84.0 * (-1.0 if x > 900 else 1.0), 620), Color("170a22"), 5.0, true)
+	c.draw_rect(Rect2(-10, 616, 700, 30), Color("170a22"))
+	c.draw_rect(Rect2(1230, 616, 720, 30), Color("170a22"))
+	for i in 9:                                       # the middle, leaving
+		var v := Vector2((i - 4) * 62.0, -330.0 - r.randf() * 240.0)
+		var p := Vector2(720 + i * 60, 630) + v * fall * 0.55 + Vector2(0, 150.0 * fall * fall)
+		if p.y > 900: continue
+		c.draw_set_transform(p, fall * r.randf_range(-3.0, 3.0), Vector2.ONE)
+		c.draw_rect(Rect2(-32, -15, 64, 30), Color("170a22"))
+		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	smoke(c, Vector2(900, 640), t, 1.3, Color("5a2338"))
+	smoke(c, Vector2(1050, 640), t + 3.0, 1.1, Color("38182e"))
+	for i in 5: boom(c, Vector2(740 + i * 110, 600 + (i % 2) * 50), 330.0 - 40.0 * absf(i - 2), (t - i * 0.13) / 1.7, i)
+	craft(c, Vector2(1100 + t * 150, 300 - t * 26), 1.6, 1.0, Color("e08a3c"))
+
 static func paper(c: Control, o: Vector2, w: float, h: float) -> void:
 	c.draw_rect(Rect2(o + Vector2(14, 18), Vector2(w, h)), Color(0, 0, 0, 0.5))
 	c.draw_rect(Rect2(o, Vector2(w, h)), Ui.PAPER)
@@ -178,7 +264,7 @@ static func _invoice(c: Control, r: RandomNumberGenerator, t: float, paid: bool)
 	Ui.text(c, o + Vector2(46, 146), "To: ACCOUNTS", 32, k)
 	c.draw_line(o + Vector2(46, 196), o + Vector2(594, 196), k, 5.0)
 	Ui.text(c, o + Vector2(46, 222), "1 x bridge, demolished", 34, k)
-	Ui.text(c, o + Vector2(46, 270), "(it was nice)", 26, Color(k, 0.7))
+	Ui.text(c, o + Vector2(46, 270), "(in small pieces, as ordered)", 26, Color(k, 0.7))
 	c.draw_line(o + Vector2(46, 340), o + Vector2(594, 340), k, 3.0)
 	Ui.text(c, o + Vector2(46, 356), "TOTAL", 56, k, {"title": true})
 	Ui.text(c, o + Vector2(294, 356), Ui.cr(400), 56, k, {"title": true, "w": 300.0, "al": 2})
@@ -210,7 +296,7 @@ static func _years(c: Control, r: RandomNumberGenerator, t: float) -> void:
 	c.draw_rect(Rect2(o, Vector2(520, 130)), Color("d01838"))
 	Ui.text(c, o + Vector2(0, 24), "YEAR", 80, Color.WHITE, {"title": true, "w": 520.0, "al": 1})
 	Ui.text(c, o + Vector2(0, 150), str(n), 340, Color("2a2140"), {"title": true, "w": 520.0, "al": 1})
-	Ui.text(c, o + Vector2(0, 540), "Payment %d of 132" % (n * 12), 34, Color("d01838"), {"w": 520.0, "al": 1})
+	Ui.text(c, o + Vector2(0, 540), "Paid so far: 0", 34, Color("d01838"), {"w": 520.0, "al": 1})
 	for i in 10:                                     # pages that came off
 		var u := t * 2.33 - i - 1.0
 		if u < 0.0 or u > 5.0: continue
@@ -290,6 +376,30 @@ static func _cabin(c: Control, r: RandomNumberGenerator, t: float, paid: bool) -
 	c.draw_circle(b, 190, Color(1.0, 0.85, 0.5, 0.07))
 	c.draw_line(Vector2(700, 640), Vector2(1080, 620), Color("8a93c8"), 4.0, true)              # socks drying
 	for i in 4: c.draw_colored_polygon(pv([[0, 0], [30, 0], [30, 60], [56, 78], [50, 94], [4, 84]], Vector2(724 + i * 88, 640 - i * 5)), Color(["ff5fa8", "28e6ff", "ffc24d", "8a93c8"][i]))
+
+static func _cockpit(c: Control, r: RandomNumberGenerator, t: float) -> void:
+	sky(c, Color("0a0a26"), Color("5a1c5a"), 0, 640)
+	towers(c, r, 600, 80, 360, Color("150f34"), Color("ffc24d"), 0.28)
+	for q in [[[0, 0], [250, 0], [90, 620], [0, 620]], [[1920, 0], [1670, 0], [1830, 620], [1920, 620]], [[0, 0], [1920, 0], [1920, 60], [0, 60]], [[930, 0], [990, 0], [976, 620], [944, 620]]]: c.draw_colored_polygon(pv(q), Color("1a1d38"))
+	c.draw_colored_polygon(pv([[0, 600], [560, 540], [1360, 540], [1920, 600], [1920, 1080], [0, 1080]]), Color("20244a"))
+	c.draw_polyline(pv([[0, 600], [560, 540], [1360, 540], [1920, 600]]), Color("28e6ff"), 5.0, true)
+	for i in 24:                                       # switches, one after the other
+		var on := t > 0.5 + i * 0.13
+		var p := Vector2(230 + (i % 12) * 132, 600 + (i / 12) * 62)
+		c.draw_rect(Rect2(p - Vector2(38, 20), Vector2(76, 40)), K)
+		c.draw_rect(Rect2(p - Vector2(32, 14), Vector2(64, 28)), Color(["4dff9a", "ffc24d", "28e6ff", "ff4a68"][i % 4]) if on else Color("2c3158"))
+	for i in 3:
+		var p := Vector2(480 + i * 480, 780)
+		var v := clampf((t - 2.4) * 0.6, 0.0, 1.0) * (0.85 + 0.05 * sin(t * 23.0 + i))
+		c.draw_circle(p, 92, K)
+		c.draw_circle(p, 82, Color("0c1430"))
+		c.draw_arc(p, 66, PI * 0.8, PI * 0.8 + PI * 1.4 * v, 30, Color(["4dff9a", "ffc24d", "ff4a68"][i]), 12.0, true)
+		c.draw_line(p, p + Vector2.from_angle(PI * 0.8 + PI * 1.4 * v) * 60, Color.WHITE, 6.0, true)
+	var g := Vector2(1380, 540 + sin(t * 20.0) * clampf(t - 2.4, 0.0, 1.0) * 4.0)              # dashboard mascot
+	c.draw_line(g, g - Vector2(0, 50), Color("8a93c8"), 5.0)
+	c.draw_circle(g - Vector2(0, 74), 34, K)
+	c.draw_circle(g - Vector2(0, 74), 28, Ui.GOLD)
+	Ui.text(c, g - Vector2(28, 100), "%", 40, K, {"title": true, "w": 56.0, "al": 1})
 
 static func _launch(c: Control, r: RandomNumberGenerator, t: float) -> void:
 	var u := clampf((t - 1.7) / 2.4, 0.0, 1.0)

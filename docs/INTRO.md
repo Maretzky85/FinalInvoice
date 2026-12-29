@@ -1,6 +1,12 @@
 # The new intro: the night of the bridge
 
-Status: built and in the game (data/tales "intro", ui/tale_bridge.gd, music "intro"). Not in a release yet.
+Status: STORY ONLY. A drawn version was built and thrown out on 29 December 2026 (commit e9eeb33, for the record). The game has the old intro.
+
+## Why the first version failed (Maro)
+- Looks like a child drew it. Not comedy, a fail.
+- Scenes do not make sense and are buggy.
+- Most captions are unnecessary.
+- Wanted: more in the style of the Raptor intro.
 
 ## Decided by Maro
 - Epic and heavy, like the intro of the first X-COM: a monster roars into the camera, people answer.
@@ -41,6 +47,5 @@ Status: built and in the game (data/tales "intro", ui/tale_bridge.gd, music "int
 ## The eleven years
 - The city sent YOU the bill for a new bridge: 132 monthly payments = eleven years. That is why you are broke, and why Dolores calls now. (Idea by Claude, "take it for now" by Maro.)
 
-## Changed with it
+## Texts to change when a new version is built (all are back to the old story now)
 - General Overhead's safe (to_moon), the Previous Contractor's chat (w_former_1), the invoice on the desk.
-- Out: the pictures of the old intro (Earth, the tender, the battle, the old bridge, the cockpit).
