@@ -1,6 +1,6 @@
 # The new intro: the night of the bridge
 
-Status: scenario in progress. Nothing is built yet.
+Status: built and in the game (data/tales "intro", ui/tale_bridge.gd, music "intro"). Not in a release yet.
 
 ## Decided by Maro
 - Epic and heavy, like the intro of the first X-COM: a monster roars into the camera, people answer.
@@ -38,8 +38,9 @@ Status: scenario in progress. Nothing is built yet.
 6. Billing: he gets PAID. Your bill for the bridge: REJECTED.
 7. "Eleven years later": rain, the phone, and the game begins.
 
-## Texts to change when this is built
-- data/tales, intro: "Eleven years ago you blew up a bridge for a client." (there was no client for it)
-- data/tales, to_moon: General Overhead was billed for the bridge eleven times. Still fits: the machine kept trying to find a buyer for it.
-- Check the ending and the Ledger missions for the same idea.
-- data/people/story_chats, w_former_1: the Previous Contractor says "they offered me a bridge, and I said no". Nobody ordered the bridge now, so this must change.
+## The eleven years
+- The city sent YOU the bill for a new bridge: 132 monthly payments = eleven years. That is why you are broke, and why Dolores calls now. (Idea by Claude, "take it for now" by Maro.)
+
+## Changed with it
+- General Overhead's safe (to_moon), the Previous Contractor's chat (w_former_1), the invoice on the desk.
+- Out: the pictures of the old intro (Earth, the tender, the battle, the old bridge, the cockpit).

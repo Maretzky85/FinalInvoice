@@ -994,39 +994,49 @@ def map_():
 
 # ---------------------------------------------------------------- story scenes
 def intro():
-    """the comic intro, 140 BPM: 13 pictures, long and short (BARS, the same numbers as in data/tales), something new on every cut. The volume curve is in cfg "auto"."""
-    s = Song("intro", 140, 62, MINOR, 47, room=2.4, wet=.34, want=dict(lead=-18, fx=-22.5, arp0=-25, gtr=-22, pad=-25),
-             auto=[(0, 0.38, 0.55), (4, 0.55, 0.66), (8, 0.9, 0.9), (10, 0.5, 0.45), (14, 1, 0.85), (18, 0.85, 0.85), (21, 0.85, 0.7), (24, 0.7, 0.74), (28, 0.76, 0.86), (31, 0.6, 1), (35, 1.12, 1.12), (39, 0.5, 0.62), (43, 1.15, 1.1), (46, 1.1, 0.5), (46.75, 0.5, 0.12)])
+    """the night of the bridge (docs/INTRO.md), 140 BPM: 20 pictures, the same bar numbers as in data/tales. Quiet, attack, battle, then nothing at all for the two shrugs. The volume curve is in cfg "auto"."""
+    s = Song("intro", 140, 62, MINOR, 60, room=2.4, wet=.34, want=dict(lead=-18, fx=-22.5, arp0=-25, gtr=-21, pad=-25),
+             auto=[(0, 0.4, 0.55), (4, 1, 1), (9, 0.6, 0.75), (12, 0.75, 0.9), (15, 0.8, 1), (18, 1.1, 1.15), (22, 0.9, 1), (23, 1.15, 0.7), (25, 0.7, 0.01), (26, 0.001, 0.001), (30, 0.6, 0.6), (36, 0.8, 0.8), (39, 0.8, 0.7), (42, 0.75, 0.75), (45, 0.72, 0.74), (49, 0.6, 1), (52, 1.12, 1.12), (56, 1.15, 1.1), (59, 1.1, 0.5), (59.75, 0.5, 0.12)])
     ar, q = (WAVE, "neon", 62, 1, .4), dict(fill="", crash=False)
-    # 1 Earth from space
-    s.sec(4, "Dm Dm Bbmaj7 A", "deep:X...............", "0---------------", "dark", seq=[("0-......2-......", "glass", 74, .8, .6)], pad=("choir", 50, 1), **q, mel=[("1:4 5:12|r:4 8:12|10:8 8:8|7+:16", "whistle", 0, .9)])
-    # 2 wars put out to tender: a pulse and a parade drum
-    s.sec(4, "Dm Dm Bb A", "deep:X...x...X...x... crack:g..gg.g.x..gg.gg rim:....x.......x...", "0.0.0.0.0.0.0.0.", "dark", seq=[("0.1.2.1.0.1.2.1.", "strings", 62, 1, .3)], chip=("X-......X-......", 57, .8), mel=[("1:3 1:1 1:4 3:4 1:4|5:3 5:1 5:4 8:8|6:3 6:1 6:4 8:4 6:4|5:3 5:1 7+:4 9:8", "brass", 0, 1)], fill="snr", crash=False, impact=True)
-    # 3 the battlefield
-    s.sec(2, "Dm Eb Dm A", BRK2 + " clap:....x.......x...", ROLL, "growl", gtr="x.xxx.xxx.xx0-2-", chip=("X-.X-.X-X-.X-.X-", 57, 1), seq=[ar], mel=[("8:2 r:1 8:1 10:2 12:2 15^:4 12:4|9-:2 r:1 9-:1 11:2 13:2 16-^:4 13:4|15:2 12:2 10:2 8:2 12:4 8:4|14+:4 12:4 9:4 7+v:4", "sync", 0, 1)], impact=True, fill="")
-    # 4 a parked ship in the rain
-    s.sec(4, "Gm7 C9 Fmaj7 A7", "soft:X.........x..... brush:....x.......x... rim:..............g.", "0------.5---0-3-", "upright", seq=[("0-..1-..2-..3-..", "glass", 74, .7, .6)], stab=("X-----....x-....", "ep", 53, 1), **q, mel=[("r:2 8:2 10:2 11:2 8v:8|r:2 6:2 9:2 11:2 9v:8|r:2 10:1 9:1 7:2 5:2 3v:8|r:4 4:2 2:2 7+v:8", "sax", 0, 1)])
-    # 5 flashback: the big one
-    s.boom(14)
-    s.sec(4, "Dm Ab Dm A", "ind:X.......X.x..... indsn:........X....... anvil:..x..x....x..x.. zap:......x......x..", "0-------0---0---", "reese", gtr="0-------0-------", pad=("choir", 57, 1), chip=("xxxxxxxxxxxxxxxx", 57, .7), mel=[("15^:6 12:2 10:4 8:4|12-^:6 16-:2 12-:8|8:3 10:3 12:2 15:8|14+:4 12:4 9v:8", "sync", 0, 1)], impact=True, fill="")
-    # 6 the invoice on the desk: a clock, and one careful finger
-    s.sec(3, "Dm Dm Gm A7", "rim:X.......X....... blip:....g.......g...", seq=[("0...2...1...2...", "pluck", 62, 1, .3)], **q, mel=[("8:2 r:14|r:8 7+:1 8:1 r:6|11:2 10:2 r:12|r:8 9:2 7+:2 r:4", "bell", 0, 1)])
-    # 7 eleven years: eleven strokes
-    s.sec(3, "Dm9 Bbmaj7 Gm7 A", "rim:g...............", pad=("air", 57, 1), **q, mel=[("15:4 12:4 10:4 9:4|13:4 12:4 10:4 8:4|11:4 8:4 6:8|r:16", "glass", 0, .9), ("1:16|r:16|r:16|5:16", "whistle", 0, .6)])
-    # 8 the agent rings
-    s.sec(4, "Dm7 Dm7 G7 A7", "kick:X..x...x..X..... snare:....X..g....X..g hat:x.xgx.xgx.xgx.xg shaker:..x...x...x...x.", FUNK, "slap", stab=("..X...X.........", "ep", 53, 1), mel=[("15:1 17:1 15:1 17:1 15:1 17:1 15:1 17:1 r:8|r:8 8:2 7:2 5:2 3:2|8:2 r:1 8:1 6+:2 8:2 11^:8|12:2 11:2 9:2 7+:2 5v:8", "lead8", 0, 1)], impact=True, fill="tom")
-    # 9 the answer: the theme starts to form
-    s.sec(3, "Bb C Dm C", EURO, OCT, seq=[ar], chip=("..X-..X-..X-..X-", 57, 1), pad=("pad", 53, 1), mel=[("6:3 8:3 10^:10|7:3 9:3 11^:10|8:3 10:3 12^:10|9:3 11:3 14^:10", "brass", 0, 1, "h")], fill="retrig")
-    # 10 engines
-    s.sec(4, "Gm Gm A A", RISE, "0000000000000000", "acid", seq=[ar, ("0214320143210421", "pluck", 74, .8, .6)], chip=("xxxxxxxxxxxxxxxx", 57, .8), br=(.3, 1.4), fill="snr2", riser=4, impact=True, crash=False, stop=2, mel=[("r:16|r:16|5:3 9:3 12^:10|12*:4 14+*:4 16*:4 r:4", "brass", 0, .9)])
-    # 11 launch
-    s.boom(35, .8)
-    s.sec(4, "Dm Bb F C", EURO + " crack:.......g.g.....g ride:x...x...x...x...", GAL, seq=[ar], chip=("X--.X--.X-X-..X-", 57, 1), pad=("choir", 57, 1), stab=("X-....X-....X-..", "stab", 57, 1), gtr="0-------0-------", mel=[(THEME, "saw", 0, 1, "h"), (THEME, "brass", 0, 1), (THEME, "lead8", 0, .6)], impact=True, fill="")
-    # 12 an eye opens in the dark
-    s.sec(4, "Dm Dm Ab Ab", "deep:X.x............. zap:............g...", "0---------------", "reese", pad=("choir", 45, 1), seq=[("0...............", "ping", 86, 1, 0)], **q, impact=True, riser=1, stop=2, mel=[("1:12 r:4|1:8 2-:4 1:4|5-:12 r:4|3:4 2-:4 1-:8", "growl", -1, 1)])
-    # 13 the logo
-    s.boom(43)
-    s.sec(4, "Dm C Dm Dm", "kick:X.....X...X.....X............... snare:X.....X...X.....X...............", "0-----0---0-----0---------------", seq=[("0123456543210123", "neon", 62, .8, .4)], pad=("choir", 57, 1), gtr="0---------------", mel=[("1:3 5:3 8^:10|11:6 9:2 7:4 9:4|8:16|r:16", "brass", 0, 1, "h"), ("1:3 5:3 8^:10|11:6 9:2 7:4 9:4|15:16|r:16", "saw", 0, 1), ("r:16|r:16|15:4 12:4 8:8|r:16", "bell", 0, .8)], impact=True, fill="")
+    # 1 city, rain, one shadow
+    s.sec(4, "Dm Dm Bbmaj7 A", "deep:X...............", "0---------------", "dark", seq=[("0-......2-......", "glass", 74, .8, .6)], pad=("choir", 50, 1), riser=1, **q, mel=[("1:4 5:12|r:4 8:12|10:8 8:8|7+:16", "whistle", 0, .9)])
+    # 2 the attack
+    s.boom(4)
+    s.sec(3, "Dm Eb Dm", BRK2 + " ind:X.......X.......", ROLL, "growl", gtr="x.xxx.xxx.xx0-2-", pad=("choir", 57, 1), chip=("X-.X-.X-X-.X-.X-", 57, 1), impact=True, fill="snr2")
+    # 3 teeth
+    s.boom(7)
+    s.sec(2, "Dm Ab", "ind:X.......X.x..... indsn:........X.......", "0---------------", "reese", gtr="0---------------", pad=("choir", 57, 1), mel=[("15^:16|12-^:16", "sync", 0, 1)], impact=True, fill="", stop=2)
+    # 4 the counter
+    s.sec(3, "Dm Ab Ab", "deep:X.x............. zap:............g...", "0---------------", "reese", pad=("choir", 45, 1), seq=[("0...............", "ping", 86, 1, 0)], **q, mel=[("1:12 r:4|5-:12 r:4|3:4 2-:4 1:4 2-:4", "brass", -1, 1)])
+    # 5 the contract
+    s.sec(3, "Dm Bb A", "deep:X...x...X...x... crack:g..gg.g.x..gg.gg", "0.0.0.0.0.0.0.0.", "dark", seq=[("0.1.2.1.0.1.2.1.", "strings", 62, 1, .3)], fill="snr", crash=False)
+    # 6 alone
+    s.sec(3, "Gm Gm A", RISE, "0000000000000000", "acid", seq=[ar], chip=("xxxxxxxxxxxxxxxx", 57, .8), br=(.3, 1.4), fill="snr2", riser=3, impact=True, crash=False, stop=2)
+    # 7 the chase, 8 the shot that goes wide
+    s.boom(18, .8)
+    s.sec(4, "Dm Bb F C", EURO + " crack:.......g.g.....g ride:x...x...x...x...", GAL, seq=[ar], chip=("X--.X--.X-X-..X-", 57, 1), pad=("choir", 57, 1), stab=("X-....X-....X-..", "stab", 57, 1), gtr="0-------0-------", mel=[(THEME, "saw", 0, 1, "h")], fill="retrig")
+    s.sec(1, "A", "", "0---------------", "reese", seq=[("0123456543210123", "neon", 62, .8, .4)], riser=1, **q)
+    # 9 the bridge
+    s.boom(23, 1.2)
+    s.sec(3, "Dm Dm Dm", "ind:X...............", "0---------------", "reese", gtr="0---------------", pad=("choir", 45, 1), impact=True, fill="", stop=24)
+    # 10, 11 two shrugs: rain only
+    s.sec(4, "Dm Dm Dm Dm", **q)
+    # 12, 13 billing: a clock and one careful finger
+    s.sec(6, "Dm Dm Gm Gm A7 Dm", "rim:X.......X....... blip:....g.......g...", seq=[("0...2...1...2...", "pluck", 62, 1, .3)], stop=16, **q, mel=[("8:2 r:14|r:8 7+:1 8:1 r:6|11:2 10:2 r:12|r:16|r:16|r:16", "bell", 0, 1)])
+    # 14 the other bill: low brass, bad news
+    s.sec(3, "Dm Ab A", "deep:X...x...X...x... crack:g..gg.g.x..gg.gg", "0-------0-------", "reese", **q, mel=[("1:3 1:1 1:4 3:8|5-:12 7:4|5:8 7+:8", "brass", 0, 1)])
+    # 15 eleven years: eleven strokes
+    s.sec(3, "Dm9 Bbmaj7 A", "rim:g...............", pad=("air", 57, 1), **q, mel=[("15:4 12:4 10:4 9:4|13:4 12:4 10:4 8:4|12:4 9:4 7+:8", "glass", 0, .9)])
+    # 16 a parked ship in the rain
+    s.sec(3, "Gm7 C9 A7", "soft:X.........x..... brush:....x.......x... rim:..............g.", "0------.5---0-3-", "upright", seq=[("0-..1-..2-..3-..", "glass", 74, .7, .6)], stab=("X-----....x-....", "ep", 53, 1), **q, mel=[("r:2 8:2 10:2 11:2 8v:8|r:2 6:2 9:2 11:2 9v:8|r:4 4:2 2:2 7+v:8", "sax", 0, 1)])
+    # 17 the agent rings
+    s.sec(4, "Dm7 Dm7 G7 A7", "kick:X..x...x..X..... snare:....X..g....X..g hat:x.xgx.xgx.xgx.xg shaker:..x...x...x...x.", FUNK, "slap", stab=("..X...X.........", "ep", 53, 1))
+    # 18 the answer, 19 launch, 20 the logo
+    s.sec(3, "Bb C A", EURO, OCT, seq=[ar], chip=("..X-..X-..X-..X-", 57, 1), pad=("pad", 53, 1), fill="retrig", riser=2)
+    s.boom(52, .8)
+    s.sec(4, "Dm Bb F C", EURO + " crack:.......g.g.....g ride:x...x...x...x...", GAL, seq=[ar], chip=("X--.X--.X-X-..X-", 57, 1), pad=("choir", 57, 1), stab=("X-....X-....X-..", "stab", 57, 1), gtr="0-------0-------", mel=[(THEME, "saw", 0, 1, "h")])
+    s.boom(56)
+    s.sec(4, "Dm C Dm Dm", "kick:X.....X...X.....X............... snare:X.....X...X.....X...............", "0-----0---0-----0---------------", seq=[("0123456543210123", "neon", 62, .8, .4)], pad=("choir", 57, 1), gtr="0---------------", fill="", impact=True)
     return s
 
 
