@@ -296,6 +296,11 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - Updater, `core/updater.gd` (design: docs/superpowers/specs/2026-12-29-updater-design.md): reads latest.json of the site, asks on the title screen, swaps its own file and restarts. TERMS 3 names it. Finished builds only. Test: `tools/updater.sh`.
 - 0.47 and older cannot update themselves. Never rename the files or `latest.json` on the site without changing `Updater.read()`: every version out there depends on them.
 
+## v0.49 (Maro, Deck with an 8BitDo pad: the first screen came back whatever was pressed)
+- The right-hand button is "back" by position but says A on Nintendo and 8BitDo pads. Back closed the agreement, which then asked again. `UiModal.must`: back only shakes the box. A box that has to be answered must use it.
+- The second in which a press does not count runs from the first showing, not from each new one (`UiFeedback.since`, `title._update(since)`).
+- A virtual pad (/dev/uinput) reaches every running test: never run one beside tools/ui_nav.sh or tools/courier.sh.
+
 ## Release files
 - `tools/package.sh` makes `build/release/final-invoice-<version>-{windows.exe,linux.AppImage,mac.zip}` and SHA256SUMS for sikoramarek.com. No screen, no questions; needs server.json, Godot's export templates and mksquashfs. Nothing in build/release changes if a step fails.
 - Linux is one AppImage (`tools/appimage.sh`): the official starter, pinned by checksum, in front of a compressed image. `tools/launcher.sh` is its AppRun. A browser saves it without the right to run: players have to allow that once (Properties, or chmod +x).

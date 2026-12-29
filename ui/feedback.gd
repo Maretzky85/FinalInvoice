@@ -12,6 +12,7 @@ var was_paused := false
 var asleep := []                 ## [node, mode]: what would have gone on running behind the questions
 var shot: Image
 var where := {}
+var since := -1                  ## when the first screen was first shown, ms
 
 func _ready() -> void:
 	me = self
@@ -45,14 +46,15 @@ func _process(_dt: float) -> void:
 ## The first screen of a test version: agree, or quit. Nothing is recorded or sent before.
 func _welcome() -> void:
 	_begin()
-	var since := Time.get_ticks_msec()
+	if since < 0: since = Time.get_ticks_msec()          # from the first time: asking again must not start the second anew
 	var agree := func():
 		if Time.get_ticks_msec() - since > 1000:          # a key hammered through the start is no answer: it asks again
 			Game.settings.agreed = Courier.TERMS
 			Game.save_settings()
 			tab.queue_redraw()
 		_close()
-	UiModal.ask(stage, "THIS IS A TEST VERSION", Courier.terms(), [["I AGREE, WATCH ME CRASH", agree, {"accent": Ui.GREEN}], ["NO, I QUIT", quit, {"accent": Ui.RED}]], Ui.GOLD, 0, 1500.0).on_cancel = _close
+	# Back must not answer: on Nintendo and 8BitDo pads it carries the letter A, and the screen would close and open for ever.
+	UiModal.ask(stage, "THIS IS A TEST VERSION", Courier.terms() + "\n\nOn a gamepad: the LOWEST of the four round buttons chooses, whatever letter is on it.", [["I AGREE, WATCH ME CRASH", agree, {"accent": Ui.GREEN}], ["NO, I QUIT", quit, {"accent": Ui.RED}]], Ui.GOLD, 0, 1500.0).must = true
 
 ## Tests put their own here.
 var quit := func(): get_tree().quit()

@@ -177,3 +177,6 @@ ORIENTATION: a flying lesson instead of cards that stop the war. In a real fligh
 
 ## 37. Version 0.48
 The game says when a newer version is out. On Windows and Linux it fetches it while you play and restarts as the new one; on a Mac a button leads to the download page.
+
+## 38. Version 0.49
+The first screen no longer comes back when a gamepad's "back" button is pressed, and says which button chooses.

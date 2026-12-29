@@ -36,6 +36,14 @@ func answer(i: int) -> void:
 	m.find_children("*", "UiBtn", true, false)[i].go.emit()
 	await wait(0.7)
 
+func push(b: JoyButton) -> void:
+	for down in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = b
+		e.pressed = down
+		Input.parse_input_event(e)
+		await wait(0.05)
+
 func _ready() -> void:
 	port = OS.get_cmdline_user_args()[0]
 	Game.host = self
@@ -65,7 +73,16 @@ func _ready() -> void:
 	fb._close()
 	await wait(1.6)
 	check(fb.busy and Recorder.me.events.is_empty() and (await server()).log.is_empty(), "nothing is recorded or sent before the agreement, and it asks again")
-	await answer(0)
+	var box: UiModal = fb.stage.find_children("*", "UiModal", true, false)[0]
+	await push(JOY_BUTTON_DPAD_DOWN)
+	var on := get_viewport().gui_get_focus_owner()
+	for b in [JOY_BUTTON_B, JOY_BUTTON_START]: await push(b)
+	await wait(1.6)
+	check(is_instance_valid(box) and not box.is_queued_for_deletion() and get_viewport().gui_get_focus_owner() == on, "back does not close and reopen the first screen: on a Nintendo or 8BitDo pad it carries the letter A")
+	await push(JOY_BUTTON_DPAD_UP)
+	await push(JOY_BUTTON_A)
+	await wait(0.7)
+	Pad.using_pad = false          # the rest is written with a keyboard
 	check(not fb.busy and Courier.allowed(), "agreed")
 	await note("three")
 	await wait(0.5)

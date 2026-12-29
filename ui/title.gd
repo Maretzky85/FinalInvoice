@@ -99,13 +99,12 @@ func _show_update() -> void:
 		update.queue_redraw()
 	if u.asks() and not leaving and stage.get_children().all(func(c): return not c is UiModal and not c is UiOptions and not c is UiCredits and not c is UiNotes and not c.has_meta("hold")): _update()
 
-func _update() -> void:
+func _update(since := Time.get_ticks_msec()) -> void:
 	var u := Updater.me
 	u.asked = true
-	var since := Time.get_ticks_msec()
 	var sure := func(f: Callable) -> Callable: return func():          # a key meant for the menu is no answer
 		if Time.get_ticks_msec() - since > 600: f.call()
-		else: _update.call_deferred()
+		else: _update.call_deferred(since)
 	var page := ["OPEN THE DOWNLOAD PAGE", sure.call(func(): OS.shell_open(Updater.site)), {"accent": Ui.GREEN}]
 	var no := ["NOT NOW", sure.call(u.not_now)]
 	var facts := "You have %s. Your files and settings stay." % Updater.mine()

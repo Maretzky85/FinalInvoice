@@ -5,6 +5,7 @@ signal closed
 var back: Control
 var box: UiPanel
 var on_cancel := Callable()
+var must := false          ## only a button answers it: back shakes the box and leaves it open
 
 static func ask(parent: Control, title: String, text: String, options: Array, col := Ui.CYAN, start := 0, w := 900.0) -> UiModal:
 	var m := UiModal.new()
@@ -49,7 +50,10 @@ func _unhandled_input(e: InputEvent) -> void:
 	for a in Pad.MENU:
 		if e.is_action_pressed(a):
 			get_viewport().set_input_as_handled()
-			if a in ["ui_cancel", "pause"]:
+			if must and a in ["ui_cancel", "pause"]:
+				Sfx.play("ui_deny")
+				Ui.shake(box, 8.0, 0.2)
+			elif a in ["ui_cancel", "pause"]:
 				Sfx.play("ui_back")
 				close()
 				if on_cancel.is_valid(): on_cancel.call()
