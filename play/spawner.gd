@@ -85,7 +85,7 @@ func _make(e: Dictionary, d: Dictionary, p: Vector2) -> void:
 func _promote(en: Enemy, d: Dictionary) -> bool:
 	var ev: Array = m.def.get("events", [])
 	var most := 1 if not ev.is_empty() and ev[-1].has("boss") else 2          # the boss is enough work
-	if en.unpaid or not m.bosses.is_empty() or elites >= most or m.clock < 20.0 or d.get("ground", false) or d.get("size", "s") != "m": return false
+	if m.school or en.unpaid or not m.bosses.is_empty() or elites >= most or m.clock < 20.0 or d.get("ground", false) or d.get("size", "s") != "m": return false
 	if m.def.get("id", "") == "earth_1": return false
 	if elites == 0 and not ev.is_empty() and m.t > float(ev[-1].t) * due: return true
 	return randf() < 0.05

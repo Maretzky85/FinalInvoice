@@ -36,6 +36,7 @@ func _enter_tree() -> void:
 
 # ---------- screens ----------
 func goto(name: String, a := {}) -> void:
+	if screen is Mission and screen.school: screen.school.restore()          # before the next screen looks at the pilot
 	args = a
 	get_tree().paused = false
 	Engine.time_scale = 1.0

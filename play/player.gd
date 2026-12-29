@@ -185,7 +185,6 @@ func add_fury(n: float) -> void:
 	fury = minf(100.0, fury + n * (1.0 + m.streak.v("fury")))
 	if fury >= 100.0 and was < 100.0:
 		Sfx.play("fury_ready")
-		m.teach("fury")
 
 # ---------- damage ----------
 ## leak: share of the damage that goes through the shield.

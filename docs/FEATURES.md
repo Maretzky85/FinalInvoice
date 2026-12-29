@@ -171,3 +171,6 @@ Gates show the system before you jump. Arrival banners wait for you. The worksho
 
 ## 35. Version 0.46
 The workshop shows the way: from an empty slot to the shelf, and back out of a level. Dolores told you so. Every note is sent.
+
+## 36. Version 0.47
+ORIENTATION: a flying lesson instead of cards that stop the war. In a real flight Dolores only talks.

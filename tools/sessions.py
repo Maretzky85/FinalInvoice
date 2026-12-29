@@ -72,7 +72,7 @@ def main():
         print("\nFLIGHTS                      flown  won  lowest hull  hits")
         for m, l in sorted(flights.items()): print("  %-26s %5d %3d%%  %10d%%  %4d" % (m, len(l), 100 * sum(bool(r["won"]) for r in l) // len(l), 100 * min(r.get("low", 1) for r in l), sum(r.get("hits", 0) for r in l) // len(l)))
     if cards:
-        print("\nCARDS FROM DOLORES, average seconds read (under 2: nobody reads it)")
+        print("\nORIENTATION, average seconds in each lesson (up to v0.46: seconds a card was read)")
         for k, l in sorted(cards.items(), key=lambda x: sum(x[1]) / len(x[1])): print("  %5.1f  %s" % (sum(l) / len(l), k))
     if slow: print("\nBELOW 45 FPS: %d times, worst %d (%s)" % (len(slow), min(f for _, f in slow), min(slow, key=lambda x: x[1])[0]))
 

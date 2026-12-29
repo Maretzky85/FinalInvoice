@@ -89,7 +89,7 @@ Feature list for Maro: docs/FEATURES.md. Structure: end of docs/CONTRACT.md.
 
 ## Version 10: after Maro's second play (2026-12-26)
 - Money has no signs: red = you pay, green = you get. `UiBtn.price` (below 0 = pay), `Ui.cash()`. "ON SALE" is now "BUY NEW".
-- Lessons stop the flight: play/lessons.gd (texts), ui/lesson.gd (card). Text on the radio during a fight is flavour only: never put anything there that the player must read.
+- (Until v0.46: lessons stopped the flight. See v0.47.) Text on the radio during a fight is flavour only: never put anything there that the player must read.
 - Voices have their own bus, players and slider; everything else gets quieter while somebody speaks. They were 20 dB below the explosions before. `Sfx.BUSES`.
 - Earth 2-5 have `foe` {hp, dmg, fire} in data/missions/earth.json: mission 2 was easier than mission 1. Everything else in the balance is untouched.
 
@@ -285,4 +285,9 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - Shot down with a gun upgrade in reach: Dolores says "I told you so" on the invoice (`UiCoach.gun_advice()`, `r.told`).
 - FPS counter: bottom right outside of a flight. `PART=tour,feedback tools/ui_nav.sh` runs parts of the menu test.
 - Open: EXTRAS should open as a surprise, with a reason in the story, and not announce when.
-- Open: cards that stop a flight break the mood. A separate tutorial instead of them.
+
+## v0.47 (Maro: a card that stops the flight breaks the mood)
+- ORIENTATION, `play/school.gd`: seven lessons by doing (move, shoot, dodge, missile, steel, blue shield, overtime). Offered to every new pilot, again from the title. Own pilot (`School.mine`), the real one is put back; nothing is paid or saved. Pause: SKIP THE REST.
+- Nothing stops a flight any more except the pause menu. `play/lessons.gd`: Dolores says it once on the radio, a button to press follows as a line at the bottom (the radio alone is easy to miss). Customs and elites first. ui/lesson.gd and Mission.hold() are gone.
+- Elites: new line "ring", also for those who had read the old card.
+- tools/sessions.py: seconds in each lesson of ORIENTATION (event "card", "orientation_...").

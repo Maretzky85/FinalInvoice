@@ -54,6 +54,7 @@ var bot = null              ## tools: object with think(mission)
 var manual := false         ## tools call step() themselves
 var pause_ui: Control
 var lessons := Lessons.new()
+var school: School            ## only in ORIENTATION
 var mate: Copilot              ## null = the seat is empty
 var lab: DevFlight            ## only in the test lab
 var resumed := -9           ## frame in which the pause menu was closed
@@ -62,6 +63,7 @@ var grav: Gravity = null      ## wells, slopes, frozen time (play/gravity.gd); s
 func _ready() -> void:
 	lessons.m = self
 	if def.is_empty(): def = Game.args.get("mission", {})
+	school = School.of(self)
 	_mix_flanks()
 	_set_strength()
 	_scene()
@@ -76,7 +78,7 @@ func _ready() -> void:
 	streak.m = self
 	band.m = self
 	for q in [spawner, cues, spoils, graze, plague]: q.m = self
-	if not preview:
+	if not preview and school == null:
 		surprise.plan(self)
 		scan.plan(self)
 	tally.m = self
@@ -147,6 +149,7 @@ func _scene() -> void:
 	Gfx.mission(self)
 
 func _exit_tree() -> void:
+	if school: school.restore()
 	for k in lands:
 		for c in lands[k].library: c.free()      # its _exit_tree never runs: it was never in the tree
 		lands[k].free()
@@ -209,26 +212,9 @@ func pause() -> void:
 		get_tree().paused = false
 		finish(false))
 
-## Stops the flight until a card has been read. If it was closed with the button it explains, that button works at once.
-func hold(card: UiLesson) -> void:
-	get_tree().paused = true
-	card.done.connect(func(a: String):
-		Recorder.note("card", {"what": card.what, "secs": snappedf(card.t, 0.1), "closed_with": a})
-		card.queue_free()
-		resumed = Engine.get_process_frames()
-		get_tree().paused = false
-		if a == "pause":          # enough of that
-			Game.settings.dolores = "chats"
-			Game.save_settings()
-			lessons.queue.clear()
-			hud.hints = ["SHE WILL NOT EXPLAIN ANY MORE. SEE OPTIONS"]
-			hud.hint_t = 0.0
-		elif a == "fury": player.use_fury()
-		elif a == "special": player.special.use()
-		elif a == "swap": player.guns.swap())
-
 func step(dt: float) -> void:
 	lessons.step()
+	if school: school.step(dt)
 	clock += dt
 	st += dt
 	blades.clear()
@@ -296,6 +282,7 @@ static func _run_due(list: Array, dt: float) -> Array:
 	return list.filter(func(q): return q[0] > 0.0)
 
 func _timeline() -> void:
+	if school: return
 	var ev: Array = def.get("events", [])
 	while idx < ev.size() and float(ev[idx].t) <= t:
 		var e: Dictionary = ev[idx]
@@ -411,6 +398,9 @@ func player_dead() -> void:
 func finish(win: bool) -> void:
 	if state == "done": return
 	state = "done"
+	if school:
+		school.leave(win)
+		return
 	var r := tally.result(win)
 	if duty: duty.close(r)
 	if manual:

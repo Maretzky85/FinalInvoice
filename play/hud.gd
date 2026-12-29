@@ -5,7 +5,7 @@ extends HudPart
 var ship := HudShip.new()
 var radio := HudRadio.new()
 var scan := HudScan.new()
-var hints := []         # first mission only
+var hints := []         ## what to press, at the bottom
 var hint_t := 0.0
 var fury_hint := false
 var mode_hint := false
@@ -102,15 +102,16 @@ func step(dt: float) -> void:
 		if hint_t > 8.0:
 			hint_t = 0.0
 			hints.pop_front()
+	if m.school: fury_hint = true          # it says itself what to press
 	if m.player.fury >= 100.0 and not fury_hint and not m.manual and not Game.p.flags.get("used_fury", false):
 		fury_hint = true
 		hints = ["OVERTIME IS FULL: PRESS %s" % Pad.glyph("fury")]
 		hint_t = 0.0
-	if not mode_hint and m.clock > 12.0 and hints.is_empty() and not m.manual and m.bosses.is_empty() and m.player.guns.stance.offered() and not Game.p.flags.get("used_mode", false):
+	if m.school == null and not mode_hint and m.clock > 12.0 and hints.is_empty() and not m.manual and m.bosses.is_empty() and m.player.guns.stance.offered() and not Game.p.flags.get("used_mode", false):
 		mode_hint = true
 		hints = ["PRESS %s TO TURN SIDE AND REAR GUNS" % Pad.glyph("mode")]
 		hint_t = 0.0
-	if not lock_hint and hints.is_empty() and not m.manual and m.player.rack != null and m.player.rack.lock != null and not Game.p.flags.get("used_lock", false):
+	if m.school == null and not lock_hint and hints.is_empty() and not m.manual and m.player.rack != null and m.player.rack.lock != null and not Game.p.flags.get("used_lock", false):
 		lock_hint = true
 		hints = ["WAIT UNTIL THE RED BRACKETS CLOSE, THEN PRESS %s" % Pad.glyph("missile")]
 		hint_t = 0.0
@@ -223,7 +224,7 @@ func _streak() -> void:
 		txt(Vector2(EDGE + 34, 326 + i * gap), does, 19, Color(1, 1, 1, 0.85), F, HORIZONTAL_ALIGNMENT_LEFT, -1, 6)
 
 func _hint(W: float, H: float) -> void:
-	if hints.is_empty() or m.state != "play" or not radio.talk.is_empty(): return          # one text at a time: the radio first
+	if hints.is_empty() or m.state != "play" or (not radio.talk.is_empty() and m.school == null): return          # one text at a time: the radio first
 	var ha := clampf(minf(hint_t * 4.0, (8.0 - hint_t) * 3.0), 0.0, 1.0)
 	var x0 := EDGE + 468.0                                  # between the radio and the ship panel
 	var room := W - EDGE - 302.0 - x0

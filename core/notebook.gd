@@ -20,9 +20,10 @@ static func place() -> Dictionary:
 		if s.tab in ["outfit", "buy"]: d.place += ", " + str(s.page.slot)
 	elif s is Mission:
 		d.place = "flight: %s, %d s" % [s.def.get("id", "?"), int(s.clock)]
+		if s.school: d.place += ", lesson " + s.school.lesson()
 		if not s.bosses.is_empty(): d.place += ", boss"
 	elif id in ["brief", "results"]: d.place += ": " + str(Game.args.get("mission", {}).get("id", "?"))
-	for q in [[UiOptions, "options"], [UiHandbook, "handbook"], [UiControls, "controls"], [UiLesson, "tutorial card"]]:
+	for q in [[UiOptions, "options"], [UiHandbook, "handbook"], [UiControls, "controls"]]:
 		if s.find_children("*", "Control", true, false).any(func(c): return is_instance_of(c, q[0])):
 			d.section = "I"
 			d.place += ", " + q[1]

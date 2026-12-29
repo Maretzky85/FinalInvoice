@@ -18,7 +18,7 @@ func _ready() -> void:
 	var keep := Game.settings.duplicate()
 	Game.settings.fullscreen = false
 	seed(int(a[1]) if a.size() > 1 else 77)
-	for part: Callable in [tour, workshop, chapters, controls, feedback, credits, answers, monkey]:          # PART=tour,feedback: only these; feedback and answers need tour before them
+	for part: Callable in [tour, workshop, orientation, chapters, controls, feedback, credits, answers, monkey]:          # PART=tour,feedback: only these; feedback and answers need tour before them
 		if OS.get_environment("PART") == "" or str(part.get_method()) in OS.get_environment("PART").split(","): await part.call()
 	Game.settings = keep
 	Game.save_settings()
@@ -334,6 +334,25 @@ func chapters() -> void:
 		seen.erase("loot")                    # a bounty may have been paid with a part
 		check(seen == want, id + ": the way home is " + str(seen))
 
+## ORIENTATION leads back to where it was started, with the same pilot.
+func orientation() -> void:
+	Game.start_new(9, "normal")
+	var real := Game.p
+	Game.goto("mission", {"mission": School.def(), "back": ["title", {}]})
+	await wait(3.2)
+	check(at() == "mission" and Game.screen.school.lesson() == "move" and not Game.screen.hud.hints.is_empty(), "orientation: the first lesson, is " + str(at()))
+	await hit("pause")
+	await wait(0.2)
+	check(get_tree().paused, "orientation: pause")
+	await hits("u ok")
+	await wait(0.8)
+	check(at() == "title" and is_same(Game.p, real), "orientation: skipped, back to the title with the real pilot, is " + at())
+	Game.goto("mission", {"mission": School.def()})
+	await wait(0.3)
+	Game.goto("base")
+	check(is_same(Game.p, real), "orientation: left in any other way, the real pilot is back at once")
+	await wait(0.5)
+
 ## An empty slot is not a welded one, and UPGRADES shows the way to the other two pages.
 func workshop() -> void:
 	Game.start_new(9, "normal")
@@ -380,6 +399,9 @@ func tour() -> void:
 		wipe_slot(7)
 		await hits("u ok")                                            # new game in the first file
 		await hits("ok")
+		await wait(0.2)
+		check(at() == "title" and focus() != null, n + ": the flying lesson is a question of its own")
+		await hits("d ok")
 		await wait(0.7)
 		check(at() == "tale", n + ": a new game starts with the intro, is " + at())
 		await hits("ok ok no")

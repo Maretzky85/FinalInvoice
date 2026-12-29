@@ -1,35 +1,36 @@
 class_name Lessons
 extends RefCounted
-## Explains a thing the first time it matters, once per player (Game.settings.cards): a new pilot or the test lab does not start from the beginning. Options: DOLORES. The flight stops until the player has read the card (ui/lesson.gd).
+## Dolores explains a thing the first time it matters, once per player (Game.settings.cards), on the radio while the flight goes on. Options: DOLORES. The basics are taught in ORIENTATION (play/school.gd), everything is in the handbook.
 ## Never while a boss is there or announced: what comes up then is taught at the next occasion.
-## [title, text]. {fire}, {missile}... become the button the player really has.
-const CARDS := {
-	"start": ["HOW THIS WORKS", "Hold {fire} to shoot. Only the middle of your ship can be hit.\nMissile: {missile}. The tubes fill up again for free.\nFly close to coins to collect them. Shoot anything red and round."],
-	"swap": ["TWO MAIN GUNS", "Press {swap} to change to the other one. The gun you are not using reloads by itself."],
-	"fury": ["OVERTIME", "The yellow bar is full. Press {fury} and all enemy bullets vanish. For six seconds your guns fire much faster and harder, for free.\nWrecks fill it again. Save it for something large."],
-	"special": ["YOUR SPECIAL", "That hurt. Press {special} on days like this: it clears some room.\nYou only get a few per flight."],
-	"combo": ["COMBO BONUS", "Ten wrecks in a row earn you a bonus. It is listed on the left. The next one comes at 30.\nA hit on the hull takes one away."],
-	"shield": ["SHIELD GONE", "The blue bar on the left comes back if nothing hits you for a moment.\nThe orange bar on the right is your hull. That one does not come back."],
-	"energy": ["OUT OF ENERGY", "Every gun you add drinks from the same generator, and yours cannot keep up.\nBetter ones are under UPGRADES."],
-	"power": ["OUT OF ENERGY", "Press {swap} for the other gun. That one runs on bullets, so your generator can recover."],
-	"back": ["BEHIND YOU", "Enemies also come from the sides and from behind. An arrow at the edge shows where.\nRear guns are made for this."],
-	"ward": ["BLUE BUBBLE = SHIELD", "Your bullets hardly scratch it. Energy weapons eat it for breakfast."],
-	"elite": ["SOMEBODY IMPORTANT", "The one with the glow and the name is tougher than the rest. The word next to the name is the trick it has.\nIt always carries a briefcase. Fetch it."],
-	"close": ["CLOSE CALLS", "Bullets that just miss you fill the overtime bar a little and keep your combo alive.\nBeing brave pays. Being hit does not."],
-	"scan": ["CUSTOMS", "They want to see what is in your hold, and you know what is in your hold.\nHold {swap} to throw it out. Or stay out of the light until they give up. Or shoot them."],
-	"loot": ["YOU FOUND A GUN", "The colour tells how good it is: white, green, blue, purple, orange.\nAfter the flight you can compare it with yours and fit it."],
-	"plate": ["STEEL CORNERS = ARMOUR", "Energy weapons only warm it up. Kinetic guns and missiles go through."]}
-const GAP := 5.0            ## seconds of flight between two cards
+## [what she says, what to press or ""]. The radio is easy to miss in a fight: a button also belongs into the second one, which appears at the bottom afterwards. {fire}, {missile}... become the button the player really has.
+const LINES := {
+	"start": ["Only the middle of your ship can be hit. The rest is decoration.", "HOLD {fire} TO SHOOT, PRESS {missile} FOR A MISSILE"],
+	"swap": ["Two main guns, dear. The one you are not using reloads by itself. Be more like that gun.", "PRESS {swap} FOR YOUR OTHER GUN"],
+	"special": ["That hurt. Your special is for days like this. You have only a few of them, like friends.", "PRESS {special} FOR YOUR SPECIAL"],
+	"combo": ["Ten wrecks in a row: that is a bonus, it is on the left. Take a hit on the hull and we forget one.", ""],
+	"shield": ["Shield gone. The blue bar grows back if nobody hits you for a moment. The orange one does not.", ""],
+	"energy": ["Out of energy. All your guns drink from one generator, and it is a small one. UPGRADES has thirstier people in mind.", ""],
+	"power": ["Out of energy. Your other gun runs on bullets. Let the generator have its little rest.", "PRESS {swap} FOR YOUR OTHER GUN"],
+	"back": ["They also come from behind. The arrow at the edge shows where. Rear guns exist. I only mention it.", ""],
+	"ward": ["Blue bubble: a shield. Your bullets tickle it. Energy guns have it for breakfast.", ""],
+	"ring": ["See the one with the glow and the name? Management. Kill that one: it carries the briefcase with the good parts. The others only carry grudges.", ""],
+	"close": ["That bullet missed you by a whisker. Do it again: close calls fill the yellow bar. Do not tell the insurance.", ""],
+	"scan": ["Customs. They want to see your hold, and we both know what is in it. Stay out of the light. Or shoot them, I am not your mother.", "HOLD {swap} TO THROW THE GOODS OUT"],
+	"loot": ["You found a gun. White, green, blue, purple, orange: the nicer the colour, the angrier the owner. Try it on after the flight.", ""],
+	"plate": ["Steel corners: armour. Energy only warms it up. Kinetic guns and missiles go straight through.", ""]}
+const URGENT := ["scan", "ring"]          ## no use later
+const GAP := 5.0            ## seconds of flight between two of them
 var m: Mission
 var queue := []
 var last := -GAP
 
 func teach(what: String) -> void:
-	if m.preview or m.manual or m.state != "play" or Game.p.is_empty(): return
+	if m.preview or m.manual or m.school or m.state != "play" or Game.p.is_empty(): return
 	if Game.settings.get("dolores", "explains") != "explains" or what in known() or what in queue or not m.bosses.is_empty(): return
-	queue.append(what)
+	if what in URGENT: queue.push_front(what)
+	else: queue.append(what)
 
-## The cards this player has read. The first time: collected from the three files, where they were kept before version 31.
+## What this player has been told. The first time: collected from the three files, where they were kept before version 31.
 static func known() -> Array:
 	if not Game.settings.has("cards"):
 		var a := []
@@ -39,9 +40,13 @@ static func known() -> Array:
 	return Game.settings.cards
 
 func step() -> void:
-	if queue.is_empty() or not m.bosses.is_empty() or m.state != "play" or m.clock - last < GAP: return
-	last = m.clock
+	if queue.is_empty() or m.hud == null or not m.hud.radio.talk.is_empty() or not m.bosses.is_empty() or m.state != "play" or m.clock - last < GAP: return
 	var what: String = queue.pop_front()
+	if what == "ring" and not m.enemies.any(func(e): return e.elite != null and not e.dead): return          # gone already: the next one will do
+	last = m.clock
 	known().append(what)
 	Game.save_settings()
-	m.hold(UiLesson.make(m.hud, what, CARDS[what]))
+	m.say(LINES[what][0])
+	if LINES[what][1] != "":
+		m.hud.hints = [UiHandbook.words(LINES[what][1])]
+		m.hud.hint_t = 0.0

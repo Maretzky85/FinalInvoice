@@ -66,7 +66,7 @@ func step(dt: float) -> void:
 		seen = true
 		Sfx.play("lock_on", 2.0, 0.7)
 		if m.hud: m.hud.banner("%s: %s" % [name, kind.name], 1.7, col)
-		m.teach("elite")
+		m.teach("ring")
 	glow.scale = Vector3.ONE * (1.0 + 0.12 * sin(m.clock * 5.0))
 	if randf() < dt * 12.0: m.fx.p(Fx.VOXEL, e.position + Vector3(randf_range(-e.r, e.r), 0.5, randf_range(-e.r, e.r)), Vector3(0, 2, -3), 0.18, 0.05, 0.6, col, 0.0, 1.0, 0.0, 4.0)
 	if kind.has("calls") and m.shooting_allowed and m.state == "play":

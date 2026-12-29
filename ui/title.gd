@@ -45,16 +45,16 @@ func build() -> void:
 		low[i].focus_neighbor_bottom = low[i].get_path_to(up)
 	var lab := UiBtn.at(stage, Rect2(W - 330, 60, 286, 58), "TEST LAB", func(): UiDev.enter(self), {"center": true, "accent": Ui.GREEN, "font_size": 28, "on_focus": func(): _prompt(-1)})
 	var who := UiBtn.at(stage, Rect2(W - 330, 126, 286, 58), "CREDITS", func(): UiCredits.open(stage), {"center": true, "accent": Ui.GOLD, "font_size": 28, "on_focus": func(): _prompt(-1)})
-	var low_one := who
+	var low_one := UiBtn.at(stage, Rect2(W - 330, 192, 286, 58), "ORIENTATION", func(): leave("mission", {"mission": School.def(), "back": ["title", {}]}), {"center": true, "accent": Ui.CYAN, "font_size": 28, "on_focus": func(): _prompt(-1)})
+	var side := [lab, who, low_one]
 	if UiFeedback.ON:
 		var n := Notebook.count()
-		low_one = UiBtn.at(stage, Rect2(W - 330, 192, 286, 58), "MY NOTES (%d)" % n if n > 0 else "MY NOTES", func(): UiNotes.open(stage), {"center": true, "accent": Ui.PINK, "font_size": 28, "on_focus": func(): _prompt(-1)})
-	for b in [lab, who, low_one]: for d in ["left", "right", "top", "bottom"]: b.set("focus_neighbor_" + d, b.get_path_to(cards[2]))
-	lab.focus_neighbor_bottom = lab.get_path_to(who)
-	who.focus_neighbor_top = who.get_path_to(lab)
-	if low_one != who:
-		who.focus_neighbor_bottom = who.get_path_to(low_one)
-		low_one.focus_neighbor_top = low_one.get_path_to(who)
+		low_one = UiBtn.at(stage, Rect2(W - 330, 258, 286, 58), "MY NOTES (%d)" % n if n > 0 else "MY NOTES", func(): UiNotes.open(stage), {"center": true, "accent": Ui.PINK, "font_size": 28, "on_focus": func(): _prompt(-1)})
+		side.append(low_one)
+	for b in side: for d in ["left", "right", "top", "bottom"]: b.set("focus_neighbor_" + d, b.get_path_to(cards[2]))
+	for i in side.size() - 1:
+		side[i].focus_neighbor_bottom = side[i].get_path_to(side[i + 1])
+		side[i + 1].focus_neighbor_top = side[i + 1].get_path_to(side[i])
 	cards[2].focus_neighbor_top = cards[2].get_path_to(low_one)
 	var newest := 0
 	var when := -1
@@ -151,8 +151,11 @@ func _pick(i: int) -> void:
 	elif Game.load_slot(first_slot + i): leave("base")
 
 func _begin(i: int, k: String) -> void:
+	UiModal.ask(stage, "ORIENTATION?", "A short flying lesson. Nobody dies, nothing is paid, and Dolores talks.", [["SHOW ME HOW", _hire.bind(i, k, true), {"accent": Ui.GREEN}], ["I KNOW WHERE THE TRIGGER IS", _hire.bind(i, k, false)]], Ui.GOLD, 1 if Game.settings.get("trained", false) else 0)
+
+func _hire(i: int, k: String, lesson: bool) -> void:
 	Game.start_new(first_slot + i, k)
-	leave("tale", {"tale": "intro", "to": "base"})
+	leave("tale", {"tale": "intro", "to": "mission", "args": {"mission": School.def(), "back": ["base", {}]}} if lesson else {"tale": "intro", "to": "base"})
 
 func _ask_delete(i: int) -> void:
 	if Game.peek_slot(first_slot + i).is_empty(): return

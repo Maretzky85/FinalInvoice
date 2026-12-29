@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
+const GROUPS := ["scripts", "school", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -65,6 +65,34 @@ func missiles() -> void:
 	ok(fly.call(true, true, 0.0), "autofire shoots at somebody ahead")
 	ok(not fly.call(true, false, 0.0), "autofire waits for the trigger")
 	ok(not fly.call(true, true, 9.0), "autofire does not waste missiles")
+	m.free()
+
+## ORIENTATION: every lesson can be passed, nobody dies, and the real pilot comes back untouched.
+func school() -> void:
+	Game.p = Game.new_profile()
+	Game.p.credits = 777
+	var real := Game.p
+	var before := JSON.stringify(real)
+	Game.settings.erase("trained")
+	var m := Mission.new()
+	m.def = School.def()
+	m.manual = true
+	add_child(m)
+	ok(not is_same(Game.p, real) and Game.p.loadout.front2 != null, "school: a pilot of its own")
+	var seen := []
+	var p := m.player
+	for k in 60 * 240:
+		if m.state == "done": break
+		var l: String = m.school.lesson()
+		if l != "" and not l in seen: seen.append(l)
+		var e := m.nearest(p.pos, 99.0)
+		p.input = {"move": Vector2(sin(k * 0.05), 0) if l in ["", "move"] else Vector2(clampf((e.pos.x if e else 0.0) - p.pos.x, -1, 1), 0), "fire": true, "special": false, "fury": l == "fury" and m.school.t > 2.0, "swap": k % 30 == 0 and p.guns.active != ("front2" if l == "plate" else "front"),
+			"missile": l == "missile" and e != null and absf(e.pos.x - p.pos.x) < 1.0, "mode": false, "dump": false}
+		m.step(1.0 / 60)
+	ok(m.state == "done" and seen == School.LESSONS.map(func(q): return q.id), "school: all lessons in order, stuck in " + str(seen) + " after %d s" % int(m.clock))
+	ok(not p.dead and Game.settings.get("trained", false) and "start" in Lessons.known(), "school: passed, and the basics are not explained again")
+	ok(is_same(Game.p, real) and JSON.stringify(real) == before, "school: the real pilot is back, untouched")
+	print("school takes %d s" % int(m.clock))
 	m.free()
 
 func economy() -> void:
@@ -725,8 +753,18 @@ func stance() -> void:
 	m.bosses = []
 	m.teach("close")
 	ok(m.lessons.queue == ["close"], "after the boss it is taught")
+	m.lessons.last = -99.0
+	m.hud.radio.talk.clear()
+	m.lessons.step()
+	ok(not get_tree().paused and m.hud.radio.talk.size() == 1 and "close" in Lessons.known(), "she says it on the radio and the flight goes on")
+	m.hud.radio.talk.clear()
+	m.lessons.last = -99.0
+	Lessons.known().erase("ring")
+	m.teach("ring")
+	m.lessons.step()
+	ok(m.hud.radio.talk.is_empty() and not "ring" in Lessons.known(), "no elite left: she waits for the next one")
 	m.lessons.queue.clear()
-	ok(not "brackets" in Lessons.CARDS.start[1], "the first card does not promise a lock that the first missile lacks")
+	ok(not "brackets" in (Lessons.LINES.start[0] + Lessons.LINES.start[1]), "the first card does not promise a lock that the first missile lacks")
 	Game.start_new(97, "normal")
 	var lost := {"win": false, "money": 0, "kills": 1, "total": 9, "best_combo": 1}
 	ok(Game.finish_mission({"id": "x", "region": "earth"}, lost.duplicate()).has("told"), "shot down with an upgrade in reach: she told you so")
