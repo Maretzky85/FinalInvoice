@@ -12,7 +12,9 @@ timeout 120 godot --headless --path . --import
 timeout 300 godot --headless --path . --export-release "Linux" "$NEW"
 [ -s "$NEW" ] || { echo "Export failed: no binary" >&2; exit 1; }
 chmod +x "$NEW"
-while pgrep -x 'FinalInvoice.x8' > /dev/null; do sleep 2; done      # the process name, cut to 15 letters; -f would also find shells that only mention the file
+# Only this very file counts: another copy of the game, like the AppImage of a release, may go on running.
+busy() { for p in $(pgrep -x 'FinalInvoice.x8'); do [ "$(readlink "/proc/$p/exe")" != "$OUT" ] || return 0; done; return 1; }
+while busy; do sleep 2; done
 mv -f "$NEW" "$OUT"
 [ -n "${1:-}" ] || { cp tools/launcher.sh build/.start && chmod +x build/.start && mv -f build/.start build/FinalInvoice.x86_64; }      # what Maro starts: asks for the strong card
 echo "$OUT"

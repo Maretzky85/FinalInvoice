@@ -291,3 +291,8 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - Nothing stops a flight any more except the pause menu. `play/lessons.gd`: Dolores says it once on the radio, a button to press follows as a line at the bottom (the radio alone is easy to miss). Customs and elites first. ui/lesson.gd and Mission.hold() are gone.
 - Elites: new line "ring", also for those who had read the old card.
 - tools/sessions.py: seconds in each lesson of ORIENTATION (event "card", "orientation_...").
+
+## Release files
+- `tools/package.sh` makes `build/release/final-invoice-<version>-{windows.exe,linux.AppImage,mac.zip}` and SHA256SUMS for sikoramarek.com. No screen, no questions; needs server.json, Godot's export templates and mksquashfs. Nothing in build/release changes if a step fails.
+- Linux is one AppImage (`tools/appimage.sh`): the official starter, pinned by checksum, in front of a compressed image. `tools/launcher.sh` is its AppRun. A browser saves it without the right to run: players have to allow that once (Properties, or chmod +x).
+- `build.sh` waits only for the very file it wants to replace, not for any running copy of the game.
