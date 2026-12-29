@@ -1,0 +1,66 @@
+class_name Challenge
+## How much stronger the enemies are because of who is coming: the only place that compares a pilot with a mission. Mission multiplies its numbers with the answer.
+## Only upwards, and only part of the way, so that a better gun still feels better. A lost try takes half of it away, a second one all: nobody may be stuck because of good guns. Below that there is Game.mercy().
+## Every answer is {hp, dmg, fire, pay}, or {} for "as written". fire: how often they shoot.
+
+## Damage per second that a pilot who spends every credit well has before each story war: medians of six to eight whole careers, tools/career.gd, v25.
+const MEASURED := [24, 150, 225, 305, 370, 450, 515, 585, 645, 710, 735, 865, 880, 1200, 1330, 1480, 1570, 1645, 1665, 1865]
+const HUMAN := 0.7                      ## people do not shop like calculators
+const MOST := 8.0                       ## a ship counts as at most this many times too strong
+const OWN_RULES := ["overtime", "founder", "rift"]          ## jobs that scale by themselves
+
+## Share of the difference that the enemies get, as exponents. Strong guns meet more pressure and tougher targets; only who can take more is hit harder.
+## Otherwise good guns behind a thin shield would be a death sentence. tough: from the pilot's hull and shield; the others from the guns.
+static var story := {"hp": 0.8, "fire": 0.8, "dmg": 0.3, "tough": 1.0}
+const JOB := {"hp": 0.6, "fire": 0.0, "dmg": 0.25, "tough": 0.7}
+const PER_SKULL := {"hp": 0.1, "dmg": 0.1}                  ## more skulls, less mercy
+const GIVES_UP := 2                    ## lost tries after which a war is as written again
+static var on := true
+
+## For tools: story=HP,FIRE,DMG,TOUGH, or story=off.
+static func tune(words: String) -> void:
+	var v := words.split_floats(",")
+	for i in 4: story[["hp", "fire", "dmg", "tough"][i]] = v[i] if v.size() == 4 else 0.0
+
+static func of(def: Dictionary) -> Dictionary:
+	if Game.p.is_empty() or def.get("walk", false): return {}
+	if Game.year() > 0: return _year(def)
+	if not on: return {}
+	if def.get("story", false): return _story(def)
+	return _job(def) if def.has("danger") and Contracts.KINDS.has(def.get("kind", "")) else {}
+
+## What a typical pilot shoots with before this story war, 0 = not one of the wars.
+static func typical(def: Dictionary) -> float:
+	var i := Tuning.wars().find_custom(func(m): return m.id == def.get("id", ""))
+	return 0.0 if i < 0 else MEASURED[i] * HUMAN
+
+## The first war is everybody's first: it stays as it is.
+static func _story(def: Dictionary) -> Dictionary:
+	var want := typical(def)
+	if want <= MEASURED[0]: return {}
+	var left := maxf(0.0, 1.0 - float(Game.mercy(def)) / GIVES_UP)
+	var share := {}
+	for k in story: share[k] = story[k] * left
+	return _grow(want, Region.of(def.region).tough, share)
+
+## Side jobs know a pilot who outgrew the region: the price of the ship says little, a lucky find can shoot like the next planet.
+static func _job(def: Dictionary) -> Dictionary:
+	var reg := Region.of(def.region)
+	var share := JOB.duplicate()
+	for k in PER_SKULL: share[k] += PER_SKULL[k] * float(def.danger)
+	return _grow(reg.dps * maxf(1.0, float(def.get("hp", 1.0))), reg.tough, share)
+
+static func _grow(dps: float, tough: float, share: Dictionary) -> Dictionary:
+	var s := Contracts.strength()
+	var guns := clampf(s.dps / dps, 1.0, MOST)          # how many times stronger than expected
+	var body := clampf(s.tough / tough, 1.0, minf(guns, 4.0))
+	var r := {"hp": pow(guns, share.hp), "fire": pow(guns, share.fire), "dmg": pow(guns, share.dmg) * pow(body, share.tough), "pay": 1.0}
+	return r if maxf(r.hp, r.dmg) > 1.02 else {}
+
+## New Game+: a region meets the pilot at the strength they really have.
+static func _year(def: Dictionary) -> Dictionary:
+	if def.get("kind", "") in OWN_RULES: return {}
+	var reg := Region.of(def.get("region", "earth"))
+	var s := Contracts.strength()
+	var more := Game.year() - 1
+	return {"hp": clampf(s.dps / reg.dps * 0.7 / maxf(1.0, float(def.get("hp", 1.0))), 1.0, 20.0) * pow(1.2, more), "dmg": clampf(s.tough / reg.tough * 0.7, 1.0, 4.0) * pow(1.1, more), "fire": 1.0, "pay": Contracts.year_pay(def)}

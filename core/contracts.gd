@@ -184,29 +184,7 @@ static func specials(loc: Dictionary) -> Array:
 
 static func finished() -> bool: return DB.all("missions").any(func(m): return m.get("finale", false) and m.id in Game.p.done)
 
-## New Game+: a region meets the pilot at the strength they really have. {} in the first year and for jobs that scale by themselves.
-static func year_scale(def: Dictionary) -> Dictionary:
-	var y := Game.year()
-	if y == 0 or def.get("kind", "") in ["overtime", "founder", "rift"]: return {}
-	var reg: String = def.get("region", "earth")
-	var s := strength()
-	return {"hp": clampf(s.dps / Region.of(reg).dps * 0.7 / maxf(1.0, float(def.get("hp", 1.0))), 1.0, 20.0) * pow(1.2, y - 1), "dmg": clampf(s.tough / Region.of(reg).tough * 0.7, 1.0, 4.0) * pow(1.1, y - 1), "pay": year_pay(def)}
-
-## Side jobs know a pilot who outgrew the region: the price of the ship says little, a lucky find can shoot like the next planet.
-## Only upwards, and only part of the way, so that a better gun still feels better. More skulls, less mercy. {} for everybody else.
-static var matching := true
-static var HP := Vector2(0.6, 0.1)             ## share of the difference that enemies get: base, plus per skull (tools/demo.gd tun=)
-static var DMG := Vector2(0.25, 0.1)
-static func match_scale(def: Dictionary) -> Dictionary:
-	if not matching or Game.year() > 0 or not def.has("danger") or not KINDS.has(def.get("kind", "")): return {}
-	var reg := Region.of(def.region)
-	var s := strength()
-	var d := float(def.danger)
-	var over := clampf(s.dps / reg.dps / maxf(1.0, float(def.get("hp", 1.0))), 1.0, 8.0)      # how much more the guns do than the job expects
-	var hp := pow(over, HP.x + HP.y * d)
-	var dmg := pow(over, DMG.x + DMG.y * d) * pow(clampf(s.tough / reg.tough, 1.0, minf(over, 4.0)), 0.7)
-	return {"hp": hp, "dmg": dmg, "pay": 1.0} if hp > 1.02 or dmg > 1.02 else {}
-
+## New Game+: what a region pays then. Its strength: Challenge.
 static func year_pay(def: Dictionary) -> float:
 	return 1.0 if Game.year() == 0 or def.get("kind", "") in ["overtime", "founder", "rift"] else pow(Region.of("ledger").wage / Region.of(def.get("region", "earth")).wage, 0.8)
 

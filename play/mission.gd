@@ -44,7 +44,6 @@ var surprise := Surprise.new()
 var scan := Scan.new()        ## the customs patrol, if there is something to find
 var plague := Plague.new()    ## fire, frost, viruses on enemies
 var graze := Graze.new()      ## close calls
-var year := {}               ## strength and pay on top: New Game+ (Contracts.year_scale) or a strong pilot on a side job (match_scale)
 var duty: Duty              ## contract kinds and riders; null in story missions
 var blades := []            ## drawn this frame: [pos, size, colour, age]
 var slow_t := 0.0
@@ -117,7 +116,7 @@ func _mix_flanks() -> void:
 	def = def.duplicate()
 	def.events = Flanks.mix(def.events, str(def.get("id", "")), 0.0 if nr < 2 else 0.2, 0.0 if nr < 3 else (0.0 if def.get("kind", "") == "escort" else 0.12))
 
-## How hard they hit and how much they take: chosen difficulty, lost tries, the mission itself, small print, New Game+.
+## How hard they hit and how much they take: chosen difficulty, lost tries, the mission itself, small print, and who is coming (Challenge).
 func _set_strength() -> void:
 	diff = (Game.diff() if not Game.p.is_empty() else Game.DIFF.normal).duplicate()
 	var tries := Game.mercy(def)          # each lost try at a story mission makes the next a little easier
@@ -128,12 +127,12 @@ func _set_strength() -> void:
 	if Duty.wanted(def) and not preview:
 		duty = Duty.new()
 		duty.start(self)
-	year = Contracts.year_scale(def) if not preview and not Game.p.is_empty() else {}
-	if year.is_empty() and not preview and not Game.p.is_empty(): year = Contracts.match_scale(def)
-	if not year.is_empty():
-		diff.hp = float(diff.hp) * year.hp
-		diff.dmg = float(diff.dmg) * year.dmg
-		tally.wage *= year.pay
+	var more := Challenge.of(def) if not preview else {}
+	if not more.is_empty():
+		diff.hp = float(diff.hp) * more.hp
+		diff.dmg = float(diff.dmg) * more.dmg
+		diff.fire = float(diff.fire) * more.fire
+		tally.wage *= more.pay
 
 func _scene() -> void:
 	var reg: String = def.get("region", "earth")

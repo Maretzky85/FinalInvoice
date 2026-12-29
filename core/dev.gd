@@ -13,9 +13,6 @@ const KITS := [
 	{"ship": "mule", "front": ["plasma", 3], "front2": ["autocannon", 2], "missile": ["ms_swarm", 3], "rear": ["rear_flak", 3], "left": ["side_gatling", 4], "right": ["side_gatling", 4], "special": ["sp_emp", 2], "shield": ["shield_3", 4], "generator": ["gen_4", 3]},
 	{"ship": "stiletto", "front": ["lightning", 5], "front2": ["autocannon", 4], "missile": ["ms_torp", 3], "rear": ["rear_swarm", 3], "left": ["side_rocket", 4], "right": ["side_rocket", 4], "special": ["sp_beam", 2], "shield": ["shield_4", 5], "generator": ["gen_5", 3]},
 	{"ship": "bottomline", "front": ["beam", 6], "front2": ["splitter", 5], "missile": ["ms_board", 4], "rear": ["rear_halo", 5], "left": ["side_lance", 5], "right": ["side_lance", 5], "special": ["sp_hole", 4], "shield": ["shield_5", 5], "generator": ["gen_5", 7]}]
-## Damage per second that a pilot who spends every credit well has before each war: medians of six to eight whole careers, tools/career.gd, v25.
-const MEASURED := [24, 150, 225, 305, 370, 450, 515, 585, 645, 710, 735, 865, 880, 1200, 1330, 1480, 1570, 1645, 1665, 1865]
-const HUMAN := 0.7               ## people do not shop like calculators
 static var god := false          ## nothing hurts
 static var fuel := false         ## energy, overtime, specials and missiles never run out
 static var meter := true         ## damage per second on the screen
@@ -53,7 +50,7 @@ static func pilot(m: Dictionary) -> void:
 		if q.id == m.id: break
 		Game.p.done.append(q.id)
 	if r > 0 or nr > 1:
-		var want: float = MEASURED[r * 5 + nr - 1] * HUMAN
+		var want: float = Challenge.typical(m)
 		var plain: Dictionary = Game.p.loadout.duplicate(true)
 		var best := {}
 		var off := INF

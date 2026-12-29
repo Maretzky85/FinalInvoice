@@ -7,8 +7,10 @@ const PAD_NAMES := {"auto": "AUTOMATIC", "xbox": "XBOX", "deck": "STEAM DECK", "
 const TIPS := {
 	"xbox": "The stick and the d-pad always steer. Start always pauses.",
 	"deck": "Back buttons: Steam > controller settings > give them a key, for example Z and V. Those keys work here.",
-	"8bitdo": "On this pad A is on the right and B is below. If a prompt shows the wrong letter, change the pad here."}
+	"8bitdo": "On this pad A is on the right and B is below. If OK and back feel the wrong way round, swap them above."}
 const WAIT := 5.0
+const TOP := 274.0          ## first row of the table
+const PITCH := 57.0
 var back: Control
 var btns := []
 var catching := []          ## [action, on_pad] while waiting for a press
@@ -29,28 +31,33 @@ func _ready() -> void:
 	var h := 1008.0
 	box = UiPanel.make(self, Rect2((size.x - w) * 0.5, (size.y - h) * 0.5, w, h), Ui.CYAN, _paint)
 	Pad.device_changed.connect(_redraw)
-	var top := UiBtn.at(box, Rect2(44, 112, w - 88, 64), "", func(): _pad(1), {"snd": "", "on_side": _pad})
+	var top := UiBtn.at(box, Rect2(44, 104, w - 88, 56), "", func(): _pad(1), {"snd": "", "on_side": _pad})
 	top.painter = func(c: UiBtn, _heat: float, ink: Color):
-		Ui.text(c, Vector2(30, 10), "MY GAMEPAD IS", 32, ink, {"title": true})
+		Ui.text(c, Vector2(30, 7), "MY GAMEPAD IS", 32, ink, {"title": true})
 		var v: String = Game.settings.get("pad", "auto")
-		Ui.text(c, Vector2(420, 10), PAD_NAMES.get(v, "AUTOMATIC") + (" (%s)" % PAD_NAMES[Pad.model()] if v == "auto" else ""), 32, ink, {"title": true, "w": 780.0, "al": 1})
+		Ui.text(c, Vector2(420, 7), PAD_NAMES.get(v, "AUTOMATIC") + (" (%s)" % PAD_NAMES[Pad.model()] if v == "auto" else ""), 32, ink, {"title": true, "w": 780.0, "al": 1})
 	btns.append(top)
-	var y := 256.0
+	var ab := UiBtn.at(box, Rect2(44, 164, w - 88, 56), "", _swap)
+	ab.painter = func(c: UiBtn, _heat: float, ink: Color):
+		Ui.text(c, Vector2(30, 7), "SWAP A AND B", 32, ink, {"title": true})
+		Ui.text(c, Vector2(420, 7), "%s.  %s: OK   %s: BACK" % ["ON" if Pad.swapped() else "OFF", Pad.label(Pad.pads_of("ui_accept")[0]), Pad.label(Pad.pads_of("ui_cancel")[0])], 32, ink, {"title": true, "w": 780.0, "al": 1})
+	btns.append(ab)
+	var y := TOP
 	var cells := []
 	for a in Pad.FLIGHT:
 		var row := []
 		for on_pad in [false, true]:
 			var steer: bool = on_pad and a in ["up", "down", "left", "right"]
 			if steer: continue
-			var b := UiBtn.at(box, Rect2(470 + (430 if on_pad else 0), y, 410, 58), "", _catch.bind(a, on_pad))
+			var b := UiBtn.at(box, Rect2(470 + (430 if on_pad else 0), y, 410, PITCH - 3.0), "", _catch.bind(a, on_pad))
 			b.painter = _cell.bind(a, on_pad)
 			row.append(b)
 			btns.append(b)
 		cells.append(row)
-		y += 60.0
+		y += PITCH
 	var foot := [UiBtn.at(box, Rect2(44, h - 92, 620, 68), "BACK TO DEFAULTS", _reset, {"center": true, "accent": Ui.RED}), UiBtn.at(box, Rect2(696, h - 92, 620, 68), "DONE", close, {"center": true, "accent": Ui.GOLD, "snd": "ui_back"})]
 	btns.append_array(foot)
-	var rows := [[top]] + cells + [foot]
+	var rows := [[top], [ab]] + cells + [foot]
 	for i in rows.size():
 		for k in rows[i].size():
 			var b: UiBtn = rows[i][k]
@@ -66,11 +73,11 @@ func _ready() -> void:
 func _paint(c: Control) -> void:
 	Ui.text(c, Vector2(50, 26), "CONTROLS", 60, Ui.CYAN, {"title": true})
 	Ui.text(c, Vector2(350, 48), "Blame them for everything.", 26, Ui.DIM)
-	Ui.text(c, Vector2(470, 196), "KEYBOARD", 32, Ui.GOLD, {"title": true, "w": 400.0, "al": 1})
-	Ui.text(c, Vector2(900, 196), "GAMEPAD", 32, Ui.GOLD, {"title": true, "w": 400.0, "al": 1})
+	Ui.text(c, Vector2(470, 228), "KEYBOARD", 32, Ui.GOLD, {"title": true, "w": 400.0, "al": 1})
+	Ui.text(c, Vector2(900, 228), "GAMEPAD", 32, Ui.GOLD, {"title": true, "w": 400.0, "al": 1})
 	for i in Pad.FLIGHT.size():
-		Ui.text(c, Vector2(74, 262 + i * 60), NAMES[Pad.FLIGHT[i]], 34, Ui.TEXT, {"title": true})
-		if i >= 6: Ui.text(c, Vector2(900, 268 + i * 60), "STICK OR D-PAD", 26, Ui.DIM, {"w": 400.0, "al": 1})
+		Ui.text(c, Vector2(74, TOP + 5.0 + i * PITCH), NAMES[Pad.FLIGHT[i]], 34, Ui.TEXT, {"title": true})
+		if i >= 6: Ui.text(c, Vector2(900, TOP + 11.0 + i * PITCH), "STICK OR D-PAD", 26, Ui.DIM, {"w": 400.0, "al": 1})
 	Ui.text(c, Vector2(50, 866), TIPS[Pad.model()], 26, Ui.DIM, {"w": 1260.0, "al": 1})
 
 func _cell(c: UiBtn, _heat: float, ink: Color, a: String, on_pad: bool) -> void:
@@ -89,6 +96,11 @@ func _pad(d: int) -> void:
 	Game.save_settings()
 	Sfx.play("ui_move")
 	Pad.device_changed.emit()
+
+## After this press is over: with the letters changed, the same press would mean "back".
+func _swap() -> void:
+	quiet_t = 0.25
+	Pad.swap_ab.call_deferred()
 
 func _reset() -> void:
 	Pad.reset()

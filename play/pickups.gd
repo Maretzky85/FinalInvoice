@@ -10,8 +10,8 @@ func drop(p: Vector2, luck := 0.0, legendary := false) -> void:
 	var c := add("case", p)
 	if Game.year() > 0: tier = 4.0
 	var at := ceilf(tier) if randf() < 0.5 else floorf(tier)
-	m.tally.dry += 1                          # the seventh briefcase without an orange one is orange for sure
-	c.part = Arms.legend(at) if legendary or m.tally.dry >= 7 else Arms.roll(at, luck)
+	if Arms.legends_at(at): m.tally.dry += 1          # the seventh briefcase without an orange one is orange for sure; those that cannot be do not count
+	c.part = Arms.legend(at) if legendary or (Arms.legends_at(at) and m.tally.dry >= 7) else Arms.roll(at, luck)
 	var rare := Rarity.of(c.part)
 	if rare == 4: m.tally.dry = 0
 	var col: Color = Rarity.info(c.part).col

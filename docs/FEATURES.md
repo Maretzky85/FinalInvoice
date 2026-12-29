@@ -180,3 +180,6 @@ The game says when a newer version is out. On Windows and Linux it fetches it wh
 
 ## 38. Version 0.49
 The first screen no longer comes back when a gamepad's "back" button is pressed, and says which button chooses.
+
+## 39. Version 0.50
+Variable difficulty: story missions answer a ship that is stronger than usual, and the briefing warns you. Legendary parts start on the Moon, and finds on Earth are level 1. CONTROLS has SWAP A AND B for gamepads where OK and back feel the wrong way round.

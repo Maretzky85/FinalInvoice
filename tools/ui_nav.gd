@@ -109,13 +109,13 @@ func controls() -> void:
 	var c := UiControls.open(Game.screen.stage)
 	await wait(0.3)
 	check(focus() == c.btns[0], "controls: focus on the first row")
-	await hits("d ok")                                    # fire, keyboard
+	await hits("d d ok")                                  # fire, keyboard
 	check(c.catching == ["fire", false], "controls: waits for a key, is " + str(c.catching))
 	await wait(0.3)
 	await press_key(KEY_X)
 	check(Pad.keys_of("fire") == [KEY_X] and not KEY_X in Pad.keys_of("special") and not Pad.keys_of("special").is_empty(), "controls: X fires now, special keeps other keys")
 	await wait(0.4)
-	check(is_instance_valid(c) and focus() == c.btns[1], "controls: the new key did not press anything in the menu")
+	check(is_instance_valid(c) and focus() == c.btns[2], "controls: the new key did not press anything in the menu")
 	await hits("r ok")                                    # fire, gamepad: a trigger
 	await wait(0.3)
 	await trigger(JOY_AXIS_TRIGGER_LEFT)
@@ -147,6 +147,28 @@ func controls() -> void:
 	Game.settings.erase("pad")
 	Pad.reset()
 	check(Pad.keys_of("fire") == Pad.KEYS.fire and Pad.pads_of("swap") == ["b9", "b1"], "controls: defaults come back")
+	await wait(0.4)
+	Ui.grab(c.btns[1])
+	await press_pad(JOY_BUTTON_A)
+	await wait(0.4)
+	check(is_instance_valid(c) and Pad.swapped() and Pad.pads_of("ui_accept") == ["b1"] and Pad.pads_of("ui_cancel") == ["b0"], "controls: A and B are swapped in menus, the page stays")
+	check(Pad.pads_of("fire") == ["b1", "a5"] and Pad.pads_of("swap") == ["b9", "b0"] and Pad.glyph("ui_accept") == "A" and Pad.glyph("ui_cancel") == "B", "controls: and in flight, and in the prompts")
+	disk = JSON.parse_string(FileAccess.get_file_as_string("user://settings.json"))
+	check(disk.get("swap_ab", false), "controls: the swap is saved")
+	Pad.bind("missile", "b1", true)
+	await press_pad(JOY_BUTTON_B)                         # the new OK takes it back
+	await wait(0.4)
+	check(is_instance_valid(c) and not Pad.swapped() and Pad.pads_of("ui_accept") == ["b0"] and Pad.pads_of("missile") == ["b0"], "controls: swapped back, with the player's own buttons")
+	Pad.swap_ab()
+	Pad.reset()
+	check(not Pad.swapped() and Pad.pads_of("ui_accept") == ["b0"], "controls: defaults take the swap away")
+	Pad.swap_ab()
+	await press_pad(JOY_BUTTON_A)
+	await wait(0.4)
+	check(not is_instance_valid(c), "controls: swapped, the old OK is back and closes the page")
+	Pad.reset()
+	c = UiControls.open(Game.screen.stage)
+	await wait(0.3)
 	await hits("no")
 	check(not is_instance_valid(c) or c.is_queued_for_deletion(), "controls: Esc closes")
 	Game.p = Game.new_profile()
@@ -626,6 +648,9 @@ func result(m: Dictionary, win: bool) -> void:
 	var r := Game.finish_mission(m, {"win": win, "money": randi_range(200, 9000), "kills": 90, "total": 100, "best_combo": 40, "time": 190.0, "hits": 2, "bosses": 0, "loot": [{"id": "loot_earth", "lvl": 1}, Arms.roll(2.0)] if win and randf() < 0.3 else [], "crates": {"scrap": 1} if win else {}})
 	Game.goto("results", {"mission": m, "result": r})
 
+func sold_out() -> bool:
+	return at() == "base" and not Game.screen.leaving and Game.screen.tab == "sell" and Game.screen.page.list.rows.is_empty()
+
 func monkey() -> void:
 	Game.goto("title")
 	await wait(0.5)
@@ -644,6 +669,10 @@ func monkey() -> void:
 		if not Game.p.is_empty():
 			check(int(Game.p.credits) >= 0, "negative credits")
 			check(Game.cargo_used() <= Game.cargo_max(), "hold overfull")
+		if focus() == null and sold_out():                    # nothing to choose there: the page buttons must lead out
+			await hit("tab_next")
+			await wait(0.3)
+			check(focus() != null, "the empty SELL page is a dead end, step %d" % i)
 		if at() in ["title", "base", "encounter"] and not Game.screen.leaving and focus() == null:
 			await get_tree().process_frame
 			await get_tree().process_frame

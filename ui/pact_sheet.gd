@@ -69,7 +69,7 @@ func _paint(c: Control) -> void:
 	var top := 2.2
 	c.draw_rect(r.grow(4), Ui.INK)
 	c.draw_rect(Rect2(r.position, Vector2(r.size.x * minf(1.0, k / top), r.size.y)), Rarity.LEVELS[g].col if g > 0 else Ui.DIM)
-	for i in 4:                      # marks: green from the first line on, then blue, purple, orange
+	for i in 4 if Pact.may_be_orange(job) else 3:          # marks: green from the first line on, then blue, purple, orange
 		var at: float = (Pact.STEPS + [Pact.ORANGE])[i]
 		var x := r.position.x + r.size.x * at / top
 		c.draw_line(Vector2(x, r.position.y - 6), Vector2(x, r.end.y + 6), Rarity.LEVELS[i + 1].col, 5.0)

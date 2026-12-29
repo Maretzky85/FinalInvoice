@@ -301,6 +301,14 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - The second in which a press does not count runs from the first showing, not from each new one (`UiFeedback.since`, `title._update(since)`).
 - A virtual pad (/dev/uinput) reaches every running test: never run one beside tools/ui_nav.sh or tools/courier.sh.
 
+## v0.50 (Maro after a run on the Deck: guns, above all Wax On, Write Off, far too strong on Earth)
+- `core/challenge.gd`: the only place that compares a pilot with a mission. Story wars now answer a strong ship too (`Challenge.story`: exponents of "times stronger than a typical pilot", `Challenge.typical`. Guns raise health and fire rate; damage follows hull and shield, or good guns behind a thin shield are a death sentence); side jobs and New Game+ are as before, moved out of Contracts. The first war, the flying lesson and the balance walk never change. The briefing says so.
+- A lost try halves it, two remove it. Without that, whole careers got stuck at ledger_4: better guns after a loss made the war harder again. Check changes with `tools/career.gd` (story=off to compare), several seeds, not only with one ship. Final rule: eight careers of eight finish, 5 to 14 lost flights each; without it (four careers) 2 to 5.
+- Health and damage alone changed nothing in bot flights (few hits, the shield absorbs them): fire rate does. Tune with `tools/demo.gd save=FILE mission=ID story=HP,FIRE,DMG,TOUGH`, compare with `walk=1`.
+- Finds: level 1 on Earth, up to 2 from the Moon, 3 at the Ledger (`Arms.best_level`). Legendary parts only where the tier is 3 or more (`Arms.legends_at`): never on Earth, half the briefcases on the Moon, all from Mars. The "seventh is orange" counter stands still where none can drop.
+- The saws themselves are unchanged: on Mars they are strong, not silly. Their strength is the bullets thrown back, which the DPS number does not show.
+- CONTROLS: SWAP A AND B (as in Tiny Racers), for pads with Nintendo letters. `Pad.swap_ab`: menus, flight, the player's own buttons and the prompts together. The swap waits until the press is over, or the same press would close the page.
+
 ## Release files
 - `tools/package.sh` makes `build/release/final-invoice-<version>-{windows.exe,linux.AppImage,mac.zip}` and SHA256SUMS for sikoramarek.com. No screen, no questions; needs server.json, Godot's export templates and mksquashfs. Nothing in build/release changes if a step fails.
 - Linux is one AppImage (`tools/appimage.sh`): the official starter, pinned by checksum, in front of a compressed image. `tools/launcher.sh` is its AppRun. A browser saves it without the right to run: players have to allow that once (Properties, or chmod +x).

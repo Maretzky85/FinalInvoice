@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "school", "economy", "missiles", "clauses", "rarity", "legends", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
+const GROUPS := ["scripts", "school", "economy", "missiles", "clauses", "rarity", "legends", "challenge", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -224,10 +224,10 @@ func campaign() -> void:
 	ok(Contracts.make("ambush", "earth", 4, 0.3).events.size() > 5, "ambush")
 	var was: Dictionary = Game.p.loadout.duplicate(true)
 	for sl in ["front", "front2", "rear", "left", "right"]: Game.p.loadout[sl] = null
-	var weak := Contracts.match_scale(Contracts.make("patrol", "earth", 4, 0.2, 3))
+	var weak := Challenge.of(Contracts.make("patrol", "earth", 4, 0.2, 3))
 	Game.p.loadout.front = {"id": "vulcan", "lvl": 9}
-	var strong := Contracts.match_scale(Contracts.make("patrol", "earth", 4, 0.2, 3))
-	ok(weak.is_empty() and float(strong.get("hp", 1.0)) > 1.1 and Contracts.match_scale(DB.item("missions", "earth_2")).is_empty(), "side jobs match a strong pilot, never a weak one, never the story: %s %s" % [weak, strong])
+	var strong := Challenge.of(Contracts.make("patrol", "earth", 4, 0.2, 3))
+	ok(weak.is_empty() and float(strong.get("hp", 1.0)) > 1.1, "side jobs match a strong pilot, never a weak one: %s %s" % [weak, strong])
 	Game.p.loadout = was
 	var last := ""
 	for i in 12:
@@ -941,6 +941,9 @@ func bounties() -> void:
 		ok(Bounties.board().size() == 3, "board is full again")
 	Game.p.flags.bounties_paid = 4
 	Game.p.flags.bounties = []
+	ok(not Bounties.board().any(func(q): return Rarity.of(q.part) == 4), "no legendary part on Earth")
+	Game.p.regions = ["earth", "moon", "mars"]
+	Game.p.flags.bounties = []
 	ok(Bounties.board().filter(func(q): return Rarity.of(q.part) == 4).size() >= 1, "the fifth one is legendary")
 
 func paints() -> void:
@@ -963,7 +966,7 @@ func paints() -> void:
 
 func new_year() -> void:
 	Game.p = Game.new_profile()
-	ok(Contracts.year_scale(DB.item("missions", "earth_3")).is_empty() and Contracts.year_pay({}) == 1.0, "first year is as always")
+	ok(Challenge.of(DB.item("missions", "earth_3")).is_empty() and Contracts.year_pay({}) == 1.0, "first year is as always")
 	ok(not Contracts.finished(), "no second year before the end")
 	Game.p.done = DB.all("missions").map(func(m): return m.id)
 	Game.p.regions = ["earth", "moon", "mars", "ledger"]
@@ -972,8 +975,8 @@ func new_year() -> void:
 	ok(Contracts.finished() and Contracts.specials(DB.item("locations", "earth_port")).any(func(m): return m.kind == "newyear"), "offer")
 	Game.new_year()
 	ok(Game.year() == 1 and Game.next_story("earth").id == "earth_1" and int(Game.p.credits) == 12345 and Game.p.loadout.front.id == "loot_ledger", "second year")
-	var y := Contracts.year_scale(DB.item("missions", "earth_3"))
-	var z := Contracts.year_scale(DB.item("missions", "ledger_3"))
+	var y := Challenge.of(DB.item("missions", "earth_3"))
+	var z := Challenge.of(DB.item("missions", "ledger_3"))
 	ok(y.hp > 5.0 and y.pay > 3.0 and z.hp < 2.0 and is_equal_approx(z.pay, 1.0), "scales by region: %s %s" % [y, z])
 
 ## A flight with one legendary part and a target that does not move.
@@ -999,6 +1002,35 @@ func _target(m: Mission, hp: float, at: Vector2) -> Enemy:
 	m.enemies.append(e)
 	return e
 
+## Who is coming decides how strong they are: nothing for a typical pilot, more and more for a stronger one.
+func challenge() -> void:
+	for m in Tuning.wars():
+		Dev.pilot(m)
+		var typical := Challenge.of(m)
+		ok(float(typical.get("hp", 1.0)) < 1.25 and float(typical.get("dmg", 1.0)) < 1.25, "%s stays as written for a typical pilot: %s" % [m.id, typical])
+		ok(Challenge.typical(m) > 0.0, m.id + ": a war")
+	Game.p = Game.new_profile()
+	var war := DB.item("missions", "earth_3")
+	ok(Challenge.of(war).is_empty(), "a weak pilot is left alone")
+	var before := 1.0
+	for lvl in [5, 7]:
+		for sl in ["front", "left", "right"]: Game.p.loadout[sl] = {"id": "side_lance" if sl != "front" else "beam", "lvl": lvl}
+		var hp := float(Challenge.of(war).get("hp", 1.0))
+		ok(hp > before, "stronger guns, stronger enemies: %s" % hp)
+		before = hp
+	Game.p.flags.tries = {"earth_3": 1}
+	var second := float(Challenge.of(war).get("hp", 1.0))
+	Game.p.flags.tries.earth_3 = 2
+	ok(second > 1.0 and second < before and Challenge.of(war).is_empty(), "a lost try takes half of it away, two take all: %s" % second)
+	Game.p.flags.tries = {}
+	ok(Challenge.of(DB.item("missions", "earth_1")).is_empty() and Challenge.of(School.def()).is_empty(), "the first war and the flying lesson never change")
+	var walk := war.duplicate()
+	walk.walk = true
+	ok(Challenge.of(walk).is_empty(), "nor does the balance walk")
+	Game.p.flags.year = 1
+	ok(float(Challenge.of(war).get("hp", 1.0)) > 1.0, "New Game+")
+	Game.p = Game.new_profile()
+
 func legends() -> void:
 	var all := (DB.all("weapons") + DB.all("gear")).filter(func(w): return w.get("legend", false))
 	ok(all.size() == 11, "eleven legendary parts")
@@ -1012,6 +1044,9 @@ func legends() -> void:
 		seen[q.id] = true
 		ok(Rarity.of(q) == 4 and int(q.lvl) in range(1, 5), "legend roll")
 	ok(seen.size() == 11, "all of them drop")
+	for i in 600:
+		var q := Arms.roll(1.0 + i % 2, 1.0)
+		ok(Rarity.of(q) < 4 and int(q.lvl) == 1, "a find on Earth is level 1 and never legendary: %s" % q)
 	var two := 0
 	for i in 600:
 		var q := Arms.roll(3.0, 0.5)

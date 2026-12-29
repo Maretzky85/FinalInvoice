@@ -21,7 +21,7 @@ const AXES := {
 
 ## What a menu listens to; a window on top of another one swallows all of it.
 const MENU := ["ui_cancel", "tab_prev", "tab_next", "alt", "sell", "pause", "ui_accept"]
-## Actions the player may change (ui/controls.gd). Changes live in Game.settings: "keys" {action: [physical keycodes]}, "pads" {action: ["b0", "a5"]}.
+## Actions the player may change (ui/controls.gd). Changes live in Game.settings: "keys" {action: [physical keycodes]}, "pads" {action: ["b0", "a5"]}, "swap_ab": the lower and the right button change places, in menus too.
 ## Menus, sticks, d-pad, Esc and Start always keep working, so nobody can lock themselves out.
 const FLIGHT := ["fire", "swap", "missile", "special", "fury", "mode", "up", "down", "left", "right"]
 ## What is printed on the pad. Godot numbers buttons by POSITION: button 0 is the lower one, whatever letter it carries.
@@ -56,7 +56,21 @@ func keys_of(a: String) -> Array:
 	return Game.settings.get("keys", {}).get(a, KEYS[a]).map(func(k): return int(k)) if a in FLIGHT else KEYS[a]      # JSON knows only decimals
 
 func pads_of(a: String) -> Array:
-	return Game.settings.get("pads", {}).get(a, _codes(a)) if a in FLIGHT else _codes(a)
+	return Game.settings.get("pads", {}).get(a, _defaults(a)) if a in FLIGHT else _defaults(a)
+
+func _defaults(a: String) -> Array: return _codes(a).map(_other) if swapped() else _codes(a)
+
+static func _other(c: String) -> String: return {"b0": "b1", "b1": "b0"}.get(c, c)
+
+func swapped() -> bool: return Game.settings.get("swap_ab", false)
+
+## A and B change places everywhere, also in what the player chose for flying.
+func swap_ab() -> void:
+	Game.settings.swap_ab = not swapped()
+	var own: Dictionary = Game.settings.get("pads", {})
+	for a in own: own[a] = own[a].map(_other)
+	Game.save_settings()
+	apply()
 
 static func _codes(a: String) -> Array:
 	var o: Array = BUTTONS.get(a, []).map(func(b): return "b%d" % b)
@@ -94,13 +108,15 @@ func bind(a: String, code, on_pad: bool) -> void:
 func reset() -> void:
 	Game.settings.erase("keys")
 	Game.settings.erase("pads")
+	Game.settings.erase("swap_ab")
 	Game.save_settings()
 	apply()
 
-## "xbox", "deck" or "8bitdo". On automatic: the name of the pad, then the machine. Steam hides pads behind its own one, so the player can choose.
+## "xbox", "deck" or "8bitdo". On automatic: the name of the pad, then the machine. Steam hides pads behind its own one, so the player can choose. Whoever swaps A and B most likely holds a pad with Nintendo letters.
 func model() -> String:
 	var want: String = Game.settings.get("pad", "auto")
-	return want if LABELS.has(want) else guess(Input.get_joy_name(dev), int(Input.get_joy_info(dev).get("vendor_id", 0)), OS.get_environment("SteamDeck") == "1")
+	if LABELS.has(want): return want
+	return "8bitdo" if swapped() else guess(Input.get_joy_name(dev), int(Input.get_joy_info(dev).get("vendor_id", 0)), OS.get_environment("SteamDeck") == "1")
 
 static func guess(pad_name: String, vendor: int, on_deck: bool) -> String:
 	var n := pad_name.to_lower()

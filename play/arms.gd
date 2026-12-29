@@ -87,6 +87,12 @@ static func improve(q: Dictionary, rare: int) -> Dictionary:
 	if rare == 3: q.clause2 = second(q.id, q.clause, randi() % 99)
 	return q
 
+## Legendary parts start on the Moon, in the better half of the briefcases, and are normal from Mars on.
+static func legends_at(tier: float) -> bool: return tier >= 3.0
+
+## The highest level a find comes with: 1 on Earth, 2 from the Moon, 3 at the Ledger.
+static func best_level(tier: float) -> int: return clampi(int(tier) - 1, 1, 3)
+
 ## A legendary part, preferably one the player does not have.
 static func legend(tier: float) -> Dictionary:
 	var pool: Array = (DB.all("weapons") + DB.all("gear")).filter(func(w): return w.get("legend", false))
@@ -107,10 +113,11 @@ static func roll(tier: float, luck := 0.0) -> Dictionary:
 	var pool: Array = (DB.all("weapons") + DB.all("gear")).filter(func(w):
 		return not w.get("unique", false) and not w.get("legend", false) and not w.has("only_at") and not w.slot in ["special", "missile"] and float(w.get("tier", 1)) <= tier and float(w.get("tier", 1)) >= tier - 1.0 and w.id not in ["pulse", "shield_1", "gen_1"])
 	var rare := Rarity.roll(luck)
-	if rare == 4: return legend(tier)
+	if rare == 4 and legends_at(tier): return legend(tier)
+	rare = mini(rare, 3)
 	var w: Dictionary = pool.pick_random()
 	var cs := clauses_for(w.id).filter(func(c): return not c.get("rare", false) or randf() < 0.3)
-	var q := {"id": w.id, "lvl": randi_range(1, 3), "clause": cs.pick_random().id if rare > 0 and not cs.is_empty() else "", "found": true, "rare": rare}
+	var q := {"id": w.id, "lvl": randi_range(1, best_level(tier)), "clause": cs.pick_random().id if rare > 0 and not cs.is_empty() else "", "found": true, "rare": rare}
 	if rare == 3: q.clause2 = second(q.id, q.clause, randi() % 99)
 	return q
 

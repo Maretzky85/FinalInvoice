@@ -53,7 +53,7 @@ const PAGES := [
 	["LOOT AND EXTRAS", "Found, not bought. Usually not returned either.", [
 		["crate", "4aa8ff", "BRIEFCASES", "The light shows how good it is: white, green, blue, purple, orange. Elites always carry one."],
 		["front", "4dff7a", "BONUSES", "Green and blue parts have one bonus, purple ones have two. Blue and up are stronger too."],
-		["star", "ff9a2a", "LEGENDARY", "Orange. Each breaks a rule. Six cases without one, and the seventh is orange."],
+		["star", "ff9a2a", "LEGENDARY", "Orange, never on Earth. Each breaks a rule. Six good cases without one, and the seventh is orange."],
 		["arrow", "ff4a5a", "SURPRISES", "Shoot down the audit. Rob the convoy. Stop the looter. All three pay."],
 		["skull", "ff4a5a", "SECOND FORM", "Big bosses change at half health. They drop a repair and a shield then."],
 		["check", "ffd23a", "BOUNTY BOARD", "Under SIDE JOBS: three goals that count in every job. Paid in parts."],

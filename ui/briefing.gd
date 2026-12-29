@@ -17,7 +17,7 @@ func backdrop() -> void: UiBackdrop.make(self, "paper", 0.55)
 func heading() -> String: return str(m.get("name", "JOB")).to_upper()
 
 func subheading() -> String:
-	return "%s. Fee: %s." % [str(DB.item("regions", m.region).name).capitalize(), Ui.cr(int(float(m.get("reward", 0)) * Game.diff().pay * (0.4 if m.get("id", "") in Game.p.done else 1.0)))]
+	return "%s. Fee: %s.%s" % [str(DB.item("regions", m.region).name).capitalize(), Ui.cr(int(float(m.get("reward", 0)) * Game.diff().pay * (0.4 if m.get("id", "") in Game.p.done else 1.0))), " They have heard about your guns, and brought more." if float(Challenge.of(m).get("hp", 1.0)) > 1.1 else ""]
 
 func build() -> void:
 	panels.clear()

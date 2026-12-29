@@ -51,13 +51,17 @@ static func sign_job(job: Dictionary) -> Dictionary:
 	d.riders = job.get("riders", []) + d.own
 	return d
 
+static func _tier(def: Dictionary) -> float: return 4.0 if Game.year() > 0 else Region.of(def.get("loot_region", def.region)).tier
+
+static func may_be_orange(def: Dictionary) -> bool: return Arms.legends_at(_tier(def))
+
 ## After a job that was won with at least half the fee: the part. A lost one keeps its small print for the next try.
 static func settle(def: Dictionary, r: Dictionary) -> void:
 	if not r.win or not def.has("own"): return
 	Game.p.flags.erase("pact")
 	if float(r.get("fee", 1.0)) < 0.5: return
-	var tier: float = 4.0 if Game.year() > 0 else Region.of(def.get("loot_region", def.region)).tier
-	var orange := trouble(def.own) + 0.001 >= ORANGE and randf() < 0.34
+	var tier := _tier(def)
+	var orange := may_be_orange(def) and trouble(def.own) + 0.001 >= ORANGE and randf() < 0.34
 	r.own_part = Arms.legend(tier) if orange else Arms.improve(Arms.roll(tier, 0.3), grade(def.own))
 	if not r.has("loot"): r.loot = []
 	r.loot.append(r.own_part)
