@@ -48,6 +48,10 @@ func _ready() -> void:
 	Courier.conf = {}
 	await note("no server")
 	check(not fb.busy, "without a server there is no question")
+	var old := FileAccess.open(Notebook.PATH, FileAccess.READ_WRITE)          # as v0.37 wrote them: no id, no state
+	old.seek_end()
+	old.store_line(JSON.stringify({"mood": "note", "text": "very old", "date": "2026-12-28T10:00:00", "version": "0.37", "section": "I", "place": "title"}))
+	old.close()
 	Courier.conf = {"url": "http://127.0.0.1:%s/api/v1/feedback" % port, "key": "test-key"}
 	await wait(0.3)
 	var left := [0]
@@ -66,8 +70,13 @@ func _ready() -> void:
 	await note("three")
 	await wait(0.5)
 	var st := await server()
-	check(st.notes.size() == 1 and st.notes.values()[0].text == "three", "yes sends this note and none of the older ones, has %d" % st.notes.size())
-	check(Notebook.all()[-1].state == "sent", "marked as sent")
+	check(st.notes.values().map(func(q): return q.text) == ["no server", "very old", "three"], "yes sends every note, the older ones too, has " + str(st.notes.values().map(func(q): return q.text)))
+	check(Notebook.all().all(func(q): return q.get("state", "") == "sent"), "marked as sent")
+	for i in 2:
+		Notebook.remove(0)
+		await now()
+	st = await server()
+	check(st.notes.size() == 1 and Notebook.gone().is_empty(), "an old note deleted here is deleted there")
 	check(st.notes.values()[0].keys().all(func(k): return k in ["id", "install", "system", "version", "date", "mood", "text", "section", "place", "file", "wars", "credits", "ship", "gear", "picture"]), "nothing but what the terms say: " + str(st.notes.values()[0].keys()))
 	await server("/_fail/503")
 	Notebook.add("good", "with a picture", Notebook.place(), Image.create(1920, 1080, false, Image.FORMAT_RGB8))

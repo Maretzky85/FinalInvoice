@@ -16,3 +16,4 @@ while pgrep -x 'FinalInvoice.x8' > /dev/null; do sleep 2; done      # the proces
 mv -f "$NEW" "$OUT"
 [ -n "${1:-}" ] || { cp tools/launcher.sh build/.start && chmod +x build/.start && mv -f build/.start build/FinalInvoice.x86_64; }      # what Maro starts: asks for the strong card
 echo "$OUT"
+[ -s server.json ] || printf '\nWARNING: no server.json here (it is not in git). This build cannot send feedback or recordings: notes stay on the computer.\nCopy it from the other machine and build again.\n' >&2

@@ -13,7 +13,7 @@ static func open(parent: Control, title: String, hint: String, start: String, th
 	o.always = always
 	o.back = parent.get_viewport().gui_get_focus_owner()
 	o.size = parent.size
-	o.z_index = 5
+	o.z_index = 40                 # like a question box: above MY NOTES (38)
 	parent.add_child(o)
 	var w := 1300.0
 	var box := UiPanel.make(o, Rect2((o.size.x - w) * 0.5, o.size.y * 0.5 - 130, w, 240), Ui.GOLD, func(c):

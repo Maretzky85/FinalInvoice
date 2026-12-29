@@ -1,6 +1,6 @@
 class_name Notebook
 ## The player's notes: user://feedback/notes.jsonl, one per line, with a picture each. Read by tools/feedback.py.
-## A note leaves this computer only if the player said yes (send = true), see core/courier.gd. state: "" = waiting, "sent", "refused".
+## Every note goes to the maker once the player has agreed, also those written before, see core/courier.gd. state: "" = waiting, "sent", "refused".
 const DIR := "user://feedback"
 const PATH := DIR + "/notes.jsonl"
 const GONE := DIR + "/gone.json"          ## ids of deleted notes that the server still has
@@ -30,7 +30,7 @@ static func place() -> Dictionary:
 
 static func add(mood: String, text: String, where: Dictionary, shot: Image = null) -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
-	var d := {"id": new_id(), "send": Courier.allowed(), "state": "", "version": ProjectSettings.get_setting("application/config/version", "?"), "date": Time.get_datetime_string_from_system(), "mood": mood, "text": text}
+	var d := {"id": new_id(), "state": "", "version": ProjectSettings.get_setting("application/config/version", "?"), "date": Time.get_datetime_string_from_system(), "mood": mood, "text": text}
 	d.merge(where)
 	if not Game.p.is_empty():
 		var gear := {}
@@ -51,6 +51,14 @@ static func count() -> int: return all().size()
 static func all() -> Array:
 	if not FileAccess.file_exists(PATH): return []
 	return Array(FileAccess.get_file_as_string(PATH).split("\n", false)).map(func(x): return JSON.parse_string(x)).filter(func(q): return q is Dictionary and q.has_all(["text", "mood", "date"]))
+
+## What the server does not have yet. Notes from v0.37 have no id: they get one here.
+static func waiting() -> Array:
+	var a := all()
+	var bare := a.filter(func(q): return not q.has("id"))
+	for q in bare: q.id = new_id()
+	if not bare.is_empty(): _put(a)
+	return a.filter(func(q): return str(q.get("state", "")) == "")
 
 static func new_id() -> String: return Crypto.new().generate_random_bytes(16).hex_encode()
 
@@ -84,7 +92,7 @@ static func picture(q: Dictionary) -> String:
 static func remove(i: int) -> void:
 	var a := all()
 	if picture(a[i]) != "": DirAccess.remove_absolute(ProjectSettings.globalize_path(picture(a[i])))
-	if a[i].get("send", false): _gone(gone() + [a[i].id])          # also if it seems unsent: an answer may have been lost
+	if a[i].has("id"): _gone(gone() + [a[i].id])          # also if it seems unsent: an answer may have been lost
 	a.remove_at(i)
 	_put(a)
 

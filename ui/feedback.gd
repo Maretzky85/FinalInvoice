@@ -102,10 +102,10 @@ func _ask() -> void:
 		_words("note", "FEEDBACK")
 		return
 	var o := MOODS.map(func(q): return [q[0], _words.bind(q[1], q[0]), {"sub": q[2], "accent": q[3], "h": 88.0}])
-	UiModal.ask(stage, "FEEDBACK", "About this place, right now. A picture of it is added. " + ("It goes to %s." % Courier.host() if Courier.allowed() else "It stays on this computer."), o, Ui.GOLD, 0, 1000.0).on_cancel = _close
+	UiModal.ask(stage, "FEEDBACK", "About this place, right now. A picture of it is added. " + ("It goes to %s." % Courier.host() if Courier.allowed() else "It waits on this computer until a version of the game can send it."), o, Ui.GOLD, 0, 1000.0).on_cancel = _close
 
 func _words(mood: String, title: String) -> void:
-	var a := UiAsk.open(stage, title, "%s %s %s, %s." % ["What is good, annoying, unclear or broken here?" if mood == "note" else "A few words, if you like.", "A or Enter" if Pad.using_pad else "Enter", "sends it with a picture to " + Courier.host() if Courier.allowed() else "saves it with a picture on this computer", "B goes back" if Pad.using_pad else "Escape forgets it"], "", func(s: String):
+	var a := UiAsk.open(stage, title, "%s %s %s, %s." % ["What is good, annoying, unclear or broken here?" if mood == "note" else "A few words, if you like.", "A or Enter" if Pad.using_pad else "Enter", "sends it with a picture to " + Courier.host() if Courier.allowed() else "saves it with a picture, to be sent later", "B goes back" if Pad.using_pad else "Escape forgets it"], "", func(s: String):
 		if mood != "note" or s.strip_edges() != "":
 			Notebook.add(mood, s.strip_edges(), where, shot)
 			Sfx.play("ui_stamp")

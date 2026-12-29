@@ -19,7 +19,7 @@ func _ready() -> void:
 	var h := minf(960.0, size.y - 80.0)
 	var box := UiPanel.make(self, Rect2(260, (size.y - h) * 0.5, 1400, h), Ui.GOLD, func(c):
 		Ui.text(c, Vector2(50, 24), "MY NOTES", 60, Ui.GOLD, {"title": true})
-		Ui.text(c, Vector2(52, 98), ("New ones go to %s. Change or delete one here, and it changes there too." % Courier.host() if Courier.allowed() else "Only on this computer, until you send them yourself. Choose one to change or delete it."), 26, Ui.DIM)
+		Ui.text(c, Vector2(52, 98), ("They go to %s. Change or delete one here, and it changes there too." % Courier.host() if Courier.allowed() else "They wait on this computer until a version of the game can send them. Choose one to change or delete it."), 26, Ui.DIM)
 		Ui.text(c, Vector2(50, h - 52), "%s: OPEN     %s: BACK" % [Pad.glyph("ui_accept"), Pad.glyph("ui_cancel")], 26, Ui.DIM, {"title": true}), {"fill": Ui.INK})
 	list = UiList.make(box, Rect2(40, 140, 1320, h - 210))
 	_fill()
@@ -38,7 +38,6 @@ func _fill() -> void:
 
 func _state(q: Dictionary) -> String:
 	if not Courier.ready(): return ""
-	if not q.get("send", false): return "ONLY HERE"
 	return {"sent": "SENT", "refused": "REFUSED"}.get(q.get("state", ""), "WAITING")
 
 func _one(i: int) -> void:
