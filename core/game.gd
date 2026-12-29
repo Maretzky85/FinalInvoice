@@ -143,16 +143,8 @@ func upgrade_cost(id: String, lvl: int) -> int:
 func max_level(id: String) -> int:
 	return mini(MAX_LEVEL, DB.part(id).levels.size()) if DB.part(id).has("levels") else 1
 
-## Everything paid for a part. Selling refunds all of it: experimenting is free.
-func value(part) -> int:
-	if part == null: return 0
-	var base := int(DB.part(part.id).price)
-	var v := base
-	if DB.part(part.id).get("unique", false): v = 0             # boss loot was free: only its upgrades are refunded
-	elif part.get("found", false): v = int(base * float(Rarity.info(part).scrap))           # briefcase loot sells for scrap value
-	v -= int(part.get("off", 0))                                   # bought with a discount: refunded at what was paid
-	for l in range(int(part.get("lvl0", 1)), int(part.lvl)): v += upgrade_cost(part.id, l)
-	return v
+## What the shop gives for a part (core/refund.gd).
+func value(part) -> int: return Refund.value(part)
 
 ## Price of a new part here: friends of the station's owner pay less, enemies more.
 func part_price(id: String) -> int:
@@ -168,13 +160,19 @@ func buy_part(id: String, sl: String) -> bool:
 	changed.emit()
 	return true
 
-func upgrade(sl: String) -> bool:
+func upgrade(sl: String) -> bool: return p.loadout[sl] != null and set_level(sl, int(p.loadout[sl].lvl) + 1)
+func downgrade(sl: String) -> bool: return p.loadout[sl] != null and set_level(sl, int(p.loadout[sl].lvl) - 1)
+
+## Buys levels or gives them back, all in one deal.
+func set_level(sl: String, to: int) -> bool:
 	var it = p.loadout[sl]
-	if it == null or int(it.lvl) >= max_level(it.id): return false
-	var c := upgrade_cost(it.id, int(it.lvl))
-	if int(p.credits) < c: return false
-	it.lvl = int(it.lvl) + 1
-	_book(-c, "%s, now level %d" % [DB.part(it.id).name, it.lvl])
+	if it == null or to == int(it.lvl) or to < Refund.lowest(it) or to > max_level(it.id): return false
+	var money := Refund.step(it, to)
+	if int(p.credits) + money < 0: return false
+	var up := to > int(it.lvl)
+	it.lvl = to
+	if Refund.used(it): it.flown = mini(int(it.flown), to)      # a level bought again is new again
+	_book(money, "%s, %s level %d" % [DB.part(it.id).name, "now" if up else "back to", to])
 	changed.emit()
 	return true
 
@@ -187,13 +185,6 @@ func set_mod(sl: String, tier: int, id: String) -> bool:
 	changed.emit()
 	return true
 
-func downgrade(sl: String) -> bool:
-	var it = p.loadout[sl]
-	if it == null or int(it.lvl) <= int(it.get("lvl0", 1)): return false
-	it.lvl = int(it.lvl) - 1
-	pay(upgrade_cost(it.id, int(it.lvl)), "%s, back to level %d" % [DB.part(it.id).name, it.lvl])
-	return true
-
 ## Slots of this ship that take the part, empty ones first.
 func homes(part) -> Array:
 	if part == null: return []
@@ -204,6 +195,7 @@ func equip_from_stash(i: int, sl: String) -> bool:
 	var it = p.stash[i]
 	if not fits(it.id, sl) or not has_slot(sl): return false
 	p.stash.remove_at(i)
+	it.erase("junk")
 	if p.loadout[sl] != null: p.stash.append(p.loadout[sl])
 	p.loadout[sl] = it
 	changed.emit()
@@ -216,11 +208,36 @@ func unequip(sl: String) -> bool:
 	changed.emit()
 	return true
 
-func sell_stash(i: int) -> void:
-	var it = p.stash[i]
-	p.stash.remove_at(i)
-	p.credits = int(p.credits) + value(it)
-	if value(it) > 0: receipt.emit(value(it), "%s, sold" % DB.part(it.id).name)
+func sell_stash(i: int) -> void: sell_parts([p.stash[i]])
+
+## Sells stored parts in one deal. Until takeoff they can be bought back for the same money.
+func sell_parts(parts: Array) -> void:
+	var total := 0
+	if not p.has("sold"): p.sold = []
+	for it in parts:
+		var v := value(it)
+		p.stash.remove_at(p.stash.find_custom(func(q): return is_same(q, it)))
+		it.erase("junk")
+		p.sold.push_front({"part": it, "paid": v})
+		total += v
+	p.credits = int(p.credits) + total
+	if total > 0: receipt.emit(total, "%s, sold" % DB.part(parts[0].id).name if parts.size() == 1 else "%d parts, sold" % parts.size())
+	changed.emit()
+
+func buy_back(i: int) -> bool:
+	var deal: Dictionary = p.sold[i]
+	if int(p.credits) < int(deal.paid): return false
+	p.sold.remove_at(i)
+	p.stash.append(deal.part)
+	p.credits = int(p.credits) - int(deal.paid)
+	if int(deal.paid) > 0: receipt.emit(-int(deal.paid), "%s, bought back" % DB.part(deal.part.id).name)
+	changed.emit()
+	return true
+
+func junk() -> Array: return p.stash.filter(func(q): return q.get("junk", false))
+
+func mark_junk(i: int) -> void:
+	if not p.stash[i].erase("junk"): p.stash[i].junk = true
 	changed.emit()
 
 ## part: {id, lvl, clause, found}. lvl0 = level it was found at: only upgrades above it are refunded.
@@ -234,7 +251,7 @@ func give_part(part: Dictionary) -> void:
 func stock(sl: String, loc := "") -> Array:
 	var l: Dictionary = DB.item("locations", loc if loc != "" else p.loc)
 	var kind := "side" if sl in ["left", "right"] else ("front" if sl == "front2" else sl)
-	return (DB.all("weapons") + DB.all("gear")).filter(func(w): return w.slot == kind and _sold_at(w, l))
+	return Shelf.today((DB.all("weapons") + DB.all("gear")).filter(func(w): return w.slot == kind and _sold_at(w, l)), l.id)
 
 func _sold_at(w: Dictionary, l: Dictionary) -> bool:
 	if w.get("unique", false) or w.get("legend", false) or float(w.get("tier", 1)) > float(l.tech): return false
@@ -327,6 +344,7 @@ func neighbours(id := "") -> Array:
 ## Moves one hop (inside a system or through one gate, core/systems.gd). Returns an ambush mission definition if pirates smelled the cargo, else {}.
 func travel(to: String) -> Dictionary:
 	var took := Systems.days(p.loc, to)
+	Refund.takeoff(p)
 	p.loc = to
 	if took == 0:                      # a local flight with an empty hold: no day, no trouble
 		changed.emit()
@@ -368,6 +386,8 @@ func power() -> float:
 	return clampf(log(1.0 + v / 4000.0) / log(1.0 + 600000.0 / 4000.0), 0.0, 1.0)
 
 func start_mission(def: Dictionary) -> void:
+	Refund.takeoff(p)
+	save()
 	def = Encounters.prepare(Pact.sign_job(def))
 	goto("brief" if def.has("brief") else "mission", {"mission": def})
 

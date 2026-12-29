@@ -84,7 +84,7 @@ static func discount_note() -> String:
 	var k := int(round((1.0 - part_factor()) * 100.0))
 	if absi(k) < 1: return ""
 	var n: String = str(DB.item("corps", owner()).short).capitalize()
-	return "%s friends pay %d%% less. Full refund of what you paid." % [n, k] if k > 0 else "%s adds %d%% for people like you." % [n, -k]
+	return "%s friends pay %d%% less." % [n, k] if k > 0 else "%s adds %d%% for people like you." % [n, -k]
 
 static func ambush_risk(risk: float, to: String) -> float:
 	var r := rep(owner(to))

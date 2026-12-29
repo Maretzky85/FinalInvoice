@@ -52,14 +52,14 @@ static func for_page(page: UiPage) -> Array:
 	var o := []
 	match page.id:
 		"dock":
-			if can_up: o.append(["gun%d" % int(gun.lvl), "You have %s and a very small gun. UPGRADES makes it bigger for %s. Do that before you fly." % [Ui.cr(int(Game.p.credits)), Ui.cr(up)], page.spots.outfit])
+			if can_up: o.append(["gun%d" % int(gun.lvl), "You have %s and a very small gun. The WORKSHOP makes it bigger for %s. Do that before you fly." % [Ui.cr(int(Game.p.credits)), Ui.cr(up)], page.spots.outfit])
 			if page.plate.get("title") != "NO MORE WARS": o.append(["story", "This is the next story job. It is the best way to earn at the start. Everything else in this port is optional.", page.plate])
 			if int(Game.p.stats.missions) > 0: o.append(["jobs", "Need money? This office has extra jobs, a new list every day. Look at the skulls before you sign.", page.spots.jobs])
 		"jobs": o.append(["skulls", "The skulls show the danger. Take one or two for now. Three or more is for pilots with better guns, or worse luck.", page.list])
 		"outfit":
-			if can_up: o.append(["up%d" % int(gun.lvl), "This is your main gun. Press %s to upgrade it for %s. If you do not like it, the SELL page pays the same money back." % [Pad.glyph("alt"), Ui.cr(up)], page.slots.front])
+			if can_up: o.append(["up%d" % int(gun.lvl), "This is your main gun. Press %s to upgrade it for %s. Until you fly with it, you can give it back for the same money." % [Pad.glyph("alt"), Ui.cr(up)], page.slots.front])
 			var room: bool = Game.has_slot("front2") and Game.p.loadout.front2 == null
-			o.append(["colours", ("There is room for a second main gun here. The BUY page has some, there is no hurry.\n" if room else "") + "Two kinds of guns: ENERGY eats blue shields, KINETIC breaks steel plates and reloads. In the end you want one of each.", page.slots.get("front2")])
+			o.append(["colours", ("There is room for a second main gun here. The shop sells some, there is no hurry.\n" if room else "") + "Two kinds of guns: ENERGY eats blue shields, KINETIC breaks steel plates and reloads. In the end you want one of each.", page.slots.get("front2")])
 			o.append(["rear", "This one shoots backwards. Remember it when somebody comes from behind.", page.slots.get("rear")])
 		"hangar": o.append(["ships", "Ships. Too dear for now, dear. Each one has a trick of its own, so have a look and save up.", null])
 		"market": o.append(["market", "Optional. Buy what is cheap here and sell it where it is dear. You can win this war without a single noodle.", null])

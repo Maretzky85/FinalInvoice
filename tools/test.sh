@@ -3,6 +3,6 @@
 cd "$(dirname "$(readlink -f "$0")")/.." || exit 1
 D=$(mktemp -d)
 part() { XDG_DATA_HOME="$D/$1" timeout 110 godot --headless --path . res://tools/test.tscn -- "${@:2}" 2>&1 | grep -E "TEST|FAIL|SCRIPT|gd:" | head -20; }
-part a privateer school & part b forms legends elites bounties new_year paints & part c scripts economy missiles clauses rarity surprises guests luck content campaign jobs streaks rifts places bars &
+part a privateer school & part b forms legends elites bounties new_year paints & part c scripts economy refunds missiles clauses rarity surprises guests luck content campaign jobs streaks rifts places bars &
 part d stance graze pact goals scan odd odd_mods & part e gpu padmap lab advice recipes walk looks modules crew & wait
 rm -rf "$D"

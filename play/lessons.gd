@@ -9,7 +9,7 @@ const LINES := {
 	"special": ["That hurt. Your special is for days like this. You have only a few of them, like friends.", "PRESS {special} FOR YOUR SPECIAL"],
 	"combo": ["Ten wrecks in a row: that is a bonus, it is on the left. Take a hit on the hull and we forget one.", ""],
 	"shield": ["Shield gone. The blue bar grows back if nobody hits you for a moment. The orange one does not.", ""],
-	"energy": ["Out of energy. All your guns drink from one generator, and it is a small one. UPGRADES has thirstier people in mind.", ""],
+	"energy": ["Out of energy. All your guns drink from one generator, and it is a small one. The WORKSHOP has thirstier people in mind.", ""],
 	"power": ["Out of energy. Your other gun runs on bullets. Let the generator have its little rest.", "PRESS {swap} FOR YOUR OTHER GUN"],
 	"back": ["They also come from behind. The arrow at the edge shows where. Rear guns exist. I only mention it.", ""],
 	"ward": ["Blue bubble: a shield. Your bullets tickle it. Energy guns have it for breakfast.", ""],

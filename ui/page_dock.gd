@@ -4,7 +4,7 @@ extends UiPage
 const PARTS := {                 ## building: left edge and width (of 1840), height share, how far in front, visible flank
 	"jobs": [372, 288, 0.80, 14, 1], "hangar": [706, 428, 0.84, 0, 0], "market": [1180, 288, 0.80, 14, -1],
 	"bar": [8, 312, 0.92, 28, 1], "outfit": [1520, 312, 0.92, 28, -1]}
-const NAMES := {"bar": "BAR", "jobs": "SIDE JOBS", "hangar": "SHIPS", "market": "MARKET", "outfit": "UPGRADES"}
+const NAMES := {"bar": "BAR", "jobs": "SIDE JOBS", "hangar": "SHIPS", "market": "MARKET", "outfit": "WORKSHOP"}
 var S := {}
 var ground := 0.0                ## baseline of the back row
 var spots := {}
@@ -90,7 +90,7 @@ func _note(k: String) -> String:
 			return "%d contract%s" % [n, "" if n == 1 else "s"]
 		"outfit":
 			var n: int = base.tempt.can
-			return "%d upgrade%s in reach" % [n, "" if n == 1 else "s"] if n > 0 else "100% refund"
+			return "%d upgrade%s in reach" % [n, "" if n == 1 else "s"] if n > 0 else "Try before you pay"
 		"hangar": return "%d ship%s in stock" % [Game.ship_stock().size(), "" if Game.ship_stock().size() == 1 else "s"]
 	return "Hold %d / %d" % [Game.cargo_used(), Game.cargo_max()]
 
@@ -200,7 +200,7 @@ func _tags() -> void:
 
 ## Back from a building: still in front of it. On arrival: the next job.
 func grab() -> void:
-	var k: String = {"story": "jobs", "extras": "outfit", "buy": "outfit", "sell": "outfit", "paint": "hangar", "news": "bar"}.get(base.came, base.came)
+	var k: String = {"story": "jobs", "extras": "outfit", "sell": "outfit", "paint": "hangar", "news": "bar"}.get(base.came, base.came)
 	Ui.grab(spots.get(k, plate))
 
 func refresh() -> void:

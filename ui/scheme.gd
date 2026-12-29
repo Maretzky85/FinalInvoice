@@ -18,7 +18,7 @@ func _ready() -> void:
 	var h := 838.0
 	var box := UiPanel.make(self, Rect2((size.x - w) * 0.5, maxf(8.0, (size.y - h) * 0.5), w, h), Ui.GOLD, func(c):
 		Ui.text(c, Vector2(46, 20), "BONUS SCHEME", 58, Ui.GOLD, {"title": true})
-		Ui.text(c, Vector2(420, 26), "Wrecks in a row raise your streak. Each level adds its bonus to the ones before.", 25, Ui.TEXT)
+		Ui.text(c, Vector2(420, 26), "Wrecks in a row raise your streak. Each level adds its bonus, only while the streak lasts.", 25, Ui.TEXT)
 		Ui.text(c, Vector2(420, 58), "A hit on the hull or a long pause costs one level.    Best combo so far: x%d" % int(Game.p.stats.get("best_combo", 0)), 25, Ui.DIM))
 	var y := 104.0
 	for lv in range(1, 6):

@@ -31,6 +31,7 @@ static func wear(body: Node3D) -> ShaderMaterial:
 static func _box(body: Node3D) -> AABB:
 	var b := AABB()
 	for n in body.find_children("*", "MeshInstance3D", true, false):
+		if n.name == "mounts": continue
 		var q: AABB = n.transform * n.mesh.get_aabb()
 		b = q if b.size == Vector3.ZERO else b.merge(q)
 	return b
@@ -79,6 +80,18 @@ static func dress_pod(pod: Node3D, w: Dictionary) -> void:
 		if up >= 4: k.tube(at + Vector3(s * 0.08, 0, -0.12), 0.035, 0.035, 0.42, GOLD if up >= 6 else Color("8d93a8"), "z", 5)
 	_attach(k, pod)
 
+## Where a main gun sits: a pair, the second gun further out and back. nth = 0 or 1.
+static func _gun_spots(b: AABB, nth: int) -> Array:
+	var c := b.get_center()
+	var px := clampf(b.size.x * 0.5 * 0.36, 0.45, 0.95) + nth * 0.42
+	return [-1.0, 1.0].map(func(s): return Vector3(c.x + s * px, c.y + b.size.y * 0.12, b.position.z + b.size.z * (0.26 + 0.14 * nth)))
+
+## The places of a slot on this model, for pointing at them: main guns on the hull, sidekicks beside it.
+static func spots(body: Node3D, sl: String, lo: Dictionary) -> Array:
+	var b := _box(body)
+	if sl in ["left", "right"]: return [b.get_center() + Vector3((b.size.x * 0.5 + 0.25) * (-1.0 if sl == "left" else 1.0), 0, 0)]
+	return _gun_spots(b, 1 if sl == "front2" and lo.get("front") != null else 0)
+
 ## Bolts the fitted parts onto a ship model. lo = loadout of the profile. Call before wear().
 static func dress(body: Node3D, lo: Dictionary) -> void:
 	var b := _box(body)
@@ -87,7 +100,6 @@ static func dress(body: Node3D, lo: Dictionary) -> void:
 	var k := Kit.new()
 	k.outline = 0.05
 	var steel := Color("4a4e5c")
-	var x := clampf(half * 0.36, 0.45, 0.95)
 	var y := c.y + b.size.y * 0.12
 	var slot := 0
 	for sl in ["front", "front2"]:
@@ -96,10 +108,7 @@ static func dress(body: Node3D, lo: Dictionary) -> void:
 		var col := Color(w.get("color", "28e6ff"))
 		var up := Growth.of(w)
 		var big := 0.6 + 0.06 * int(lo[sl].lvl)
-		var px := x + slot * 0.42
-		var z := b.position.z + b.size.z * (0.26 + 0.14 * slot)
-		for s in [-1.0, 1.0]:
-			var at := Vector3(c.x + s * px, y, z)
+		for at in _gun_spots(b, slot):
 			match str(w.get("kind", "bullet")):
 				"beam", "lightning":
 					k.tube(at, 0.15 * big, 0.2 * big, 0.9 * big, steel, "z", 6)

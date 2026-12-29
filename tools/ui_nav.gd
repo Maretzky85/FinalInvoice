@@ -304,6 +304,7 @@ func controls() -> void:
 ## Boss -> invoice -> story scene -> next screen, for every chapter.
 ## The feedback button: everywhere, and it leaves everything as it was.
 func feedback() -> void:
+	pad = false                                                       # with a pad four answers come first
 	var fb := UiFeedback.new()
 	add_child(fb)
 	Game.start_new(9, "normal")
@@ -494,41 +495,64 @@ func orientation() -> void:
 	check(is_same(Game.p, real), "orientation: left in any other way, the real pilot is back at once")
 	await wait(0.5)
 
-## An empty slot is not a welded one, and UPGRADES shows the way to the other two pages.
+## The workshop with the keys: empty slots, trying levels on, the ship picture, junk and buying back.
 func workshop() -> void:
 	Game.start_new(9, "normal")
 	Game.p.stats.missions = 5
-	Game.p.credits = 5000
-	load("res://ui/page_outfitter.gd").slot = "front2"
+	Game.p.credits = 50000
+	var shop = load("res://ui/page_workshop.gd")
+	shop.slot = "front2"
 	Game.goto("base")
 	await wait(0.8)
 	Game.screen.show_tab("outfit")
 	await wait(0.4)
 	await hits("ok")
-	check(not "welded" in Game.screen.line, "workshop: an empty slot is not welded shut")
-	check(Game.screen.page.list.keys == ["shop"] and Game.screen.page.list.focused() == 0, "workshop: it offers the shelf, has " + str(Game.screen.page.list.keys))
-	if Game.screen.page.list.focused() == 0: await hits("ok")
-	await wait(0.4)
-	check(Game.screen.tab == "buy" and focus() == Game.screen.page.slots.front2, "workshop: and leads to the same slot on the next page, is " + Game.screen.tab)
-	Game.screen.show_tab("outfit")
-	await wait(0.4)
-	Ui.grab(Game.screen.page.slots.shield)
-	Game.upgrade("shield")
-	Game.screen.page.refresh()
-	var c := int(Game.p.credits)
 	var keys: Array = Game.screen.page.list.keys
-	check("shop" in keys and "lower" in keys, "workshop: a better one and the money back are offered, has " + str(keys))
-	if "lower" in keys:
-		Game.screen.page.list.grab("lower")
-		await hits("ok")
-		check(int(Game.p.loadout.shield.lvl) == 1 and int(Game.p.credits) > c and focus() == Game.screen.page.slots.shield, "workshop: one level back, and a second Enter does nothing else")
-	load("res://ui/page_outfitter.gd").slot = "front"
+	check(not "welded" in Game.screen.line and Game.screen.page.list.focused() == 0 and str(keys[0]).begins_with("buy"), "workshop: an empty slot leads to the shelf, has " + str(keys))
+	await hits("no")
+	Ui.grab(Game.screen.page.slots.shield)
+	await hits("r")
+	var page = Game.screen.page
+	var c := int(Game.p.credits)
+	check(focus() == page.bar and page.bar.level == 2, "workshop: the level bar offers the next level")
+	await hits("r")
+	check(page.bar.level == 3 and int(Game.p.credits) == c and int(Game.p.loadout.shield.lvl) == 1, "workshop: trying a level costs nothing")
+	check(page.view.cand.lvl == 3, "workshop: and it is shown")
+	await hits("ok")
+	check(int(Game.p.loadout.shield.lvl) == 3 and int(Game.p.credits) < c, "workshop: two levels in one deal")
+	await hits("l l l l ok")
+	check(int(Game.p.loadout.shield.lvl) == 1 and int(Game.p.credits) == c, "workshop: and back for the same money")
+	await hits("ok ok")
+	check(int(Game.p.loadout.shield.lvl) == 1 and focus() == page.bar, "workshop: another Enter does not buy it again")
+	Ui.grab(page.slots.front)
+	page.list.grab("buyspread")
+	await hits("ok")
+	await wait(0.2)
+	check(Game.p.loadout.front.id == "pulse" and focus() is UiBtn and focus().title == "MAIN GUN 2", "workshop: the twin slot is empty, so the ship asks where")
+	await hits("ok")
+	check(Game.p.loadout.front.id == "pulse" and Game.p.loadout.front2.id == "spread", "workshop: bought for the second slot")
+	await hits("no")
+	page.list.grab("buyspread")
+	await hits("ok")
+	check(Game.p.loadout.front.id == "spread" and Game.p.stash.size() == 1, "workshop: with both taken it replaces this one")
+	Game.screen.show_tab("sell")
+	await wait(0.4)
+	await hits("x")
+	check(Game.junk().size() == 1 and Game.screen.page.list.keys[0] == "junk", "sell: marked as junk")
+	c = int(Game.p.credits)
+	await hits("y")
+	check(Game.p.stash.is_empty() and int(Game.p.credits) > c, "sell: all junk in one go")
+	check("back0" in Game.screen.page.list.keys, "sell: it can be bought back")
+	Game.screen.page.list.grab("back0")
+	await hits("ok")
+	check(Game.p.stash.size() == 1 and int(Game.p.credits) == c and not Game.p.stash[0].has("junk"), "sell: bought back for the same money")
+	shop.slot = "front"
 
 func tour() -> void:
 	for p in [true, false]:
 		pad = p
 		var n := "pad" if p else "keys"
-		load("res://ui/page_outfitter.gd").slot = "front"
+		load("res://ui/page_workshop.gd").slot = "front"
 		Game.goto("title")
 		await wait(0.6)
 		check(focus() != null, n + ": title has focus")
@@ -560,19 +584,17 @@ func tour() -> void:
 		await hits("x")
 		check(int(Game.p.credits) == c - up and int(Game.p.loadout.front.lvl) == 2, n + ": alt upgrades the front gun")
 		check(Game.screen.coach.id == "up2", n + ": and she goes on to the next upgrade, is " + Game.screen.coach.id)
-		await hits("> >")
-		check(Game.screen.tab == "sell" and Game.screen.page.list.keys[Game.screen.page.list.focused()] == "on_front", n + ": the third page sells, first the main gun")
+		await hits("d d d r ok")
+		check(Game.p.loadout.left != null, n + ": buy a sidekick")
+		await hits("no >")
+		check(Game.screen.tab == "sell" and Game.screen.page.list.keys[Game.screen.page.list.focused()] == "on_front", n + ": the next page sells, first the main gun")
 		await hits("ok ok")
 		check(int(Game.p.loadout.front.lvl) == 2, n + ": asks first, KEEP IT is chosen")
 		await hits("ok d ok")
 		await wait(0.1)
-		check(int(Game.p.credits) == c and int(Game.p.loadout.front.lvl) == 1, n + ": the level is refunded")
+		check(int(Game.p.loadout.front.lvl) == 1, n + ": the level is refunded")
 		check(not "on_front" in Game.screen.page.list.keys, n + ": but the main gun itself is not for sale")
-		await hits("<")
-		check(Game.screen.tab == "buy" and focus() == Game.screen.page.slots.front, n + ": the second page buys")
-		await hits("d d d r ok")
-		check(Game.p.loadout.left != null, n + ": buy a sidekick")
-		await hits(">")
+		Game.screen.page.list.grab("on_left")
 		await hits("ok d ok")
 		await wait(0.1)
 		check(Game.p.loadout.left == null and int(Game.p.credits) == c, n + ": sold for the full price")

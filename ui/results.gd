@@ -34,7 +34,7 @@ func _init() -> void:
 	phase = int(Game.args.get("phase", 0))       # 2 = back from the story scene
 	music = "win" if keeps else "lose"
 	comment = UiEcon.outro(m)[0].text if r.win and r.get("first", false) and r.get("unlocked", "") == "" and not m.get("finale", false) and not UiEcon.outro(m).is_empty() else COMMENT[r.get("grade", "C")].pick_random()
-	if r.has("told"): comment = ["I told you so. A bigger gun: %s. It is still under UPGRADES, dear.", "Did I say UPGRADES before you fly? I did. %s, dear. I have it in writing."].pick_random() % Ui.cr(int(r.told))
+	if r.has("told"): comment = ["I told you so. A bigger gun: %s. It is still in the WORKSHOP, dear.", "Did I say WORKSHOP before you fly? I did. %s, dear. I have it in writing."].pick_random() % Ui.cr(int(r.told))
 	lines.append(["For: %s" % str(m.get("name", "Services rendered")), "", "h"])
 	lines.append(["Wrecks delivered", "%d of %d" % [int(r.get("kills", 0)), int(r.get("total", 0))], "s"])
 	if r.has("job"): lines.append([r.job[0], str(r.job[1]), "s"])

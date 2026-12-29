@@ -5,7 +5,7 @@ const DIR := "user://feedback"
 const PATH := DIR + "/notes.jsonl"
 const GONE := DIR + "/gone.json"          ## ids of deleted notes that the server still has
 ## Sections of the game, as in the plan: A flying, B upgrades, C ships, D loot, E story, F side missions, G town, H trade and travel, I first steps and menus.
-const PAGES := {"dock": "I", "story": "E", "jobs": "F", "outfit": "B", "buy": "B", "sell": "B", "hangar": "C", "extras": "B", "paint": "C", "market": "H", "bar": "G", "news": "G"}
+const PAGES := {"dock": "I", "story": "E", "jobs": "F", "outfit": "B", "sell": "B", "hangar": "C", "extras": "B", "paint": "C", "market": "H", "bar": "G", "news": "G"}
 const SCREENS := {"title": "I", "map": "H", "brief": "E", "mission": "A", "results": "A", "encounter": "H", "tale": "E", "loot": "D"}
 
 ## Where the player is now: section, place in words, and what matters there.
@@ -17,7 +17,7 @@ static func place() -> Dictionary:
 	if id == "base":
 		d.place = "port: " + str(s.tab)
 		d.section = PAGES.get(s.tab, "I")
-		if s.tab in ["outfit", "buy"]: d.place += ", " + str(s.page.slot)
+		if s.tab == "outfit": d.place += ", " + str(s.page.slot)
 	elif s is Mission:
 		d.place = "flight: %s, %d s" % [s.def.get("id", "?"), int(s.clock)]
 		if s.school: d.place += ", lesson " + s.school.lesson()

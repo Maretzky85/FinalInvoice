@@ -15,6 +15,7 @@ var shown_credits := 0.0
 var sec_btns := []
 var tab_btns := []
 var said := 99.0             ## since the keeper answered something
+var since := 99.0            ## since he said anything at all
 var tempt := {}
 var arriving := false
 var fresh := []            ## jump lanes that opened just now
@@ -143,11 +144,17 @@ func say(s: String) -> void:
 	line = s
 	line_t = 0.0
 	said = 0.0
+	since = 0.0
 	_below()
 	face.talk(s.length() * 0.05)
 	strip.queue_redraw()
 
+## An opinion of the keeper about what you look at; never over a tip, and not all the time.
+func remark(about: String) -> void:
+	if coach.id == "" and since > 7.0: say(Keeper.says(about))
+
 func _process(dt: float) -> void:
+	since += dt
 	if said < 5.0:
 		said += dt
 		if said >= 5.0: _below()
@@ -255,7 +262,7 @@ func _take(go: String) -> void:
 		"story":
 			show_tab("dock")
 			page.grab.call_deferred()
-		"jobs", "outfit", "buy": show_tab(go)
+		"jobs", "outfit": show_tab(go)
 
 class UiTab extends Control:
 	signal pick

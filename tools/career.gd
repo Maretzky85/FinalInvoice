@@ -41,6 +41,7 @@ func done() -> void:
 	get_tree().quit()
 
 func fly(def: Dictionary) -> Dictionary:
+	Refund.takeoff(Game.p)
 	var m := Mission.new()
 	m.def = def
 	m.manual = true

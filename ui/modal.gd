@@ -7,7 +7,8 @@ var box: UiPanel
 var on_cancel := Callable()
 var must := false          ## only a button answers it: back shakes the box and leaves it open
 
-static func ask(parent: Control, title: String, text: String, options: Array, col := Ui.CYAN, start := 0, w := 900.0) -> UiModal:
+## aside = room kept free on the right for a picture.
+static func ask(parent: Control, title: String, text: String, options: Array, col := Ui.CYAN, start := 0, w := 900.0, aside := 0.0) -> UiModal:
 	var m := UiModal.new()
 	m.back = parent.get_viewport().gui_get_focus_owner()
 	m.z_index = 40
@@ -19,7 +20,7 @@ static func ask(parent: Control, title: String, text: String, options: Array, co
 	var bh := 0.0
 	for o in options: bh += float((o[2] if o.size() > 2 else {}).get("h", 76.0)) + 10.0
 	var h := 130.0 + th + bh + 24.0
-	m.box = UiPanel.make(m, Rect2(600 + (sz.x - w) * 0.5, (sz.y - h) * 0.5, w, h), col, func(c):
+	m.box = UiPanel.make(m, Rect2(600 + (sz.x - w - aside) * 0.5, (sz.y - h) * 0.5, w, h), col, func(c):
 		Ui.text(c, Vector2(50, 28), title, 56, col, {"title": true, "w": w - 100.0})
 		Ui.para(c, Vector2(50, 100), text, w - 100.0, 28))
 	var y := 116.0 + th

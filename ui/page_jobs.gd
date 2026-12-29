@@ -261,7 +261,7 @@ func _draw_power(c: Control, w: float, y: float) -> void:
 	var b := UiEcon.budget()
 	if b.draw <= b.power * 1.02 or y >= c.size.y - 60.0: return
 	Ui.icon(c, "energy", Vector2(56, c.size.y - 44), 18, Ui.ORANGE)
-	Ui.text(c, Vector2(86, c.size.y - 60), "Your guns want more power than you make. See UPGRADES.", 26, Ui.ORANGE, {"w": w - 130.0})
+	Ui.text(c, Vector2(86, c.size.y - 60), "Your guns want more power than you make. See the WORKSHOP.", 26, Ui.ORANGE, {"w": w - 130.0})
 
 func _swap(m: Dictionary) -> void:
 	var nr := Bounties.board().find(m.bounty)

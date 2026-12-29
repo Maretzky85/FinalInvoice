@@ -1,7 +1,6 @@
 extends UiScreen
 ## After the invoice: what was found, next to what is fitted. Fit it, sell it or keep it for later.
 ## args: {"parts": the finds, as they lie in the stash; "to": next screen}
-const NAMES := {"front": "MAIN GUN 1", "front2": "MAIN GUN 2", "missile": "MISSILES", "rear": "REAR GUN", "left": "LEFT SIDEKICK", "right": "RIGHT SIDEKICK", "special": "SPECIAL", "shield": "SHIELD", "generator": "GENERATOR"}
 const CARDS_W := 1140.0
 var parts := []
 var fate := {}              ## index -> "FITTED" / "SOLD"
@@ -102,7 +101,7 @@ func _show() -> void:
 		if _slot() != "": a.append(["ui_accept", "Fit it"])
 		a.append(["alt", "Sell, %s" % Ui.cr(Game.value(parts[sel])) if Game.value(parts[sel]) > 0 else "Throw it away"])
 		var h := Game.homes(parts[sel])
-		if h.size() > 1: a.append(["ui_right", "Compare with %s" % str(NAMES[h[(home + 1) % h.size()]]).to_lower()])
+		if h.size() > 1: a.append(["ui_right", "Compare with %s" % str(UiSlots.NAMES[h[(home + 1) % h.size()]]).to_lower()])
 	prompts(a + [["ui_cancel", "To the dock"]])
 
 func _draw_cards(c: Control) -> void:
@@ -110,8 +109,8 @@ func _draw_cards(c: Control) -> void:
 	var now = Game.p.loadout.get(sl)
 	if fate.has(sel): UiCompare.empty(c, CARDS_W, 0, str(fate[sel]), "Done. Next one, please.")
 	elif sl == "": UiCompare.empty(c, CARDS_W, 0, "NO SLOT", "This ship has no place for it. Another ship might. It waits in your stash.")
-	elif now == null: UiCompare.empty(c, CARDS_W, 0, "%s NOW" % NAMES[sl], "Empty. Anything is better than this.")
-	else: UiCompare.one(c, CARDS_W, 0, now, "%s NOW" % NAMES[sl])
+	elif now == null: UiCompare.empty(c, CARDS_W, 0, "%s NOW" % UiSlots.NAMES[sl], "Empty. Anything is better than this.")
+	else: UiCompare.one(c, CARDS_W, 0, now, "%s NOW" % UiSlots.NAMES[sl])
 	UiCompare.one(c, CARDS_W, 1, parts[sel], "YOU FOUND", now if not fate.has(sel) else null)
 	if sl == "" or fate.has(sel): return
 	var b := UiEcon.budget({sl: parts[sel]})
@@ -134,10 +133,7 @@ func _fit(i: int) -> void:
 	if fate.has(i) or h.size() < 2 or Game.p.loadout[h[0]] == null:
 		_fit_to(i, _slot())
 		return
-	h = Game.SLOTS.filter(func(sl): return sl in h)      # always in the same order
-	var o := h.map(func(sl): return [NAMES[sl], _fit_to.bind(i, sl), {"sub": "Replaces %s, level %d" % [Arms.title(Game.p.loadout[sl]), int(Game.p.loadout[sl].lvl)]}])
-	o.append(["NOT NOW", Callable()])
-	UiModal.ask(stage, "FIT IT WHERE?", "%s fits in two places. The old part goes into your stash." % Arms.title(parts[i]), o, Ui.CYAN, maxi(0, h.find(_slot())))
+	UiMountAsk.open(stage, parts[i], h, _slot(), func(sl): _fit_to(i, sl))
 
 func _fit_to(i: int, sl: String) -> void:
 	var k := _find(i)

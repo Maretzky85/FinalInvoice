@@ -333,3 +333,15 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - `play/growth.gd` Growth: the level goes to the picture only, never to the rules (`Arms.stats` puts it in `look`; tools/same.sh must stay "same").
 - Shots, one thing per upgrade in `play/shot.gdshader` grown(): glow, rim, side sparks, tail, two moons, gold crown. Waves and blades are large, so marked() stays inside their shape. Flames burn whiter. Specials send one ring more per upgrade.
 - Ship: `models/mounts.gd` _trim (bands, fins, lamp, side barrels, gold muzzle), rows of lamps for missiles, specials and side pods.
+
+## v0.55 (the shop, Maro's picks from eleven drawn ideas)
+- Two pages instead of three: WORKSHOP (`ui/page_workshop.gd`: levels, modifications, your parts, the shelf) and SELL (`ui/page_sell.gd`). Shared: `ui/part_view.gd` (the part in action, numbers, energy), `ui/slots.gd`.
+- From Tyrian: trying on. `ui/level_bar.gd`: left and right try a level, the price and what stays in the purse are shown, OK makes the deal (`Game.set_level`).
+- Refunds (`core/refund.gd`): everything back until takeoff (a job or a flight to another port), 70% afterwards (Maro: full refunds upset trading and planning). A part remembers the level it flew with (`flown`). Finds keep their scrap value. Parts from older files have no `flown` yet, so they can be given back in full once more.
+- No automatic trade-in: the old part goes to the stash and the keeper says what SELL gives for it.
+- From 7 Days to Die: modifications are places on the gun: LOCKED (level needed), EMPTY (free choice), ALWAYS ON. Not to be confused with combo bonuses, which last only as long as the combo; both texts say so.
+- From Privateer: `ui/mount_ask.gd` asks "where does it go?" on a picture of the ship, when a part fits two places.
+- From Borderlands: mark junk, sell it all in one go, buy back until takeoff (`Game.sell_parts`, `buy_back`, `mark_junk`).
+- From Raptor: every keeper has opinions (`data/keepers`, `core/keeper.gd`): look, buy, sell, dear. A keeper never talks over a tip of Dolores.
+- To try: SHORT SHELF in the test lab (`core/shelf.gd`), six things a slot, others every day. Off by default. Undecided.
+- Left out: offer of the day, best-upgrade button.

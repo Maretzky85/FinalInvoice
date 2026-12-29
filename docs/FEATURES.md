@@ -167,7 +167,7 @@ A question before every mission, a menu on every screen, the small print enlarge
 Choose the slot for a found part, side jobs that take a strong ship seriously, and hunts with changing targets.
 
 ## 34. Versions 0.44 and 0.45
-Gates show the system before you jump. Arrival banners wait for you. The workshop has pages: UPGRADES, BUY and SELL.
+Gates show the system before you jump. Arrival banners wait for you. The workshop has pages.
 
 ## 35. Version 0.46
 The workshop shows the way: from an empty slot to the shelf, and back out of a level. Dolores told you so. Every note is sent.
@@ -195,3 +195,6 @@ A fetched update installs itself when you quit. New buttons on the pad: shoulder
 
 ## 43. Upgrades one can see
 Each of the six upgrades of every weapon adds something to its shots and to the gun on your ship. The last one is gold. Only looks: no numbers changed.
+
+## 44. A shop you can try things in
+The workshop shows levels, modifications, your own parts and the shop for one slot on one page. Every gun and level fires in front of you before you pay. SELL sells marked junk in one go and gives it back until you fly. New things bring all your money back until takeoff, 70% afterwards. When a gun fits two places, your ship shows both. All 17 shopkeepers have opinions.

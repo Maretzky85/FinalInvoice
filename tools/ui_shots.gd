@@ -141,6 +141,13 @@ func run() -> void:
 				await shot("base_outfit_3", 1.2)
 				await press("alt")
 				await shot("base_outfit_4", 0.4)
+	if want("mounts"):                                    # where does it go?
+		sample()
+		Game.goto("base", {"tab": "outfit"})
+		await shot("mounts_shop", 1.0)
+		UiMountAsk.open(Game.screen.stage, {"id": "plasma", "lvl": 4}, ["front", "front2"], "front2", func(_sl): pass)
+		await shot("mounts", 1.2)
+		Game.screen.show_tab("sell")
 	if want("extras"):                                    # module bay and co-pilot, open and in use
 		sample()
 		Game.p.credits = 11000

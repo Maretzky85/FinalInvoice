@@ -76,6 +76,10 @@ func _port() -> void:
 	_switch("ASK ME AFTER EVERY FLIGHT", bool(Game.settings.get("rate", false)), func():
 		Game.settings.rate = not Game.settings.get("rate", false)
 		Game.save_settings(), "Was it fun, was it too hard? In your own files too. The lab always asks.")
+	_switch("SHORT SHELF", Shelf.short(), func():
+		Game.settings.short_shelf = not Shelf.short()
+		Game.save_settings()
+		Game.changed.emit(), "The shop shows %d things a slot, others every day. Stays on in your own files too." % Shelf.SIZE)
 	list.heading("START FROM", Ui.GOLD, "Replaces the pilot in the lab, not yours.")
 	for i in Dev.STARTS.size(): _row(Dev.STARTS[i].to_upper(), func():
 		Dev.start(i)

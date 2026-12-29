@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "school", "economy", "missiles", "clauses", "rarity", "legends", "challenge", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
+const GROUPS := ["scripts", "school", "economy", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -256,6 +256,54 @@ func clauses() -> void:
 	Game.upgrade("front")
 	ok(not (Game.downgrade("front") and Game.downgrade("front")), "found level is not refundable")
 	ok(int(Game.p.credits) == 100000, "found part upgrade refund")
+
+## Money back: all of it until takeoff, 70% afterwards, and no way to make money out of it.
+func refunds() -> void:
+	Game.p = Game.new_profile()
+	Game.p.credits = 100000
+	var price := int(DB.part("spread").price)
+	Game.buy_part("spread", "front")
+	Game.set_level("front", 4)
+	var paid := 100000 - int(Game.p.credits)
+	ok(paid == price - Refund.step({"id": "spread", "lvl": 1}, 4) and Game.value(Game.p.loadout.front) == paid, "new: worth what was paid")
+	Refund.takeoff(Game.p)
+	ok(absi(Game.value(Game.p.loadout.front) - int(round(paid * 0.7))) <= 4, "flown: 70%%, is %d of %d" % [Game.value(Game.p.loadout.front), paid])
+	var c := int(Game.p.credits)
+	Game.upgrade("front"); Game.downgrade("front")
+	ok(int(Game.p.credits) == c, "a new level on a used gun comes back in full")
+	Game.downgrade("front")
+	ok(int(Game.p.credits) == c + int(round(Game.upgrade_cost("spread", 3) * 0.7)), "a used level brings 70%")
+	c = int(Game.p.credits)
+	Game.upgrade("front"); Game.downgrade("front")
+	ok(int(Game.p.credits) == c, "bought again, it is new again")
+	ok(not Game.set_level("front", 99) and not Game.set_level("front", 0), "no levels that do not exist")
+	Game.p.credits = 10
+	ok(not Game.set_level("front", 7) and int(Game.p.credits) == 10, "no money, no deal, nothing taken")
+	Game.p = Game.new_profile()
+	Game.give_part({"id": "vulcan", "lvl": 2, "found": true, "rare": 2})
+	var v := Game.value(Game.p.stash[0])
+	Refund.takeoff(Game.p)
+	ok(v > 0 and Game.value(Game.p.stash[0]) == v, "finds keep their scrap value")
+	c = int(Game.p.credits)
+	Game.mark_junk(0)
+	Game.sell_parts(Game.junk())
+	ok(int(Game.p.credits) == c + v and Game.p.stash.is_empty(), "junk sold")
+	Game.p = JSON.parse_string(JSON.stringify(Game.p))
+	ok(Game.buy_back(0) and int(Game.p.credits) == c and Game.p.stash.size() == 1, "bought back, after loading the file too")
+	Game.sell_stash(0)
+	Refund.takeoff(Game.p)
+	ok(not Game.p.has("sold"), "after takeoff the counter is empty")
+	var was = Game.settings.get("short_shelf", false)
+	for l in DB.all("locations"):
+		ok(DB.has("keepers", l.keeper.id), "%s has no opinions" % l.keeper.id)
+		for sl in Game.SLOTS:
+			Game.settings.short_shelf = false
+			var all := Game.stock(sl, l.id)
+			Game.settings.short_shelf = true
+			var few := Game.stock(sl, l.id)
+			ok(few.size() == mini(all.size(), Shelf.SIZE) and few == Game.stock(sl, l.id) and few.all(func(w): return w in all), "short shelf at %s, %s: %d of %d" % [l.id, sl, few.size(), all.size()])
+			if not all.is_empty(): ok(all[0] in few, "the cheapest is always there")
+	Game.settings.short_shelf = was
 
 func rarity() -> void:
 	var n := [0, 0, 0, 0, 0]

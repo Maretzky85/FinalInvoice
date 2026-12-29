@@ -1,6 +1,6 @@
 class_name Advice
 ## "What should I do now?": the most useful next steps for this pilot, best first. Each: {title, text, go}.
-## go = where it is done: "story", "jobs", "outfit", "buy", "" (nothing to press).
+## go = where it is done: "story", "jobs", "outfit", "" (nothing to press).
 const START_DPS := 20.0          ## what a new ship does
 
 static func steps() -> Array:
@@ -13,7 +13,7 @@ static func steps() -> Array:
 	if not war.is_empty(): a.append(war)
 	else: a.append({"title": "THE STORY IS DONE", "text": "Jobs, black holes and the Endless Shift go on. Or sign for another year at the jobs office.", "go": "jobs"})
 	var b := UiEcon.budget()
-	if b.draw > b.power * 1.15: a.append({"title": "BUY A BETTER GENERATOR", "text": "Your guns use %d energy, the generator makes %d. Long fights end in weak fire." % [int(b.draw), int(b.power)], "go": "buy"})
+	if b.draw > b.power * 1.15: a.append({"title": "BUY A BETTER GENERATOR", "text": "Your guns use %d energy, the generator makes %d. Long fights end in weak fire." % [int(b.draw), int(b.power)], "go": "outfit"})
 	var mods := _mods()
 	if mods != "": a.append({"title": "PICK A FREE MODIFICATION", "text": "%s has one waiting. It costs nothing." % mods, "go": "outfit"})
 	if not weak and up > 0: a.append({"title": "SPEND SOMETHING", "text": "%d upgrade%s in reach. Money does nothing in your pocket." % [up, " is" if up == 1 else "s are"], "go": "outfit"})
