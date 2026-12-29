@@ -6,12 +6,18 @@ Status: scenario in progress. Nothing is built yet.
 - Epic and heavy, like the intro of the first X-COM: a monster roars into the camera, people answer.
 - The five scenes below, in this order.
 - What roars is an enemy mercenary in a fighter jet: another hired pilot, like you.
+- He is MAJOR DEDUCTION: big, bold, greedy, a walking tax office. (Name proposed by Claude, chosen by Maro.)
+- You destroyed the bridge, he billed it first and was paid. Your invoice was refused as a duplicate: one bridge, two invoices, so the books never balance.
 - You see the bridge fall and do not care: you shrug and fly on.
 - The bridge was collateral damage, like every ground object in the game. Nobody ordered it. It is just unpaid.
 
 ## Suggested by Claude, open for changes
 - The battle is played seriously. The joke comes only with the sheet of paper.
-- The jet has a painted shark mouth. It fills the screen when it roars.
+- The jet has a painted shark mouth with gold teeth. It fills the screen when it roars.
+- He shrugs back at you.
+- Huge man, tiny cockpit, medals made of coins. "Nothing personal. I take thirty percent of everybody."
+- He comes back later in the game.
+- One picture at a counter: he gets an envelope stamped PAID, you are next with the same bill, the window closes.
 - The enemy jets and our own carry the same small stamp. Nobody explains it. (ACCOUNTS pays both sides.)
 - The four companies arrive before the smoke clears: a parcel, a coffin, a smiling nurse, a lawsuit.
 - Never explain ACCOUNTS here. At most the short glimpse of the eye.
@@ -20,7 +26,6 @@ Status: scenario in progress. Nothing is built yet.
 1. Quiet city. River, a bridge full of lights. A shadow slides over it.
    - Maro:
 2. The attack. Jets drop from the sky, one roars into the camera.
-   - Who is the pilot? Do we meet them again in the game?
    - Maro:
 3. The answer. Pilots run, engines light up. One of them is you, eleven years younger.
    - Who was with you? Did they make it?
