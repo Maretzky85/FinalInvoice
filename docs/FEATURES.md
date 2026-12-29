@@ -201,3 +201,6 @@ The workshop shows levels, modifications, your own parts and the shop for one sl
 
 ## 45. A shield alarm one cannot miss
 When the shield is gone, its bar pulses red and the left edge of the screen glows until a quarter of it is back.
+
+## 46. A calmer workshop, flights one can watch
+The slots come in systems (WEAPONS, DEFENSE, STASH), the part in action is in the middle, and the level bar stops at what you can pay for. A flight to another system takes about five seconds; a press hurries it, a double press does not.

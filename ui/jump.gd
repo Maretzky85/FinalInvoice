@@ -1,10 +1,10 @@
 class_name UiJump
 extends Control
-## The flight through a gate: a light tunnel from one system colour to the next with the name stamped at the end. About 1.2 s; skip() ends it at once.
+## The flight through a gate: a light tunnel from one system colour to the next with the name stamped at the end. LEN seconds; skip() hurries it.
 ## var j := UiJump.make(parent, from, to); j.middle = when the view behind it may change; await j.done
 signal middle
 signal done
-const LEN := 1.2
+const LEN := 2.8
 var a := Ui.CYAN
 var b := Ui.PINK
 var title := ""
@@ -23,7 +23,7 @@ static func make(parent: Node, from: String, to: String) -> UiJump:
 	j.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return j
 
-func skip() -> void: rate = 12.0
+func skip() -> void: rate = 4.0
 
 func _process(dt: float) -> void:
 	t += minf(dt, 0.05) * rate / LEN

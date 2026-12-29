@@ -57,7 +57,7 @@ static func for_page(page: UiPage) -> Array:
 			if int(Game.p.stats.missions) > 0: o.append(["jobs", "Need money? This office has extra jobs, a new list every day. Look at the skulls before you sign.", page.spots.jobs])
 		"jobs": o.append(["skulls", "The skulls show the danger. Take one or two for now. Three or more is for pilots with better guns, or worse luck.", page.list])
 		"outfit":
-			if can_up: o.append(["up%d" % int(gun.lvl), "This is your main gun. Press %s to upgrade it for %s. Until you fly with it, you can give it back for the same money." % [Pad.glyph("alt"), Ui.cr(up)], page.slots.front])
+			if can_up: o.append(["up%d" % int(gun.lvl), "This is your main gun. Press %s to upgrade it for %s. Until you fly with it, you can give it back for the same money." % [Pad.glyph("alt"), Ui.cr(up)], page.slots.get("front")])
 			var room: bool = Game.has_slot("front2") and Game.p.loadout.front2 == null
 			o.append(["colours", ("There is room for a second main gun here. The shop sells some, there is no hurry.\n" if room else "") + "Two kinds of guns: ENERGY eats blue shields, KINETIC breaks steel plates and reloads. In the end you want one of each.", page.slots.get("front2")])
 			o.append(["rear", "This one shoots backwards. Remember it when somebody comes from behind.", page.slots.get("rear")])
@@ -102,7 +102,7 @@ func _draw() -> void:
 		draw_polyline(c, Color(Ui.INK, 0.8 * k), 12.0)
 		Ui.neon(self, c, Color(Ui.GOLD, k), 5.0, 1.0)
 		var tip := Vector2(r.get_center().x, r.position.y - 14.0 - 10.0 * absf(sin(t * 4.0)))
-		if tip.y > (card.end.y + 40.0 if side else 180.0):
+		if not mark.has_meta("framed") and tip.y > (card.end.y + 40.0 if side else 180.0):
 			for q in [[1.3, Ui.INK], [1.0, Ui.GOLD]]: draw_colored_polygon(PackedVector2Array([tip + Vector2(0, 6) * (q[0] - 1.0) * 4.0, tip + Vector2(-26, -34) * q[0], tip + Vector2(26, -34) * q[0]]), Color(q[1], k))
 	Ui.panel(self, card, Ui.GOLD, {"fill": Ui.INK})
 	Portraits.draw(self, "handler", Rect2(card.position + Vector2(14, 12), Vector2(116, 116)), t, t < text.length() / 30.0)

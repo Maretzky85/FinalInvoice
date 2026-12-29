@@ -10,7 +10,12 @@ var sel := ""
 var sys := ""              ## system shown; the galaxy shows all
 var galaxy := false
 var flying := false
+const TAKEOFF := 0.45      ## seconds before the ship moves: the page turn is over, one sees where it stands
+const ARRIVAL := 0.4       ## seconds at the destination before the page turns
+const HASTE := 3.0         ## how much faster after a button press
+const GRACE := 0.7         ## seconds in which a press does not hurry: it is the second half of a double press
 var hurry := 1.0           ## > 1 after a button press in flight
+var aloft := 0.0           ## seconds since the flight began
 var jump: UiJump
 var ship_pos := Vector2.ZERO
 var ship_ang := -PI / 2
@@ -241,13 +246,15 @@ func _glide(secs: float, fn: Callable) -> void:
 	var u := 0.0
 	while u < 1.0:
 		await get_tree().process_frame
-		u = minf(1.0, u + minf(get_process_delta_time(), 0.05) / secs * hurry)
+		var dt := minf(get_process_delta_time(), 0.05)
+		aloft += dt
+		u = minf(1.0, u + dt / secs * hurry)
 		fn.call(smoothstep(0.0, 1.0, u))
 
 func _leg(a: Vector2, b: Vector2) -> void:
 	ship_ang = (b - a).angle()
 	trail.clear()
-	await _glide(clampf(a.distance_to(b) / 1300.0, 0.28, 0.55), func(u: float):
+	await _glide(clampf(a.distance_to(b) / 700.0, 0.7, 1.1), func(u: float):
 		ship_pos = a.lerp(b, u)
 		trail.append(ship_pos)
 		if trail.size() > 24: trail.pop_front())
@@ -262,6 +269,7 @@ func fly(dest: String, hole := "") -> void:
 	if stops.is_empty(): return
 	flying = true
 	hurry = 1.0
+	aloft = 0.0
 	if galaxy or sys != Systems.of():
 		galaxy = false
 		sys = Systems.of()
@@ -269,6 +277,8 @@ func fly(dest: String, hole := "") -> void:
 	sel = "loc:" + dest
 	info.queue_redraw()
 	prompts([["ui_accept", "Hurry"]])
+	ship_pos = at("loc:" + str(Game.p.loc))
+	await _glide(TAKEOFF, func(_u): pass)
 	var amb := {}
 	var met := ""
 	for s in stops:
@@ -295,6 +305,7 @@ func fly(dest: String, hole := "") -> void:
 		if not amb.is_empty(): break
 		if int(Game.p.day) > day: met = Encounters.pick()
 		if met != "": break
+	if met == "" and amb.is_empty(): await _glide(ARRIVAL, func(_u): pass)
 	if met != "": _meet(met, dest, hole)
 	elif not amb.is_empty(): _ambush(amb)
 	elif hole != "" and not Systems.rift(hole).is_empty(): _enter(hole)
@@ -339,7 +350,8 @@ func _ambush(m: Dictionary) -> void:
 	tw.tween_callback(func(): Game.start_mission(m))
 
 func _hurry() -> void:
-	hurry = 8.0
+	if aloft < GRACE: return
+	hurry = HASTE
 	if jump: jump.skip()
 
 func refocus() -> void:

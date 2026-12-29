@@ -510,8 +510,11 @@ func workshop() -> void:
 	var keys: Array = Game.screen.page.list.keys
 	check(not "welded" in Game.screen.line and Game.screen.page.list.focused() == 0 and str(keys[0]).begins_with("buy"), "workshop: an empty slot leads to the shelf, has " + str(keys))
 	await hits("no")
-	Ui.grab(Game.screen.page.slots.shield)
-	await hits("r")
+	await hits("y")
+	check(focus() == Game.screen.page.slots.get("shield") and not Game.screen.page.slots.has("front"), "workshop: one key shows the defense, without the guns")
+	await hits("u r")
+	check(focus() == Game.screen.page.systems and Game.screen.page.slot == "stash", "workshop: the bar above the slots does the same")
+	await hits("l d r")
 	var page = Game.screen.page
 	var c := int(Game.p.credits)
 	check(focus() == page.bar and page.bar.level == 2, "workshop: the level bar offers the next level")
@@ -524,7 +527,18 @@ func workshop() -> void:
 	check(int(Game.p.loadout.shield.lvl) == 1 and int(Game.p.credits) == c, "workshop: and back for the same money")
 	await hits("ok ok")
 	check(int(Game.p.loadout.shield.lvl) == 1 and focus() == page.bar, "workshop: another Enter does not buy it again")
-	Ui.grab(page.slots.front)
+	Game.p.credits = Game.upgrade_cost(Game.p.loadout.shield.id, 1)
+	page.stay = false
+	page.refresh()
+	await hits("r r r r")
+	check(page.bar.level == 2, "workshop: no level is shown that cannot be paid, is %d" % page.bar.level)
+	Game.p.credits = 5
+	page.refresh()
+	await hits("r ok")
+	check(page.bar.level == 1 and int(Game.p.credits) == 5 and int(Game.p.loadout.shield.lvl) == 1, "workshop: without money it stays where it is")
+	Game.p.credits = 50000
+	await hits("no y y")
+	check(focus() == page.slots.get("front"), "workshop: round and back to the guns")
 	page.list.grab("buyspread")
 	await hits("ok")
 	await wait(0.2)
@@ -642,7 +656,7 @@ func tour() -> void:
 		Game.p.cargo = {}
 		Ui.grab(Game.screen.nodes["loc:earth_yard"])
 		await hits("ok")
-		await wait(1.6)
+		await wait(3.2)
 		check(Game.p.loc == "earth_yard" and at() == "base", n + ": a local flight ends in a station, is " + at())
 		Game.goto("map")
 		await wait(0.6)
@@ -652,9 +666,13 @@ func tour() -> void:
 		check(at() == "starmap" and Game.screen.sys == "lost" and Systems.of() == "earth" and not Game.screen.flying, n + ": a gate shows the system, nobody has jumped")
 		check(focus() == Game.screen.nodes["loc:" + str(Systems.stations("lost")[0].id)], n + ": and the cursor is on a station")
 		await hits("ok")
-		await wait(0.3)
-		await hits("ok")                                              # hurry
-		await wait(1.6)
+		await wait(0.2)
+		await hits("ok")                                              # the second half of a double press
+		check(Game.screen.flying and Game.screen.hurry == 1.0, n + ": a double press does not rush the flight")
+		await wait(1.2)
+		await hits("ok")
+		check(Game.screen.hurry > 1.0, n + ": a later press hurries it")
+		await wait(3.6)
 		check(Systems.of() == "lost" and at() in ["base", "mission", "encounter", "starmap"], n + ": a jump arrives, is %s at %s" % [at(), Game.p.loc])
 		await wait(2.4)
 		Game.goto("base")
@@ -685,7 +703,7 @@ func tour() -> void:
 		Game.goto("base")
 		await wait(0.6)
 		await hits("ok")
-		await wait(3.6)
+		await wait(7.0)
 		check(Systems.of() == "moon" or at() in ["mission", "encounter"], n + ": one press flies to the story, is at " + str(Game.p.loc))
 		await wait(1.0)
 		Game.p.done = done

@@ -349,3 +349,9 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 ## v0.56 (Maro: the bar should glow when the shield is gone)
 - There was an alarm, but only a thin frame, and only while the shield stood at exactly 0 (one to two and a half seconds after a hit). Now it lasts until a quarter is back (`Hud.SAFE`): the whole bar pulses and the left edge of the screen glows red. Low hull: the bar pulses, the red frame around the picture is as before. Pictures: `tools/show_shots.tscn -- DIR edges`.
 - EXTRAS and the handbook no longer say what unlocks the module bay and the co-pilot.
+
+## v0.57 (Maro on the workshop of 0.55: too crowded on the left; flights too fast)
+- Slots in systems, one group at a time: WEAPONS, DEFENSE, STASH (`UiSlots.SYSTEMS`, `ui/system_bar.gd`; sell key or left and right on the bar). A new system is one line in the table.
+- The part in action is in the middle, the choices on the right.
+- The level bar stops at the highest level the purse can pay for (`UiLevelBar.reach`) and says what is missing for the next one.
+- Flights are a journey now (Maro: "looked like 1 second"): the ship waits for the page turn, legs take 0.7 to 1.1 s, the gate 2.8 s, a short stop on arrival. A press hurries 3 times, not 8 to 12, and not in the first 0.7 s: a double press used to skip nearly everything.

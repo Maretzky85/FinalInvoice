@@ -1,8 +1,13 @@
 extends UiPage
-## The workshop: slots on the left, everything about the chosen slot in the middle (levels, modifications, your parts, the shelf), the part in action on the right.
+## The workshop: the slots of one system on the left, the part in action in the middle, everything about the chosen slot on the right (levels, modifications, your parts, the shelf).
 ## Nothing is paid before it was seen: the focus only tries things on. Selling has a page of its own (page_sell.gd).
+const SLOT_W := 400.0
+const VIEW_W := 718.0
+const BAR_H := 62.0
+const SLOT_H := 97.0
 static var slot := "front"
-var slots := {}
+var slots := {}              ## the buttons of the system shown
+var systems: UiSystemBar
 var list: UiList
 var view: UiPartView
 var bar: UiLevelBar          ## null when the slot has no levels to choose
@@ -12,19 +17,49 @@ var in_list := false
 
 func open() -> void:
 	if not Game.has_slot(slot): slot = "shield" if Game.has_slot("shield") else "generator"
-	var all: Array = Game.SLOTS + ["stash"]
-	var sh := (size.y - 6.0) / all.size()
-	for i in all.size():
-		var sl: String = all[i]
-		var b := UiBtn.at(self, Rect2(0, i * sh, 440, sh), "", _enter, {"on_alt": _quick, "on_focus": _slot_focus.bind(sl)})
-		b.painter = _draw_slot.bind(sl)
-		slots[sl] = b
-	Ui.chain(slots.values())
-	list = UiList.make(self, Rect2(452, 0, 650, size.y))
-	view = UiPartView.put(self, Rect2(1122, 10, size.x - 1122, size.y - 16))
+	systems = UiSystemBar.put(self, Rect2(0, 0, SLOT_W, BAR_H), UiSlots.system(slot))
+	systems.focus_entered.connect(_systems_focus)
+	systems.chosen.connect(_show_system)
+	view = UiPartView.put(self, Rect2(SLOT_W + 14, 10, VIEW_W, size.y - 16))
+	var x := SLOT_W + VIEW_W + 24.0
+	list = UiList.make(self, Rect2(x, 0, size.x - x, size.y))
+	_make_slots()
 	_fill()
 
 func grab() -> void: Ui.grab(slots[slot])
+
+func _make_slots() -> void:
+	for b in slots.values():
+		b.hide()
+		b.queue_free()             # never free() here: it may be the one being pressed
+	slots.clear()
+	var ids: Array = UiSlots.SYSTEMS[systems.now][1]
+	var h := minf(SLOT_H, (size.y - BAR_H - 6.0) / ids.size())
+	for i in ids.size():
+		var b := UiBtn.at(self, Rect2(0, BAR_H + 4.0 + i * h, SLOT_W, h), "", _enter, {"on_alt": _quick, "on_focus": _slot_focus.bind(ids[i])})
+		b.painter = _draw_slot.bind(ids[i])
+		b.set_meta("framed", true)       # an arrow of Dolores would cover the slot above
+		slots[ids[i]] = b
+	Ui.chain([systems] + slots.values())
+
+## Another group of slots. The focus stays on the choice of systems if it is there.
+func _show_system(i: int) -> void:
+	var there := systems.has_focus()
+	var open_ones: Array = UiSlots.SYSTEMS[i][1].filter(func(sl): return sl == "stash" or Game.has_slot(sl))
+	slot = open_ones[0] if not open_ones.is_empty() else UiSlots.SYSTEMS[i][1][0]
+	stay = false
+	in_list = false
+	_make_slots()
+	_fill()
+	if there: _systems_focus()
+	else: grab()
+
+func _systems_focus() -> void:
+	in_list = false
+	_show_slot()
+	base.prompts([["ui_right", "Weapons, defense, stash"], ["ui_down", "Slots"], ["tabs", "Switch page"], ["ui_cancel", "Dock"]])
+
+func sell() -> void: systems.turn(1)
 
 # ---------- left ----------
 func _draw_slot(c: UiBtn, heat: float, ink: Color, sl: String) -> void:
@@ -40,12 +75,12 @@ func _draw_slot(c: UiBtn, heat: float, ink: Color, sl: String) -> void:
 		Ui.text(c, Vector2(86, cy - 11), "EMPTY" if n == 0 else "%d PART%s" % [n, "" if n == 1 else "S"], 27, ink if hot else (Ui.CYAN if n > 0 else Color("8a8ab0")), {"title": true})
 	elif it == null: Ui.text(c, Vector2(86, cy - 11), "EMPTY", 27, ink if hot else Color("8a8ab0"), {"title": true})
 	else:
-		Ui.text(c, Vector2(86, cy - 11), Arms.title(it), 26, ink if hot else Ui.TEXT, {"title": true, "w": 270.0})
+		Ui.text(c, Vector2(86, cy - 11), Arms.title(it), 26, ink if hot else Ui.TEXT, {"title": true, "w": c.size.x - 150.0})
 		Ui.level_pips(c, Vector2(88, cy + 19), int(it.lvl), Game.max_level(it.id), ac if not hot else Ui.TEXT, 9.0)
-		if int(it.lvl) < Game.max_level(it.id) and Game.upgrade_cost(it.id, int(it.lvl)) <= int(Game.p.credits):
+		if not (in_list and sl == slot) and int(it.lvl) < Game.max_level(it.id) and Game.upgrade_cost(it.id, int(it.lvl)) <= int(Game.p.credits):
 			Ui.icon(c, "up", Vector2(c.size.x - 44, cy + 8), 12, Ui.GREEN if not hot else Ui.INK)
 	if in_list and sl == slot: Ui.icon(c, "arrow", Vector2(c.size.x - 36, cy - 8), 16, Ui.GOLD)
-	elif not Arms.open_mods(it).is_empty(): Ui.text(c, Vector2(c.size.x - 230, cy - 29), "FREE MOD: %s" % Pad.glyph("ui_accept") if hot else "FREE MOD", 20, Ui.GOLD if not hot else Ui.INK, {"title": true, "w": 190.0, "al": 2})
+	elif not Arms.open_mods(it).is_empty(): Ui.text(c, Vector2(c.size.x - 230, cy - 29), "FREE MOD", 20, Ui.GOLD if not hot else Ui.INK, {"title": true, "w": 190.0, "al": 2})
 
 func _slot_focus(sl: String) -> void:
 	in_list = false
@@ -53,9 +88,12 @@ func _slot_focus(sl: String) -> void:
 	if sl != slot:
 		slot = sl
 		_fill()
-	var it = Game.p.loadout.get(sl)
-	_show(it, "" if it != null else ("Spare parts. Everything here is yours." if sl == "stash" else "Nothing fitted."))
+	_show_slot()
 	_prompts()
+
+func _show_slot() -> void:
+	var it = Game.p.loadout.get(slot)
+	_show(it, "" if it != null else ("Spare parts. Everything here is yours." if slot == "stash" else "Nothing fitted."))
 
 func _enter() -> void:
 	var open_mods := Arms.open_mods(Game.p.loadout.get(slot))
@@ -90,7 +128,7 @@ func _prompts(ok := "", more := []) -> void:
 		var it = Game.p.loadout.get(slot)
 		a = [["move", "Slot"], ["ui_accept", "Choose" if Arms.open_mods(it).is_empty() else "Pick a free modification"]]
 		if it != null and int(it.lvl) < Game.max_level(it.id): a.append(["alt", "Upgrade, %s" % Ui.cr(Game.upgrade_cost(it.id, int(it.lvl)))])
-		a += [["tabs", "Switch page"], ["ui_cancel", "Dock"]]
+		a += [["sell", "Weapons, defense, stash"], ["tabs", "Switch page"], ["ui_cancel", "Dock"]]
 	base.prompts(a)
 
 # ---------- middle ----------
@@ -119,7 +157,7 @@ func _row(key: String, b: UiBtn, seen: Callable) -> void:
 func _fill_fitted(it: Dictionary) -> void:
 	list.heading("FITTED: " + Arms.title(it).to_upper(), UiEcon.part_color(it))
 	if Game.max_level(it.id) > 1:
-		bar = UiLevelBar.of(it, int(it.lvl) if stay else mini(int(it.lvl) + 1, Game.max_level(it.id)), _deal)
+		bar = UiLevelBar.of(it, int(it.lvl) if stay else int(it.lvl) + 1, _deal)
 		bar.tried.connect(func(_l): _see_level())
 		_row("levels", bar, _see_level)
 	if slot == "missile":
@@ -163,7 +201,7 @@ func _fill_shelf(it) -> void:
 		var left := int(Game.p.credits) - price
 		var new := {"id": w.id, "lvl": 1}
 		var o := {"icon": slot, "accent": Ui.col_of(w), "price": -price, "dull": left < 0, "h": 84.0, "snd": "", "sub": UiEcon.traits(new) if w.has("kind") else _gear_line(w), "right_sub": "leaves %s" % Ui.num(left) if left >= 0 else "%s short" % Ui.num(-left)}
-		if it != null and it.id == w.id: o.badge = "SAME AS FITTED"
+		if it != null and it.id == w.id: o.sub = "The same as you have now."
 		_row("buy" + str(w.id), UiBtn.make(w.name, _buy.bind(str(w.id)), o), func():
 			_see(new, "New, level 1", "Buy and fit")
 			if left < 0: base.remark("dear")
@@ -221,7 +259,9 @@ func refresh() -> void:
 	var key: String = list.keys[i] if i >= 0 else ""
 	_fill()
 	for sl in slots: slots[sl].queue_redraw()
-	if i < 0: _slot_focus(slot)
+	systems.queue_redraw()
+	if systems.has_focus(): _show_slot()
+	elif i < 0: _slot_focus(slot)
 	elif key == "off" and not key in list.keys: Ui.grab(slots[slot])       # a second Enter must not do something else
 	elif not list.grab(key, i): Ui.grab(slots[slot])
 	view.queue_redraw()
@@ -247,7 +287,7 @@ func _did(ok: bool, snd: String, says := "", sl := slot) -> void:
 
 func _deal() -> void:
 	if bar.changes(): _to_level(bar.level)
-	else: _did(false, "", "That is the level you have. Left and right show the others.")
+	else: _did(false, "", "That is the level you have." if bar.reach() > int(bar.part.lvl) or int(bar.part.lvl) == bar.top() else Keeper.says("dear"))
 
 func _to_level(l: int) -> void:
 	var up := l > int(Game.p.loadout[slot].lvl)

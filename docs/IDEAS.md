@@ -32,3 +32,6 @@ Maro likes all of these (2026-12-26). Tick them off when they are in a version.
 - [x] 17. When the shield is gone, its bar glows. (0.56)
 - [x] 18. EXTRAS and the handbook no longer say what unlocks the module bay and the co-pilot. Only that, no surprise box. (0.56)
 - [ ] 19. SHORT SHELF: keep it or drop it, after Maro has tried it. (0.55)
+
+## For the next release
+- [ ] 20. The update question lists what changed in every version since the player's own, not only in the newest one. (Maro, 2026-12-29) Today latest.json carries only the newest notes, so the site has to send the older ones too (homelab-iac, latest.json/route.ts); versions already out must still be able to read the file. Many versions: newest first, short, scrollable.

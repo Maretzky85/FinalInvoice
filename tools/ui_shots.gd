@@ -141,6 +141,13 @@ func run() -> void:
 				await shot("base_outfit_3", 1.2)
 				await press("alt")
 				await shot("base_outfit_4", 0.4)
+				await press("ui_cancel")
+				await press("sell")
+				await press("ui_right")
+				await shot("base_outfit_5", 0.8)
+				Game.p.credits = 100
+				Game.screen.page.refresh()
+				await shot("base_outfit_6", 0.6)
 	if want("mounts"):                                    # where does it go?
 		sample()
 		Game.goto("base", {"tab": "outfit"})
