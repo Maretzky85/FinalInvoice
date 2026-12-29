@@ -4,7 +4,7 @@ Status: scenario in progress. Nothing is built yet.
 
 ## Decided by Maro
 - Epic and heavy, like the intro of the first X-COM: a monster roars into the camera, people answer.
-- The five scenes below, in this order.
+- You work alone.
 - What roars is an enemy mercenary in a fighter jet: another hired pilot, like you.
 - He is MAJOR DEDUCTION: big, bold, greedy, a walking tax office. (Name proposed by Claude, chosen by Maro.)
 - You destroyed the bridge, he billed it first and was paid. Your invoice was refused as a duplicate: one bridge, two invoices, so the books never balance.
@@ -22,19 +22,21 @@ Status: scenario in progress. Nothing is built yet.
 - The four companies arrive before the smoke clears: a parcel, a coffin, a smiling nurse, a lawsuit.
 - Never explain ACCOUNTS here. At most the short glimpse of the eye.
 
-## Scenes (for each: what we see, what we hear, how long)
-1. Quiet city. River, a bridge full of lights. A shadow slides over it.
-   - Maro:
-2. The attack. Jets drop from the sky, one roars into the camera.
-   - Maro:
-3. The answer. Pilots run, engines light up. One of them is you, eleven years younger.
-   - Who was with you? Did they make it?
-   - Maro:
-4. The battle. Fast cuts. A shot goes wide, the bridge falls.
-   - The music stops. You look, shrug, visor down, fly on.
-   - Maro:
-5. Silence. Smoke, morning, the four companies. One sheet of paper: 1 bridge, demolished. UNPAID. "Eleven years later." Rain. The phone rings.
-   - Maro:
+## Scenario by Maro (his words, 29 December 2026)
+> i work alone
+>
+> nigh, rain, city with lights and superbridge (that would be billed a good way).
+> major deduction is raining down city, counter is falling out of 0, so there is a fat contract and i take it.
+> i fly the city to take off offender of 0 balance and the bridge goas as a collateral damage - it was nice, but now its a big paycheck. we both shrudges ? than billing with my as a rejected on bridge
+
+## Scenes for the rough version (made from the scenario above)
+1. Night, rain, city lights, the superbridge.
+2. Major Deduction attacks the city. The shark jet roars into the camera.
+3. A counter stands at 0. It falls below zero, red. A fat contract is printed. You take it. You are alone.
+4. You fly over the city after him. Fast cuts. A shot goes wide.
+5. The bridge falls. Silence. You shrug. He shrugs.
+6. Billing: he gets PAID. Your bill for the bridge: REJECTED.
+7. "Eleven years later": rain, the phone, and the game begins.
 
 ## Texts to change when this is built
 - data/tales, intro: "Eleven years ago you blew up a bridge for a client." (there was no client for it)
