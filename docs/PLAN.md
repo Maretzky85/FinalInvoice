@@ -277,3 +277,12 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 ## v0.45
 - Arrival banner (`ui/arrival.gd`): stays as long as its text needs (about 7 seconds), any button closes it and does nothing else.
 - The workshop is three pages with one job each, Maro's idea after Borderlands: UPGRADES (level, modification, swap for an own part), BUY (the shelf), SELL (everything owned, with its price; asks "only the last level or all of it"). One script, `ui/page_outfitter.gd`, by page id. Trade-in is gone: sell first, then buy.
+
+## v0.46 (Maro's notes from 0.45, 2026-12-29)
+- Notes: every note is sent once the player agreed, old ones too (`Notebook.waiting()`, TERMS 2). The box for new words lies above MY NOTES.
+- UPGRADES: an empty slot leads to BUY and is no longer called welded; a fitted part offers BUY A DIFFERENT ONE and SELL LEVEL n.
+- Red brackets: a line at the bottom of the flight when a missile first takes aim (`hud.lock_hint`), not on the first card: Cold Call has no lock.
+- Shot down with a gun upgrade in reach: Dolores says "I told you so" on the invoice (`UiCoach.gun_advice()`, `r.told`).
+- FPS counter: bottom right outside of a flight. `PART=tour,feedback tools/ui_nav.sh` runs parts of the menu test.
+- Open: EXTRAS should open as a surprise, with a reason in the story, and not announce when.
+- Open: cards that stop a flight break the mood. A separate tutorial instead of them.

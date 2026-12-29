@@ -34,14 +34,21 @@ static func done(q: String) -> void:
 	if not Game.p.flags.has("tips"): Game.p.flags.tips = {}
 	Game.p.flags.tips[q] = true
 
+## What the next level of the main gun costs, if she would tell this pilot to buy it now. 0 = she would not.
+static func gun_advice() -> int:
+	if not rookie() or Dev.on() or Game.settings.get("dolores", "explains") != "explains": return 0
+	var gun = Game.p.loadout.front
+	var up: int = Game.upgrade_cost(gun.id, int(gun.lvl)) if gun != null and int(gun.lvl) < 3 else 0
+	return up if up <= int(Game.p.credits) else 0
+
 static func rookie() -> bool: return int(Game.p.stats.missions) < LAST
 
 ## What to say on a page of the port: [id, text, control to point at] or [].
 static func for_page(page: UiPage) -> Array:
 	if not rookie() or Dev.on() or Game.settings.get("dolores", "explains") != "explains": return []
 	var gun = Game.p.loadout.front
-	var up: int = Game.upgrade_cost(gun.id, int(gun.lvl)) if gun != null and int(gun.lvl) < 3 else 0
-	var can_up: bool = up > 0 and up <= int(Game.p.credits)
+	var up := gun_advice()
+	var can_up := up > 0
 	var o := []
 	match page.id:
 		"dock":
@@ -51,7 +58,8 @@ static func for_page(page: UiPage) -> Array:
 		"jobs": o.append(["skulls", "The skulls show the danger. Take one or two for now. Three or more is for pilots with better guns, or worse luck.", page.list])
 		"outfit":
 			if can_up: o.append(["up%d" % int(gun.lvl), "This is your main gun. Press %s to upgrade it for %s. If you do not like it, the SELL page pays the same money back." % [Pad.glyph("alt"), Ui.cr(up)], page.slots.front])
-			o.append(["colours", "Two kinds of guns. ENERGY eats blue shields. KINETIC breaks steel plates and reloads. Later you want one of each.", page.slots.get("front2")])
+			var room: bool = Game.has_slot("front2") and Game.p.loadout.front2 == null
+			o.append(["colours", ("There is room for a second main gun here. The BUY page has some, there is no hurry.\n" if room else "") + "Two kinds of guns: ENERGY eats blue shields, KINETIC breaks steel plates and reloads. In the end you want one of each.", page.slots.get("front2")])
 			o.append(["rear", "This one shoots backwards. Remember it when somebody comes from behind.", page.slots.get("rear")])
 		"hangar": o.append(["ships", "Ships. Too dear for now, dear. Each one has a trick of its own, so have a look and save up.", null])
 		"market": o.append(["market", "Optional. Buy what is cheap here and sell it where it is dear. You can win this war without a single noodle.", null])

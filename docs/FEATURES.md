@@ -168,3 +168,6 @@ Choose the slot for a found part, side jobs that take a strong ship seriously, a
 
 ## 34. Versions 0.44 and 0.45
 Gates show the system before you jump. Arrival banners wait for you. The workshop has pages: UPGRADES, BUY and SELL.
+
+## 35. Version 0.46
+The workshop shows the way: from an empty slot to the shelf, and back out of a level. Dolores told you so. Every note is sent.

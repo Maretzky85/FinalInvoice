@@ -8,7 +8,7 @@
   {"w":1,"text":"You win. The bar goes quiet. She says well done. You will hear those two words at night for years.","fx":{"cr":0.6,"rep":{"grave":-3}}}]},
  {"t":"CALL HER MA'AM","hint":"Correct","out":[{"text":"\"Good manners,\" she says, and puts something in your pocket. It is a boiled sweet. It is a boiled sweet with a pin.","fx":{"rep":{"grave":3}}}]}]},
 {"id":"c_mime","kind":"chat","who":"mime","say":"( is trapped in a box. the box appears to be real. several people have tripped over it. )","acts":[
- {"t":"MIME A CROWBAR","hint":"Commit to it","out":[{"text":"He climbs out, weeping without a sound, and tips you with imaginary money. The bartender accepts it.","fx":{"cr":0.3}}]},
+ {"t":"MIME A CROWBAR","hint":"Commit to it","out":[{"text":"He climbs out, weeping without a sound, and tips you with imaginary money. The bartender changes it into real money. Nobody asks.","fx":{"cr":0.3}}]},
  {"t":"MIME A SECOND BOX","hint":"Cruel","out":[{"text":"He looks at you the way a building looks at a bulldozer. The whole bar applauds. It takes him an hour to find the door you drew.","fx":{"rep":{"wellness":-2,"legal":2}}}]}]},
 {"id":"c_joy","kind":"chat","who":"joy","say":"Free mood check! Yours says 'fine'. We do not have 'fine'. We have 'delighted' and 'under observation'!","acts":[
  {"t":"SMILE UNTIL SHE LEAVES","hint":"It may take a while","out":[{"text":"Forty minutes. Your face stays like that until Thursday. Mandatory Wellness marks you as a success story.","fx":{"rep":{"wellness":5,"grave":-2}}}]},

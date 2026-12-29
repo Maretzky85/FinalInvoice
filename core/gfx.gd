@@ -11,6 +11,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	label = Label.new()
 	label.position = Vector2(12, 6)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	label.add_theme_font_size_override("font_size", 26)
 	label.add_theme_constant_override("outline_size", 8)
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -46,7 +47,11 @@ func mission(m: Mission) -> void:
 	if m.stage.weather and m.stage.weather.sheet: m.stage.weather.sheet.visible = l < 2
 
 func _process(dt: float) -> void:
-	if label.visible: label.text = "%d fps  %s  %s" % [Engine.get_frames_per_second(), ["high", "medium", "low"][level()], card()]
+	if label.visible:
+		# in flight the corner at the top is free, everywhere else the one at the bottom right
+		label.position = Vector2(12, 6) if Game.screen is Mission else get_viewport().get_visible_rect().size - label.size - Vector2(16, 10)
+		label.modulate.a = 0.0 if get_tree().get_nodes_in_group("receipt").any(func(r): return r.is_visible_in_tree()) else 1.0
+		label.text = "%d fps  %s  %s" % [Engine.get_frames_per_second(), ["high", "medium", "low"][level()], card()]
 	var m = Game.screen
 	if not m is Mission or m.manual or get_tree().paused or Game.settings.get("quality", "auto") != "auto" or auto_level >= 2:
 		seen = 0.0

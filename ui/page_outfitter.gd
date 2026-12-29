@@ -98,7 +98,10 @@ func _enter() -> void:
 	_browse()
 
 func _browse() -> void:
-	if not list.grab(): base.say("Nothing in there. I checked twice, hoping." if slot == "stash" else "That slot is welded shut. Buy a ship with more holes.")
+	if list.grab(): return
+	if slot == "stash": base.say("Nothing in there. I checked twice, hoping.")
+	elif Game.has_slot(slot): base.say("Nothing for that slot in this port. Try another one.")
+	else: base.say("That slot is welded shut. Buy a ship with more holes.")
 
 func _quick() -> void:
 	var it = Game.p.loadout.get(slot)
@@ -169,9 +172,15 @@ func _fill_mine(opt: Callable, it) -> void:
 	if not stash.is_empty():
 		list.heading("SWAP IT FOR" if it != null else "FIT ONE OF YOURS", Ui.CYAN, "Already paid for.")
 		for i in stash: _stash_row(opt, i)
-	elif it == null: list.heading("You own nothing for this slot. BUY is the next page.", Ui.DIM)
+	elif it == null: list.heading("NOTHING FITTED", Ui.DIM)
 	if it != null and not slot in ["front", "shield", "generator"]:
 		opt.call("off", "TAKE IT OFF", _stow, {"icon": "cross", "accent": Ui.RED, "sub": "It waits in your stash.", "snd": "", "h": 76.0}, null, "It stays yours.", "Take off")
+	var n := Game.stock(slot).size()
+	if n > 0: opt.call("shop", "BUY A DIFFERENT ONE" if it != null else "BUY ONE", func(): base.show_tab("buy"), {"icon": slot, "accent": Ui.GOLD, "sub": "%d on the shelf, on the BUY page." % n, "h": 76.0}, it, "Nothing fitted.", "To the shelf")
+	elif it == null: list.heading("This port sells nothing for it.", Ui.DIM)
+	if it != null and _can_lower(slot):
+		var l := int(it.lvl) - 1
+		opt.call("lower", "SELL LEVEL %d" % (l + 1), func(): _did(Game.downgrade(slot), "ui_sell", REFUND), {"icon": "coin", "accent": Ui.ORANGE, "price": Game.upgrade_cost(it.id, l), "sub": "All you paid for it comes back.", "snd": "", "h": 76.0}, _at_level(it, l), "Level %d" % l, "Sell the level")
 
 func _fill_buy(opt: Callable, it) -> void:
 	list.heading("ON THE SHELF", Ui.GOLD, Corps.discount_note() if Corps.discount_note() != "" else "100% refund on anything bought. Our lawyer quit.")
@@ -239,7 +248,7 @@ func refresh() -> void:
 	if id == "sell":
 		if i >= 0 and not list.grab(key, i): _show(null, "Sold out. You own what you wear.")
 	elif i < 0: _slot_focus(slot)
-	elif key == "off" and not key in list.keys: Ui.grab(slots[slot])                # a second Enter must not fit something
+	elif key in ["off", "lower"] and not key in list.keys: Ui.grab(slots[slot])     # a second Enter must not do something else
 	elif not list.grab(key, i): Ui.grab(slots[slot])
 	info.queue_redraw()
 

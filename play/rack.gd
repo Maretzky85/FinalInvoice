@@ -72,6 +72,7 @@ func launch() -> void:
 		if not others.is_empty(): b.target = others[i % others.size()]
 		elif lock != null: b.target = lock
 		i += 1
+	if full and not m.manual and not m.preview: Game.p.flags["used_lock"] = true
 	if full: lock_t = 0.35
 	Sfx.play(w.get("sfx", "shot_missile"), -9.0)
 	m.shake(0.12)

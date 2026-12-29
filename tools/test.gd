@@ -726,6 +726,12 @@ func stance() -> void:
 	m.teach("close")
 	ok(m.lessons.queue == ["close"], "after the boss it is taught")
 	m.lessons.queue.clear()
+	ok(not "brackets" in Lessons.CARDS.start[1], "the first card does not promise a lock that the first missile lacks")
+	Game.start_new(97, "normal")
+	var lost := {"win": false, "money": 0, "kills": 1, "total": 9, "best_combo": 1}
+	ok(Game.finish_mission({"id": "x", "region": "earth"}, lost.duplicate()).has("told"), "shot down with an upgrade in reach: she told you so")
+	Game.p.loadout.front.lvl = 3
+	ok(not Game.finish_mission({"id": "x", "region": "earth"}, lost.duplicate()).has("told"), "she keeps quiet if you listened")
 	Game.settings.dolores = "chats"
 	m.teach("close")
 	ok(m.lessons.queue.is_empty(), "no cards when Dolores was told to stop")

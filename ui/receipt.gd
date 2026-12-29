@@ -14,6 +14,7 @@ static func make(parent: Control, r: Rect2) -> UiReceipt:
 	return o
 
 func _ready() -> void:
+	add_to_group("receipt")         # the FPS counter makes room (core/gfx.gd)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	z_index = 60                    # above every overlay
 	hide()

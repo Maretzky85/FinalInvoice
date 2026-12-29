@@ -9,6 +9,7 @@ var hints := []         # first mission only
 var hint_t := 0.0
 var fury_hint := false
 var mode_hint := false
+var lock_hint := false
 var words := []         # {text, p, size, col, t, rot}
 var ban := {}
 var warn_t := 0.0
@@ -108,6 +109,10 @@ func step(dt: float) -> void:
 	if not mode_hint and m.clock > 12.0 and hints.is_empty() and not m.manual and m.bosses.is_empty() and m.player.guns.stance.offered() and not Game.p.flags.get("used_mode", false):
 		mode_hint = true
 		hints = ["PRESS %s TO TURN SIDE AND REAR GUNS" % Pad.glyph("mode")]
+		hint_t = 0.0
+	if not lock_hint and hints.is_empty() and not m.manual and m.player.rack != null and m.player.rack.lock != null and not Game.p.flags.get("used_lock", false):
+		lock_hint = true
+		hints = ["WAIT UNTIL THE RED BRACKETS CLOSE, THEN PRESS %s" % Pad.glyph("missile")]
 		hint_t = 0.0
 	if m.player.fury_t > 0.0 and fury_hint and not hints.is_empty(): hints = []
 	for w in words: w.t += dt

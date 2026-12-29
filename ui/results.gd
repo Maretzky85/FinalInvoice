@@ -34,6 +34,7 @@ func _init() -> void:
 	phase = int(Game.args.get("phase", 0))       # 2 = back from the story scene
 	music = "win" if keeps else "lose"
 	comment = UiEcon.outro(m)[0].text if r.win and r.get("first", false) and r.get("unlocked", "") == "" and not m.get("finale", false) and not UiEcon.outro(m).is_empty() else COMMENT[r.get("grade", "C")].pick_random()
+	if r.has("told"): comment = ["I told you so. A bigger gun: %s. It is still under UPGRADES, dear.", "Did I say UPGRADES before you fly? I did. %s, dear. I have it in writing."].pick_random() % Ui.cr(int(r.told))
 	lines.append(["For: %s" % str(m.get("name", "Services rendered")), "", "h"])
 	lines.append(["Wrecks delivered", "%d of %d" % [int(r.get("kills", 0)), int(r.get("total", 0))], "s"])
 	if r.has("job"): lines.append([r.job[0], str(r.job[1]), "s"])
@@ -69,7 +70,7 @@ func build() -> void:
 	if phase == 0: Ui.pop(paper, 0.0, Vector2(0, -300))
 
 func _build_side() -> void:
-	var f := UiPortrait.make(side, Rect2(0, 0, 250, 250), "accounts")
+	var f := UiPortrait.make(side, Rect2(0, 0, 250, 250), "handler" if r.has("told") else "accounts")
 	f.talk(comment.length() * 0.05)
 	var ch := maxf(150.0, Ui.para_h(comment, 380.0, 28) + 70.0)
 	UiPanel.make(side, Rect2(280, 10, 470, ch), Ui.GOLD, func(c):

@@ -4,7 +4,7 @@ extends RefCounted
 ## Never while a boss is there or announced: what comes up then is taught at the next occasion.
 ## [title, text]. {fire}, {missile}... become the button the player really has.
 const CARDS := {
-	"start": ["HOW THIS WORKS", "Hold {fire} to shoot. Only the middle of your ship can be hit.\nMissile: {missile}. Wait for the red brackets, then it hits harder.\nFly close to coins to collect them. Shoot anything red and round."],
+	"start": ["HOW THIS WORKS", "Hold {fire} to shoot. Only the middle of your ship can be hit.\nMissile: {missile}. The tubes fill up again for free.\nFly close to coins to collect them. Shoot anything red and round."],
 	"swap": ["TWO MAIN GUNS", "Press {swap} to change to the other one. The gun you are not using reloads by itself."],
 	"fury": ["OVERTIME", "The yellow bar is full. Press {fury} and all enemy bullets vanish. For six seconds your guns fire much faster and harder, for free.\nWrecks fill it again. Save it for something large."],
 	"special": ["YOUR SPECIAL", "That hurt. Press {special} on days like this: it clears some room.\nYou only get a few per flight."],

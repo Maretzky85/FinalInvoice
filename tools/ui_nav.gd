@@ -18,13 +18,8 @@ func _ready() -> void:
 	var keep := Game.settings.duplicate()
 	Game.settings.fullscreen = false
 	seed(int(a[1]) if a.size() > 1 else 77)
-	await tour()
-	await chapters()
-	await controls()
-	await feedback()
-	await credits()
-	await answers()
-	await monkey()
+	for part: Callable in [tour, workshop, chapters, controls, feedback, credits, answers, monkey]:          # PART=tour,feedback: only these; feedback and answers need tour before them
+		if OS.get_environment("PART") == "" or str(part.get_method()) in OS.get_environment("PART").split(","): await part.call()
 	Game.settings = keep
 	Game.save_settings()
 	for i in [7, 8, 9]: wipe_slot(i)
@@ -338,6 +333,36 @@ func chapters() -> void:
 		var want := ["results", "tale", "ending", "title"] if id == "ledger_5" else ["results", "tale", "base"]
 		seen.erase("loot")                    # a bounty may have been paid with a part
 		check(seen == want, id + ": the way home is " + str(seen))
+
+## An empty slot is not a welded one, and UPGRADES shows the way to the other two pages.
+func workshop() -> void:
+	Game.start_new(9, "normal")
+	Game.p.stats.missions = 5
+	Game.p.credits = 5000
+	load("res://ui/page_outfitter.gd").slot = "front2"
+	Game.goto("base")
+	await wait(0.8)
+	Game.screen.show_tab("outfit")
+	await wait(0.4)
+	await hits("ok")
+	check(not "welded" in Game.screen.line, "workshop: an empty slot is not welded shut")
+	check(Game.screen.page.list.keys == ["shop"] and Game.screen.page.list.focused() == 0, "workshop: it offers the shelf, has " + str(Game.screen.page.list.keys))
+	if Game.screen.page.list.focused() == 0: await hits("ok")
+	await wait(0.4)
+	check(Game.screen.tab == "buy" and focus() == Game.screen.page.slots.front2, "workshop: and leads to the same slot on the next page, is " + Game.screen.tab)
+	Game.screen.show_tab("outfit")
+	await wait(0.4)
+	Ui.grab(Game.screen.page.slots.shield)
+	Game.upgrade("shield")
+	Game.screen.page.refresh()
+	var c := int(Game.p.credits)
+	var keys: Array = Game.screen.page.list.keys
+	check("shop" in keys and "lower" in keys, "workshop: a better one and the money back are offered, has " + str(keys))
+	if "lower" in keys:
+		Game.screen.page.list.grab("lower")
+		await hits("ok")
+		check(int(Game.p.loadout.shield.lvl) == 1 and int(Game.p.credits) > c and focus() == Game.screen.page.slots.shield, "workshop: one level back, and a second Enter does nothing else")
+	load("res://ui/page_outfitter.gd").slot = "front"
 
 func tour() -> void:
 	for p in [true, false]:
