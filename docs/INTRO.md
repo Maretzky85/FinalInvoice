@@ -6,7 +6,6 @@ Status: scenario in progress. Nothing is built yet.
 - Epic and heavy, like the intro of the first X-COM: a monster roars into the camera, people answer.
 - The five scenes below, in this order.
 - The bridge was collateral damage, like every ground object in the game. Nobody ordered it. It is just unpaid.
-- You saw it fall. You shrugged.
 
 ## Suggested by Claude, open for changes
 - The battle is played seriously. The joke comes only with the sheet of paper.
@@ -24,7 +23,8 @@ Status: scenario in progress. Nothing is built yet.
 3. The answer. Pilots run, engines light up. One of them is you, eleven years younger.
    - Who was with you? Did they make it?
    - Maro:
-4. The battle. Fast cuts. A shot goes wide, the bridge falls. You look. You shrug. You fly on.
+4. The battle. Fast cuts. A shot goes wide, the bridge falls.
+   - Did you see it fall and not care (shrug), or find out only when writing the bill? OPEN
    - Maro:
 5. Silence. Smoke, morning, the four companies. One sheet of paper: 1 bridge, demolished. UNPAID. "Eleven years later." Rain. The phone rings.
    - Maro:
