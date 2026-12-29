@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "school", "economy", "missiles", "clauses", "rarity", "legends", "challenge", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
+const GROUPS := ["scripts", "school", "economy", "missiles", "clauses", "rarity", "legends", "challenge", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -1030,6 +1030,20 @@ func challenge() -> void:
 	Game.p.flags.year = 1
 	ok(float(Challenge.of(war).get("hp", 1.0)) > 1.0, "New Game+")
 	Game.p = Game.new_profile()
+
+## The picture of the pad: every action once, no two in one place, whatever is set.
+func padmap() -> void:
+	for with_pad in [true, false]:
+		Pad.using_pad = with_pad
+		for own in [{}, {"fire": ["a5"], "swap": ["b16"], "missile": ["b7"], "fury": ["b0"]}]:
+			PadBook.write(Pad.dev, "pads", own)
+			var l := PadMap.layout()
+			ok(l.size() == 6 and l.map(func(q): return q.act).all(func(a): return a in Pad.FLIGHT), "pad map: six actions")
+			for i in l.size(): for k in i: ok(l[i].at.distance_to(l[k].at) > 1.9, "pad map: %s and %s apart" % [l[i].act, l[k].act])
+	Pad.using_pad = true
+	PadBook.write(Pad.dev, "pads", {})
+	ok(PadMap.layout().all(func(q): return PadMap.SPOTS.has(q.code)), "pad map: by default everything has a place on the pad")
+	Pad.using_pad = false
 
 ## Two cards in a pretend /sys, and the launcher with a pretend game that only says what it was given.
 func gpu() -> void:

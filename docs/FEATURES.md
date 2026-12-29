@@ -189,3 +189,6 @@ The update is a wide bar on the title screen that fills up while it is fetched, 
 
 ## 41. Version 0.52
 In menus one push of the stick is one step.
+
+## 42. Version 0.53
+A fetched update installs itself when you quit. New buttons on the pad: shoulders change guns, B fires a missile. A small picture of the pad in flight and in the pause menu shows what each button does.

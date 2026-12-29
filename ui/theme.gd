@@ -334,6 +334,8 @@ static func icon(ci: CanvasItem, n: String, c: Vector2, r: float, col := CYAN) -
 			for x in [-.15, .15]: ci.draw_line(c + Vector2(x, .5) * r, c + Vector2(x, .88) * r, INK, w * 0.7)
 		"up": ink_poly(ci, P.call([[0, -.85], [.85, .1], [.35, .1], [.35, .85], [-.35, .85], [-.35, .1], [-.85, .1]]), col, w)
 		"down": ink_poly(ci, P.call([[0, .85], [.85, -.1], [.35, -.1], [.35, -.85], [-.35, -.85], [-.35, -.1], [-.85, -.1]]), col, w)
+		"swap":          # two arrows, one up, one down
+			for s in [-1.0, 1.0]: ink_poly(ci, P.call([[s * .5, s * .95], [s * .95, s * .3], [s * .68, s * .3], [s * .68, s * -.8], [s * .32, s * -.8], [s * .32, s * .3], [s * .05, s * .3]]), col, w)
 		"arrow": ink_poly(ci, P.call([[-.6, -.85], [.8, 0], [-.6, .85], [-.2, 0]]), col, w)
 		"star": 
 			var pts := PackedVector2Array()

@@ -8,7 +8,7 @@ const TABS := [
 	["SOUND", ["music", "MUSIC", "s"], ["band", "MUSIC STYLE", "c"], ["sfx", "SOUND EFFECTS", "s"], ["voice", "VOICES", "s"]],
 	["PICTURE", ["fullscreen", "FULLSCREEN", "b"], ["quality", "GRAPHICS", "c"], ["gpu", "GRAPHICS CARD", "go"], ["hud", "SIZE OF DISPLAY", "c"], ["shake", "SCREEN SHAKE", "s"], ["fps", "SHOW FPS", "b"]],
 	["CONTROLS", ["controls", "KEYS AND BUTTONS", "go"], ["autofire", "AUTOFIRE", "b"], ["rumble", "RUMBLE", "b"]],
-	["GAME", ["dolores", "DOLORES", "c"], ["reports", "MY REPORTS", "go"]]]
+	["GAME", ["dolores", "DOLORES", "c"], ["pad_map", "SHOW BUTTONS IN FLIGHT", "b"], ["reports", "MY REPORTS", "go"]]]
 const W := 1100.0
 const PITCH := 72.0
 static var last := 0        ## the tab that was open
@@ -77,7 +77,7 @@ func _paint(c: UiBtn, heat: float, ink: Color, key: String, label: String, kind:
 			Ui.text(c, Vector2(x + 250, 16), "%d%%" % int(round(v * 100.0)), 28, ink)
 		"c": Ui.text(c, Vector2(x, 13), str(Game.settings.get(key, CHOICES[key][0])).to_upper(), 32, ink if heat > 0.5 else Ui.CYAN, {"title": true, "w": 230.0, "al": 1})
 		"b":
-			var on: bool = Game.settings.get(key, false)
+			var on: bool = Game.settings[key]
 			Ui.text(c, Vector2(x, 13), "ON" if on else "OFF", 32, ink if heat > 0.5 else (Ui.GREEN if on else Ui.DIM), {"title": true, "w": 230.0, "al": 1})
 
 func _change(key: String, d: int, wrap_it: bool) -> void:

@@ -24,7 +24,7 @@ func _process(_dt: float) -> void:
 func _show(u: Updater) -> void:
 	btn.title = {"offer": "UPDATE %s" % u.news.version, "loading": "UPDATE: %d%%" % u.percent(), "ready": "RESTART TO UPDATE", "failed": "UPDATE FAILED"}[u.state]
 	btn.sub = {"offer": "A new version is out. %d MB, fetched while you play." % u.megabytes(), "loading": "%d of %d MB. Play on, it does not mind." % [int(u.got / 1e6), u.megabytes()],
-		"ready": "Version %s is here." % u.news.version, "failed": "This version still works. Choose for more."}[u.state]
+		"ready": "Version %s is here. Quitting the game installs it too." % u.news.version, "failed": "This version still works. Choose for more."}[u.state]
 	btn.accent = Ui.RED if u.state == "failed" else Ui.GREEN
 	btn.queue_redraw()
 	if btn.visible: return
@@ -52,7 +52,7 @@ func ask(since := Time.get_ticks_msec()) -> void:
 		"offer":
 			var go := ["UPDATE (%d MB)" % u.megabytes(), sure.call(u.start), {"accent": Ui.GREEN}]
 			UiModal.ask(stage, "VERSION %s IS OUT" % u.news.version, "%s\n\n%s %s" % [_new(u), facts, "It is fetched while you play." if u.can_swap() else "This copy cannot replace itself: fetch the new one from the download page."], [go if u.can_swap() else page, no], Ui.GREEN).on_cancel = u.not_now
-		"ready": UiModal.ask(stage, "RESTART TO UPDATE?", "%s\n\nVersion %s is here. The game closes and comes back as the new one. %s" % [_new(u), u.news.version, facts], [["RESTART NOW", u.restart, {"accent": Ui.GREEN}], ["LATER", Callable()]], Ui.GREEN)
+		"ready": UiModal.ask(stage, "RESTART TO UPDATE?", "%s\n\nVersion %s is here. The game closes and comes back as the new one. Or play on, and it is installed when you quit. %s" % [_new(u), u.news.version, facts], [["RESTART NOW", u.restart, {"accent": Ui.GREEN}], ["WHEN I QUIT", Callable()]], Ui.GREEN)
 		"failed": UiModal.ask(stage, "THE UPDATE FAILED", "This version still works, as far as it ever did.\n\nNo internet, or no room on the disk? Try again, or fetch it from the download page.", [["TRY AGAIN", u.start, {"accent": Ui.GREEN}], page, ["NOT NOW", Callable()]], Ui.RED)
 
 static func _new(u: Updater) -> String:

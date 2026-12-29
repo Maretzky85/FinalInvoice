@@ -8,4 +8,6 @@ static func open(parent: Control) -> void:
 	UiModal.ask(parent, "GRAPHICS CARD", "Working now: %s.\n\nThe game closes and comes back with the card you choose. A strong card is faster, a weak one saves the battery." % RenderingServer.get_video_adapter_name().get_slice("(", 0).strip_edges(), o, Ui.CYAN)
 
 static func _take(id: String) -> void:
-	if id != Gpu.chosen() and Gpu.choose(id): Gpu.restart(func(f): return OS.create_process(f, []) > 0, func(): Engine.get_main_loop().quit())
+	if id == Gpu.chosen() or not Gpu.choose(id): return
+	if Updater.me: Updater.me.swap()          # an update that waits goes first, or the old version would start once more
+	Gpu.restart(func(f): return OS.create_process(f, []) > 0, func(): Engine.get_main_loop().quit())

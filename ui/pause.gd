@@ -28,6 +28,7 @@ func _ready() -> void:
 	if Dev.on(): btns.append(UiBtn.at(root, Rect2(1400, vs.y * 0.5 - 319, 420, 84), "TEST LAB", func(): UiDev.open(root, Game.screen), {"center": true, "accent": Ui.GREEN, "font_size": 38}))
 	Ui.chain(btns)
 	_goals(vs)
+	_keys(vs)
 	footer = UiFooter.new()
 	footer.position = Vector2(0, vs.y - 60)
 	footer.size = Vector2(1920, 60)
@@ -46,6 +47,18 @@ func _goals(vs: Vector2) -> void:
 		for i in all.size():
 			Ui.icon(c, "check" if i in have else "star", Vector2(50, 30 + i * 35), 12, Ui.GREEN if i in have else Ui.GOLD)
 			Ui.text(c, Vector2(80, 13 + i * 35), Goals.text(all[i]), 27, Ui.DIM if i in have else Ui.TEXT, {"w": 690.0}))
+
+## What was that button again? Left of the menu.
+func _keys(vs: Vector2) -> void:
+	var c := UiPanel.make(root, Rect2(60, vs.y * 0.5 - 319, 470, 618), Ui.GOLD, func(c):
+		Ui.text(c, Vector2(30, 22), "YOUR BUTTONS", 44, Ui.GOLD, {"title": true})
+		PadMap.draw(c, Vector2(235, 226 if Pad.using_pad else 180), 30.0, func(_a): return PadMap.READY)
+		for i in PadMap.ACTIONS.size():
+			var a: String = PadMap.ACTIONS[i]
+			Ui.icon(c, PadMap.ICONS[a], Vector2(56, 378 + i * 38), 14, PadMap.COLORS[a])
+			Ui.text(c, Vector2(86, 360 + i * 38), UiControls.NAMES[a], 27, Ui.TEXT, {"title": true})
+			Ui.text(c, Vector2(300, 360 + i * 38), "  ".join(Pad.pads_of(a).map(func(q): return Pad.label(q))) if Pad.using_pad else Pad.glyph(a), 27, Ui.GOLD, {"title": true, "w": 140.0, "al": 2}))
+	Pad.device_changed.connect(c.queue_redraw)
 
 func _ask() -> void:
 	UiModal.ask(root, "WALK OUT?", "No pay, no cargo, a repair bill, and a note in your file.", [["STAY", Callable()], ["ABANDON CONTRACT", func(): abandon.emit(), {"accent": Ui.RED}]], Ui.RED)

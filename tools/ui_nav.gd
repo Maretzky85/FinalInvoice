@@ -158,7 +158,7 @@ func options() -> void:
 	var o: UiOptions = Game.screen.find_children("*", "UiOptions", true, false)[0]
 	var keys := []
 	for t in UiOptions.TABS: for r in t.slice(1): keys.append(r[0])
-	for k in ["music", "band", "sfx", "voice", "shake", "dolores", "hud", "autofire", "rumble", "fullscreen", "quality", "gpu", "fps", "controls", "reports"]: check(keys.count(k) == 1, "options: %s is there once" % k)
+	for k in ["music", "band", "sfx", "voice", "shake", "dolores", "hud", "autofire", "rumble", "fullscreen", "quality", "gpu", "fps", "controls", "pad_map", "reports"]: check(keys.count(k) == 1, "options: %s is there once" % k)
 	check(focus() == o.tabs[0], "options: opens on the first tab")
 	await hits("r")
 	check(UiOptions.last == 1 and focus() == o.tabs[1] and o.rows.size() == 5, "options: right leads to the next tab")
@@ -243,7 +243,7 @@ func controls() -> void:
 	await hits("d d ok")                                  # missile, gamepad: Y belongs to overtime
 	await wait(0.3)
 	await press_pad(JOY_BUTTON_Y)
-	check(Pad.pads_of("missile") == ["b3"] and Pad.pads_of("fury") == ["b10"], "controls: Y and RB change places")
+	check(Pad.pads_of("missile") == ["b3"] and Pad.pads_of("fury") == ["b1"], "controls: Y and B change places")
 	await wait(0.4)
 	await hits("ok")
 	await wait(0.3)
@@ -264,13 +264,13 @@ func controls() -> void:
 	Pad.choose("8bitdo")
 	check(Pad.label("b0") == "B" and Pad.guess("Nintendo Switch Pro Controller", 0x057e, true) == "8bitdo" and Pad.guess("Steam Deck", 0x28de, false) == "deck" and Pad.guess("Xbox 360 Controller", 0x045e, false) == "xbox", "controls: pad labels")
 	Pad.reset()
-	check(Pad.keys_of("fire") == Pad.KEYS.fire and Pad.pads_of("swap") == ["b9", "b1"], "controls: defaults come back")
+	check(Pad.keys_of("fire") == Pad.KEYS.fire and Pad.pads_of("swap") == ["b9"] and Pad.pads_of("missile") == ["b1"] and Pad.pads_of("mode") == ["b10"], "controls: defaults come back")
 	await wait(0.4)
 	Ui.grab(c.btns[1])
 	await press_pad(JOY_BUTTON_A)
 	await wait(0.4)
 	check(is_instance_valid(c) and Pad.swapped() and Pad.pads_of("ui_accept") == ["b1"] and Pad.pads_of("ui_cancel") == ["b0"], "controls: A and B are swapped in menus, the page stays")
-	check(Pad.pads_of("fire") == ["b1", "a5"] and Pad.pads_of("swap") == ["b9", "b0"] and Pad.glyph("ui_accept") == "A" and Pad.glyph("ui_cancel") == "B", "controls: and in flight, and in the prompts")
+	check(Pad.pads_of("fire") == ["b1", "a5"] and Pad.pads_of("missile") == ["b0"] and Pad.glyph("ui_accept") == "A" and Pad.glyph("ui_cancel") == "B", "controls: and in flight, and in the prompts")
 	disk = JSON.parse_string(FileAccess.get_file_as_string("user://settings.json"))
 	check(disk.pad_book.values().any(func(q): return q.get("swap_ab", false)), "controls: the swap is saved")
 	Pad.bind("missile", "b1", true)

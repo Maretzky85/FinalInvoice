@@ -10,7 +10,7 @@ const KEYS := {
 	"ui_left": [KEY_LEFT, KEY_A], "ui_right": [KEY_RIGHT, KEY_D], "ui_up": [KEY_UP, KEY_W], "ui_down": [KEY_DOWN, KEY_S]}
 const BUTTONS := {
 	"left": [JOY_BUTTON_DPAD_LEFT], "right": [JOY_BUTTON_DPAD_RIGHT], "up": [JOY_BUTTON_DPAD_UP], "down": [JOY_BUTTON_DPAD_DOWN],
-	"fire": [JOY_BUTTON_A], "special": [JOY_BUTTON_X], "fury": [JOY_BUTTON_Y], "swap": [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_B], "missile": [JOY_BUTTON_RIGHT_SHOULDER], "mode": [JOY_BUTTON_RIGHT_STICK],
+	"fire": [JOY_BUTTON_A], "special": [JOY_BUTTON_X], "fury": [JOY_BUTTON_Y], "swap": [JOY_BUTTON_LEFT_SHOULDER], "missile": [JOY_BUTTON_B], "mode": [JOY_BUTTON_RIGHT_SHOULDER],          # shoulders change guns, the others do something
 	"pause": [JOY_BUTTON_START], "tab_prev": [JOY_BUTTON_LEFT_SHOULDER], "tab_next": [JOY_BUTTON_RIGHT_SHOULDER], "alt": [JOY_BUTTON_X], "sell": [JOY_BUTTON_Y], "feedback": [JOY_BUTTON_BACK],
 	"ui_accept": [JOY_BUTTON_A], "ui_cancel": [JOY_BUTTON_B],
 	"ui_left": [JOY_BUTTON_DPAD_LEFT], "ui_right": [JOY_BUTTON_DPAD_RIGHT], "ui_up": [JOY_BUTTON_DPAD_UP], "ui_down": [JOY_BUTTON_DPAD_DOWN]}

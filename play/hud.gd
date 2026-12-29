@@ -5,6 +5,7 @@ extends HudPart
 var ship := HudShip.new()
 var radio := HudRadio.new()
 var scan := HudScan.new()
+var keys := HudPad.new()
 var hints := []         ## what to press, at the bottom
 var hint_t := 0.0
 var fury_hint := false
@@ -29,7 +30,7 @@ var bill := {}                              ## the boss presents itself: {name, 
 
 func _ready() -> void:
 	super()
-	for c: HudPart in [ship, radio, scan]:
+	for c: HudPart in [ship, radio, scan, keys]:
 		c.m = m
 		add_child(c)
 
@@ -69,7 +70,7 @@ func comic(text: String, p: Vector2, size: float, col: Color) -> void:
 ## The ship panel and the radio fade when the ship is under them.
 func _fade(dt: float) -> void:
 	var s := at(m.player.pos)
-	var areas := {ship: Rect2(size.x - EDGE - 282, size.y - 390, 272, 380), radio: Rect2(EDGE, size.y - 380, 450, 380)}
+	var areas := {ship: Rect2(size.x - EDGE - 282, size.y - 390, 272, 380), radio: Rect2(EDGE, size.y - 380, 450, 380), keys: HudPad.area(size.x, size.y)}
 	for c in areas:
 		c.modulate.a = move_toward(c.modulate.a, 0.22 if areas[c].grow(50).has_point(s) and not m.player.dead else 1.0, dt * 6.0)
 		c.queue_redraw()
