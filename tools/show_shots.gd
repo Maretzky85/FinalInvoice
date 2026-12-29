@@ -1,5 +1,5 @@
 extends Node
-## Photographs what is hard to catch in flight. Needs a display (xvfb-run). tools/show_shots.tscn -- DIR wrecks | boss=ID | far=REGION:SCENE | real=BOSS (times a boss death in real time, with slow motion and music)
+## Photographs what is hard to catch in flight. Needs a display (xvfb-run). tools/show_shots.tscn -- DIR wrecks | edges | boss=ID | far=REGION:SCENE | real=BOSS (times a boss death in real time, with slow motion and music)
 var m: Mission
 var out := ""
 
@@ -11,7 +11,7 @@ func _ready() -> void:
 	Game.host = self
 	Game.p = Game.new_profile("normal")
 	var what := a[1].split("=")
-	var place: PackedStringArray = what[1].split(":") if what[0] == "far" else PackedStringArray(["earth" if what[0] == "wrecks" else DB.item("bosses", what[1]).id.get_slice("_", 0), "default"])
+	var place: PackedStringArray = what[1].split(":") if what[0] == "far" else PackedStringArray(["earth" if what[0] in ["wrecks", "edges"] else DB.item("bosses", what[1]).id.get_slice("_", 0), "default"])
 	m = Mission.new()
 	m.manual = true
 	m.def = {"id": "show", "name": "", "region": place[0] if DB.has("regions", place[0]) else "earth", "terrain": place[0], "scene": place[1], "events": [{"t": 9999, "say": ""}]}
@@ -25,6 +25,22 @@ func snap(n: String) -> void:
 	m.draw()
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, n])
+
+## The bars at the edges: all well, shield gone, both in trouble.
+func _edges(_a) -> void:
+	run(3.0)
+	await snap("edges_ok")
+	var p := m.player
+	for hull in [1.0, 0.2]:
+		p.hull = p.hull_max * hull
+		p.shield = 1.0
+		p.iframe = 0.0
+		p.hurt(1.5, p.pos + Vector2(0, -2))
+		run(0.75)
+		await snap("edges_shield" if hull == 1.0 else "edges_both")
+	run(3.0)
+	print("later: shield %.0f of %.0f" % [p.shield, float(p.sh.cap)])
+	await snap("edges_later")
 
 func _wrecks(_a) -> void:
 	run(2.0)

@@ -345,3 +345,7 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - From Raptor: every keeper has opinions (`data/keepers`, `core/keeper.gd`): look, buy, sell, dear. A keeper never talks over a tip of Dolores.
 - To try: SHORT SHELF in the test lab (`core/shelf.gd`), six things a slot, others every day. Off by default. Undecided.
 - Left out: offer of the day, best-upgrade button.
+
+## v0.56 (Maro: the bar should glow when the shield is gone)
+- There was an alarm, but only a thin frame, and only while the shield stood at exactly 0 (one to two and a half seconds after a hit). Now it lasts until a quarter is back (`Hud.SAFE`): the whole bar pulses and the left edge of the screen glows red. Low hull: the bar pulses, the red frame around the picture is as before. Pictures: `tools/show_shots.tscn -- DIR edges`.
+- EXTRAS and the handbook no longer say what unlocks the module bay and the co-pilot.

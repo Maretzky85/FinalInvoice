@@ -198,3 +198,6 @@ Each of the six upgrades of every weapon adds something to its shots and to the 
 
 ## 44. A shop you can try things in
 The workshop shows levels, modifications, your own parts and the shop for one slot on one page. Every gun and level fires in front of you before you pay. SELL sells marked junk in one go and gives it back until you fly. New things bring all your money back until takeoff, 70% afterwards. When a gun fits two places, your ship shows both. All 17 shopkeepers have opinions.
+
+## 45. A shield alarm one cannot miss
+When the shield is gone, its bar pulses red and the left edge of the screen glows until a quarter of it is back.

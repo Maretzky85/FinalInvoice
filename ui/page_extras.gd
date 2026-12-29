@@ -30,7 +30,7 @@ func _add(key: String, b: UiBtn, about: Dictionary) -> void:
 	list.row(key, b)
 
 func _modules() -> void:
-	list.heading("MODULE BAY", Ui.CYAN, "One slot. A talent of another ship, for yours." if Module.is_open() else "Opens when Earth is done.")
+	list.heading("MODULE BAY", Ui.CYAN, "One slot. A talent of another ship, for yours." if Module.is_open() else "Locked. The previous owner kept the key, and the ship.")
 	if not Module.is_open(): return
 	var talent: String = DB.item("ships", Game.p.ship).get("perk", "")
 	for d in DB.all("modules"):
@@ -54,7 +54,7 @@ func _fit(d: Dictionary) -> void:
 	base.say("Out it comes. The hole stays." if Module.fitted() == "" else "Fitted. Ignore the smell, it is new.")
 
 func _crew() -> void:
-	list.heading("CO-PILOT", Ui.PINK, "One seat. Works alone, takes a cut of your pay." if Crew.is_open() else "Opens after two wars on the Moon.")
+	list.heading("CO-PILOT", Ui.PINK, "One seat. Works alone, takes a cut of your pay." if Crew.is_open() else "Nobody wants to sit next to you. Yet.")
 	if not Crew.is_open(): return
 	for d in DB.all("crew"):
 		var on: bool = Crew.aboard() == d.id

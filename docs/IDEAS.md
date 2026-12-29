@@ -27,3 +27,8 @@ Maro likes all of these (2026-12-26). Tick them off when they are in a version.
 - [ ] 14. Reactor: shift power between guns, shield and engine in flight, one button; too much shifting makes heat.
 - [ ] 15. Module bay: two small slots per ship for passive modules with synergies.
 - [ ] 16. Crew: hire one guest from the bar as co-pilot with one ability.
+
+## Wishes from Maro, for later
+- [x] 17. When the shield is gone, its bar glows. (0.56)
+- [x] 18. EXTRAS and the handbook no longer say what unlocks the module bay and the co-pilot. Only that, no surprise box. (0.56)
+- [ ] 19. SHORT SHELF: keep it or drop it, after Maro has tried it. (0.55)

@@ -60,8 +60,8 @@ const PAGES := [
 		["special", "c45cff", "THE ENDLESS SHIFT", "Open after Earth. It gets harder until you drop. Every shift leaves a better briefcase."],
 		["up", "4dff9a", "ANOTHER YEAR", "After the ending: the story again, with your guns and tougher enemies."]]],
 	["MORE FOR YOUR SHIP", "Under SHIP in the port: EXTRAS and PAINT.", [
-		["special", "28e6ff", "MODULE BAY", "Opens when Earth is done. One slot, for a talent of another ship."],
-		["star", "ff7ac0", "CO-PILOT", "Opens after two wars on the Moon. One seat. Works alone, takes a cut of your pay."],
+		["special", "28e6ff", "MODULE BAY", "Locked at first. One slot, for a talent of another ship."],
+		["star", "ff7ac0", "CO-PILOT", "One seat, empty until somebody has heard of you. Works alone, takes a cut of your pay."],
 		["star", "ffd23a", "BONUS SCHEME", "What a combo gives you, step by step. You choose, for free. It works only while the combo lasts."],
 		["ship", "ff7ac0", "PAINT SHOP", "Changes only the looks. Some paint is for sale, some is worn by elites, one waits at the ending."]]],
 	["STRANGE THINGS", "The shops sell them. Nobody asked why.", [

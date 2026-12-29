@@ -2,6 +2,9 @@ class_name Hud
 extends HudPart
 ## In-flight display. Shield = the whole left edge, hull = the whole right edge, so both can be read without looking away from the ship.
 ## Combo on the left, pay and progress on the right, boss bar on top, comic words in the world. The ship panel and the radio are parts of their own.
+const GLOW := 170.0            ## how far the light of an alarm reaches into the picture
+const ALARM := Color("ff2f45")
+const SAFE := 0.25             ## a broken shield counts as gone until this much is back
 var ship := HudShip.new()
 var radio := HudRadio.new()
 var scan := HudScan.new()
@@ -294,9 +297,11 @@ func _banner(W: float, H: float) -> void:
 func _draw_edges(p: Player, W: float, H: float, blink: bool) -> void:
 	var cap := float(p.sh.get("cap", 0))
 	var low := p.hull < p.hull_max * 0.3
+	var gone := cap > 0.0 and (p.shield <= 0.0 or broke and p.shield < cap * SAFE) and not p.dead      # at 0 alone it is over in a second or two
+	if gone: _edge_glow(H, _pulse())
 	var hc := Color("ff3b4a") if low else Color("ff9a3a")
-	_column(EDGE * 0.5, H, "shield", p.shield / cap if cap > 0.0 else 0.0, p.shield, CY, cap > 0.0 and p.shield <= 0.0 and blink)
-	_column(W - EDGE * 0.5, H, "hull", p.hull / p.hull_max, p.hull, hc, low and blink)
+	_column(EDGE * 0.5, H, "shield", p.shield / cap if cap > 0.0 else 0.0, p.shield, CY, gone, blink)
+	_column(W - EDGE * 0.5, H, "hull", p.hull / p.hull_max, p.hull, hc, low, blink)
 	var a := clampf(maxf(loss.shield, loss.hull) * 2.0, 0.0, 1.0)
 	if low: a = 1.0
 	if a <= 0.0 or p.dead or not m.stage.cam.is_inside_tree(): return
@@ -309,12 +314,23 @@ func _draw_edges(p: Player, W: float, H: float, blink: bool) -> void:
 		draw_rect(r.grow(3), Color(INK, a))
 		draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(rows[i][0], 0.0, 1.0), r.size.y)), Color(rows[i][1], a))
 
-func _column(x: float, H: float, k: String, u: float, n: float, col: Color, alarm: bool) -> void:
+func _pulse() -> float: return 0.55 + 0.45 * sin(m.clock * 6.0)
+
+## A soft red light from the left edge while the shield is gone: seen without looking away from the ship. (Low hull has its own, see _hurt.)
+func _edge_glow(H: float, k: float) -> void:
+	var on := Color(ALARM, 0.5 * k)
+	var off := Color(ALARM, 0.0)
+	draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(GLOW, 0), Vector2(GLOW, H), Vector2(0, H)]), PackedColorArray([on, off, off, on]))
+
+## danger = the shield is gone, or the hull is low: the whole bar pulses.
+func _column(x: float, H: float, k: String, u: float, n: float, col: Color, danger: bool, blink: bool) -> void:
+	var alarm := danger and blink
+	var pulse := _pulse() if danger else 0.0
 	u = clampf(u, 0.0, 1.0)
 	var r := Rect2(x - 15, 22, 30, H - 128)
 	var f := maxf(0.0, loss[k] * 3.0 - 2.0)                  # a short white flash
-	draw_rect(r.grow(5 + f * 5.0), Color("ff2f45") if alarm else (Color.WHITE if f > 0.0 else INK))
-	draw_rect(r, Color(0.05, 0.05, 0.1))
+	draw_rect(r.grow(5 + f * 5.0), ALARM if alarm else (Color.WHITE if f > 0.0 else INK))
+	draw_rect(r, Color(0.05, 0.05, 0.1).lerp(ALARM, pulse * 0.8))
 	var top := func(v: float) -> float: return r.end.y - r.size.y * v
 	if lag[k] > u + 0.002: draw_rect(Rect2(r.position.x, top.call(lag[k]), r.size.x, r.size.y * (lag[k] - u)), Color(1, 1, 1, 0.75))
 	draw_rect(Rect2(r.position.x, top.call(u), r.size.x, r.size.y * u), col.lerp(Color.WHITE, f * 0.55))
