@@ -192,3 +192,6 @@ In menus one push of the stick is one step.
 
 ## 42. Version 0.53
 A fetched update installs itself when you quit. New buttons on the pad: shoulders change guns, B fires a missile. A small picture of the pad in flight and in the pause menu shows what each button does.
+
+## 43. Upgrades one can see
+Each of the six upgrades of every weapon adds something to its shots and to the gun on your ship. The last one is gold. Only looks: no numbers changed.

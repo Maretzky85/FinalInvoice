@@ -54,8 +54,8 @@ var m: Mission
 var mine: Array[B] = []
 var foe: Array[B] = []
 var lasers: Array[Laser] = []
-var arcs := []              # [from, to, col, t]
-var beams := []             # drawn this frame: [from, to, width, col]
+var arcs := []              # [from, to, col, t, upgrades]
+var beams := []             # drawn this frame: [from, to, width, col, upgrades]
 var a: MultiMesh
 var e: MultiMesh
 
@@ -409,16 +409,16 @@ func draw() -> void:
 			_put(a, at, 0.0, en.r * 2.9, en.r * 2.9, 60, Color(Color("6aa8ff"), 0.35 + 0.65 * f), m.clock, 1.0 if en.armour.ward_hit > 0.0 else 0.0, en.position.y)
 		elif en.armour.plate: _put(a, at, 0.0, en.r * 2.7, en.r * 2.7, 61, Color("ffd9a0"), m.clock, 0.0, en.position.y)
 	for b in mine:
-		if b.shape == 3: _put(a, b.pos, b.ang, b.len, b.wid, 3, b.col, b.t, b.sd)
+		if b.shape == 3: _put(a, b.pos, b.ang, b.len, b.wid, Growth.shape(3, Growth.of(b.w)), b.col, b.t, b.sd)
 		else: 
 			var z := _slim(b)
-			_put(a, b.pos, b.vel.angle() if b.shape in [0, 2] and b.vel != Vector2.ZERO else b.ang, z.x, z.y, b.skin if b.skin else b.shape, b.col, b.t, b.sd)
+			_put(a, b.pos, b.vel.angle() if b.shape in [0, 2] and b.vel != Vector2.ZERO else b.ang, z.x, z.y, Growth.shape(b.skin if b.skin else b.shape, Growth.of(b.w)), b.col, b.t, b.sd)
 	var pl := m.player
 	if pl.rack != null and pl.rack.lock != null and is_instance_valid(pl.rack.lock) and not pl.rack.lock.dead and not m.preview:
 		var en := pl.rack.lock
 		var sz: float = maxf(2.6, en.r * 3.0) * lerpf(1.9, 1.0, minf(1.0, pl.rack.lock_t))
 		_put(a, Vector2(en.position.x, en.position.z), 0.0, sz, sz, 62, Color("ff5a4a") if pl.rack.lock_t >= 1.0 else Color("ffe08a"), m.clock, minf(1.0, pl.rack.lock_t), en.position.y)
-	for x in beams: _seg(a, x[0], x[1], x[2], 7, x[3], m.t)
+	for x in beams: _seg(a, x[0], x[1], x[2], Growth.shape(7, x[4]), x[3], m.t)
 	for x in arcs:
 		var p: Vector2 = x[0]
 		var q: Vector2 = x[1]
@@ -428,7 +428,7 @@ func draw() -> void:
 		for k in range(1, n + 1):
 			var to := p.lerp(q, float(k) / n)
 			if k < n: to += o * Fx.dice.randf_range(-0.6, 0.6)
-			_seg(a, last, to, 0.45, 8, Color(x[2], 1.0 - x[3] / 0.14), 0.0)
+			_seg(a, last, to, 0.45 + 0.05 * x[4], Growth.shape(8, x[4]), Color(x[2], 1.0 - x[3] / 0.14), 0.0)
 			last = to
 	a.visible_instance_count = _n
 	_n = 0

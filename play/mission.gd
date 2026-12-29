@@ -45,7 +45,7 @@ var scan := Scan.new()        ## the customs patrol, if there is something to fi
 var plague := Plague.new()    ## fire, frost, viruses on enemies
 var graze := Graze.new()      ## close calls
 var duty: Duty              ## contract kinds and riders; null in story missions
-var blades := []            ## drawn this frame: [pos, size, colour, age]
+var blades := []            ## drawn this frame: [pos, size, colour, age, upgrades]
 var slow_t := 0.0
 var slow_k := 1.0
 var preview := false
@@ -424,7 +424,7 @@ func nearest(p: Vector2, maxd: float) -> Enemy:
 			best = e
 	return best
 
-func arc(a: Vector2, b: Vector2, col: Color) -> void: bullets.arcs.append([a, b, col, 0.0])
+func arc(a: Vector2, b: Vector2, col: Color, up := 0) -> void: bullets.arcs.append([a, b, col, 0.0, up])
 ## Gravity is made on first use, so missions without it pay nothing.
 func gravity() -> Gravity:
 	if grav == null:
@@ -457,5 +457,5 @@ var _bm: MultiMesh
 func _draw_blades() -> void:
 	if _bm == null: _bm = bullets._pool(7)
 	bullets._n = 0
-	for q in blades: bullets._put(_bm, q[0], 0.0, q[1], q[1], 5, q[2], q[3])
+	for q in blades: bullets._put(_bm, q[0], 0.0, q[1], q[1], Growth.shape(5, q[4]), q[2], q[3])
 	_bm.visible_instance_count = bullets._n

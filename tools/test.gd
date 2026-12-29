@@ -474,6 +474,19 @@ func looks() -> void:
 	for w in DB.all("weapons"): ok(Flair.family(w) in known, w.id + ": unknown effects " + Flair.family(w))
 	for w in DB.all("weapons"):
 		for n in [w.get("sfx", "shot_pulse")] + (["land_" + w.land] if w.has("land") else []): ok(ResourceLoader.exists("res://audio/%s.wav" % n), "%s: no sound %s" % [w.id, n])
+	for w in DB.all("weapons"):          # every upgrade can be seen, on the shot and on the ship, and changes no number
+		for l in range(2, Growth.TOP + 1): ok(Growth.of(Arms.of({"id": w.id, "lvl": l})) == Growth.of(Arms.of({"id": w.id, "lvl": l - 1})) + 1, "%s: level %d looks like the one before" % [w.id, l])
+	for sl in ["front", "front2", "rear", "missile", "special", "pod"]:
+		var before := 0
+		for l in range(1, Growth.TOP + 1):
+			var body := Kit.model("pods/side_drone" if sl == "pod" else str(DB.item("ships", "sparrow").model))
+			if sl == "pod": Mounts.dress_pod(body, Arms.of({"id": "side_drone", "lvl": l}))
+			else: Mounts.dress(body, {sl: {"id": {"front": "pulse", "front2": "vulcan", "rear": "rear_tail", "missile": "ms_dumb", "special": "sp_bomb"}[sl], "lvl": l}})
+			var n := 0
+			for q in body.find_children("*", "MeshInstance3D", true, false): for i in q.mesh.get_surface_count(): n += q.mesh.surface_get_array_len(i)
+			ok(n > before, "%s: level %d adds nothing to the ship" % [sl, l])
+			before = n
+			body.free()
 	var m := _flight()
 	for f in known:
 		m.flair.step()

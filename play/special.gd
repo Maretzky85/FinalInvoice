@@ -32,6 +32,7 @@ func use() -> void:
 	m.tally.specials += 1
 	cd = float(w.get("cooldown", 3.0))
 	Sfx.play(w.get("sfx", "special_bomb"), 2.0)
+	Growth.herald(m, w)
 	if not m.preview: Pad.rumble(0.4, 0.8, 0.3)
 	match w.kind:
 		"beam", "orbit":
@@ -68,7 +69,7 @@ func _holes(dt: float) -> void:
 		var col := Color(w.color)
 		m.fx.p(Fx.SPARK, m.v3(h.pos + Vector2.from_angle(randf() * TAU) * rad), Vector3.ZERO, 0.1, 0.05, 0.3, col)
 		if randf() < dt * 20.0: m.fx.p(Fx.RING, m.v3(h.pos), Vector3.ZERO, rad, 0.2, 0.4, col)
-		m.blades.append([h.pos, float(w.size) * 3.0, col, m.t])
+		m.blades.append([h.pos, float(w.size) * 3.0, col, m.t, Growth.of(w)])
 		m.bullets.foe = m.bullets.foe.filter(func(b): return b.pos.distance_to(h.pos) > rad * 0.5)
 		h.acc += dt * float(w.rate)
 		var n := int(h.acc)

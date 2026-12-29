@@ -139,7 +139,7 @@ func leash(w: Dictionary, o: Vector2, n: int, col: Color) -> void:
 	for i in range(1, 9):
 		var u := i / 8.0
 		var p := o.lerp(mid, u).lerp(mid.lerp(to, u), u) + (Vector2(randf_range(-0.22, 0.22), 0) if i < 8 else Vector2.ZERO)
-		m.bullets.beams.append([last, p, float(w.size) * 1.1, col])
+		m.bullets.beams.append([last, p, float(w.size) * 1.1, col, Growth.of(w)])
 		last = p
 	if n <= 0 or prey == null: return
 	var d := float(w.dmg) * n * pl.guns.dmg_mul()

@@ -328,3 +328,8 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - `tools/package.sh` makes `build/release/final-invoice-<version>-{windows.exe,linux.AppImage,mac.zip}` and SHA256SUMS for sikoramarek.com. No screen, no questions; needs server.json, Godot's export templates and mksquashfs. Nothing in build/release changes if a step fails.
 - Linux is one AppImage (`tools/appimage.sh`): the official starter, pinned by checksum, in front of a compressed image. `tools/launcher.sh` is its AppRun. A browser saves it without the right to run: players have to allow that once (Properties, or chmod +x).
 - `build.sh` waits only for the very file it wants to replace, not for any running copy of the game.
+
+## v0.54 Every upgrade can be seen (Maro's wish)
+- `play/growth.gd` Growth: the level goes to the picture only, never to the rules (`Arms.stats` puts it in `look`; tools/same.sh must stay "same").
+- Shots, one thing per upgrade in `play/shot.gdshader` grown(): glow, rim, side sparks, tail, two moons, gold crown. Waves and blades are large, so marked() stays inside their shape. Flames burn whiter. Specials send one ring more per upgrade.
+- Ship: `models/mounts.gd` _trim (bands, fins, lamp, side barrels, gold muzzle), rows of lamps for missiles, specials and side pods.

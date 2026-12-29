@@ -422,7 +422,7 @@ func beam(w: Dictionary, p: Vector2, d: Vector2, mult: float, n: int, col: Color
 		turned += absf(turn)
 		d = d.rotated(turn)
 		var c := GOLD if turned > 0.55 else col
-		m.bullets.beams.append([p - d * 0.12, p + d * (SEG + 0.12), hw * 2.6, c])
+		m.bullets.beams.append([p - d * 0.12, p + d * (SEG + 0.12), hw * 2.6, c, Growth.of(w)])
 		for e in m.enemies if n > 0 else []:
 			if e.dead or e.off or seen.has(e) or not e.touches(p + d * SEG * 0.5, hw + SEG * 0.45): continue
 			seen[e] = true

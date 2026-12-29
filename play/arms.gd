@@ -6,6 +6,7 @@ static func stats(id: String, lvl: int) -> Dictionary:
 	var s := b.duplicate()
 	var ls: Array = b.get("levels", [])
 	for i in mini(lvl, ls.size()): s.merge(ls[i], true)
+	s.look = lvl                            # only for the picture, see Growth
 	if s.has("mag"): s.energy = 0.0        # magazines instead of generator power
 	return s
 

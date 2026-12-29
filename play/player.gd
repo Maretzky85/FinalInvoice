@@ -70,6 +70,7 @@ func setup(mission: Mission, ship_id: String, lo: Dictionary) -> void:
 	for g in guns.list:
 		if not Guns.ARM.has(g.sl): continue
 		var pod := Kit.model(g.w.get("model", "pods/side_drone"))
+		Mounts.dress_pod(pod, g.w)
 		add_child(pod)
 		pod.position = Vector3(g.x, 0, 0.7)
 		pods[g.sl] = pod

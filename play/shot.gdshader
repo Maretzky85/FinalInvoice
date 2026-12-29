@@ -1,9 +1,15 @@
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_draw_never, depth_test_disabled, cull_disabled, shadows_disabled, fog_disabled;
 // custom.x shape: 0 bolt, 1 enemy orb, 2 missile, 3 crescent, 4 mine, 5 saw, 6 flame, 7 beam, 8 lightning, 9 warning line, 10 enemy dart, 11 rail
+// plus 100 for every upgrade of the weapon (play/growth.gd): what those add is in grown()
 // custom.y = age, custom.z = aspect (length / width), custom.w = seed
-varying flat vec4 c; varying flat vec4 q;
-void vertex() { c = COLOR; q = INSTANCE_CUSTOM; UV = VERTEX.xz * 2.0; }
+varying flat vec4 c; varying flat vec4 q; varying flat float up;
+const float ROOM = 0.95;          // space around an upgraded shot, in half widths
+void vertex() {
+	c = COLOR; q = INSTANCE_CUSTOM; up = floor((q.x + 0.5) / 100.0); q.x -= up * 100.0;
+	if (up > 0.0 && q.x != 3.0 && q.x != 5.0) VERTEX.xz *= 1.0 + ROOM * vec2(q.x == 7.0 || q.x == 8.0 ? 0.0 : min(1.0, 1.0 / q.z), min(1.0, q.z));
+	UV = VERTEX.xz * 2.0;
+}
 float h(float n) { return fract(sin(n * 127.1) * 43758.5); }
 mat2 rot(float a) { float si = sin(a); float co = cos(a); return mat2(vec2(co, si), vec2(-si, co)); }
 float box(vec2 p, vec2 b) { vec2 d = abs(p) / b; return max(d.x, d.y); }
@@ -56,6 +62,35 @@ vec3 own(float s, vec2 u, float asp, float t, float sd) {
 	else if (s == 66.0) { vec2 p = rot(sd * 6.28 + t * 9.0) * u; float d = min(min(length(p - vec2(0.42, 0.1)), length(p - vec2(-0.3, 0.42))), min(length(p - vec2(-0.32, -0.36)), length(p - vec2(0.2, -0.45)))); a = step(d, 0.5); k = d > 0.38 ? 0.6 : 1.0; hot = step(d, 0.34) * 0.75 * step(0.2, r); } // popcorn
 	else { float d = length(vec2(max(abs(u.x) - 0.5, 0.0) * 2.0, abs(abs(u.y) - 0.6) * 2.7)); a = smoothstep(1.0, 0.6, d); hot = smoothstep(0.6, 0.2, d); }
 	return vec3(clamp(a, 0.0, 1.0), clamp(hot, 0.0, 1.0), k);
+}
+// Waves and blades are large: they are marked inside their own shape, or nobody would see the enemy. A ripple, or a lit piece of the ring, per upgrade; the last one is gold.
+vec3 marked(float n, float s, vec2 u, float t, vec3 tint) {
+	float hit = 0.0; float i = 0.0;
+	if (s == 3.0) {
+		float d = (1.32 - length(u - vec2(-0.55, 0.0))) / 0.15; i = floor(d);
+		hit = smoothstep(0.3, 0.1, abs(d - i - 0.5)) * smoothstep(0.95 - 0.07 * i, 0.6 - 0.07 * i, abs(u.y)) * 0.5 * step(0.0, i);
+	} else {
+		float r = length(u); float an = fract((atan(u.y, u.x) - t * 4.0) / 6.2832) * 6.0; i = floor(an);
+		hit = 1.4 * smoothstep(0.11, 0.06, abs(r - 0.18)) * smoothstep(0.5, 0.36, abs(an - i - 0.5));
+	}
+	return (n >= 6.0 && i == 5.0 ? vec3(1.0, 0.85, 0.45) : mix(tint, vec3(1.0), s == 5.0 ? 0.5 : 0.0)) * hit * step(i, n - 1.0);
+}
+// What the upgrades add around a shot, one thing each: light to be added. n = upgrades, asp = length / width.
+vec3 grown(float n, float s, vec2 u, float asp, float t, float sd, vec3 tint) {
+	vec2 half_ = vec2(max(asp, 1.0), max(1.0, 1.0 / asp)); vec2 p = u * half_;
+	float d = length(max(abs(p) - (half_ - 1.0), 0.0)); vec3 pale = mix(tint, vec3(1.0), 0.6);
+	vec3 o = tint * smoothstep(1.9, 0.6, d) * (0.16 + 0.035 * n);                                                                  // 1: glows
+	if (n >= 2.0) o += tint * 0.55 * smoothstep(0.16, 0.0, abs(d - 1.12));                                                         // 2: a rim
+	if (s == 8.0) return o * (0.7 + 0.1 * n);
+	if (s == 7.0) {                                                                                                                // beams: pulses run along the edge, more and more
+		if (n >= 3.0) o += pale * smoothstep(0.2, 0.05, abs(abs(p.y) - 1.3)) * step(1.0 - 0.13 * (n - 2.0), fract(p.x * 0.09 - t * 3.0));
+		return n >= 6.0 ? o + vec3(1.0, 0.85, 0.45) * 0.7 * smoothstep(0.12, 0.0, abs(abs(p.y) - 1.62)) : o;
+	}
+	if (n >= 3.0) o += pale * smoothstep(0.2, 0.06, abs(abs(p.y) - half_.y - 0.36)) * smoothstep(0.75, 0.35, abs(p.x));            // 3: a spark on each side
+	if (n >= 4.0) o += tint * 1.2 * smoothstep(0.34, 0.0, abs(p.y)) * step(p.x, -half_.x * 0.7) * (0.6 + 0.4 * sin(t * 40.0));      // 4: a tail
+	if (n >= 5.0) { vec2 m = vec2(cos(t * 11.0 + sd * 6.28), sin(t * 11.0 + sd * 6.28)) * (half_ + 0.5); o += pale * smoothstep(0.36, 0.14, min(length(p - m), length(p + m))); }      // 5: two moons
+	if (n >= 6.0) o += vec3(1.0, 0.85, 0.45) * (0.75 + 0.25 * sin(t * 18.0)) * smoothstep(0.15, 0.03, abs(d - 1.5));                // 6: a gold crown
+	return o;
 }
 void fragment() {
 	vec2 u = UV; float s = floor(q.x + 0.5); float a = 0.0; float hot = 0.0; float add = 0.6; vec3 col = c.rgb;
@@ -110,8 +145,15 @@ void fragment() {
 	} else {
 		a = step(abs(u.y), 0.5) * (0.25 + 0.25 * step(0.5, fract(u.x * q.z * 0.12 - q.y * 4.0))); add = 0.5;
 	}
+	vec3 more = vec3(0.0);
+	if (up > 0.0) {
+		a *= step(max(abs(u.x), abs(u.y)), 1.0);
+		if (s == 6.0) col = mix(col, vec3(0.75, 0.9, 1.0), up * 0.11 * clamp(1.0 - q.y * 2.0, 0.0, 1.0));          // flames burn whiter instead
+		else if (s == 3.0 || s == 5.0) more = marked(up, s, u, q.y, c.rgb);
+		else more = grown(up, s, u, q.z, q.y, q.w, c.rgb) * (s == 8.0 ? c.a : 1.0);
+	}
 	col = mix(col, vec3(1.0), hot);
 	if (add > 0.0) col *= 1.25;
-	if (a < 0.01) discard;
-	ALBEDO = col * a; ALPHA = a * (1.0 - add);
+	if (a < 0.01 && max(more.r, max(more.g, more.b)) < 0.01) discard;
+	ALBEDO = col * a + more; ALPHA = a * (1.0 - add);
 }

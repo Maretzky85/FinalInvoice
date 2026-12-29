@@ -59,6 +59,7 @@ func _bits(kind: int, at: Vector3, n: int, speed: float, size: float, life: floa
 
 # ---------- the flash at the barrel. k: 1 = main gun, less for the others ----------
 func muzzle(w: Dictionary, from: Vector2, k: float) -> void:
+	k *= Growth.flash(w)
 	var col := Color(w.color)
 	var shots: Array = w.get("shots", [[0, 0, 1]])
 	var d := _dir(float(shots[shots.size() / 2][1]) if shots.size() % 2 else (0.0 if shots.size() > 1 else float(shots[0][1])))
@@ -142,7 +143,7 @@ func trail(b: Bullets.B, dt: float) -> void:
 func impact(b: Bullets.B) -> void:
 	var d := m.v3(-b.vel.normalized())
 	_land(b.w)
-	hit(landing(b.w), m.v3(b.pos, 0.6), d, clampf(0.55 + b.r * 1.1, 0.7, 1.8), b.col)
+	hit(landing(b.w), m.v3(b.pos, 0.6), d, clampf(0.55 + b.r * 1.1, 0.7, 1.8) * Growth.flash(b.w), b.col)
 	if b.hit == "splash" and b.w.has("crit"): _p(Fx.STAR, m.v3(b.pos, 0.7), Vector3.ZERO, 0.6, 2.2, 0.2, Color.WHITE)
 
 ## at: where, d: away from the target, k: size.

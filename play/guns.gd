@@ -236,12 +236,12 @@ func _zap(from: Vector2, deg: float, w: Dictionary, dmg: float, col: Color) -> v
 			bd = l
 			best = e
 	if best == null:
-		m.arc(from, from + Vector2.from_angle(dir + Fx.dice.randf_range(-0.3, 0.3)) * 4.0, col)
+		m.arc(from, from + Vector2.from_angle(dir + Fx.dice.randf_range(-0.3, 0.3)) * 4.0, col, Growth.of(w))
 		return
 	var seen := {}
 	var p := from
 	for k in int(w.get("pierce", 0)) + 1:
-		m.arc(p, best.pos, col)
+		m.arc(p, best.pos, col, Growth.of(w))
 		seen[best] = true
 		p = best.pos
 		m.flair.hit(Flair.landing(w), m.v3(p, 0.8), Vector3(0, 0, 1), 0.9, col)
@@ -273,7 +273,7 @@ func beam(w: Dictionary, x: float, _dt: float, n: int) -> void:
 		if m.grav and m.grav.bends():
 			m.grav.beam(w, p, d, float(s[2]), n, col)
 			continue
-		m.bullets.beams.append([p, p + d * 26.0, hw * 1.25, col])
+		m.bullets.beams.append([p, p + d * 26.0, hw * 1.25, col, Growth.of(w)])
 		if n <= 0: continue
 		if m.terrain.props: m.terrain.props.line(m, p, d, hw, float(w.dmg) * float(s[2]) * n)
 		for e in m.enemies:
@@ -301,7 +301,7 @@ func orbit(w: Dictionary, key: String, dt: float) -> void:
 	var c := pl.pos
 	for s in w.shots:
 		var q := c + Vector2.from_angle(deg_to_rad(base + float(s[1]))) * float(s[0])
-		m.blades.append([q, sz * 2.3, col, m.t])
+		m.blades.append([q, sz * 2.3, col, m.t, Growth.of(w)])
 		if w.get("block", false):
 			m.bullets.foe = m.bullets.foe.filter(func(b):
 				if b.pos.distance_squared_to(q) > (sz + b.r) * (sz + b.r): return true
