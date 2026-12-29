@@ -16,8 +16,7 @@ const BUTTONS := {
 	"ui_left": [JOY_BUTTON_DPAD_LEFT], "ui_right": [JOY_BUTTON_DPAD_RIGHT], "ui_up": [JOY_BUTTON_DPAD_UP], "ui_down": [JOY_BUTTON_DPAD_DOWN]}
 const AXES := {
 	"left": [JOY_AXIS_LEFT_X, -1.0], "right": [JOY_AXIS_LEFT_X, 1.0], "up": [JOY_AXIS_LEFT_Y, -1.0], "down": [JOY_AXIS_LEFT_Y, 1.0],
-	"fire": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "special": [JOY_AXIS_TRIGGER_LEFT, 1.0],
-	"ui_left": [JOY_AXIS_LEFT_X, -1.0], "ui_right": [JOY_AXIS_LEFT_X, 1.0], "ui_up": [JOY_AXIS_LEFT_Y, -1.0], "ui_down": [JOY_AXIS_LEFT_Y, 1.0]}
+	"fire": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "special": [JOY_AXIS_TRIGGER_LEFT, 1.0]}          # the stick in menus: MenuStick
 
 ## What a menu listens to; a window on top of another one swallows all of it.
 const MENU := ["ui_cancel", "tab_prev", "tab_next", "alt", "sell", "pause", "ui_accept"]
@@ -31,6 +30,7 @@ const LABELS := {
 	"8bitdo": {"b0": "B", "b1": "A", "b2": "Y", "b3": "X", "b9": "L", "b10": "R", "a4": "L2", "a5": "R2", "b4": "-", "b6": "+"}}
 const COMMON := {"b7": "L3", "b8": "R3", "b16": "P1", "b17": "P2", "b18": "P3", "b19": "P4", "b11": "D-UP", "b12": "D-DOWN", "b13": "D-LEFT", "b14": "D-RIGHT", "b5": "HOME", "b15": "EXTRA"}
 var dev := 0                ## the pad used last
+var stick := MenuStick.new()
 var devices := []           ## those in the input map
 var pad_at := -99999        ## when, in ms
 
@@ -43,7 +43,14 @@ func _ready() -> void:
 
 func _plugged(d: int, there: bool) -> void:
 	if there: apply()
-	else: PadBook.forget(d)
+	else:
+		PadBook.forget(d)
+		var rest := InputEventJoypadMotion.new()          # pulled out while pushed: let go
+		rest.device = d
+		rest.axis = JOY_AXIS_LEFT_X
+		stick.at.erase(d)
+		_steer(rest)
+		stick.forget(d)
 
 ## This pad is in the player's hands now: the prompts and the CONTROLS page are about it.
 func use(d: int) -> void:
@@ -154,7 +161,11 @@ static func key_name(k: int) -> String:
 	var s := OS.get_keycode_string(here if here != 0 else k).to_upper()
 	return {"ESCAPE": "ESC", "KP ENTER": "ENTER"}.get(s, s)
 
+func _steer(e: InputEventJoypadMotion) -> void:
+	for a in stick.read(e): Input.parse_input_event(a)
+
 func _input(e: InputEvent) -> void:
+	if e is InputEventJoypadMotion: _steer(e)
 	var p := using_pad
 	var ms := Time.get_ticks_msec()
 	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.5):

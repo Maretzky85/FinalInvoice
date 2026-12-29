@@ -18,7 +18,7 @@ func _ready() -> void:
 	var keep := Game.settings.duplicate()
 	Game.settings.fullscreen = false
 	seed(int(a[1]) if a.size() > 1 else 77)
-	for part: Callable in [tour, workshop, orientation, chapters, options, controls, feedback, credits, answers, monkey]:          # PART=tour,feedback: only these; feedback and answers need tour before them
+	for part: Callable in [tour, workshop, orientation, chapters, options, stick, controls, feedback, credits, answers, monkey]:          # PART=tour,feedback: only these; feedback and answers need tour before them
 		if OS.get_environment("PART") == "" or str(part.get_method()) in OS.get_environment("PART").split(","): await part.call()
 	Game.settings = keep
 	Game.save_settings()
@@ -99,6 +99,53 @@ func trigger(axis: int) -> void:
 		await get_tree().process_frame
 
 func held(k: InputEvent, a: String) -> bool: return InputMap.event_is_action(k, a)
+
+## A push of the stick as a real pad sends it: many small steps, several in one frame.
+func push(way: Vector2, device := 0) -> void:
+	for steps_ in [[0.2, 0.45, 0.55, 0.7, 0.9], [1.0, 0.98, 1.0], [0.52, 0.47, 0.53, 0.48, 0.51], [0.3, 0.1, 0.0]]:
+		for v in steps_:
+			for ax in 2:
+				var e := InputEventJoypadMotion.new()
+				e.axis = [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y][ax]
+				e.device = device
+				e.axis_value = way[ax] * v
+				Input.parse_input_event(e)
+		await get_tree().process_frame
+		await get_tree().process_frame
+
+## One push is one step, wherever it is.
+func stick() -> void:
+	pad = true
+	UiOptions.last = 0
+	Game.goto("title")
+	await wait(0.8)
+	var s = Game.screen
+	s.cards[0].grab_focus()
+	await push(Vector2.RIGHT)
+	check(focus() == s.cards[1], "stick: one file to the right, is %d" % s.cards.find(focus()))
+	await push(Vector2.LEFT)
+	check(focus() == s.cards[0], "stick: and back, is %d" % s.cards.find(focus()))
+	s.show_options()
+	await wait(0.3)
+	var o: UiOptions = s.find_children("*", "UiOptions", true, false)[0]
+	for want in [1, 2, 3, 0]:
+		await push(Vector2.RIGHT)
+		check(UiOptions.last == want, "stick: one tab to the right: %d, is %d" % [want, UiOptions.last])
+	await push(Vector2(-1.0, 0.7))
+	check(UiOptions.last == 3 and focus() == o.tabs[3], "stick: a slanted push goes only one way, tab %d" % UiOptions.last)
+	o.show_tab(0)
+	await push(Vector2.DOWN)
+	check(focus() == o.rows[0], "stick: one row down, is %d" % o.rows.find(focus()))
+	var v: float = Game.settings.music
+	await push(Vector2.LEFT)
+	check(is_equal_approx(Game.settings.music, v - 0.1), "stick: one notch quieter, %.1f to %.1f" % [v, Game.settings.music])
+	Game.settings.music = v
+	await push(Vector2.DOWN, 1)
+	check(focus() == o.rows[1], "stick: the second pad too, is %d" % o.rows.find(focus()))
+	o.close()
+	UiOptions.last = 0
+	Pad.use(0)
+	pad = false
 
 ## The options: every setting on exactly one tab, all of them reached and changed with the pad.
 func options() -> void:

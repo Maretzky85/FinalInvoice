@@ -186,3 +186,6 @@ Variable difficulty: story missions answer a ship that is stronger than usual, a
 
 ## 40. Version 0.51
 The update is a wide bar on the title screen that fills up while it is fetched, and the question says what is new. OPTIONS has four tabs: SOUND, PICTURE, CONTROLS, GAME. Every gamepad keeps its own buttons. On Linux with two graphics cards PICTURE lets you choose one.
+
+## 41. Version 0.52
+In menus one push of the stick is one step.

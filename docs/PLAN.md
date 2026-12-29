@@ -316,6 +316,9 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - Every gamepad keeps its own buttons, swap and letters (`core/pad_book.gd`, by GUID and name; what 0.50 saved for all is where a pad starts). Each pad has its own events in the input map, so two may be used in turn.
 - PICTURE: GRAPHICS CARD on Linux with more than one (`core/gpu.gd`, `ui/gpu_box.gd`): written to user://gpu, read by tools/launcher.sh, then the game starts again. Not during a mission. Not on Windows: there it is Settings, System, Display, Graphics.
 
+## v0.52 (Maro on the Deck: menus jump)
+- One push of the stick was several steps in a menu: it sends many events, several per frame, and `is_action_just_pressed` is true for all of them. `core/menu_stick.gd` turns the stick into single presses of ui_left/right/up/down (out at 0.55, back at 0.35, only the stronger direction). The stick is no longer in the ui_ actions. Flying is untouched. Test: `PART=chapters,stick tools/ui_nav.sh`, with movements as a real pad sends them; the old tests pressed only the d-pad.
+
 ## Release files
 - `tools/package.sh` makes `build/release/final-invoice-<version>-{windows.exe,linux.AppImage,mac.zip}` and SHA256SUMS for sikoramarek.com. No screen, no questions; needs server.json, Godot's export templates and mksquashfs. Nothing in build/release changes if a step fails.
 - Linux is one AppImage (`tools/appimage.sh`): the official starter, pinned by checksum, in front of a compressed image. `tools/launcher.sh` is its AppRun. A browser saves it without the right to run: players have to allow that once (Properties, or chmod +x).

@@ -73,7 +73,7 @@ func _pressed() -> void:
 func _gui_input(e: InputEvent) -> void:
 	if on_side.is_valid():
 		for d in [["ui_left", -1], ["ui_right", 1]]:
-			if e.is_action_pressed(d[0], true) and (not e is InputEventJoypadMotion or Input.is_action_just_pressed(d[0])):
+			if e.is_action_pressed(d[0], true):
 				on_side.call(d[1])
 				accept_event()
 				return
