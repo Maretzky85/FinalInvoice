@@ -18,7 +18,7 @@ func _ready() -> void:
 	var keep := Game.settings.duplicate()
 	Game.settings.fullscreen = false
 	seed(int(a[1]) if a.size() > 1 else 77)
-	for part: Callable in [tour, workshop, orientation, chapters, controls, feedback, credits, answers, monkey]:          # PART=tour,feedback: only these; feedback and answers need tour before them
+	for part: Callable in [tour, workshop, orientation, chapters, options, controls, feedback, credits, answers, monkey]:          # PART=tour,feedback: only these; feedback and answers need tour before them
 		if OS.get_environment("PART") == "" or str(part.get_method()) in OS.get_environment("PART").split(","): await part.call()
 	Game.settings = keep
 	Game.save_settings()
@@ -81,10 +81,11 @@ func press_key(k: int) -> void:
 		Input.parse_input_event(e)
 		await get_tree().process_frame
 
-func press_pad(b: int) -> void:
+func press_pad(b: int, device := 0) -> void:
 	for down in [true, false]:
 		var e := InputEventJoypadButton.new()
 		e.button_index = b as JoyButton
+		e.device = device
 		e.pressed = down
 		Input.parse_input_event(e)
 		await get_tree().process_frame
@@ -98,6 +99,77 @@ func trigger(axis: int) -> void:
 		await get_tree().process_frame
 
 func held(k: InputEvent, a: String) -> bool: return InputMap.event_is_action(k, a)
+
+## The options: every setting on exactly one tab, all of them reached and changed with the pad.
+func options() -> void:
+	pad = true
+	UiOptions.last = 0
+	Game.goto("title")
+	await wait(0.6)
+	Game.screen.show_options()
+	await wait(0.3)
+	var o: UiOptions = Game.screen.find_children("*", "UiOptions", true, false)[0]
+	var keys := []
+	for t in UiOptions.TABS: for r in t.slice(1): keys.append(r[0])
+	for k in ["music", "band", "sfx", "voice", "shake", "dolores", "hud", "autofire", "rumble", "fullscreen", "quality", "gpu", "fps", "controls", "reports"]: check(keys.count(k) == 1, "options: %s is there once" % k)
+	check(focus() == o.tabs[0], "options: opens on the first tab")
+	await hits("r")
+	check(UiOptions.last == 1 and focus() == o.tabs[1] and o.rows.size() == 5, "options: right leads to the next tab")
+	await hits("> > >")
+	check(UiOptions.last == 0 and focus() == o.tabs[0], "options: the shoulder buttons go round")
+	var v: float = Game.settings.music
+	await hits("d l")
+	check(focus() == o.rows[0] and Game.settings.music < v, "options: down to the music, left makes it quieter")
+	await hits("r u u")
+	check(focus() == o.done, "options: up from the tabs is DONE")
+	await hits("u")
+	check(focus() == o.rows[-1], "options: and the last row above it")
+	await hits("< <")
+	check(UiOptions.last == 2 and is_instance_valid(focus()), "options: a tab changed from inside a row keeps the focus")
+	await hits("d ok")
+	await wait(0.3)
+	check(o.find_children("*", "UiControls", true, false).size() == 1, "options: keys and buttons open")
+	await hits("no")
+	await wait(0.2)
+	check(focus() == o.rows[0], "options: and give the focus back")
+	await hits("no")
+	await wait(0.2)
+	check(not is_instance_valid(o), "options: back closes")
+	Game.screen.show_options()
+	await wait(0.2)
+	check(UiOptions.last == 2, "options: open where they were left")
+	await hits("no")
+	UiOptions.last = 0
+	pad = false
+
+## Every pad keeps its own buttons; what 0.50 saved for all of them is where a new one starts.
+func two_pads(c: UiControls) -> void:
+	Pad.use(1)
+	Pad.reset()
+	Pad.use(0)
+	Ui.grab(c.btns[1])
+	await hits("r")                                       # the stick is enough
+	await wait(0.4)
+	check(Pad.swapped(0) and not Pad.swapped(1) and is_instance_valid(c), "two pads: only the first one is swapped")
+	Ui.grab(c.btns[2])
+	await press_pad(JOY_BUTTON_A, 1)                      # OK on the second pad, back on the first
+	check(is_instance_valid(c) and Pad.dev == 1 and c.catching == ["fire", false] and Pad.label("b0") == "A", "two pads: A of the second one is OK, and the page is about it")
+	await wait(0.3)
+	await press_key(KEY_ESCAPE)
+	await wait(0.4)
+	Ui.grab(c.btns[3])
+	await press_pad(JOY_BUTTON_A, 1)
+	await wait(0.3)
+	await press_pad(JOY_BUTTON_Y, 0)
+	check(Pad.pads_of("fire", 0) == ["b3"] and Pad.pads_of("fire", 1) == ["b0", "a5"], "two pads: a button goes to the pad that pressed it")
+	await wait(0.4)
+	Pad.reset()
+	Game.settings.swap_ab = true
+	PadBook.forget(2)
+	Pad.use(2)
+	check(Pad.swapped(2) and not Pad.swapped(0) and not Pad.swapped(1), "two pads: a new one starts with the shared setup of 0.50")
+	Game.settings.erase("swap_ab")
+	Pad.use(0)
 
 ## Remapping with real presses: keys, buttons, triggers, swaps, giving up, saving, defaults.
 func controls() -> void:
@@ -142,9 +214,8 @@ func controls() -> void:
 	check(held(e, "fire") and not held(e, "special") and Pad.keys_of("fire") == [KEY_X], "controls: survives saving and loading")
 	Pad.bind("special", KEY_X, false)
 	check(Pad.keys_of("special") == [KEY_X] and not Pad.keys_of("fire").is_empty(), "controls: changing places works after loading")
-	Game.settings.pad = "8bitdo"
+	Pad.choose("8bitdo")
 	check(Pad.label("b0") == "B" and Pad.guess("Nintendo Switch Pro Controller", 0x057e, true) == "8bitdo" and Pad.guess("Steam Deck", 0x28de, false) == "deck" and Pad.guess("Xbox 360 Controller", 0x045e, false) == "xbox", "controls: pad labels")
-	Game.settings.erase("pad")
 	Pad.reset()
 	check(Pad.keys_of("fire") == Pad.KEYS.fire and Pad.pads_of("swap") == ["b9", "b1"], "controls: defaults come back")
 	await wait(0.4)
@@ -154,7 +225,7 @@ func controls() -> void:
 	check(is_instance_valid(c) and Pad.swapped() and Pad.pads_of("ui_accept") == ["b1"] and Pad.pads_of("ui_cancel") == ["b0"], "controls: A and B are swapped in menus, the page stays")
 	check(Pad.pads_of("fire") == ["b1", "a5"] and Pad.pads_of("swap") == ["b9", "b0"] and Pad.glyph("ui_accept") == "A" and Pad.glyph("ui_cancel") == "B", "controls: and in flight, and in the prompts")
 	disk = JSON.parse_string(FileAccess.get_file_as_string("user://settings.json"))
-	check(disk.get("swap_ab", false), "controls: the swap is saved")
+	check(disk.pad_book.values().any(func(q): return q.get("swap_ab", false)), "controls: the swap is saved")
 	Pad.bind("missile", "b1", true)
 	await press_pad(JOY_BUTTON_B)                         # the new OK takes it back
 	await wait(0.4)
@@ -169,6 +240,7 @@ func controls() -> void:
 	Pad.reset()
 	c = UiControls.open(Game.screen.stage)
 	await wait(0.3)
+	await two_pads(c)
 	await hits("no")
 	check(not is_instance_valid(c) or c.is_queued_for_deletion(), "controls: Esc closes")
 	Game.p = Game.new_profile()

@@ -183,3 +183,6 @@ The first screen no longer comes back when a gamepad's "back" button is pressed,
 
 ## 39. Version 0.50
 Variable difficulty: story missions answer a ship that is stronger than usual, and the briefing warns you. Legendary parts start on the Moon, and finds on Earth are level 1. CONTROLS has SWAP A AND B for gamepads where OK and back feel the wrong way round.
+
+## 40. Version 0.51
+The update is a wide bar on the title screen that fills up while it is fetched, and the question says what is new. OPTIONS has four tabs: SOUND, PICTURE, CONTROLS, GAME. Every gamepad keeps its own buttons. On Linux with two graphics cards PICTURE lets you choose one.

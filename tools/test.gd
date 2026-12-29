@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "school", "economy", "missiles", "clauses", "rarity", "legends", "challenge", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
+const GROUPS := ["scripts", "school", "economy", "missiles", "clauses", "rarity", "legends", "challenge", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -1030,6 +1030,50 @@ func challenge() -> void:
 	Game.p.flags.year = 1
 	ok(float(Challenge.of(war).get("hp", 1.0)) > 1.0, "New Game+")
 	Game.p = Game.new_profile()
+
+## Two cards in a pretend /sys, and the launcher with a pretend game that only says what it was given.
+func gpu() -> void:
+	var d := ProjectSettings.globalize_path("user://gputest")
+	OS.execute("rm", ["-rf", d])
+	for i in 3:
+		var q: Array = [["0000:03:00.0", "0x1002", "12868124672", "amdgpu"], ["0000:08:00.0", "0x1002", "536870912", "amdgpu"], ["0000:09:00.0", "0x10de", "", "nvidia"]][i]
+		var dev := "%s/dev/%s" % [d, q[0]]
+		DirAccess.make_dir_recursive_absolute(dev)
+		DirAccess.make_dir_recursive_absolute("%s/drm/card%d" % [d, i])
+		DirAccess.make_dir_recursive_absolute("%s/drm/card%d-DP-1" % [d, i])
+		FileAccess.open(dev + "/vendor", FileAccess.WRITE).store_string(q[1] + "\n")
+		if q[2] != "": FileAccess.open(dev + "/mem_info_vram_total", FileAccess.WRITE).store_string(q[2] + "\n")
+		DirAccess.open(d).create_link("/x/drivers/" + q[3], dev + "/driver")
+		DirAccess.open(d).create_link(dev, "%s/drm/card%d/device" % [d, i])
+	DirAccess.make_dir_recursive_absolute(d + "/app/game")
+	FileAccess.open(d + "/app/run", FileAccess.WRITE).store_string(FileAccess.get_file_as_string("res://tools/launcher.sh"))
+	FileAccess.open(d + "/app/game/FinalInvoice.x86_64", FileAccess.WRITE).store_string("#!/bin/sh\necho \"$DRI_PRIME $FINAL_INVOICE_START\"\n")
+	for f in ["run", "game/FinalInvoice.x86_64"]: FileAccess.set_unix_permissions("%s/app/%s" % [d, f], 493)
+	var was := Gpu.sys
+	Gpu.sys = d + "/drm"
+	ok(Gpu.cards() == [{"id": "pci-0000_03_00_0", "name": "AMD, 12 GB"}, {"id": "pci-0000_08_00_0", "name": "AMD, 0.5 GB"}, {"id": "nvidia", "name": "NVIDIA"}], "graphics cards: %s" % [Gpu.cards()])
+	var say := func(env := "") -> String:
+		var out := []
+		OS.execute("sh", ["-c", "unset DRI_PRIME APPIMAGE APPDIR; %s '%s/app/run'" % [env, d]], out)
+		return out[0].strip_edges()
+	Gpu.choose("")
+	ok(Gpu.chosen() == "" and Gpu.name_of(Gpu.chosen()) == "AUTOMATIC" and say.call() == "1 %s/app/run" % d, "nothing chosen: as before, %s" % say.call())
+	ok(Gpu.choose("pci-0000_08_00_0") and Gpu.chosen() == "pci-0000_08_00_0" and say.call().begins_with("pci-0000_08_00_0 "), "the launcher takes the chosen card: %s" % say.call())
+	ok(say.call("DRI_PRIME=0").begins_with("0 "), "the command line comes first")
+	ok(say.call("APPIMAGE=/a/g.AppImage APPDIR='%s/app'" % d).ends_with(" /a/g.AppImage") and say.call("APPIMAGE=/a/g.AppImage APPDIR=/b").ends_with("/app/run"), "an AppImage starts itself again, never the file of another program")
+	Gpu.choose("pci-1; reboot")
+	ok(Gpu.chosen() == "" and say.call().begins_with("1 "), "nonsense in the file: automatic")
+	OS.set_environment(Gpu.STARTER, "")
+	ok(not Gpu.can_choose(), "not offered without the launcher")
+	OS.set_environment(Gpu.STARTER, "/a/g")
+	OS.set_environment("DRI_PRIME", "1")
+	var did := []
+	Gpu.restart(func(f): did.append(f); return true, func(): did.append(OS.get_environment("DRI_PRIME")))
+	ok(Gpu.can_choose() and did == ["/a/g", ""], "restart: the launcher decides afresh")
+	OS.set_environment(Gpu.STARTER, "")
+	Gpu.choose("")
+	Gpu.sys = was
+	OS.execute("rm", ["-rf", d])
 
 func legends() -> void:
 	var all := (DB.all("weapons") + DB.all("gear")).filter(func(w): return w.get("legend", false))

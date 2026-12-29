@@ -6,6 +6,8 @@ var game := ""
 var up: Updater
 var body := PackedByteArray()
 
+const NOTES := "New: a bigger button.\nFixed: the small one."
+
 func check(ok: bool, what: String) -> void:
 	if ok: return
 	fails += 1
@@ -34,7 +36,7 @@ func release(version: String, name := "game.bin", o := {}) -> void:
 	h.update(body)
 	var f := {"url": Updater.site + "files/" + name, "size": body.size(), "sha256": h.finish().hex_encode()}
 	f.merge(o, true)
-	put(dir + "/site/latest.json", JSON.stringify({"version": version, "files": {Updater.system(): f}}).to_utf8_buffer())
+	put(dir + "/site/latest.json", JSON.stringify({"version": version, "notes": NOTES, "files": {Updater.system(): f}}).to_utf8_buffer())
 
 ## A game that has just been started.
 func fresh(can := true) -> void:
@@ -69,6 +71,8 @@ func rules() -> void:
 		var f := good.duplicate()
 		f.merge(bad, true)
 		check(Updater.read(JSON.stringify({"version": "0.49", "files": {"windows": f}}), "windows").is_empty(), "refused: " + str(bad))
+	for q in [[null, ""], [7, ""], [" a\r\nb\t\u0007 ", "a\nb"], ["x".repeat(900), "x".repeat(497) + "..."]]:
+		check(Updater.read(JSON.stringify({"version": "0.49", "notes": q[0], "files": {"windows": good}}), "windows").get("notes") == q[1], "what is new: " + str(q[0]).left(20))
 	for t in ["", "<html>", "[]", "{}", "{\"version\":\"0.49\",\"files\":[]}", JSON.stringify({"version": "9; rm", "files": {"windows": good}}), JSON.stringify({"version": "0.49", "files": {"mac": good}})]: check(Updater.read(t, "windows").is_empty(), "refused: " + t)
 
 func _ready() -> void:
@@ -118,6 +122,9 @@ func _ready() -> void:
 	await wait(0.8)
 	check(modal() == null and Game.screen.update.title == "UPDATE 99.1", "and does not ask again")
 	var b: UiBtn = Game.screen.update
+	for c in Game.screen.cards: check(c.find_valid_focus_neighbor(SIDE_TOP) == b, "up from every file leads to the update")
+	check(b.size.x > 1000 and b.sub != "", "the button is large and says what it is")
+	check(UiUpdateBar._new(up).contains(NOTES), "the question says what is new")
 	b.grab_focus()
 	check(b.has_focus() and b.find_valid_focus_neighbor(SIDE_TOP) != null, "the button can be reached")
 	b.go.emit()

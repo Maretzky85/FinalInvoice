@@ -1,6 +1,6 @@
 class_name UiControls
 extends Control
-## Every flight action with its key and its gamepad button; accept on a cell, then press the new one. Opened from the options.
+## Every flight action with its key and its gamepad button; accept on a cell, then press the new one. Opened from the title and the options.
 const NAMES := {"fire": "FIRE", "swap": "SWAP MAIN GUN", "missile": "MISSILE", "special": "SPECIAL", "fury": "OVERTIME", "mode": "TURN SIDE GUNS", "up": "UP", "down": "DOWN", "left": "LEFT", "right": "RIGHT"}
 const PADS := ["auto", "xbox", "deck", "8bitdo"]
 const PAD_NAMES := {"auto": "AUTOMATIC", "xbox": "XBOX", "deck": "STEAM DECK", "8bitdo": "8BITDO / SWITCH"}
@@ -34,10 +34,10 @@ func _ready() -> void:
 	var top := UiBtn.at(box, Rect2(44, 104, w - 88, 56), "", func(): _pad(1), {"snd": "", "on_side": _pad})
 	top.painter = func(c: UiBtn, _heat: float, ink: Color):
 		Ui.text(c, Vector2(30, 7), "MY GAMEPAD IS", 32, ink, {"title": true})
-		var v: String = Game.settings.get("pad", "auto")
+		var v: String = Pad.chosen()
 		Ui.text(c, Vector2(420, 7), PAD_NAMES.get(v, "AUTOMATIC") + (" (%s)" % PAD_NAMES[Pad.model()] if v == "auto" else ""), 32, ink, {"title": true, "w": 780.0, "al": 1})
 	btns.append(top)
-	var ab := UiBtn.at(box, Rect2(44, 164, w - 88, 56), "", _swap)
+	var ab := UiBtn.at(box, Rect2(44, 164, w - 88, 56), "", _swap, {"on_side": func(_d): _swap()})
 	ab.painter = func(c: UiBtn, _heat: float, ink: Color):
 		Ui.text(c, Vector2(30, 7), "SWAP A AND B", 32, ink, {"title": true})
 		Ui.text(c, Vector2(420, 7), "%s.  %s: OK   %s: BACK" % ["ON" if Pad.swapped() else "OFF", Pad.label(Pad.pads_of("ui_accept")[0]), Pad.label(Pad.pads_of("ui_cancel")[0])], 32, ink, {"title": true, "w": 780.0, "al": 1})
@@ -72,13 +72,17 @@ func _ready() -> void:
 
 func _paint(c: Control) -> void:
 	Ui.text(c, Vector2(50, 26), "CONTROLS", 60, Ui.CYAN, {"title": true})
-	Ui.text(c, Vector2(350, 48), "Blame them for everything.", 26, Ui.DIM)
+	Ui.text(c, Vector2(350, 48), _whose(), 26, Ui.DIM)
 	Ui.text(c, Vector2(470, 228), "KEYBOARD", 32, Ui.GOLD, {"title": true, "w": 400.0, "al": 1})
 	Ui.text(c, Vector2(900, 228), "GAMEPAD", 32, Ui.GOLD, {"title": true, "w": 400.0, "al": 1})
 	for i in Pad.FLIGHT.size():
 		Ui.text(c, Vector2(74, TOP + 5.0 + i * PITCH), NAMES[Pad.FLIGHT[i]], 34, Ui.TEXT, {"title": true})
 		if i >= 6: Ui.text(c, Vector2(900, TOP + 11.0 + i * PITCH), "STICK OR D-PAD", 26, Ui.DIM, {"w": 400.0, "al": 1})
 	Ui.text(c, Vector2(50, 866), TIPS[Pad.model()], 26, Ui.DIM, {"w": 1260.0, "al": 1})
+
+func _whose() -> String:
+	var n := Input.get_joy_name(Pad.dev)
+	return "Blame them for everything." if n == "" else "For %s. Every pad remembers its own." % n.left(36)
 
 func _cell(c: UiBtn, _heat: float, ink: Color, a: String, on_pad: bool) -> void:
 	var s := ""
@@ -92,10 +96,8 @@ func _redraw() -> void:
 	for b in btns: b.queue_redraw()
 
 func _pad(d: int) -> void:
-	Game.settings.pad = PADS[posmod(PADS.find(Game.settings.get("pad", "auto")) + d, PADS.size())]
-	Game.save_settings()
 	Sfx.play("ui_move")
-	Pad.device_changed.emit()
+	Pad.choose(PADS[posmod(PADS.find(Pad.chosen()) + d, PADS.size())])
 
 ## After this press is over: with the letters changed, the same press would mean "back".
 func _swap() -> void:
@@ -142,9 +144,12 @@ func _input(e: InputEvent) -> void:
 		elif not catching[1]: _take(k)
 	elif catching[1]:
 		if e is InputEventJoypadButton and e.pressed:
+			Pad.use(e.device)
 			if e.button_index in [JOY_BUTTON_START, JOY_BUTTON_GUIDE, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]: Sfx.play("ui_deny")
 			else: _take("b%d" % e.button_index)
-		elif e is InputEventJoypadMotion and e.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT] and e.axis_value > 0.6: _take("a%d" % e.axis)
+		elif e is InputEventJoypadMotion and e.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT] and e.axis_value > 0.6:
+			Pad.use(e.device)
+			_take("a%d" % e.axis)
 
 func _take(code) -> void:
 	Pad.bind(catching[0], code, catching[1])

@@ -1,14 +1,14 @@
 class_name Updater
 extends Node
 ## Is there a newer version on the site? Fetches it while the game goes on, and puts it in the place of this one: Linux AppImage and Windows. Everything else gets a button to the download page.
-## No drawing here: the question and the button are in ui/title.gd. Design: docs/superpowers/specs/2026-12-29-updater-design.md. Test: tools/updater.sh.
+## No drawing here: the question and the button are in ui/update_bar.gd. Design: docs/superpowers/specs/2026-12-29-updater-design.md. Test: tools/updater.sh.
 static var stall := 60.0            ## seconds without a byte: given up
 const AGAIN := 300.0             ## no answer: the next look
 static var site := "https://sikoramarek.com/games/final-invoice/"
 static var on := false           ## finished builds only; tests switch it on
 static var me: Updater
 var state := ""                  ## "" nothing new, "offer", "loading", "ready", "failed"
-var news := {}                   ## {version, url, size, sha256}
+var news := {}                   ## {version, url, size, sha256, notes}
 var target := ""                 ## the file this game runs out of, "" = it cannot be replaced
 var asked := false               ## the question was shown since the start of the game
 var http := HTTPRequest.new()
@@ -41,7 +41,13 @@ static func read(text: String, sys: String) -> Dictionary:
 	var ok := RegEx.create_from_string("^\\d{1,6}\\.\\d{1,6}(\\.\\d{1,6})?$").search(j.data.version) != null
 	ok = ok and RegEx.create_from_string("^[0-9a-f]{64}$").search(f.sha256) != null and f.size > 0 and f.size < 2e9
 	ok = ok and f.url.begins_with(site + "files/") and RegEx.create_from_string("^[A-Za-z0-9._-]+$").search(f.url.trim_prefix(site + "files/")) != null
-	return {"version": j.data.version, "url": f.url, "size": int(f.size), "sha256": f.sha256} if ok else {}
+	return {"version": j.data.version, "url": f.url, "size": int(f.size), "sha256": f.sha256, "notes": _plain(j.data.get("notes"))} if ok else {}
+
+## What is new, for people to read: optional, and never longer than the question box can take.
+static func _plain(notes) -> String:
+	if not notes is String: return ""
+	var s := RegEx.create_from_string("[^\\P{C}\n]").sub(notes.replace("\r", ""), "", true).strip_edges()
+	return s if s.length() <= 500 else s.left(497) + "..."
 
 ## APPIMAGE may come from another program that started us: it counts only if we really run inside of it.
 static func own_file(os: String, exe: String, appimage: String, appdir: String) -> String:

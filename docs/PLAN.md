@@ -309,6 +309,13 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - The saws themselves are unchanged: on Mars they are strong, not silly. Their strength is the bullets thrown back, which the DPS number does not show.
 - CONTROLS: SWAP A AND B (as in Tiny Racers), for pads with Nintendo letters. `Pad.swap_ab`: menus, flight, the player's own buttons and the prompts together. The swap waits until the press is over, or the same press would close the page.
 
+## v0.51 (Maro: in Tiny Racers one sees the update, here it hides)
+- `ui/update_bar.gd` (UiUpdateBar): a wide button above the files, fills up while the new version is fetched. Button and question moved out of the title screen.
+- The question shows what is new: `notes` in latest.json, plain text, 500 letters at most. Without them the old joke. The site has to send them (homelab-iac, latest.json/route.ts: `notes: release.notes`).
+- OPTIONS in four tabs: SOUND, PICTURE, CONTROLS, GAME (`UiOptions.TABS`). Left and right or the shoulder buttons; opens where it was left.
+- Every gamepad keeps its own buttons, swap and letters (`core/pad_book.gd`, by GUID and name; what 0.50 saved for all is where a pad starts). Each pad has its own events in the input map, so two may be used in turn.
+- PICTURE: GRAPHICS CARD on Linux with more than one (`core/gpu.gd`, `ui/gpu_box.gd`): written to user://gpu, read by tools/launcher.sh, then the game starts again. Not during a mission. Not on Windows: there it is Settings, System, Display, Graphics.
+
 ## Release files
 - `tools/package.sh` makes `build/release/final-invoice-<version>-{windows.exe,linux.AppImage,mac.zip}` and SHA256SUMS for sikoramarek.com. No screen, no questions; needs server.json, Godot's export templates and mksquashfs. Nothing in build/release changes if a step fails.
 - Linux is one AppImage (`tools/appimage.sh`): the official starter, pinned by checksum, in front of a compressed image. `tools/launcher.sh` is its AppRun. A browser saves it without the right to run: players have to allow that once (Properties, or chmod +x).

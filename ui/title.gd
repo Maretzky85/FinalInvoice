@@ -7,7 +7,7 @@ var cards := []
 var ship: UiModel
 var t := 0.0
 var logo: UiPanel
-var update: UiBtn           ## "UPDATE 0.49", only while there is one
+var update: UiBtn           ## hidden while there is none (ui/update_bar.gd)
 
 func _init() -> void: music = "title"
 
@@ -53,16 +53,15 @@ func build() -> void:
 		var n := Notebook.count()
 		low_one = UiBtn.at(stage, Rect2(W - 330, 258, 286, 58), "MY NOTES (%d)" % n if n > 0 else "MY NOTES", func(): UiNotes.open(stage), {"center": true, "accent": Ui.PINK, "font_size": 28, "on_focus": func(): _prompt(-1)})
 		side.append(low_one)
-	if Updater.me:          # last in the row: while it is hidden the focus steps over it
-		low_one = UiBtn.at(stage, Rect2(W - 330, 60 + side.size() * 66, 286, 58), "", _update, {"center": true, "accent": Ui.GREEN, "font_size": 24, "on_focus": func(): _prompt(-1)})
-		update = low_one
-		update.hide()
-		side.append(low_one)
 	for b in side: for d in ["left", "right", "top", "bottom"]: b.set("focus_neighbor_" + d, b.get_path_to(cards[2]))
 	for i in side.size() - 1:
 		side[i].focus_neighbor_bottom = side[i].get_path_to(side[i + 1])
 		side[i + 1].focus_neighbor_top = side[i + 1].get_path_to(side[i])
 	cards[2].focus_neighbor_top = cards[2].get_path_to(low_one)
+	var bar := UiUpdateBar.make(stage, Rect2(690, 488, 1150, 100), func(): return not leaving and not _covered() and not stage.get_children().any(func(c): return c.has_meta("hold")))
+	update = bar.btn
+	update.focus_entered.connect(func(): _prompt(-1))
+	bar.shown.connect(_link_update.bind(low_one))
 	var newest := 0
 	var when := -1
 	for i in 3:
@@ -71,6 +70,13 @@ func build() -> void:
 			when = FileAccess.get_modified_time(f)
 			newest = i
 	Ui.grab.call_deferred(cards[newest])
+
+## Up from every file leads to the update, and on to the buttons at the side.
+func _link_update(above: UiBtn) -> void:
+	for c in cards: c.focus_neighbor_top = c.get_path_to(update)
+	above.focus_neighbor_bottom = above.get_path_to(update)
+	update.focus_neighbor_top = update.get_path_to(above)
+	for q in [["left", 0], ["bottom", 1], ["right", 2]]: update.set("focus_neighbor_" + q[0], update.get_path_to(cards[q[1]]))
 
 ## Scenes seen in any of the files; the intro always.
 func _story() -> void:
@@ -81,39 +87,13 @@ func _story() -> void:
 	if ids.size() == 1: leave("tale", {"tale": "intro", "to": "title"})
 	else: UiModal.ask(stage, "WATCH AGAIN", "Memories are free. Copies are not.", DB.all("tales").filter(func(q): return q.id in ids).map(func(q): return [q.name, func(): leave("tale", {"tale": q.id, "to": "title"})]), Ui.GOLD)
 
+## Is another page open on top of this one?
+func _covered() -> bool: return stage.get_children().any(func(c): return c is UiModal or c is UiOptions or c is UiCredits or c is UiNotes)
+
 ## Nobody at the controls: the intro runs by itself, like a demo in a shop window.
 func _process(dt: float) -> void:
 	t += dt
-	_show_update()
-	if t > 45.0 and not leaving and stage.get_children().all(func(c): return not c is UiModal and not c is UiOptions and not c is UiCredits and not c is UiNotes): leave("tale", {"tale": "intro", "to": "title"})
-
-## The button follows core/updater.gd; the question comes by itself once, when nothing else is open.
-func _show_update() -> void:
-	var u := Updater.me
-	if update == null or u == null: return
-	var s: String = {"offer": "UPDATE %s" % u.news.get("version", ""), "loading": "UPDATE: %d%%" % u.percent(), "ready": "RESTART TO UPDATE", "failed": "UPDATE FAILED"}.get(u.state, "")
-	if s != update.title:
-		update.title = s
-		update.accent = Ui.RED if u.state == "failed" else Ui.GREEN
-		update.visible = s != ""
-		update.queue_redraw()
-	if u.asks() and not leaving and stage.get_children().all(func(c): return not c is UiModal and not c is UiOptions and not c is UiCredits and not c is UiNotes and not c.has_meta("hold")): _update()
-
-func _update(since := Time.get_ticks_msec()) -> void:
-	var u := Updater.me
-	u.asked = true
-	var sure := func(f: Callable) -> Callable: return func():          # a key meant for the menu is no answer
-		if Time.get_ticks_msec() - since > 600: f.call()
-		else: _update.call_deferred(since)
-	var page := ["OPEN THE DOWNLOAD PAGE", sure.call(func(): OS.shell_open(Updater.site)), {"accent": Ui.GREEN}]
-	var no := ["NOT NOW", sure.call(u.not_now)]
-	var facts := "You have %s. Your files and settings stay." % Updater.mine()
-	match u.state:
-		"offer":
-			var go := ["UPDATE (%d MB)" % u.megabytes(), sure.call(u.start), {"accent": Ui.GREEN}]
-			UiModal.ask(stage, "VERSION %s IS OUT" % u.news.version, "What we broke last time is fixed. Probably.\n\n%s %s" % [facts, "It is fetched while you play." if u.can_swap() else "This copy cannot replace itself: fetch the new one from the download page."], [go if u.can_swap() else page, no], Ui.GREEN).on_cancel = u.not_now
-		"ready": UiModal.ask(stage, "RESTART TO UPDATE?", "Version %s is here. The game closes and comes back as the new one. %s" % [u.news.version, facts], [["RESTART NOW", u.restart, {"accent": Ui.GREEN}], ["LATER", Callable()]], Ui.GREEN)
-		"failed": UiModal.ask(stage, "THE UPDATE FAILED", "This version still works, as far as it ever did.\n\nNo internet, or no room on the disk? Try again, or fetch it from the download page.", [["TRY AGAIN", u.start, {"accent": Ui.GREEN}], page, ["NOT NOW", Callable()]], Ui.RED)
+	if t > 45.0 and not leaving and not _covered(): leave("tale", {"tale": "intro", "to": "title"})
 
 func _input(e: InputEvent) -> void:
 	super(e)

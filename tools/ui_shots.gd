@@ -109,14 +109,14 @@ func run() -> void:
 		var uc := UiControls.open(Game.screen.stage)
 		await shot("title_controls", 0.5)
 		for k in ["deck", "8bitdo"]:
-			Game.settings.pad = k
+			Pad.choose(k)
 			Pad.using_pad = true
 			Pad.device_changed.emit()
 			await shot("title_controls_" + k, 0.3)
 		uc._catch("missile", true)
 		await shot("title_controls_wait", 0.3)
 		uc.close()
-		Game.settings.erase("pad")
+		Pad.reset()
 		Pad.using_pad = false
 	if want("scheme"):
 		sample()
