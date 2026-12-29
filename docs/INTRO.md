@@ -5,26 +5,28 @@ Status: scenario in progress. Nothing is built yet.
 ## Decided by Maro
 - Epic and heavy, like the intro of the first X-COM: a monster roars into the camera, people answer.
 - The five scenes below, in this order.
+- What roars is an enemy mercenary in a fighter jet: another hired pilot, like you.
+- You see the bridge fall and do not care: you shrug and fly on.
 - The bridge was collateral damage, like every ground object in the game. Nobody ordered it. It is just unpaid.
 
 ## Suggested by Claude, open for changes
 - The battle is played seriously. The joke comes only with the sheet of paper.
-- No aliens: what roars is a war machine.
-- Monsters and our own pilots carry the same small stamp. Nobody explains it. (ACCOUNTS pays both sides.)
+- The jet has a painted shark mouth. It fills the screen when it roars.
+- The enemy jets and our own carry the same small stamp. Nobody explains it. (ACCOUNTS pays both sides.)
 - The four companies arrive before the smoke clears: a parcel, a coffin, a smiling nurse, a lawsuit.
 - Never explain ACCOUNTS here. At most the short glimpse of the eye.
 
 ## Scenes (for each: what we see, what we hear, how long)
 1. Quiet city. River, a bridge full of lights. A shadow slides over it.
    - Maro:
-2. The attack. Machines drop, one roars into the camera.
-   - What roars?
+2. The attack. Jets drop from the sky, one roars into the camera.
+   - Who is the pilot? Do we meet them again in the game?
    - Maro:
 3. The answer. Pilots run, engines light up. One of them is you, eleven years younger.
    - Who was with you? Did they make it?
    - Maro:
 4. The battle. Fast cuts. A shot goes wide, the bridge falls.
-   - Did you see it fall and not care (shrug), or find out only when writing the bill? OPEN
+   - The music stops. You look, shrug, visor down, fly on.
    - Maro:
 5. Silence. Smoke, morning, the four companies. One sheet of paper: 1 bridge, demolished. UNPAID. "Eleven years later." Rain. The phone rings.
    - Maro:
