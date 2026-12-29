@@ -292,6 +292,10 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - Elites: new line "ring", also for those who had read the old card.
 - tools/sessions.py: seconds in each lesson of ORIENTATION (event "card", "orientation_...").
 
+## v0.48
+- Updater, `core/updater.gd` (design: docs/superpowers/specs/2026-12-29-updater-design.md): reads latest.json of the site, asks on the title screen, swaps its own file and restarts. TERMS 3 names it. Finished builds only. Test: `tools/updater.sh`.
+- 0.47 and older cannot update themselves. Never rename the files or `latest.json` on the site without changing `Updater.read()`: every version out there depends on them.
+
 ## Release files
 - `tools/package.sh` makes `build/release/final-invoice-<version>-{windows.exe,linux.AppImage,mac.zip}` and SHA256SUMS for sikoramarek.com. No screen, no questions; needs server.json, Godot's export templates and mksquashfs. Nothing in build/release changes if a step fails.
 - Linux is one AppImage (`tools/appimage.sh`): the official starter, pinned by checksum, in front of a compressed image. `tools/launcher.sh` is its AppRun. A browser saves it without the right to run: players have to allow that once (Properties, or chmod +x).

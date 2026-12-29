@@ -174,3 +174,6 @@ The workshop shows the way: from an empty slot to the shelf, and back out of a l
 
 ## 36. Version 0.47
 ORIENTATION: a flying lesson instead of cards that stop the war. In a real flight Dolores only talks.
+
+## 37. Version 0.48
+The game says when a newer version is out. On Windows and Linux it fetches it while you play and restarts as the new one; on a Mac a button leads to the download page.

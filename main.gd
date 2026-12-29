@@ -3,6 +3,7 @@ extends Node
 func _ready() -> void:
 	Game.host = self
 	if UiFeedback.ON: add_child(UiFeedback.new())
+	add_child(Updater.new())
 	Game.goto("title")
 
 func _unhandled_key_input(e: InputEvent) -> void:

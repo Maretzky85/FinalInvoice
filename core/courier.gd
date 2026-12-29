@@ -4,7 +4,7 @@ extends Node
 ## Address and key: res://server.json {"url", "key"}, not in git; without it nothing is ever sent and nothing here shows. The key can be dug out of the game: it keeps out noise, it is no secret.
 ## Sends notes and recordings (core/recorder.gd) only after the player agreed on the first screen; who does not agree does not play this test version (ui/feedback.gd).
 const FILE := "res://server.json"
-const TERMS := 2                 ## raise it when terms() says something new: everybody is asked again
+const TERMS := 3                 ## raise it when terms() says something new: everybody is asked again
 const AGAIN := 60.0              ## seconds until the next try, doubled up to MAX
 const MAX := 960.0
 static var conf := {}            ## tests put their own here
@@ -28,7 +28,7 @@ static func host() -> String: return str(conf.get("url", "")).get_slice("://", 1
 ## What the player agrees to. Everything that is ever sent has to be named here.
 ## The joke comes first, the facts after it: a joke must never replace one.
 static func terms() -> String:
-	return "Congratulations, you are our new unpaid tester. Management will watch you work. It does not know who you are and, in line with company tradition, has not asked.\n\nIN PLAIN WORDS (Legal was at lunch):\nWhile you play, the game sends anonymous reports over the internet to its maker, to %s. They show what is boring, too hard or confusing.\nIn them: the screens and buttons you use and for how long, what you buy, your flights (path, hits, weapons, results), breaks, how smoothly the game runs, gamepad or keyboard, window size, a few game settings, version, Windows, Mac or Linux. Random numbers tell which reports belong to one session and one installation. Shredded after 90 days.\n\nComplaints are welcome, for once: %s sends feedback from every screen. Your words, a picture of the game, and where you are in it. Notes you wrote earlier are sent too.\n\nNever: your name, or anything outside the game. We have enough problems of our own. The server sees your internet address, like every website does. Under OPTIONS you can delete your reports or stop." % [host(), Pad.glyph("feedback")]
+	return "Congratulations, you are our new unpaid tester. Management will watch you work. It does not know who you are and, in line with company tradition, has not asked.\n\nIN PLAIN WORDS (Legal was at lunch):\nWhile you play, the game sends anonymous reports over the internet to its maker, to %s. They show what is boring, too hard or confusing.\nIn them: the screens and buttons you use and for how long, what you buy, your flights (path, hits, weapons, results), breaks, how smoothly the game runs, gamepad or keyboard, window size, a few game settings, version, Windows, Mac or Linux. Random numbers tell which reports belong to one session and one installation. Shredded after 90 days.\n\nComplaints are welcome, for once: %s sends feedback from every screen. Your words, a picture of the game, and where you are in it. Notes you wrote earlier are sent too.\n\nThe game also asks sikoramarek.com whether there is a newer version. It says only which version you have, and downloads nothing before you say so.\n\nNever: your name, or anything outside the game. We have enough problems of our own. The server sees your internet address, like every website does. Under OPTIONS you can delete your reports or stop." % [host(), Pad.glyph("feedback")]
 
 func _ready() -> void:
 	me = self
