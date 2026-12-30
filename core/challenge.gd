@@ -5,8 +5,11 @@ class_name Challenge
 
 ## Damage per second that a pilot who spends every credit well has before each story war: medians of six to eight whole careers, tools/career.gd, v25.
 const MEASURED := [24, 150, 225, 305, 370, 450, 515, 585, 645, 710, 735, 865, 880, 1200, 1330, 1480, 1570, 1645, 1665, 1865]
-## Hull and shield (Contracts.strength().tough) of the typical pilot in each region.
-const BODY := {"earth": 286.0, "moon": 549.0, "mars": 739.0, "ledger": 703.0}
+## Ship and shield they have there: medians of five careers, 2026-12-30. Pilots spend on guns first and arrive on the Moon in the ship they started with.
+const FLOWN := [["sparrow", "shield_1", 1], ["sparrow", "shield_1", 1], ["sparrow", "shield_1", 2], ["sparrow", "shield_1", 3], ["sparrow", "shield_1", 4],
+	["sparrow", "shield_1", 5], ["pickpocket", "shield_1", 5], ["pickpocket", "shield_3", 2], ["pickpocket", "shield_3", 2], ["pickpocket", "shield_3", 3],
+	["pickpocket", "shield_3", 4], ["pickpocket", "shield_3", 5], ["mule", "shield_3", 5], ["mule", "shield_3", 5], ["mule", "shield_3", 5],
+	["mule", "shield_3", 5], ["mule", "shield_3", 5], ["mule", "shield_3", 5], ["mule", "shield_5", 5], ["mule", "shield_5", 5]]
 const HUMAN := 0.7                      ## people do not shop like calculators
 const MOST := 8.0                       ## a ship counts as at most this many times too strong
 const OWN_RULES := ["overtime", "founder", "rift"]          ## jobs that scale by themselves
@@ -31,10 +34,22 @@ static func of(def: Dictionary) -> Dictionary:
 	if def.get("story", false): return _story(def)
 	return _job(def) if def.has("danger") and Contracts.KINDS.has(def.get("kind", "")) else {}
 
+## Which of the wars, -1 = none of them.
+static func _nr(def: Dictionary) -> int: return Tuning.wars().find_custom(func(m): return m.id == def.get("id", ""))
+
 ## What a typical pilot shoots with before this story war, 0 = not one of the wars.
 static func typical(def: Dictionary) -> float:
-	var i := Tuning.wars().find_custom(func(m): return m.id == def.get("id", ""))
+	var i := _nr(def)
 	return 0.0 if i < 0 else MEASURED[i] * HUMAN
+
+## Ship and shield of the typical pilot of a story war: {ship, shield: [id, level]}.
+static func flown(war: Dictionary) -> Dictionary:
+	var q: Array = FLOWN[_nr(war)]
+	return {"ship": q[0], "shield": [q[1], q[2]]}
+
+static func body(war: Dictionary) -> float:
+	var q := flown(war)
+	return Contracts.tough(DB.item("ships", q.ship), {"id": q.shield[0], "lvl": q.shield[1]})
 
 ## The first war is everybody's first: it stays as it is.
 static func _story(def: Dictionary) -> Dictionary:
@@ -45,9 +60,9 @@ static func _story(def: Dictionary) -> Dictionary:
 	for k in story: share[k] = story[k] * left
 	var s := Contracts.strength()
 	var guns := clampf(s.dps / want, 1.0, MOST)
-	var body: float = s.tough / BODY[def.region]
-	var press := maxf(1.0, guns * minf(1.0, body))          # a thin shield is not asked to carry what the guns have earned: a better gun must never make a war harder
-	return _answer(pow(guns, share.hp), pow(press, share.dmg) * pow(clampf(body, 1.0, minf(guns, 4.0)), share.tough))
+	var frame := float(s.tough) / body(def)
+	var press := maxf(1.0, guns * minf(1.0, frame))          # a thin shield is not asked to carry what the guns have earned: a better gun must never make a war harder
+	return _answer(pow(guns, share.hp), pow(press, share.dmg) * pow(clampf(frame, 1.0, minf(guns, 4.0)), share.tough))
 
 ## Side jobs know a pilot who outgrew the region: the price of the ship says little, a lucky find can shoot like the next planet.
 static func _job(def: Dictionary) -> Dictionary:

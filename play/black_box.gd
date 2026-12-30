@@ -17,11 +17,12 @@ var events := []
 var at := -1.0
 var burns := {}                  ## what hurts all the time (lasers, gravity) -> damage since the last look
 var closed := false
+var rules := ""                  ## the switches that bend the rules, in words
 
 func _init(mission: Mission) -> void: m = mission
 
 func _ready() -> void:
-	_add("setup", {"mission": str(m.def.get("id", "")), "kind": str(m.def.get("kind", "story")), "danger": int(m.def.get("danger", 0)), "difficulty": str(Game.p.difficulty), "pilot": str(Dev.setup.pilot), "ship": str(Game.p.ship), "walk": bool(m.def.get("walk", false)), "rules": ", ".join(Dev.rules.bent())})
+	_add("setup", {"mission": str(m.def.get("id", "")), "kind": str(m.def.get("kind", "story")), "danger": int(m.def.get("danger", 0)), "difficulty": str(Game.p.difficulty), "pilot": str(Dev.setup.pilot), "ship": str(Game.p.ship), "walk": bool(m.def.get("walk", false))})
 	var gear := {}
 	for sl in Game.SLOTS:
 		var q = Game.p.loadout[sl]
@@ -33,6 +34,10 @@ func _ready() -> void:
 func _process(_dt: float) -> void:
 	if closed or m.clock - at < EVERY: return
 	at = m.clock
+	var bent := ", ".join(Dev.rules.bent())
+	if bent != rules:
+		rules = bent
+		_add("rules", {"are": rules})
 	var p := m.player
 	var near := 0
 	for b in m.bullets.foe: if b.pos.distance_to(p.pos) < NEAR: near += 1

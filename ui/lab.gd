@@ -270,7 +270,7 @@ func _mission(text: String, kind: String, id: String, note := "", sub := "") -> 
 
 func _page_rules() -> void:
 	list.heading("RULES", Ui.GREEN, "Also in the pause menu of a flight.")
-	for k in ["god", "fuel", "meter", "pace"]: _rule(k)
+	for k in LabRules.IN_FLIGHT: _rule(k)
 	lit = 0
 
 func _page_port() -> void:

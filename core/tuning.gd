@@ -6,6 +6,10 @@ const PATH := "user://tuning.json"
 const STEP := 0.2
 const FINE := 0.05               ## a smaller step than this is settled
 const RANGE := [0.4, 3.0]
+## Health and damage in the story wars of a region, found by flying (docs/BALANCE.md). New Game+ measures the pilot itself, and the Ledger has not been flown yet.
+const PUSH := {"earth": 1.15, "moon": 1.35, "mars": 1.5}
+## Those that are at their edge already, and the very first one.
+const GENTLE := ["earth_1", "earth_2", "earth_5"]
 static var _mine := {}
 static var _read := false
 
@@ -61,11 +65,16 @@ static func _save() -> void:
 ## More pressure rather than more health: damage counts in full, fire rate and health by the root. Nobody enjoys sponges.
 static func apply(diff: Dictionary, def: Dictionary) -> void:
 	if not def.get("story", false): return
+	var more := pow(push(def), float(diff.get("push", 0.0)))
+	diff.hp = float(diff.hp) * more
+	diff.dmg = float(diff.dmg) * more
 	var k := float(of(str(def.get("id", ""))).k)
 	if k == 1.0: return
 	diff.dmg = float(diff.dmg) * k
 	diff.hp = float(diff.hp) * sqrt(k)
 	diff.fire = float(diff.fire) * sqrt(k)
+
+static func push(def: Dictionary) -> float: return 1.0 if Game.year() > 0 or def.get("id", "") in GENTLE else float(PUSH.get(def.get("region", ""), 1.0))
 
 static func wars() -> Array:
 	var a := []

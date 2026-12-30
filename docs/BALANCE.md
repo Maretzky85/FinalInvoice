@@ -23,6 +23,14 @@ Bots find what is broken. Maro flies and says whether it is fun. Nothing about o
 
 One session: one stage, about 30 minutes of Maro's time. Order: recorder, no more shots for strong guns, Maro's three flights, the bot, then the stages, the Ledger first. Side jobs, prices and guns against each other come after the wars, the same way.
 
+## Later: a session on guns (Maro, 2026-12-30)
+After the wars have their baselines. "Overpowered guns swiping all enemies across the whole level" (the Moon, Wave and Scatter at level 6).
+Look at a usual playthrough of Tyrian and of Raptor first: what a pilot flies at which point. Maro remembers: homing came only after a while and was never the best one could get; Raptor had several systems next to the main gun, some automatic, some to switch between.
+To decide then: when homing may appear and what it costs, how wide a gun of each stage may reach, what is automatic and what is switched.
+
+## Later: a game that adapts to the pilot (Maro, 2026-12-30)
+Enemies get stronger or weaker by how well the pilot has been doing. After the baselines: it needs a normal to move around. Half of it exists (a lost try makes the war easier, `Game.mercy`).
+
 ## Where the flights go
 `user://lab_flights`, always. If the computer has `user://lab_key.json` and recording was agreed to, also to the server, through a door of its own (`/api/v1/lab`). That key is in no build. Players' flights are never in there.
 
@@ -39,3 +47,17 @@ Shots on the screen, typical ship, normal, bot, three flights each (2026-12-30, 
 Over the limit: Earth 3, 4, 5; Mars 4, 5; all of the Ledger.
 
 A ship far too strong for the war, busy moments, before and after strong guns stopped bringing more shots: moon_2 36 to 18, moon_4 62 to 24, mars_4 63 to 37, ledger_2 59 to 44, ledger_4 84 to 65.
+
+### Session 1, 2026-12-30: Maro on FREELANCER, MAKE IT FAIR
+Earth 4, Moon 1, Moon 2, Mars 2: all won, hull never below 74%, "far too easy" four times, fun 3, 2, 2, 3. 15, 29, 22 and 38 hits, 84 to 98% of the enemies shot. Shots in busy moments 20, 23, 18, 31: about right.
+The bot is hit about as often on Earth and the Moon with a reaction time of 0.6 s (`tools/demo.gd walk=1 lag=0.6`); on Mars Maro is hit more. Used from here on instead of 0.35. `walk=1` always flies on FREELANCER.
+
+**Maro was right, the ship was overpowered.** The "typical pilot" of MAKE IT FAIR came from the ready-made ships of the lab. In careers pilots reach the Moon in the Sparrow with a shield of 80; the lab gave them a Pickpocket with 250. Now ship and shield come from careers (`Challenge.FLOWN`), and enemies measure the pilot against the same table. The verdict also says when a shield is far too good.
+
+First step: `Tuning.PUSH`, health and damage of the story wars: Earth +15%, Moon +35%, Mars +50%. Not on UNPAID INTERN, not in New Game+, not the Ledger (not flown yet), not Earth 1, 2 and 5 (`Tuning.GENTLE`: those are at their edge already), and Mars 1, the hardest of its region, has a `foe` of 0.8.
+Bot of 0.6 s, honest ships, lost flights: Moon 1 of 10 with +25%, 5 of 10 with +50%; Mars 1 of 10 and 2 of 10; Earth as it is now 2 of 16.
+Before the ships were corrected +60% looked right in the lab, and in careers the bot lost 18 of 25 first tries on the Moon. So: never trust the lab alone, always fly careers as well.
+Six whole careers with it (bot of 0.35 s): all finish. First tries lost: Earth 0 of 30, Moon 9, Mars 8, Ledger 1. Never more than 2 in a row.
+Still over their limit of shots: Mars 4 and 5 (about 50), Moon 3 to 5 a little.
+
+Where does bullet hell start? The lab has ENEMY SHOTS x1 to x4 (`DevFlight.crowd`: more shots, each weaker, so that only the crowd changes), also in the pause menu, and counts them on the screen. Bot, busy moments at x1.5 / x2 / x3 / x4: Earth 4 37/53/75/85, Moon 2 27/48/64/75, Mars 2 57/73/115/149.

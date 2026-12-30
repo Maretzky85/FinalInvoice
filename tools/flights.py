@@ -23,14 +23,14 @@ def flight(s):
     looks = [(at, dict(zip(FLY, d["v"]))) for at, d in by["fly"]]
     hurt = collections.Counter()
     for _, d in by["hit"] + by["burn"]: hurt[clean(d["by"]) or "?"] += d["dmg"]
-    return {"started": s["started"], "setup": one("setup"), "gear": one("gear"), "strength": one("strength"), "end": one("end"), "rate": one("rate"), "looks": looks, "hits": by["hit"], "hurt": hurt}
+    return {"started": s["started"], "setup": one("setup"), "gear": one("gear"), "strength": one("strength"), "end": one("end"), "rate": one("rate"), "rules": by["rules"], "looks": looks, "hits": by["hit"], "hurt": hurt}
 
 def head(f):
     s, e, r = f["setup"], f["end"], f["rate"]
     how = "WON" if e.get("won") else "left" if e.get("left") else "LOST" if e else "no end"
     shots = [l["shots"] for _, l in f["looks"]]
     print("%s  %-10s %-6s %-5s %s  hits %-3s lowest hull %3d%%  shots usual %d, busy %d, worst %d" % (clean(f["started"]), clean(s["mission"]), clean(s["difficulty"]), how, clock(e.get("secs", f["looks"][-1][0])), e.get("hits", len(f["hits"])), min(l["hull"] for _, l in f["looks"]), share(shots, .5), share(shots, .9), max(shots)))
-    print("    ship %s, guns %d, hull and shield %d%s" % (clean(s["ship"]), f["strength"].get("dps", 0), f["strength"].get("tough", 0), "   RULES BENT: " + clean(s["rules"]) if s.get("rules") else ""))
+    print("    ship %s, guns %d, hull and shield %d%s" % (clean(s["ship"]), f["strength"].get("dps", 0), f["strength"].get("tough", 0), "   RULES BENT: " + ", ".join("%s from %s" % (clean(d["are"]) or "none", clock(at)) for at, d in f["rules"]) if f["rules"] else ""))
     all_ = sum(f["hurt"].values()) or 1
     print("    hurt by " + ", ".join("%s %d%%" % (k, 100 * v / all_) for k, v in f["hurt"].most_common(5)))
     if r: print("    the pilot: fun %s of 5, hard %+d%s" % (r.get("fun"), r.get("hard", 0), "  \"%s\"" % clean(r["note"]) if r.get("note") else ""))

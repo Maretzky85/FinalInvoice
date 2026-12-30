@@ -115,7 +115,7 @@ func laboratory() -> void:
 	s.list.grab("MARS")
 	await hits("ok d ok")
 	await wait(0.3)
-	check(Dev.setup.pilot == "3" and Game.p.ship == Dev.KITS[3].ship and not Dev.changed(), "lab: or the ship of the new one")
+	check(Dev.setup.pilot == "3" and Game.p.ship == Challenge.flown(DB.item("missions", Dev.FIRST[3])).ship and not Dev.changed(), "lab: or the ship of the new one")
 	Ui.grab(s.fair)
 	await hits("ok")
 	check(s.match_.fair and s.fair.dull, "lab: made fair")

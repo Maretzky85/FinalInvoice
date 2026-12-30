@@ -7,8 +7,11 @@ const TABLE := {
 	"fuel": {"name": "FULL TANK", "sub": "Energy, overtime, missiles and the special never run out.", "start": false, "word": "full tank"},
 	"meter": {"name": "DAMAGE METER", "sub": "Real damage per second, next to what the shop promises.", "start": true},
 	"pace": {"name": "SPEED OF TIME", "sub": "Time is a suggestion.", "start": 1.0, "values": {0.5: "HALF", 1.0: "NORMAL", 2.0: "DOUBLE"}, "word": "speed %s"},
+	"shots": {"name": "ENEMY SHOTS", "sub": "More of them, each one weaker: how full is too full?", "start": 1.0, "values": {1.0: "x1", 1.5: "x1.5", 2.0: "x2", 3.0: "x3", 4.0: "x4"}, "word": "shots %s"},
 	"late": {"name": "START JUST BEFORE THE BOSS", "sub": "Only where there is one.", "start": false},
 	"level": {"name": "LEVEL OF NEW PARTS", "sub": "Modifications are at levels 3, 5 and 7, in the workshop.", "start": 7, "values": {1: "1", 2: "2", 3: "3", 4: "4", 5: "5", 6: "6", 7: "7"}}}
+## Those that can be turned while flying, in this order.
+const IN_FLIGHT := ["god", "fuel", "meter", "pace", "shots"]
 var now := {}                ## switch -> its value
 
 func _init() -> void: reset()

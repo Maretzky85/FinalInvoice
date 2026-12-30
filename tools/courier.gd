@@ -210,6 +210,10 @@ func laboratory() -> void:
 	Dev.enter()
 	Dev.fly()
 	await wait(3.0)
+	var fire := float(Game.screen.diff.fire)
+	Dev.rules.now.shots = 2.0
+	await wait(0.3)
+	check(is_equal_approx(float(Game.screen.diff.fire), fire * 2.0), "more shots, also in the middle of a flight")
 	var p: Player = Game.screen.player
 	p.control = true
 	p.iframe = 0.0
@@ -228,6 +232,6 @@ func laboratory() -> void:
 	check(st.lab.size() == 2 and st.parts.size() == before and BlackBox.files().is_empty() and BlackBox.files(BlackBox.DIR + "/" + BlackBox.SENT).size() == 2, "sent through the door of the lab, and a copy kept: %d" % st.lab.size())
 	var ev := []
 	for q in st.lab.values(): ev += q.events
-	for k in ["setup", "gear", "strength", "fly", "hit", "burn", "end", "rate"]: check(ev.any(func(e): return e[1] == k), "in the box: " + k)
+	for k in ["setup", "gear", "strength", "rules", "fly", "hit", "burn", "end", "rate"]: check(ev.any(func(e): return e[1] == k), "in the box: " + k)
 	check(ev.filter(func(e): return e[1] == "hit").any(func(e): return e[2].by == "needle") and ev.filter(func(e): return e[1] == "rate")[0][2].note == "too many shots", "who it was, and what the pilot said")
 	print("a part: a lab flight, ", ev.size(), " events")

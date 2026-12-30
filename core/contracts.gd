@@ -257,11 +257,13 @@ static func strength() -> Dictionary:
 		var it = Game.p.loadout[sl]
 		if it != null: dps += Arms.dps_of(it) * float(ship.get("fire", 1.0)) * (0.4 if sl == "rear" else 1.0)
 	var sh = Game.p.loadout.shield
-	var tough := float(ship.hull)
-	if sh != null:
-		var q := Arms.of(sh)
-		tough += float(q.cap) * 1.5 + float(q.regen) * 6.0
-	return {"dps": maxf(20.0, dps), "tough": tough}
+	return {"dps": maxf(20.0, dps), "tough": tough(ship, sh)}
+
+## How much a ship with this shield (or null) can take.
+static func tough(ship: Dictionary, sh) -> float:
+	if sh == null: return float(ship.hull)
+	var q := Arms.of(sh)
+	return float(ship.hull) + float(q.cap) * 1.5 + float(q.regen) * 6.0
 
 # ---------- the endless job ----------
 ## One shift of about two minutes, ending with a mini-boss. n counts from 0. Returns {region, scene, events, dmg, fire, pay}.

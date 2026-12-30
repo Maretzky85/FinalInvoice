@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "hired", "shots", "lab", "keepers", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
+const GROUPS := ["scripts", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "push", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "hired", "shots", "lab", "keepers", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -820,12 +820,14 @@ func lab() -> void:
 	Dev.put("front2", "leg_fee")
 	var calm: Dictionary = LabFit.of(train)
 	ok(calm.strong and not calm.thin, "strong guns, the usual shield: %s" % calm.foe)
-	Dev.put("shield", "shield_1")
-	Dev.set_level("shield", 1)
-	ok(LabFit.of(train).thin and LabFit.of(train).foe.dmg < calm.foe.dmg, "a thin shield is told, and has less to carry: %s" % LabFit.of(train).foe)
+	Dev.put("shield", "")
+	ok(LabFit.of(train).thin and LabFit.of(train).foe.dmg < calm.foe.dmg, "no shield is told, and has less to carry: %s" % LabFit.of(train).foe)
+	Dev.put("shield", "shield_5")
+	Dev.set_level("shield", 5)
+	ok(LabFit.of(train).thick and not LabFit.of(train).fair, "far too good a shield is told as well")
 	for m in Tuning.wars():
 		Dev.pilot(m)
-		ok(absf(log(Contracts.strength().tough / Challenge.BODY[m.region])) < 0.3 or m.id == "earth_1", "%s: BODY is what the typical pilot has" % m.id)
+		ok(is_equal_approx(Contracts.strength().tough, Challenge.body(m)) and Game.p.ship == Challenge.flown(m).ship, "%s: the typical pilot flies what pilots fly" % m.id)
 	ok(LabFit.of(Contracts.overtime()).is_empty(), "the endless shift fits everybody")
 	for l in 4:
 		Dev.start(l + 1)
@@ -857,7 +859,7 @@ func lab() -> void:
 	ok(Dev.mission().is_empty(), "a recipe that is gone")
 	Dev.enter()
 	Dev.fresh()
-	ok(Dev.setup.pilot == Dev.DAY_ONE.pilot and Dev.setup.mission == Dev.DAY_ONE.mission and not Dev.changed() and not Dev.rules.now.god and Game.p.ship == Dev.KITS[2].ship, "start fresh")
+	ok(Dev.setup.pilot == Dev.DAY_ONE.pilot and Dev.setup.mission == Dev.DAY_ONE.mission and not Dev.changed() and not Dev.rules.now.god and Game.p.ship == Challenge.flown(DB.item("missions", Dev.FIRST[2])).ship, "start fresh")
 	Dev.start(2)
 	var n := 0 if not FileAccess.file_exists(Logbook.PATH) else FileAccess.get_file_as_string(Logbook.PATH).count("\n")
 	Game.finish_mission(DB.item("missions", "moon_1"), {"win": true, "money": 100, "kills": 5, "total": 10, "best_combo": 4, "time": 60.0, "hits": 1})
@@ -1309,6 +1311,20 @@ func _target(m: Mission, hp: float, at: Vector2) -> Enemy:
 	return e
 
 ## Who is coming decides how strong they are: nothing for a typical pilot, more and more for a stronger one.
+## The push of the wars: who gets it and who does not.
+func push() -> void:
+	var got := func(level: String, id: String) -> float:
+		var d: Dictionary = Game.DIFF[level].duplicate()
+		var m := DB.item("missions", id)
+		Tuning.apply(d, m)
+		return float(d.dmg) / float(Game.DIFF[level].dmg) / float(Tuning.of(id).k)
+	Game.p = Game.new_profile()
+	ok(is_equal_approx(got.call("normal", "moon_2"), 1.35) and is_equal_approx(got.call("hard", "mars_2"), 1.5) and is_equal_approx(got.call("normal", "earth_4"), 1.15), "wars are pushed")
+	ok(is_equal_approx(got.call("easy", "moon_2"), 1.0) and Tuning.GENTLE.all(func(id): return is_equal_approx(got.call("normal", id), 1.0)) and is_equal_approx(got.call("normal", "ledger_2"), 1.0), "not for beginners, not the first war, not yet the Ledger")
+	Game.p.flags.year = 1
+	ok(is_equal_approx(got.call("normal", "moon_2"), 1.0), "New Game+ has its own measure")
+	Game.p = Game.new_profile()
+
 func challenge() -> void:
 	for m in Tuning.wars():
 		Dev.pilot(m)

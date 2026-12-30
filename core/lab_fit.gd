@@ -15,7 +15,8 @@ static func of(def: Dictionary) -> Dictionary:
 	out.thin = out.body < THIN
 	out.weak = out.guns < WEAK
 	out.strong = out.guns > STRONG
-	out.fair = not (out.thin or out.weak or out.strong)
+	out.thick = out.body > STRONG
+	out.fair = not (out.thin or out.thick or out.weak or out.strong)
 	return out
 
 ## The war whose typical pilot is the measure: itself, or for a side job the middle one of its region.
@@ -47,4 +48,5 @@ static func words(f: Dictionary) -> Array:
 	elif f.strong: g = "FIREPOWER  %sx what it takes%s" % [Ui.dec(f.guns), ": enemies get tougher" if f.foe.get("hp", 1.0) > 1.1 else ""]
 	var b := "SHIELD AND HULL  fine"
 	if f.thin: b = "SHIELD AND HULL  %d%% of the usual" % int(100.0 * f.body)
-	return [[g, Ui.GREEN if not (f.weak or f.strong) else Ui.ORANGE], [b, Ui.GREEN if not f.thin else Ui.RED]]
+	if f.thick: b = "SHIELD AND HULL  %sx the usual" % Ui.dec(f.body)
+	return [[g, Ui.GREEN if not (f.weak or f.strong) else Ui.ORANGE], [b, Ui.RED if f.thin else (Ui.ORANGE if f.thick else Ui.GREEN)]]

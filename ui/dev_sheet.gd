@@ -63,7 +63,7 @@ func _fill(top := false) -> void:
 # ---------- pages ----------
 func _main() -> void:
 	list.heading("SWITCHES", Ui.GREEN, "They stay on for the next flights.")
-	for k in ["god", "fuel", "meter", "pace"]: _rule(k)
+	for k in LabRules.IN_FLIGHT: _rule(k)
 	list.heading("NOW", Ui.GOLD)
 	_do("REPAIR AND REFILL", func():
 		m.player.heal(9999)

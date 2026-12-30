@@ -183,7 +183,7 @@ static func career(i: int, difficulty := "normal") -> Dictionary:
 	Game.p = was
 	return out
 
-## A typical pilot for this story war: the kit of the region, all levels moved until the guns do what pilots really have there.
+## A typical pilot for this story war: the ship and shield that pilots really have there, the guns of the region, their levels moved until they do what pilots really shoot with.
 static func pilot(m: Dictionary) -> void:
 	Game.p = typical(m)
 	Game.save()
@@ -193,6 +193,9 @@ static func typical(m: Dictionary) -> Dictionary:
 	var r := maxi(0, REGIONS.find(str(m.region)))
 	var nr := int(m.get("order", 1))
 	Game.p = career(0 if r == 0 and nr == 1 else r + 1)
+	var kit: Dictionary = KITS[0 if r == 0 and nr == 1 else r + 1].duplicate()
+	kit.merge(Challenge.flown(m), true)
+	outfit(kit)
 	Game.p.done = []
 	for q in Tuning.wars():
 		if q.id == m.id: break
@@ -203,7 +206,7 @@ static func typical(m: Dictionary) -> Dictionary:
 		var best := {}
 		var off := INF
 		for d in range(-4, 7):
-			for sl in plain: if plain[sl] != null: Game.p.loadout[sl] = {"id": plain[sl].id, "lvl": clampi(int(plain[sl].lvl) + d, 1, Game.max_level(plain[sl].id))}
+			for sl in plain: if plain[sl] != null and sl != "shield": Game.p.loadout[sl] = {"id": plain[sl].id, "lvl": clampi(int(plain[sl].lvl) + d, 1, Game.max_level(plain[sl].id))}
 			var miss := absf(log(float(Contracts.strength().dps) / want))
 			if miss < off:
 				off = miss
