@@ -1,10 +1,11 @@
 class_name UiJump
 extends Control
-## The flight through a gate: a light tunnel from one system colour to the next with the name stamped at the end. LEN seconds; skip() hurries it.
-## var j := UiJump.make(parent, from, to); j.middle = when the view behind it may change; await j.done
+## The flight through a gate: a light tunnel from one system colour to the next with the name stamped at the end. LEN seconds, or BRIEF for a system one only passes; skip() hurries it.
+## var j := UiJump.make(parent, from, to, brief); j.middle = when the view behind it may change; await j.done
 signal middle
 signal done
 const LEN := 2.8
+const BRIEF := 1.0
 var a := Ui.CYAN
 var b := Ui.PINK
 var title := ""
@@ -12,8 +13,9 @@ var t := 0.0
 var rate := 1.0
 var half := false
 
-static func make(parent: Node, from: String, to: String) -> UiJump:
+static func make(parent: Node, from: String, to: String, brief := false) -> UiJump:
 	var j := UiJump.new()
+	if brief: j.rate = LEN / BRIEF
 	j.a = Ui.col_of(Systems.info(from))
 	j.b = Ui.col_of(Systems.info(to))
 	j.title = Systems.info(to).name
@@ -23,7 +25,7 @@ static func make(parent: Node, from: String, to: String) -> UiJump:
 	j.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return j
 
-func skip() -> void: rate = 4.0
+func skip() -> void: rate = maxf(rate, 4.0)
 
 func _process(dt: float) -> void:
 	t += minf(dt, 0.05) * rate / LEN

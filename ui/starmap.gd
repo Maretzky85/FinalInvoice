@@ -263,6 +263,7 @@ func _leg(a: Vector2, b: Vector2) -> void:
 func _rebuild() -> void:
 	if not flying: super()
 
+## Only the last jump is shown in full. A system on the way is passed from gate to gate; its day, ambush and encounter are as real as ever.
 func fly(dest: String, hole := "") -> void:
 	if flying or leaving: return
 	var stops := Systems.route(Game.p.loc, dest)
@@ -286,12 +287,13 @@ func fly(dest: String, hole := "") -> void:
 		var next := Systems.of(s)
 		var day := int(Game.p.day)
 		Sfx.play("ui_travel")
-		if next == sys: await _leg(at("loc:" + str(Game.p.loc)), at("loc:" + s))
+		if next == sys: await _leg(ship_pos, at("loc:" + s))
 		else:
 			var from := sys
-			await _leg(at("loc:" + str(Game.p.loc)), at("gate:" + next))
+			var passing: bool = s != dest
+			await _leg(ship_pos, at("gate:" + next))
 			Sfx.play("glitch", -6.0)
-			jump = UiJump.make(self, from, next)
+			jump = UiJump.make(self, from, next, passing)
 			if hurry > 1.0: jump.skip()
 			jump.middle.connect(func():
 				sys = next
@@ -300,7 +302,7 @@ func fly(dest: String, hole := "") -> void:
 				trail.clear())
 			await jump.done
 			jump = null
-			await _leg(at("gate:" + from), at("loc:" + s))
+			if not passing: await _leg(ship_pos, at("loc:" + s))
 		amb = Game.travel(s)
 		if not amb.is_empty(): break
 		if int(Game.p.day) > day: met = Encounters.pick()

@@ -18,7 +18,7 @@ func _ready() -> void:
 	var keep := Game.settings.duplicate()
 	Game.settings.fullscreen = false
 	seed(int(a[1]) if a.size() > 1 else 77)
-	for part: Callable in [tour, workshop, orientation, chapters, options, stick, controls, feedback, credits, answers, reshape, laboratory, monkey]:          # PART=tour,feedback: only these; feedback and answers need tour before them
+	for part: Callable in [tour, workshop, orientation, chapters, options, stick, controls, feedback, credits, answers, reshape, laboratory, trip, monkey]:          # PART=tour,feedback: only these; feedback and answers need tour before them
 		if OS.get_environment("PART") == "" or str(part.get_method()) in OS.get_environment("PART").split(","): await part.call()
 	Game.settings = keep
 	Game.save_settings()
@@ -69,6 +69,34 @@ func laboratory() -> void:
 	await wait(1.2)
 	check(at() == "title", "lab: back leads to the title, is %s" % at())
 	wipe_slot(Dev.SLOT)
+
+## A long flight: one full jump, however many systems lie on the way, and a day for each.
+func trip() -> void:
+	Game.slot = 7
+	for far in [1, 2, 3]:
+		Game.p = Game.new_profile()
+		Game.p.regions = ["earth", "moon", "mars", "ledger"]
+		Game.p.stats.missions = 0                  # nobody bothers a beginner on the way
+		var dest := ""
+		for l in DB.all("locations"): if dest == "" and Systems.path("earth", Systems.of(l.id)).size() == far + 1: dest = l.id
+		check(dest != "", "trip: there is something %d systems away" % far)
+		if dest == "": continue
+		Game.goto("map")
+		await wait(0.6)
+		var map := Game.screen
+		var full := {}
+		var brief := {}
+		var frames := Engine.get_process_frames()
+		map.fly(dest)
+		while is_instance_valid(map) and not map.leaving and Engine.get_process_frames() - frames < 60 * 40:
+			if map.jump: (brief if map.jump.rate > 1.0 else full)[map.jump.get_instance_id()] = true
+			await get_tree().process_frame
+		var secs := (Engine.get_process_frames() - frames) / 60.0
+		print("nav trip, %d systems: %.1f s" % [far, secs])
+		check(full.size() == 1 and brief.size() == far - 1, "trip of %d: %d full jumps and %d brief ones" % [far, full.size(), brief.size()])
+		check(secs < 6.0 + 2.2 * (far - 1), "trip of %d takes %.1f s" % [far, secs])
+		check(Game.p.loc == dest and int(Game.p.day) == 1 + far, "trip of %d: at %s on day %d" % [far, Game.p.loc, int(Game.p.day)])
+		await wait(1.0)
 
 func wipe_slot(i: int) -> void:
 	if FileAccess.file_exists(Game.save_path(i)): DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.save_path(i)))
