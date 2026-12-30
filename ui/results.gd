@@ -353,8 +353,8 @@ func _offer() -> void:
 	var fly := func(q: Dictionary): leave_by(func(): Dev.walk(q))
 	if not Tuning.of(m.id).ok: o.append(["AGAIN", fly.bind(DB.item("missions", m.id)), {"accent": Ui.GREEN, "h": 92.0, "sub": "So far: %s." % Tuning.state(m.id).to_lower()}])
 	if not nx.is_empty() and nx.id != m.id: o.append(["NEXT: %s" % str(nx.name).to_upper(), fly.bind(nx), {"accent": Ui.GOLD}])
-	o.append(["ENOUGH FOR TODAY", func(): leave("base", {"lab": true})])
-	UiModal.ask(stage, "%d OF 20 ARE RIGHT" % Tuning.settled(), "", o, Ui.GOLD).on_cancel = func(): leave("base", {"lab": true})
+	o.append(["ENOUGH FOR TODAY", func(): leave("lab")])
+	UiModal.ask(stage, "%d OF 20 ARE RIGHT" % Tuning.settled(), "", o, Ui.GOLD).on_cancel = func(): leave("lab")
 
 
 ## To the dock, past the loot if there is some.
@@ -364,8 +364,9 @@ func _dock() -> void:
 		_rate()
 		return
 	var finds: Array = r.get("got", []) if keeps else []
-	if finds.is_empty(): leave("base")
-	else: leave("loot", {"parts": finds, "to": "base"})
+	var home := "lab" if m.get("lab", false) else "base"          # a test flight ends where it began
+	if finds.is_empty(): leave(home)
+	else: leave("loot", {"parts": finds, "to": home})
 
 func on_cancel() -> void: on_action("ui_accept")
 

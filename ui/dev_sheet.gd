@@ -1,9 +1,9 @@
 class_name UiDev
 extends UiSheet
-## The menu of the test lab (core/dev.gd). In a port: starts, money, parts, flights. In flight (from the pause menu): switches and shortcuts.
+## The menu of the test lab (core/dev.gd). On its screen (ui/lab.gd): starts, money, parts, flights. In flight (from the pause menu): switches and shortcuts.
 var box: UiPanel
 var list: UiList
-var m: Mission              ## null in a port
+var m: Mission              ## null outside of a flight
 var page := "main"
 var word := "Your own three files are safe. Nothing here touches them."
 
@@ -56,14 +56,15 @@ func _fill(top := false) -> void:
 # ---------- pages ----------
 func _main() -> void:
 	if m: _flight()
-	else: _port()
+	else: _desk()
 
-func _port() -> void:
+func _desk() -> void:
 	list.heading("TRY THINGS", Ui.GREEN)
 	_row("FLY ANYTHING", _to.bind("flights"), "All wars, every kind of job, black holes.", ">")
 	_row("BALANCE WALK", _to.bind("walk"), "Fly, answer two questions, fly again. %d of 20 wars are right." % Tuning.settled(), ">", Ui.GOLD)
 	_row("CRAZY MISSIONS", _to.bind("yours"), "Written by your own language model, by you, or by chance.", ">")
 	_parts_rows()
+	_row("VISIT THE PORT", _out.bind(_port), "%s, day %d. Shops, workshop and jobs, with the pilot of the lab. Its menu leads back here." % [DB.item("locations", Game.p.loc).name, int(Game.p.day)], ">")
 	_do("ALL SHIPS, PLACES AND PAINT JOBS", Dev.open_all, "Everything is open. The paint is under SHIP.")
 	_do("MORE MONEY", func(): Game.pay(100000), "Printed. Do not hold it against the light.", "", "+100 000")
 	_do("NEXT DAY", func():
@@ -77,14 +78,11 @@ func _port() -> void:
 		Game.save_settings()
 		Game.changed.emit(), "The shop shows %d things a slot, others every day. Stays on in your own files too." % Shelf.SIZE)
 	list.heading("START FROM", Ui.GOLD, "Replaces the pilot in the lab, not yours.")
-	for i in Dev.STARTS.size(): _row(Dev.STARTS[i].to_upper(), func():
-		Dev.start(i)
-		_home())
+	for i in Dev.STARTS.size(): _do(Dev.STARTS[i].to_upper(), Dev.start.bind(i), "The lab has a new pilot: %s." % Dev.STARTS[i])
 	for i in 3:
 		var d := Game.peek_slot(i)
-		if not d.is_empty(): _row("COPY OF FILE %d" % (i + 1), func():
-			if Dev.borrow(i): _home(), "%s, day %d. The file itself stays as it is." % [Ui.cr(int(d.credits)), int(d.day)])
-	_row("DONE", close, "", "", Ui.GOLD)
+		if not d.is_empty(): _do("COPY OF FILE %d" % (i + 1), Dev.borrow.bind(i), "The lab has a copy of file %d." % (i + 1), "%s, day %d. The file itself stays as it is." % [Ui.cr(int(d.credits)), int(d.day)])
+	_row("BACK TO THE TITLE", close, "", "", Ui.GOLD)
 
 func _flight() -> void:
 	list.heading("SWITCHES", Ui.GREEN, "They stay on for the next flights.")
@@ -217,7 +215,8 @@ func _again(boss: bool) -> void:
 	var def := _whole()
 	_out(func(): Game.goto("mission", {"mission": Dev.cut(def) if boss else def}))
 
-func _home() -> void:
+## Without the banner of a landing: nobody has come from anywhere.
+func _port() -> void:
 	Game.p.flags.landed = Game.p.loc
 	Game.goto("base")
 
@@ -227,7 +226,7 @@ func on_key(a: String) -> bool:
 	_to("kinds" if page.begins_with("parts_") else "main")
 	return true
 
-## F12: into the lab from the title, the menu of the lab everywhere else.
+## F12: into the lab from the title and from the port of its pilot; in a flight the menu.
 static func key() -> void:
 	var s := Game.screen
 	if s is Mission:
@@ -236,9 +235,5 @@ static func key() -> void:
 			open(s.pause_ui.root, s)
 	elif s is UiScreen and not s.leaving:
 		if not UiSheet.over(s.stage).is_empty(): return
-		if s.scene_file_path == "" and s.get_script().resource_path == Game.SCREENS.title: enter(s)
-		elif Dev.on() and s.get_script().resource_path == Game.SCREENS.base: open(s.stage)
-
-static func enter(s: UiScreen) -> void: s.leave_by(func():
-	Dev.enter()
-	Game.goto("base", {"lab": true}))
+		var here: String = s.get_script().resource_path
+		if here == Game.SCREENS.title or (Dev.on() and here == Game.SCREENS.base): s.leave("lab")

@@ -18,7 +18,7 @@ func _ready() -> void:
 	var keep := Game.settings.duplicate()
 	Game.settings.fullscreen = false
 	seed(int(a[1]) if a.size() > 1 else 77)
-	for part: Callable in [tour, workshop, orientation, chapters, options, stick, controls, feedback, credits, answers, reshape, monkey]:          # PART=tour,feedback: only these; feedback and answers need tour before them
+	for part: Callable in [tour, workshop, orientation, chapters, options, stick, controls, feedback, credits, answers, reshape, laboratory, monkey]:          # PART=tour,feedback: only these; feedback and answers need tour before them
 		if OS.get_environment("PART") == "" or str(part.get_method()) in OS.get_environment("PART").split(","): await part.call()
 	Game.settings = keep
 	Game.save_settings()
@@ -27,6 +27,48 @@ func _ready() -> void:
 	print("nav ok" if fails == 0 else "nav FAILED: %d" % fails)
 	print("all done")
 	get_tree().quit(1 if fails else 0)
+
+## The test lab: a place of its own, and every way in leads out again.
+func laboratory() -> void:
+	wipe_slot(Dev.SLOT)
+	pad = false
+	Game.goto("title")
+	await wait(0.6)
+	UiDev.key()
+	await wait(1.2)
+	check(at() == "lab" and Dev.on(), "lab: F12 on the title, is %s" % at())
+	check(get_tree().root.find_children("*", "UiArrival", true, false).is_empty(), "lab: no port behind it")
+	var list: UiList = Game.screen.menu_.list
+	await hit("ui_down")
+	check(list.focused() == 1, "lab: the first press moves in the menu, is %d" % list.focused())
+	await hit("ui_accept")
+	await wait(0.2)
+	await hit("ui_cancel")
+	await wait(0.2)
+	check(at() == "lab" and Game.screen.menu_.page == "main", "lab: back from a page to its menu")
+	Dev.start(3)
+	Game.screen.menu_._port()
+	await wait(0.8)
+	check(at() == "base" and get_tree().root.find_children("*", "UiArrival", true, false).is_empty(), "lab: the port, without a landing")
+	UiDev.key()
+	await wait(1.2)
+	check(at() == "lab" and "mars" in Game.p.regions, "lab: F12 in the port, with the same pilot")
+	for x in [[true, "lab"], [false, "base"]]:
+		var def: Dictionary = DB.item("missions", "earth_1").duplicate()
+		if x[0]: def.lab = true
+		var r := Game.finish_mission(def, {"win": true, "money": 100, "kills": 5, "total": 10, "best_combo": 4, "time": 60.0, "hits": 1})
+		Game.goto("results", {"mission": def, "result": r})
+		await wait(0.4)
+		Game.screen.rated = true
+		Game.screen._dock()
+		await wait(1.2)
+		check(at() == x[1], "lab: a flight leads back to %s, is %s" % [x[1], at()])
+	Game.goto("lab")
+	await wait(0.6)
+	await hit("ui_cancel")
+	await wait(1.2)
+	check(at() == "title", "lab: back leads to the title, is %s" % at())
+	wipe_slot(Dev.SLOT)
 
 func wipe_slot(i: int) -> void:
 	if FileAccess.file_exists(Game.save_path(i)): DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.save_path(i)))

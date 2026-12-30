@@ -139,6 +139,18 @@ func run() -> void:
 		uc.close()
 		Pad.reset()
 		Pad.using_pad = false
+	if want("lab"):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.save_path(Dev.SLOT)))
+		Game.goto("title")
+		await shot("lab_title", 0.8)
+		UiDev.key()
+		await shot("lab", 1.6)
+		await press("ui_down")
+		await shot("lab_down", 0.4)
+		if Game.SCREENS.has("lab"):
+			Game.screen.menu_._port()
+			await shot("lab_port", 1.4)
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.save_path(Dev.SLOT)))
 	if want("scheme"):
 		sample()
 		Game.p.stats.best_combo = 72

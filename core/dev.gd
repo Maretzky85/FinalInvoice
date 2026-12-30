@@ -71,6 +71,7 @@ static func walk(m: Dictionary) -> void:
 	pilot(m)
 	m = m.duplicate()
 	m.walk = true
+	m.lab = true
 	Game.goto("mission", {"mission": m})
 
 static func outfit(k: Dictionary) -> void:
@@ -120,4 +121,8 @@ static func cut(def: Dictionary) -> Dictionary:
 	for e in def.events: e.t = float(e.t) - from
 	return def
 
-static func fly(def: Dictionary) -> void: Game.goto("mission", {"mission": Encounters.prepare(cut(def) if late else def)})
+## A flight chosen in the lab; it leads back there (ui/results.gd).
+static func fly(def: Dictionary) -> void:
+	def = def.duplicate()
+	def.lab = true
+	Game.goto("mission", {"mission": Encounters.prepare(cut(def) if late else def)})

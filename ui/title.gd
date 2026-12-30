@@ -45,7 +45,7 @@ func build() -> void:
 		var up: Control = cards[i]
 		low[i].focus_neighbor_top = low[i].get_path_to(up)
 		low[i].focus_neighbor_bottom = low[i].get_path_to(up)
-	var lab := UiBtn.at(stage, Rect2(W - 330, 60, 286, 58), "TEST LAB", func(): UiDev.enter(self), {"center": true, "accent": Ui.GREEN, "font_size": 28, "on_focus": func(): _prompt(-1)})
+	var lab := UiBtn.at(stage, Rect2(W - 330, 60, 286, 58), "TEST LAB", func(): leave("lab"), {"center": true, "accent": Ui.GREEN, "font_size": 28, "on_focus": func(): _prompt(-1)})
 	var who := UiBtn.at(stage, Rect2(W - 330, 126, 286, 58), "CREDITS", func(): UiCredits.open(stage), {"center": true, "accent": Ui.GOLD, "font_size": 28, "on_focus": func(): _prompt(-1)})
 	var low_one := UiBtn.at(stage, Rect2(W - 330, 192, 286, 58), "ORIENTATION", func(): leave("mission", {"mission": School.def(), "back": ["title", {}]}), {"center": true, "accent": Ui.CYAN, "font_size": 28, "on_focus": func(): _prompt(-1)})
 	var side := [lab, who, low_one]

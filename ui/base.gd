@@ -39,9 +39,6 @@ func _ready() -> void:
 	super()
 	Game.changed.connect(_changed)
 	if arriving: UiArrival.show_in(self, loc)
-	if Game.args.get("lab", false):
-		Game.args.erase("lab")
-		UiDev.open.call_deferred(stage)
 	if not fresh.is_empty(): toast("NEW LANE: %s TO %s" % [Systems.info(fresh[0].a).name, Systems.info(fresh[0].b).name], Ui.GREEN)
 
 func backdrop() -> void: scene = UiBackdrop.make(self, loc.get("look", "port"), 0.0)
@@ -187,7 +184,7 @@ func _draw_header(c: Control) -> void:
 	c.draw_rect(Rect2(-600, 0, W + 1200, 98), Color(Ui.INK, 0.88))
 	Ui.neon(c, PackedVector2Array([Vector2(-600, 98), Vector2(W + 600, 98)]), Ui.color_loc(loc), 3.0, 0.8)
 	Ui.text(c, Vector2(44, 6), loc.name, 48, Ui.TEXT, {"title": true, "w": 450.0})
-	Ui.text(c, Vector2(46, 62), "%s, day %d" % [str(Systems.info(Systems.of()).name).capitalize(), int(Game.p.day)], 24, Ui.DIM)
+	Ui.text(c, Vector2(46, 62), "%s%s, day %d" % ["TEST LAB, not your career: " if Dev.on() else "", str(Systems.info(Systems.of()).name).capitalize(), int(Game.p.day)], 24, Ui.GREEN if Dev.on() else Ui.DIM, {"w": 480.0})
 	Ui.icon(c, "coin", Vector2(W - 60, 50), 24, Ui.GOLD)
 	var diff := float(Game.p.credits) - shown_credits
 	var col := Ui.GOLD if absf(diff) < 1.0 else (Ui.GREEN if diff > 0 else Ui.RED)
@@ -245,7 +242,9 @@ func sign_on(plain: Dictionary) -> void:
 func menu() -> void:
 	var o := [["BACK TO WORK", Callable()], ["WHAT SHOULD I DO NOW?", advise.bind(), {"accent": Ui.GREEN}], ["HANDBOOK", func(): UiHandbook.open.call_deferred(stage), {"accent": Ui.GOLD}], ["OPTIONS", func(): UiOptions.open.call_deferred(stage)]]
 	if UiFeedback.me: o.append(["FEEDBACK", func(): UiFeedback.me.open.call_deferred(), {"accent": Ui.GOLD}])
-	if Dev.on(): o.append(["TEST LAB", func(): UiDev.open.call_deferred(stage), {"accent": Ui.GREEN}])
+	if Dev.on(): o.append(["TEST LAB", func():
+		Game.save()
+		leave("lab"), {"accent": Ui.GREEN}])
 	o.append(["LEAVE TO TITLE", func():
 		Game.save()
 		leave("title"), {"accent": Ui.RED}])
