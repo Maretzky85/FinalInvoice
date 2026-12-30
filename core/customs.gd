@@ -17,8 +17,9 @@ static func value() -> int:
 	for g in goods(): v += int(Game.p.cargo[g]) * float(DB.item("goods", g).base)
 	return int(v)
 
+## What the patrol did to the hold and to the pilot's name, whether or not he came home afterwards. Called by Settlement while the cargo is still there.
 static func settle(r: Dictionary) -> void:
-	var how: String = r.get("customs", "")
+	var how: String = r.customs
 	if how == "" or goods().is_empty(): return
 	if how == "shot": Corps.add("legal", -GRUDGE)
 	if how in ["dumped", "seized"]:

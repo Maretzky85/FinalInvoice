@@ -28,13 +28,13 @@ static func reached(g: Array, r: Dictionary) -> bool:
 	match g[0]:
 		"share": return 100.0 * int(r.kills) >= n * maxi(1, int(r.total))
 		"combo": return int(r.best_combo) >= n
-		"close": return int(r.get("close", 0)) >= n
-		"razed": return int(r.get("razed", 0)) >= n
-		"hull": return 100.0 * float(r.get("low", 0.0)) >= n
-		"hits": return int(r.get("hits", 999)) <= n
-		"calm": return int(r.get("fury", 0)) == 0
-		"thrift": return int(r.get("specials", 0)) == 0
-		"cases": return int(r.get("feats", {}).get("cases", 0)) >= n
+		"close": return int(r.close) >= n
+		"razed": return int(r.razed) >= n
+		"hull": return 100.0 * float(r.low) >= n
+		"hits": return int(r.hits) <= n
+		"calm": return int(r.fury) == 0
+		"thrift": return int(r.specials) == 0
+		"cases": return int(r.feats.get("cases", 0)) >= n
 	return false
 
 static func total() -> int:
@@ -63,7 +63,6 @@ static func settle(def: Dictionary, r: Dictionary) -> void:
 	r.lines.append(["Extra goals: %d" % fresh.size(), pay(def, fresh.size())])
 	if old.size() + fresh.size() == all.size():
 		r.goals_part = Arms.improve(Arms.roll(4.0 if Game.year() > 0 else Region.of(def.region).tier, 0.5), 2)
-		if not r.has("loot"): r.loot = []
 		r.loot.append(r.goals_part)
 	if total() >= most() and not Paint.owned(PAINT):
 		Paint.own(PAINT)

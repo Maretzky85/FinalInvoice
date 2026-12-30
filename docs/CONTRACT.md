@@ -80,5 +80,6 @@ title base map earth moon mars ledger boss_mini boss_earth boss_moon boss_mars b
 - A weapon hurts an enemy: always through `player.guns.deal(w, enemy, damage, place)`, never `e.hurt` plus effects by hand. Whom weapons touch at all: `Enemy.solid()`. Test: `hits`
 
 Money: always through `Game.pay(n, what)`, so that the receipt says what it was for.
+After a flight: `core/settlement.gd` lists the fields of the report and says in which order the rules book it. A new rule is a line in `Settlement.book`; it may rely on every field.
 What a job pays: `Contracts.quote(job)` on every screen; the invoice starts from the same `Contracts.base_fee`. Goals: `Goals.pay`. Test: `quote`
 Seeded flights: `tools/same.sh OTHER_CHECKOUT` proves that a clean-up changed nothing.

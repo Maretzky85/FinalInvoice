@@ -63,5 +63,4 @@ static func settle(def: Dictionary, r: Dictionary) -> void:
 	var tier := _tier(def)
 	var orange := may_be_orange(def) and trouble(def.own) + 0.001 >= ORANGE and randf() < 0.34
 	r.own_part = Arms.legend(tier) if orange else Arms.improve(Arms.roll(tier, 0.3), grade(def.own))
-	if not r.has("loot"): r.loot = []
 	r.loot.append(r.own_part)

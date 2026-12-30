@@ -281,14 +281,13 @@ static func boost(pl: Player) -> void:
 		pl.ship = pl.ship.duplicate()
 		pl.ship.fire = float(pl.ship.get("fire", 1.0)) * 1.15
 
-## Called by Game.finish_mission before the sum: hazard pay and the prize of a fight you picked.
+## Called by Settlement: the prize of a fight you picked.
 static func settle(def: Dictionary, r: Dictionary) -> void:
-	if "bonus" in def.get("buffs", []): r.lines.append(["Hazard pay, 25%", int(float(r.lines[0][1]) * 0.25)])
 	if not r.win or not def.has("enc_win"): return
 	var fx: Dictionary = def.enc_win.duplicate()
 	if fx.has("part"):
 		var n: int = Game.p.stash.size()
 		apply({"part": fx.part}, [])
-		if Game.p.stash.size() > n: r.get_or_add("loot", []).append(Game.p.stash[-1])
+		if Game.p.stash.size() > n: r.loot.append(Game.p.stash[-1])
 		fx.erase("part")
 	apply(fx, [])

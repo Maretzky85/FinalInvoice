@@ -48,9 +48,9 @@ static func stakes(c: Dictionary) -> Dictionary:
 ## Extra share of the fee a friendly client adds: up to 15%.
 static func tip_share(id: String) -> float: return clampf(rep(id), 0, 100) * 0.0015 if id != "" else 0.0
 
-## Called by Game.finish_mission before the sum: moves reputations and adds invoice lines. r.lines = [[text, amount], ...]; r.rep = {corp: change}.
+## Called by Settlement before the sum: moves reputations and adds invoice lines. r.lines = [[text, amount], ...]; r.rep = {corp: change}.
 static func on_mission(def: Dictionary, r: Dictionary) -> void:
-	var lines: Array = r.get("lines", [])
+	var lines: Array = r.lines
 	r.rep = {}
 	var s := stakes(def)
 	if not s.is_empty():

@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "school", "economy", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "hits", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
+const GROUPS := ["scripts", "school", "economy", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -514,6 +514,27 @@ func scan() -> void:
 		var money := 0
 		for l in r.lines: if "fine" in str(l[0]) or "buyer" in str(l[0]): money += int(l[1])
 		ok({"dumped": money == 0, "seized": money < 0, "lost": money > 0, "shot": money > 0}[way], "%s: money %d" % [way, money])
+
+## Whatever the patrol did was done before the crash: a pilot who dies afterwards has the same trouble with the law, and never the bonus.
+func smuggler() -> void:
+	for win in [true, false]:
+		for parcel in [false, true]:          # with friends at the parcel service the cargo survives a crash
+			for way in ["", "lost", "shot", "dumped", "seized"]:
+				Game.p = Game.new_profile()
+				Game.p.credits = 5000
+				Game.p.cargo = {"fun": 4, "scrap": 2}
+				if parcel: Corps.add("parcel", 80)
+				ok(Corps.perk("parcel") == parcel, "the parcel service")
+				var legal := Corps.rep("legal")
+				var r := Game.finish_mission({"id": "x", "region": "earth"}, {"win": win, "money": 50, "kills": 1, "total": 9, "best_combo": 1, "customs": way})
+				var what := "%s, %s, parcel %s: " % [way, "home" if win else "shot down", parcel]
+				ok(Corps.rep("legal") == legal - (Customs.GRUDGE if way == "shot" else 0), what + "the lawyers")
+				var fine: bool = r.lines.any(func(l): return l[0] == "Customs fine" and int(l[1]) < 0)
+				var bonus: bool = r.lines.any(func(l): return "buyer" in str(l[0]) and int(l[1]) > 0)
+				ok(fine == (way == "seized"), what + "the fine")
+				ok(bonus == (win and way in ["lost", "shot"]), what + "the bonus")
+				var kept: bool = win or parcel
+				ok(Game.p.cargo.has("fun") == (kept and not way in ["dumped", "seized"]) and Game.p.cargo.has("scrap") == kept, what + "the hold")
 
 ## Every odd gun does what its card says.
 ## Every gun has a family of effects, the effects stay within their budget, and the music style is obeyed.

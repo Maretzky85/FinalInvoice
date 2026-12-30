@@ -80,7 +80,7 @@ static func build(mission: String, system: String, lv := 0, sd := 0) -> Dictiona
 		m.riders = Contracts.pick_riders(rng, "rift", mini(lv, 2) + 1).filter(func(r): return r != "blackout").slice(0, mini(lv, 2))      # the torch would hide the holes
 	return m
 
-## Called by Game.finish_mission. Dying leaves the rift open; the days still pass.
+## Called by Settlement. Dying leaves the rift open; the days still pass.
 static func settle(def: Dictionary, r: Dictionary) -> void:
 	var s := _state()
 	if s.is_empty() and def.get("kind", "") == "rift":

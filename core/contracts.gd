@@ -142,7 +142,7 @@ static func quote(def: Dictionary) -> int:
 	for id in def.get("riders", []): sum += int(base * float(DB.item("riders", id).get("pay", 0)))
 	return sum
 
-## Called by Game.finish_mission: invoice lines after the base fee. r.cuts = [[text, fraction of the fee]] from the flight.
+## Called by Settlement: invoice lines after the base fee. r.cuts = [[text, fraction of the fee]] from the flight.
 static func settle(def: Dictionary, r: Dictionary, base: int) -> Array:
 	var out := []
 	if not r.win: return out
@@ -151,7 +151,6 @@ static func settle(def: Dictionary, r: Dictionary, base: int) -> Array:
 		if base > 0: out.append(["Rider: %s" % q.name, int(base * float(q.get("pay", 0)))])
 	for c in r.get("cuts", []): if int(base * float(c[1])) != 0: out.append([c[0], int(base * float(c[1]))])
 	if def.has("part") and float(r.get("fee", 1.0)) >= 0.5:
-		if not r.has("loot"): r.loot = []
 		r.loot.append(def.part)
 	var st: Dictionary = Game.p.stats
 	if def.has("kind") and not def.kind in ["ambush", "overtime"]:
