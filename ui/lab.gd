@@ -131,8 +131,8 @@ func _fill() -> void:
 	fly.sub = _sum("mission")
 	var def := Dev.mission()
 	match_ = LabFit.of(def) if not def.is_empty() else {}
-	fair.dull = match_.is_empty() or match_.fair
-	fair.right = "" if not fair.dull else ("IT IS" if not match_.is_empty() else "ALWAYS")
+	fair.dull = match_.is_empty() or (match_.fair and Dev.fair())
+	fair.right = "ALWAYS" if match_.is_empty() else ("FOLLOWS THE WAR" if fair.dull else "")
 	fair.queue_redraw()
 	fit.edge = Ui.DIM if match_.is_empty() else (Ui.GREEN if match_.fair else (Ui.RED if match_.thin else Ui.ORANGE))
 	fit.queue_redraw()
@@ -167,7 +167,7 @@ func _draw_fit(c: Control) -> void:
 func _fair() -> void:
 	LabFit.make_fair(Dev.mission())
 	Dev.remember()
-	_say("Now you fly what a typical pilot has there.")
+	_say("Now you fly what a typical pilot has there. Another war brings its own, until you change a part.")
 
 ## Another pilot brings another ship. Asks before one that was put together by hand is gone.
 func _hire(id: String, says: String) -> void:
@@ -266,7 +266,11 @@ func _page_mission() -> void:
 
 func _mission(text: String, kind: String, id: String, note := "", sub := "") -> void:
 	var now: Dictionary = Dev.setup.mission
-	_pick(text, now.kind == kind and now.id == id, Dev.sign_up.bind(kind, id), "Chosen: %s. FLY is on the left." % text.capitalize(), {"right": note, "sub": sub})
+	_pick(text, now.kind == kind and now.id == id, _sign_up.bind(kind, id), "Chosen: %s. %s" % [text.capitalize(), "The fair ship for it, too." if Dev.fair() else "FLY is on the left."], {"right": note, "sub": sub})
+
+func _sign_up(kind: String, id: String) -> void:
+	Dev.sign_up(kind, id)
+	LabFit.follow(Dev.mission())
 
 func _page_rules() -> void:
 	list.heading("RULES", Ui.GREEN, "Also in the pause menu of a flight.")

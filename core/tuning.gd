@@ -6,8 +6,8 @@ const PATH := "user://tuning.json"
 const STEP := 0.2
 const FINE := 0.05               ## a smaller step than this is settled
 const RANGE := [0.4, 3.0]
-## Health and damage in the story wars of a region, found by flying (docs/BALANCE.md). New Game+ measures the pilot itself, and the Ledger has not been flown yet.
-const PUSH := {"earth": 1.15, "moon": 1.35, "mars": 1.5}
+## Health and damage in the story wars of a region, found by flying (docs/BALANCE.md). New Game+ measures the pilot itself. The Ledger only by bots: Maro wants to play it, not to test it.
+const PUSH := {"earth": 1.15, "moon": 1.35, "mars": 1.5, "ledger": 1.2}
 ## Those that are at their edge already, and the very first one.
 const GENTLE := ["earth_1", "earth_2", "earth_5"]
 static var _mine := {}

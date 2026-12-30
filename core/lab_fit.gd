@@ -1,7 +1,7 @@
 class_name LabFit
 ## Does the ship of the lab fit the chosen mission? Measured against the typical pilot of that point of the story (Dev.typical), and against how much stronger the enemies get because of the guns (Challenge).
 const WEAK := 0.6            ## below this share of what is expected the guns are too weak
-const STRONG := 1.5
+const STRONG := 1.25         ## above this they, or shield and hull, are too good
 const THIN := 0.5            ## the same for hull and shield
 
 ## {} = nothing to compare with: jobs like the endless shift take their strength from the ship itself.
@@ -37,8 +37,11 @@ static func expected(war: Dictionary) -> Dictionary:
 
 ## The ship and the parts of the typical pilot; money, place and career stay.
 static func make_fair(def: Dictionary) -> void:
-	var like := Dev.typical(_war(def))
-	Dev.dress(like)
+	Dev.dress(Dev.typical(_war(def)))
+	Dev.call_it_fair()
+
+## Another mission was chosen. A ship that was made fair for the last one is made fair for this one, unless somebody changed it by hand.
+static func follow(def: Dictionary) -> void: if Dev.fair() and not def.is_empty() and not _war(def).is_empty(): make_fair(def)
 
 ## [[text, colour]]: guns first, then hull and shield.
 static func words(f: Dictionary) -> Array:
