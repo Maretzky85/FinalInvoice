@@ -17,18 +17,20 @@ func _ready() -> void:
 	if music != "": Sfx.play_music(music)
 	_rebuild()
 	get_viewport().size_changed.connect(func():
-		if get_viewport_rect().size.distance_to(_shape) > 2.0: _rebuild())
+		_reshape.call_deferred())          # later: the button that changed the window may be on a sheet
 	wipe = UiWipe.new()
 	add_child(wipe)
 	wipe.open()
 
+func _reshape() -> void: if get_viewport_rect().size.distance_to(_shape) > 2.0: _rebuild()
+
 func _rebuild() -> void:
+	if is_instance_valid(stage): UiSheet.carry(stage, _stage)
+	else: _stage()
+
+func _stage() -> Control:
 	_shape = get_viewport_rect().size
 	H = _shape.y
-	# an open question survives a change of the window: it moves over to the new stage, with its focus and what was typed
-	var open := stage.get_children().filter(func(c): return (c is UiModal or c is UiAsk or c is UiNotes or c.has_meta("hold")) and not c.is_queued_for_deletion()) if is_instance_valid(stage) else []
-	var held := get_viewport().gui_get_focus_owner() if not open.is_empty() else null
-	for c in open: c.get_parent().remove_child(c)
 	for c in get_children():
 		if c != wipe:            # deferred: a button inside may be the caller
 			c.hide()
@@ -45,11 +47,8 @@ func _rebuild() -> void:
 	stage.add_child(footer)
 	UiReceipt.make(stage, Rect2(W - 1040, H - 51, 1000, 46))
 	build()
-	for c in open:
-		stage.add_child(c)
-		c.size.y = H
-	if is_instance_valid(held) and held.is_inside_tree(): held.grab_focus.call_deferred()
 	if wipe: move_child(wipe, -1)
+	return stage
 
 func backdrop() -> void: pass
 func build() -> void: pass
@@ -62,16 +61,13 @@ func prompts(a: Array) -> void: footer.show_prompts(a + ([["pause", "Menu"]] if 
 ## START, or P: the same small menu everywhere, everything behind it stands still. The port and the flight have larger ones.
 func menu() -> void:
 	get_tree().paused = true
-	var hold := Control.new()
-	hold.set_meta("hold", true)
-	hold.size = stage.size
-	hold.z_index = 45
-	hold.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var hold := Hold.new()
+	hold.shade = 0.0
 	hold.process_mode = Node.PROCESS_MODE_ALWAYS
-	stage.add_child(hold)
+	hold.lay(stage)
 	var done := func():
 		get_tree().paused = false
-		hold.queue_free()
+		hold.close()
 	var o := [["GO ON", done]]
 	if UiFeedback.me: o.append(["FEEDBACK", func():
 		done.call()
@@ -115,3 +111,7 @@ func toast(s: String, col := Ui.GOLD) -> void:
 	tw.tween_interval(1.1)
 	tw.tween_property(p, "modulate:a", 0.0, 0.25)
 	tw.tween_callback(p.queue_free)
+
+## Carries the menu and what is opened from it while everything else stands still. It closes with them, not by itself.
+class Hold extends UiSheet:
+	func on_key(_a: String) -> bool: return true

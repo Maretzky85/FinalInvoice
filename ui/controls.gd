@@ -1,5 +1,5 @@
 class_name UiControls
-extends Control
+extends UiSheet
 ## Every flight action with its key and its gamepad button; accept on a cell, then press the new one. Opened from the title and the options.
 const NAMES := {"fire": "FIRE", "swap": "SWAP MAIN GUN", "missile": "MISSILE", "special": "SPECIAL", "fury": "OVERTIME", "mode": "TURN SIDE GUNS", "up": "UP", "down": "DOWN", "left": "LEFT", "right": "RIGHT"}
 const PADS := ["auto", "xbox", "deck", "8bitdo"]
@@ -11,7 +11,6 @@ const TIPS := {
 const WAIT := 5.0
 const TOP := 274.0          ## first row of the table
 const PITCH := 57.0
-var back: Control
 var btns := []
 var catching := []          ## [action, on_pad] while waiting for a press
 var left := 0.0
@@ -20,17 +19,15 @@ var box: UiPanel
 
 static func open(parent: Control) -> UiControls:
 	var o := UiControls.new()
-	o.back = parent.get_viewport().gui_get_focus_owner()
-	o.size = parent.size
-	o.z_index = 42
-	parent.add_child(o)
+	o.lay(parent)
 	return o
 
-func _ready() -> void:
+func build() -> void:
+	btns = []
 	var w := 1360.0
 	var h := 1008.0
 	box = UiPanel.make(self, Rect2((size.x - w) * 0.5, (size.y - h) * 0.5, w, h), Ui.CYAN, _paint)
-	Pad.device_changed.connect(_redraw)
+	if not Pad.device_changed.is_connected(_redraw): Pad.device_changed.connect(_redraw)
 	var top := UiBtn.at(box, Rect2(44, 104, w - 88, 56), "", func(): _pad(1), {"snd": "", "on_side": _pad})
 	top.painter = func(c: UiBtn, _heat: float, ink: Color):
 		Ui.text(c, Vector2(30, 7), "MY GAMEPAD IS", 32, ink, {"title": true})
@@ -154,19 +151,3 @@ func _input(e: InputEvent) -> void:
 func _take(code) -> void:
 	Pad.bind(catching[0], code, catching[1])
 	_stop("ui_stamp")
-
-func close() -> void:
-	if is_queued_for_deletion(): return
-	queue_free()
-	if back and is_instance_valid(back): Ui.grab(back)
-
-func _draw() -> void: draw_rect(Rect2(Vector2(-900, 0), size + Vector2(1800, 0)), Color(Ui.INK, 0.8))
-
-func _unhandled_input(e: InputEvent) -> void:
-	for a in Pad.MENU:
-		if e.is_action_pressed(a):
-			get_viewport().set_input_as_handled()
-			if a in ["ui_cancel", "pause"]:
-				Sfx.play("ui_back")
-				close()
-			return

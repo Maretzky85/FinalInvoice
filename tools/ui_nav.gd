@@ -18,7 +18,7 @@ func _ready() -> void:
 	var keep := Game.settings.duplicate()
 	Game.settings.fullscreen = false
 	seed(int(a[1]) if a.size() > 1 else 77)
-	for part: Callable in [tour, workshop, orientation, chapters, options, stick, controls, feedback, credits, answers, monkey]:          # PART=tour,feedback: only these; feedback and answers need tour before them
+	for part: Callable in [tour, workshop, orientation, chapters, options, stick, controls, feedback, credits, answers, reshape, monkey]:          # PART=tour,feedback: only these; feedback and answers need tour before them
 		if OS.get_environment("PART") == "" or str(part.get_method()) in OS.get_environment("PART").split(","): await part.call()
 	Game.settings = keep
 	Game.save_settings()
@@ -458,6 +458,89 @@ func answers() -> void:
 	check(log_end.ends_with(",0,-1,\"half a sentence\""), "answers: all in the log, is " + log_end)
 	Game.settings.rate = false
 	await wait(0.8)
+
+## The window gets another shape while something is open: it is laid out anew, open where it was, and gives the focus back in the end.
+func reshape() -> void:
+	var root := get_tree().root
+	var was := root.size
+	var shapes := [Vector2i(1280, 1024), Vector2i(1280, 720)]
+	var turn := func():
+		root.size = shapes[0]
+		shapes.reverse()
+		await wait(0.2)
+	pad = true
+	root.size = shapes[1]
+	Game.p = Game.new_profile()
+	Game.p.stats.missions = 9
+	Notebook.add("good", "one", {})
+	Notebook.add("good", "two", {})
+	Game.goto("base")
+	await wait(0.8)
+	await landed()
+	Ui.grab(Game.screen.page.find_children("*", "UiBtn", true, false).filter(func(b): return b.is_visible_in_tree() and b.focus_mode == Control.FOCUS_ALL)[1])
+	var home := spot()
+	var long := "word ".repeat(900)
+	for x in [["options", func(on): UiOptions.open(on), "> d d"], ["handbook", func(on): UiHandbook.open(on), "> >"], ["scheme", func(on): UiScheme.open(on), "d d"],
+			["small print", func(on): UiPactSheet.open(on, Contracts.make("patrol", "earth", 3, 0.2)), "d d ok"], ["notes", func(on): UiNotes.open(on), "d"], ["controls", func(on): UiControls.open(on), "d d d"],
+			["question", func(on): UiModal.ask(on, "A", "b", [["ONE", Callable()], ["TWO", Callable()], ["THREE", Callable()]]), "d d"], ["long question", func(on): UiModal.ask(on, "A", long, [["ONE", Callable()], ["TWO", Callable()]]), "d r r"],
+			["test lab", func(on): UiDev.open(on), "d d"], ["credits", func(on): UiCredits.open(on), "r"], ["companies", func(on): UiCorp.open(Game.screen), "d d"]]:
+		x[1].call(Game.screen.stage)
+		await wait(0.2)
+		await hits(x[2])
+		var look := func(): return [spot(), UiOptions.last, UiHandbook.last] + Game.screen.find_children("*", "UiCredits", true, false).map(func(c): return c.page)
+		var before: Array = look.call()
+		for i in 2:
+			await turn.call()
+			check(look.call() == before, "reshape: %s, was %s, is %s" % [x[0], before, look.call()])
+			var top: Array = Game.screen.stage.get_children().filter(func(c): return c is Control and c.z_index >= 38 and c.size.x >= 1900 and not c.is_queued_for_deletion())
+			check(top.size() == 1 and is_equal_approx(top[0].size.y, Game.screen.stage.size.y), "reshape: %s has the height of the window" % x[0])
+		await hits("no")
+		await wait(0.2)
+		check(spot() == home, "reshape: %s gives the focus back, %s, is %s" % [x[0], home, spot()])
+	# one on top of the other, and a press that is waited for
+	var o := UiOptions.open(Game.screen.stage)
+	await wait(0.2)
+	o.show_tab(2)
+	await hits("d ok")
+	await wait(0.3)
+	await hits("d d ok")
+	await turn.call()
+	var c: Array = Game.screen.find_children("*", "UiControls", true, false).filter(func(q): return not q.is_queued_for_deletion())
+	check(c.size() == 1 and c[0].catching == ["fire", false], "reshape: still waits for a key")
+	await press_key(KEY_ESCAPE)
+	await wait(0.4)
+	await hits("no")
+	await wait(0.2)
+	check(UiOptions.last == 2 and focus() == o.rows[0], "reshape: from the controls back to the options")
+	await hits("no")
+	await wait(0.2)
+	check(spot() == home, "reshape: and from there to the page")
+	# in the pause menu of a flight
+	Game.goto("mission", {"mission": DB.item("missions", "earth_1")})
+	await wait(0.8)
+	Game.screen.pause()
+	await wait(0.2)
+	UiOptions.open(Game.screen.pause_ui.root)
+	await wait(0.2)
+	await turn.call()
+	var pause: Control = Game.screen.pause_ui
+	check(is_equal_approx(pause.root.size.y, pause.get_viewport_rect().size.y) and pause.find_children("*", "UiOptions", true, false).filter(func(q): return not q.is_queued_for_deletion()).size() == 1, "reshape: the options of a flight")
+	await hits("no")
+	await wait(0.2)
+	check(focus() == pause.btns[0], "reshape: back in the pause menu")
+	await hits("no")
+	await wait(0.2)
+	check(not get_tree().paused, "reshape: and back to the flight")
+	root.size = was
+	UiOptions.last = 0
+	Game.goto("title")
+	await wait(0.6)
+
+## What has the focus, in a way that survives a rebuilt page.
+func spot() -> String:
+	var f := focus()
+	if f == null: return "nothing"
+	return "%s|%s|%d" % [f.get_class(), f.get("title") if f is UiBtn else "", f.get_index() if not f is UiBtn or f.get("title") == "" else 0]
 
 func chapters() -> void:
 	for id in ["earth_5", "moon_5", "mars_5", "ledger_5"]:

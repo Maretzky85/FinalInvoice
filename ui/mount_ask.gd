@@ -14,9 +14,9 @@ static func open(parent: Control, part: Dictionary, homes: Array, start: String,
 	var first := maxi(0, order.find(start))
 	var w := 820.0
 	var aside := PIC.x + 24.0
-	var m := UiModal.ask(parent, "WHERE DOES IT GO?", "%s fits in two places. What is there now goes into your stash." % Arms.title(part), o, Ui.CYAN, first, w, aside)
-	show.pic = Picture.put(m, Vector2(600 + (parent.size.x + w - aside) * 0.5 + 24.0, (parent.size.y - PIC.y) * 0.5), part)
-	show.pic.aim(order[first])
+	UiModal.ask(parent, "WHERE DOES IT GO?", "%s fits in two places. What is there now goes into your stash." % Arms.title(part), o, Ui.CYAN, first, w, aside, func(m: UiModal):
+		show.pic = Picture.put(m, Vector2((m.size.x + w - aside) * 0.5 + 24.0, (m.size.y - PIC.y) * 0.5), part)
+		show.pic.aim(order[first]))
 
 class Picture extends UiPanel:
 	var part := {}

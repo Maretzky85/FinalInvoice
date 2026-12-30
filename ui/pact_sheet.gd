@@ -1,8 +1,6 @@
 class_name UiPactSheet
-extends Control
+extends UiSheet
 ## The pilot's own small print: every rider there is, up to three may be written into the chosen job (core/pact.gd).
-signal closed
-var back: Control
 var box: UiPanel
 var job := {}
 var rows := []
@@ -12,13 +10,11 @@ const ROW := 82.0
 static func open(parent: Control, m: Dictionary) -> UiPactSheet:
 	var o := UiPactSheet.new()
 	o.job = m
-	o.back = parent.get_viewport().gui_get_focus_owner()
-	o.size = parent.size
-	o.z_index = 42
-	parent.add_child(o)
+	o.lay(parent)
 	return o
 
-func _ready() -> void:
+func build() -> void:
+	rows = []
 	var w := 1640.0
 	var h := 960.0
 	box = UiPanel.make(self, Rect2((size.x - w) * 0.5, (size.y - h) * 0.5, w, h), Ui.PINK, _paint)
@@ -77,19 +73,6 @@ func _paint(c: Control) -> void:
 	var say := "Nothing added. A quiet, honest job." if g == 0 else "+%d%% fee and a part, at least %s." % [int(round(k * 100.0)), ["", "green", "blue", "purple"][g]]
 	Ui.text(c, Vector2(42, y + 160), say, 30, Rarity.LEVELS[g].col if g > 0 else Ui.DIM, {"w": 1080.0})
 
-func close() -> void:
-	if is_queued_for_deletion(): return
-	queue_free()
-	if back and is_instance_valid(back): Ui.grab(back)
-	closed.emit()
-
-func _draw() -> void: draw_rect(Rect2(Vector2(-900, 0), size + Vector2(1800, 0)), Color(Ui.INK, 0.8))
-
-func _unhandled_input(e: InputEvent) -> void:
-	for a in Pad.MENU:
-		if e.is_action_pressed(a):
-			get_viewport().set_input_as_handled()
-			if a in ["ui_cancel", "pause", "alt"]:
-				Sfx.play("ui_back")
-				close()
-			return
+func on_key(a: String) -> bool:
+	if a == "alt": leave()          # the button that opened it
+	return a == "alt"

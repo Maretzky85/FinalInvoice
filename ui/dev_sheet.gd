@@ -1,7 +1,6 @@
 class_name UiDev
-extends Control
+extends UiSheet
 ## The menu of the test lab (core/dev.gd). In a port: starts, money, parts, flights. In flight (from the pause menu): switches and shortcuts.
-var back: Control
 var box: UiPanel
 var list: UiList
 var m: Mission              ## null in a port
@@ -11,14 +10,11 @@ var word := "Your own three files are safe. Nothing here touches them."
 static func open(parent: Control, mission: Mission = null) -> UiDev:
 	var o := UiDev.new()
 	o.m = mission
-	o.back = parent.get_viewport().gui_get_focus_owner()
-	o.size = parent.size
-	o.z_index = 42
 	o.process_mode = Node.PROCESS_MODE_ALWAYS
-	parent.add_child(o)
+	o.lay(parent)
 	return o
 
-func _ready() -> void:
+func build() -> void:
 	var w := 1240.0
 	var h := minf(980.0, size.y - 80.0)
 	box = UiPanel.make(self, Rect2((size.x - w) * 0.5, (size.y - h) * 0.5, w, h), Ui.GREEN, func(c):
@@ -225,22 +221,11 @@ func _home() -> void:
 	Game.p.flags.landed = Game.p.loc
 	Game.goto("base")
 
-func close() -> void:
-	if is_queued_for_deletion(): return
-	queue_free()
-	if back and is_instance_valid(back): Ui.grab(back)
-
-func _draw() -> void: draw_rect(Rect2(Vector2(-900, 0), size + Vector2(1800, 0)), Color(Ui.INK, 0.8))
-
-func _unhandled_input(e: InputEvent) -> void:
-	for a in Pad.MENU:
-		if e.is_action_pressed(a):
-			get_viewport().set_input_as_handled()
-			if a in ["ui_cancel", "pause"]:
-				Sfx.play("ui_back")
-				if page == "main": close()
-				else: _to("kinds" if page.begins_with("parts_") else "main")
-			return
+func on_key(a: String) -> bool:
+	if page == "main" or not a in ["ui_cancel", "pause"]: return false
+	Sfx.play("ui_back")
+	_to("kinds" if page.begins_with("parts_") else "main")
+	return true
 
 ## F12: into the lab from the title, the menu of the lab everywhere else.
 static func key() -> void:
@@ -250,7 +235,7 @@ static func key() -> void:
 			s.pause()
 			open(s.pause_ui.root, s)
 	elif s is UiScreen and not s.leaving:
-		if s.stage.get_children().any(func(c): return c is UiModal or c is UiOptions or c is UiHandbook or c is UiCredits or c is UiNotes or c is UiDev): return
+		if not UiSheet.over(s.stage).is_empty(): return
 		if s.scene_file_path == "" and s.get_script().resource_path == Game.SCREENS.title: enter(s)
 		elif Dev.on() and s.get_script().resource_path == Game.SCREENS.base: open(s.stage)
 

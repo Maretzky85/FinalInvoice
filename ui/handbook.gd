@@ -1,5 +1,5 @@
 class_name UiHandbook
-extends Control
+extends UiSheet
 ## The rules, page by page, open at any time (menu in the base, pause in flight). Shots are drawn by the code of play/shot.gdshader, so they look exactly as in flight.
 ## A row: [icon name or picture number, colour, headline, text]. {fire} and the like become the player's own button.
 const PAGES := [
@@ -84,7 +84,6 @@ const PAGES := [
 		["skull", "ff4a5a", "ENEMIES", "At -30 and below: higher prices in their ports, and ambushes on the way there."],
 		["lock", "c45cff", "THE PERK", "From 50 up you get one extra: safe cargo, free towing, half an overtime bar, or fewer ambushes."],
 		["coin", "ff5fa8", "GIFTS", "On the companies page you can buy +8 opinion with money, up to 40. Pure luxury. Buy guns first."]]]]
-var back: Control
 var box: UiPanel
 var body: Control
 var n := 0
@@ -94,13 +93,10 @@ static var shot_shader: Shader
 
 static func open(parent: Control) -> UiHandbook:
 	var o := UiHandbook.new()
-	o.back = parent.get_viewport().gui_get_focus_owner()
-	o.size = parent.size
-	o.z_index = 42
-	parent.add_child(o)
+	o.lay(parent)
 	return o
 
-func _ready() -> void:
+func build() -> void:
 	n = last
 	var w := 1500.0
 	var h := 960.0
@@ -114,6 +110,10 @@ func _ready() -> void:
 	_fill()
 	Ui.grab(btn)
 	Ui.pop(box)
+
+func on_key(a: String) -> bool:
+	if a in ["tab_prev", "tab_next"]: turn(-1 if a == "tab_prev" else 1)
+	return a in ["tab_prev", "tab_next"]
 
 func turn(d: int) -> void:
 	n = posmod(n + d, PAGES.size())
@@ -175,21 +175,3 @@ static func shot(id: int, col: Color) -> ColorRect:
 	r.material = m
 	r.size = Vector2(Skins.FOE[id][1], Skins.FOE[id][0]) * 56.0
 	return r
-
-func close() -> void:
-	if is_queued_for_deletion(): return
-	queue_free()
-	if back and is_instance_valid(back): Ui.grab(back)
-
-func _draw() -> void: draw_rect(Rect2(Vector2(-900, 0), size + Vector2(1800, 0)), Color(Ui.INK, 0.8))
-
-func _unhandled_input(e: InputEvent) -> void:
-	for a in Pad.MENU:
-		if e.is_action_pressed(a):
-			get_viewport().set_input_as_handled()
-			if a == "tab_prev": turn(-1)
-			elif a == "tab_next": turn(1)
-			elif a in ["ui_cancel", "pause"]:
-				Sfx.play("ui_back")
-				close()
-			return

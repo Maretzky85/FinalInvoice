@@ -1,7 +1,6 @@
 class_name UiOptions
-extends Control
+extends UiSheet
 ## Settings in four tabs, used by the title and the pause menu. Emits closed.
-signal closed
 const CHOICES := {"quality": Gfx.LEVELS, "band": ["mixed", "synth", "rock"], "hud": ["normal", "large", "huge"], "dolores": ["explains", "chats", "silent"]}
 ## [name, [setting, label, kind]...]. s: slider, c: choice, b: on or off, go: a button, the first word says which (_row).
 const TABS := [
@@ -12,7 +11,6 @@ const TABS := [
 const W := 1100.0
 const PITCH := 72.0
 static var last := 0        ## the tab that was open
-var back: Control
 var tabs := []
 var rows := []
 var body: Control
@@ -20,13 +18,13 @@ var done: UiBtn
 
 static func open(parent: Control) -> UiOptions:
 	var o := UiOptions.new()
-	o.back = parent.get_viewport().gui_get_focus_owner()
-	o.size = parent.size
-	o.z_index = 41
-	parent.add_child(o)
+	o.shade = 0.72
+	o.lay(parent)
 	return o
 
-func _ready() -> void:
+func build() -> void:
+	tabs = []
+	rows = []
 	var h: float = 310.0 + PITCH * TABS.map(func(q): return _rows_of(q).size()).max()
 	var box := UiPanel.make(self, Rect2((size.x - W) * 0.5, (size.y - h) * 0.5, W, h), Ui.CYAN, func(c):
 		Ui.text(c, Vector2(50, 26), "OPTIONS", 60, Ui.CYAN, {"title": true})
@@ -40,6 +38,10 @@ func _ready() -> void:
 	done = UiBtn.at(box, Rect2(44, h - 92, W - 88, 66), "DONE", close, {"center": true, "accent": Ui.GOLD, "snd": "ui_back"})
 	show_tab(last, true)
 	Ui.pop(box)
+
+func on_key(a: String) -> bool:
+	if a in ["tab_prev", "tab_next"]: _turn(-1 if a == "tab_prev" else 1)
+	return a in ["tab_prev", "tab_next"]
 
 func _turn(d: int) -> void: show_tab(posmod(last + d, TABS.size()))
 
@@ -114,21 +116,3 @@ func _stop() -> void:
 		await get_tree().create_timer(0.1).timeout
 		if not Game.settings.has("wipe"): break
 	UiFeedback.me.quit.call()
-
-func close() -> void:
-	if is_queued_for_deletion(): return
-	queue_free()
-	if back and is_instance_valid(back): Ui.grab(back)
-	closed.emit()
-
-func _draw() -> void: draw_rect(Rect2(Vector2(-900, 0), size + Vector2(1800, 0)), Color(Ui.INK, 0.72))
-
-func _unhandled_input(e: InputEvent) -> void:
-	for a in Pad.MENU:
-		if e.is_action_pressed(a):
-			get_viewport().set_input_as_handled()
-			if a in ["tab_prev", "tab_next"]: _turn(-1 if a == "tab_prev" else 1)
-			elif a in ["ui_cancel", "pause"]:
-				Sfx.play("ui_back")
-				close()
-			return

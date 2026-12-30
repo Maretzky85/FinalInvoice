@@ -1,5 +1,5 @@
 class_name UiCredits
-extends Control
+extends UiSheet
 ## Who made this, and the licences that have to travel with the game: the fonts (fonts/OFL-*.txt) and Godot with everything inside it (asked from the engine itself).
 ## Left / right = page, up / down = scroll.
 const WHO := """FINAL INVOICE
@@ -22,16 +22,13 @@ Tyrian 2000, Raptor, Privateer, and every tracker musician of 1992
 
 No accountants were harmed. Several were invoiced."""
 const PAGES := ["CREDITS", "FONTS", "GODOT", "INSIDE GODOT"]
-var back: Control
 var page := 0
 var body: RichTextLabel
+var read := 0.0
 
 static func open(parent: Control) -> UiCredits:
 	var o := UiCredits.new()
-	o.back = parent.get_viewport().gui_get_focus_owner()
-	o.size = parent.size
-	o.z_index = 42
-	parent.add_child(o)
+	o.lay(parent)
 	return o
 
 static func text_of(i: int) -> String:
@@ -46,7 +43,7 @@ static func text_of(i: int) -> String:
 	for k in lic: out.append("%s\n\n%s" % [k, lic[k]])
 	return "\n\n".join(out)
 
-func _ready() -> void:
+func build() -> void:
 	var w := 1500.0
 	var h := minf(960.0, size.y - 80.0)
 	var box := UiPanel.make(self, Rect2((size.x - w) * 0.5, (size.y - h) * 0.5, w, h), Ui.GOLD, func(c):
@@ -61,9 +58,12 @@ func _ready() -> void:
 	body.focus_mode = FOCUS_ALL
 	body.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	box.add_child(body)
-	_show(0)
+	_show(page)
 	body.grab_focus()
 	Ui.pop(box)
+	body.get_v_scroll_bar().set_deferred("value", read)
+
+func keep() -> void: read = body.get_v_scroll_bar().value
 
 func _show(i: int) -> void:
 	page = posmod(i, PAGES.size())
@@ -83,14 +83,6 @@ func _input(e: InputEvent) -> void:
 		if a in ["ui_left", "ui_right"]:
 			Sfx.play("ui_move")
 			_show(page + (1 if a == "ui_right" else -1))
-		else: close()
+		else: leave()
 		break
 	get_viewport().set_input_as_handled()          # nothing gets past it to the title
-
-func close() -> void:
-	if is_queued_for_deletion(): return
-	Sfx.play("ui_back")
-	queue_free()
-	if back and is_instance_valid(back): Ui.grab(back)
-
-func _draw() -> void: draw_rect(Rect2(Vector2(-900, 0), size + Vector2(1800, 0)), Color(Ui.INK, 0.8))

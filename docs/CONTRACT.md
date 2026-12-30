@@ -79,6 +79,8 @@ title base map earth moon mars ledger boss_mini boss_earth boss_moon boss_mars b
 
 - A weapon hurts an enemy: always through `player.guns.deal(w, enemy, damage, place)`, never `e.hurt` plus effects by hand. Whom weapons touch at all: `Enemy.solid()`. Test: `hits`
 
+Whatever lies on top of a page (questions, options, handbook) extends `UiSheet` (ui/sheet.gd): fields for the state, `open()` calls `lay()`, `build()` makes the controls and may run again. Layers, focus, menu buttons and a changed window are done there. "Is something open?": `UiSheet.over(stage)`. Test: `PART=reshape tools/ui_nav.sh`
+
 Money: always through `Game.pay(n, what)`, so that the receipt says what it was for.
 After a flight: `core/settlement.gd` lists the fields of the report and says in which order the rules book it. A new rule is a line in `Settlement.book`; it may rely on every field.
 What a job pays: `Contracts.quote(job)` on every screen; the invoice starts from the same `Contracts.base_fee`. Goals: `Goals.pay`. Test: `quote`

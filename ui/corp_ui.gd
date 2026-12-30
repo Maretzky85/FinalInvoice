@@ -76,9 +76,5 @@ static func goods_of(e: Dictionary) -> String:
 ## The client list: reputation, perks and a gift button each.
 static func open(screen: UiScreen, done := Callable()) -> void:
 	var m := UiCorpList.new()
-	m.done = done
-	m.back = screen.get_viewport().gui_get_focus_owner()
-	m.position = Vector2(-600, 0)
-	m.size = Vector2(screen.W + 1200, screen.H)
-	m.z_index = 40
-	screen.stage.add_child(m)
+	if done.is_valid(): m.closed.connect(done)
+	m.lay(screen.stage)

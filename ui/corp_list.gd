@@ -1,15 +1,14 @@
 class_name UiCorpList
-extends Control
+extends UiSheet
 ## Overlay with the four companies. Accept = what this one is and what a gift does (asks before it takes money), cancel = close. Traps the focus and gives it back.
-var back: Control
-var done := Callable()
 var btns := []
-var says := ""
+var says := "You can ignore this whole page, dear. Fly jobs and the numbers move by themselves. Pick a company to see what it wants."
 var who := "handler"
 var face: UiPortrait
 var note: UiPanel
 
-func _ready() -> void:
+func build() -> void:
+	btns = []
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var w := 1500.0
 	var h := 912.0
@@ -17,7 +16,6 @@ func _ready() -> void:
 		Ui.text(c, Vector2(44, 18), "THE COMPANIES", 60, Ui.PURPLE, {"title": true})
 		Ui.text(c, Vector2(470, 18), "They own the ports and hand out the extra jobs. Do a job for one: it likes you more,", 26, Ui.TEXT, {"w": w - 500.0})
 		Ui.text(c, Vector2(470, 52), "its rival a little less. Friends get cheaper parts. Nothing here is needed for the story.", 26, Ui.TEXT, {"w": w - 500.0}), {"skew": 8.0})
-	says = "You can ignore this whole page, dear. Fly jobs and the numbers move by themselves. Pick a company to see what it wants."
 	var y := 104.0
 	for e in DB.all("corps"):
 		var b := UiBtn.at(box, Rect2(30, y, w - 64, 158), "", _ask.bind(e), {"snd": "ui_ok", "accent": Color(e.color)})
@@ -70,20 +68,3 @@ func _gift(id: String) -> void:
 	face.talk(says.length() * 0.05)
 	note.queue_redraw()
 	for b in btns: b.queue_redraw()
-
-func _unhandled_input(e: InputEvent) -> void:
-	for a in Pad.MENU:
-		if e.is_action_pressed(a):
-			get_viewport().set_input_as_handled()
-			if a in ["ui_cancel", "pause"]: close()
-			return
-
-func close() -> void:
-	Sfx.play("ui_back")
-	set_process_unhandled_input(false)
-	hide()
-	queue_free()
-	Ui.grab(back)
-	if done.is_valid(): done.call()
-
-func _draw() -> void: draw_rect(Rect2(Vector2.ZERO, size), Color(Ui.INK, 0.78))

@@ -9,7 +9,17 @@ var footer: UiFooter
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_page()
+	get_viewport().size_changed.connect(func(): _reshape.call_deferred())
+
+func _reshape() -> void: if get_viewport_rect().size.distance_to(size) > 2.0: UiSheet.carry(root, _page)
+
+func _page() -> Control:
 	var vs := get_viewport_rect().size
+	if root:
+		root.hide()
+		root.queue_free()
+	btns = []
 	position = Vector2.ZERO
 	size = vs
 	root = Control.new()
@@ -36,6 +46,7 @@ func _ready() -> void:
 	footer.show_prompts([["move", "Choose"], ["ui_accept", "OK"], ["ui_cancel", "Back to work"]])
 	Ui.pop(box)
 	Ui.grab(btns[0])
+	return root
 
 ## The extra goals of this story mission, below the menu.
 func _goals(vs: Vector2) -> void:

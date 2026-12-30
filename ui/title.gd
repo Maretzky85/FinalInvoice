@@ -58,7 +58,7 @@ func build() -> void:
 		side[i].focus_neighbor_bottom = side[i].get_path_to(side[i + 1])
 		side[i + 1].focus_neighbor_top = side[i + 1].get_path_to(side[i])
 	cards[2].focus_neighbor_top = cards[2].get_path_to(low_one)
-	var bar := UiUpdateBar.make(stage, Rect2(690, 488, 1150, 100), func(): return not leaving and not _covered() and not stage.get_children().any(func(c): return c.has_meta("hold")))
+	var bar := UiUpdateBar.make(stage, Rect2(690, 488, 1150, 100), func(): return not leaving and not _covered())
 	update = bar.btn
 	update.focus_entered.connect(func(): _prompt(-1))
 	bar.shown.connect(_link_update.bind(low_one))
@@ -88,7 +88,7 @@ func _story() -> void:
 	else: UiModal.ask(stage, "WATCH AGAIN", "Memories are free. Copies are not.", DB.all("tales").filter(func(q): return q.id in ids).map(func(q): return [q.name, func(): leave("tale", {"tale": q.id, "to": "title"})]), Ui.GOLD)
 
 ## Is another page open on top of this one?
-func _covered() -> bool: return stage.get_children().any(func(c): return c is UiModal or c is UiOptions or c is UiCredits or c is UiNotes)
+func _covered() -> bool: return not UiSheet.over(stage).is_empty()
 
 ## Nobody at the controls: the intro runs by itself, like a demo in a shop window.
 func _process(dt: float) -> void:

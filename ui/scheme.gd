@@ -1,19 +1,16 @@
 class_name UiScheme
-extends Control
+extends UiSheet
 ## The bonus scheme: which bonus each streak level gives (core/streak.gd). Emits closed.
-signal closed
-var back: Control
 var rows := []
 
 static func open(parent: Control) -> UiScheme:
 	var o := UiScheme.new()
-	o.back = parent.get_viewport().gui_get_focus_owner()
-	o.size = parent.size
-	o.z_index = 41
-	parent.add_child(o)
+	o.shade = 0.72
+	o.lay(parent)
 	return o
 
-func _ready() -> void:
+func build() -> void:
+	rows = []
 	var w := 1500.0
 	var h := 838.0
 	var box := UiPanel.make(self, Rect2((size.x - w) * 0.5, maxf(8.0, (size.y - h) * 0.5), w, h), Ui.GOLD, func(c):
@@ -53,20 +50,3 @@ func _cycle(lv: int, d: int) -> void:
 		Game.save()
 	else: Sfx.play("ui_deny")
 	for b in rows: b.queue_redraw()
-
-func close() -> void:
-	if is_queued_for_deletion(): return
-	queue_free()
-	if back and is_instance_valid(back): Ui.grab(back)
-	closed.emit()
-
-func _draw() -> void: draw_rect(Rect2(Vector2(-900, 0), size + Vector2(1800, 0)), Color(Ui.INK, 0.72))
-
-func _unhandled_input(e: InputEvent) -> void:
-	for a in Pad.MENU:
-		if e.is_action_pressed(a):
-			get_viewport().set_input_as_handled()
-			if a in ["ui_cancel", "pause"]:
-				Sfx.play("ui_back")
-				close()
-			return
