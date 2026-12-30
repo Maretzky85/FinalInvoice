@@ -136,7 +136,7 @@ func talk(who: String, text: String, from: int, to: int) -> void:
 ## What to play (tools/gen_voices.py makes all of it). Machines read their lines, people talk nonsense: calm or wild. Style "robots": everybody reads. "" = silent.
 func voice_for(who: String, text: String) -> String:
 	if who in SILENT: return ""
-	var style: String = Game.settings.get("voice_style", "wild")
+	var style: String = Game.settings.get("voice_style", "calm")
 	if who in MACHINES or style == "robots":
 		var line := "line_" + text.md5_text().left(8)
 		if _spoken(line): return line

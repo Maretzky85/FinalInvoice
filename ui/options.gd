@@ -1,7 +1,7 @@
 class_name UiOptions
 extends UiSheet
 ## Settings in four tabs, used by the title and the pause menu. Emits closed.
-const CHOICES := {"quality": Gfx.LEVELS, "band": ["mixed", "synth", "rock"], "voice_style": ["wild", "calm", "robots"], "hud": ["normal", "large", "huge"], "dolores": ["explains", "chats", "silent"]}
+const CHOICES := {"quality": Gfx.LEVELS, "band": ["mixed", "synth", "rock"], "voice_style": ["calm", "wild", "robots"], "hud": ["normal", "large", "huge"], "dolores": ["explains", "chats", "silent"]}
 ## [name, [setting, label, kind]...]. s: slider, c: choice, b: on or off, go: a button, the first word says which (_row).
 const TABS := [
 	["SOUND", ["music", "MUSIC", "s"], ["band", "MUSIC STYLE", "c"], ["sfx", "SOUND EFFECTS", "s"], ["voice", "VOICES", "s"], ["voice_style", "VOICE STYLE", "c"]],

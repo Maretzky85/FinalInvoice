@@ -2133,7 +2133,7 @@ func bars() -> void:
 
 ## Everybody has a voice in every style, and the lines are recorded. A new line: tools/gen_voices.py lines
 func voices() -> void:
-	var was = Game.settings.get("voice_style", "wild")
+	var was = Game.settings.get("voice_style", "calm")
 	for style in ["wild", "calm", "robots"]:
 		Game.settings["voice_style"] = style
 		for c in DB.all("characters"):

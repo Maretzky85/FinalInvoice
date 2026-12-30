@@ -31,7 +31,7 @@ var photo: Texture2D         ## the best wreck of the last flight, for the invoi
 var args := {}              ## arguments given to the current screen
 var p := {}                 ## the profile, see new_profile()
 var slot := 0
-var settings := {"music": 0.7, "sfx": 0.8, "voice": 0.0, "voice_style": "wild", "shake": 1.0, "autofire": false, "rumble": true, "fullscreen": true, "quality": "auto", "fps": false, "band": "mixed", "hud": "large", "dolores": "explains", "pad_map": true, "hell": false}
+var settings := {"music": 0.7, "sfx": 0.8, "voice": 0.0, "voice_style": "calm", "shake": 1.0, "autofire": false, "rumble": true, "fullscreen": true, "quality": "auto", "fps": false, "band": "mixed", "hud": "large", "dolores": "explains", "pad_map": true, "hell": false}
 
 func _enter_tree() -> void:
 	var s = _read("user://settings.json")
