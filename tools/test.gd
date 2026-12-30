@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "hired", "shots", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
+const GROUPS := ["scripts", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "hired", "shots", "lab", "keepers", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -717,7 +717,27 @@ func odd_mods() -> void:
 	m.free()
 
 ## The test lab never writes to the player's files.
+## Shopkeepers have something new to say every time.
+func keepers() -> void:
+	Game.p = Game.new_profile()
+	for l in DB.all("locations"):
+		Game.p.loc = l.id
+		for about in ["look", "buy", "sell", "dear"]:
+			var last := ""
+			var lines: Array = DB.item("keepers", l.keeper.id)[about]
+			var heard := {}
+			Keeper._said.clear()
+			for i in lines.size() * 2:
+				var s := Keeper.says(about)
+				ok(s != "" and s != last, "%s repeats: %s" % [l.id, s])
+				last = s
+				if i < lines.size(): heard[s] = true
+			ok(heard.size() == lines.size(), "%s says everything once first: %s" % [l.id, about])
+
 func lab() -> void:
+	if FileAccess.file_exists(Game.save_path(0)):
+		ok(false, "lab: somebody's own files are here. Run it with tools/test.sh")
+		return
 	var was := Game.slot
 	Game.start_new(0, "normal")
 	Game.p.credits = 777
@@ -740,6 +760,42 @@ func lab() -> void:
 		var c := Dev.cut(d)
 		if Dev.boss_time(d) > 0.0: ok(c.events.size() < d.events.size() and c.events.any(func(e): return e.has("boss")) and c.whole == d, d.id + ": from the boss")
 		else: ok(c == d, d.id + ": nothing to cut")
+	# what is chosen is remembered, and a test leaves no trace
+	Dev.fresh()
+	Dev.hire("3")
+	Dev.board("mule")
+	Dev.put("front", "beam")
+	Dev.sign_up("job", "raze")
+	Dev.roll()
+	Dev.god = true
+	Dev.remember()
+	var job := JSON.stringify(Dev.mission())
+	var ship := JSON.stringify(Game.p.loadout)
+	ok(Dev.mission().kind == "raze" and JSON.stringify(Dev.mission()) == job, "the same job every time")
+	for k in 2:                    # as after a flight, and as after the game was closed
+		Dev.setup = {}
+		Dev.god = false
+		Game.p = {}
+		Dev.enter()
+		ok(Dev.setup.pilot == "3" and Dev.god and Game.p.ship == "mule" and JSON.stringify(Game.p.loadout) == JSON.stringify(JSON.parse_string(ship)), "the lab remembers the pilot, the ship and the rules")
+		ok(JSON.stringify(Dev.mission()) == job, "and the very job")
+		var file := FileAccess.get_file_as_string(Game.save_path(Dev.SLOT))
+		Dev.trial = true
+		Dev.fit("vulcan")
+		Game.finish_mission(DB.item("missions", "moon_1"), {"win": true, "money": 5000, "kills": 5, "total": 10, "loot": [{"id": "vulcan", "lvl": 3}]})
+		Game.save()
+		ok(FileAccess.get_file_as_string(Game.save_path(Dev.SLOT)) == file, "a test is not written down")
+	Game.slot = 0
+	ok(not Dev.trying(), "a file of the player is always saved")
+	Game.slot = Dev.SLOT
+	for q in [["war", "mars_2"], ["shift", ""], ["hole", "rift_2"]] + Contracts.KINDS.keys().filter(func(k): return k != "ambush").map(func(k): return ["job", k]):
+		Dev.sign_up(q[0], q[1])
+		ok(not Dev.mission().is_empty(), "mission: %s %s" % q)
+	Dev.sign_up("recipe", "nobody.json")
+	ok(Dev.mission().is_empty(), "a recipe that is gone")
+	Dev.enter()
+	Dev.fresh()
+	ok(Dev.setup == Dev.DAY_ONE and not Dev.god and Game.p.ship == Dev.KITS[2].ship, "start fresh")
 	Dev.start(2)
 	var n := 0 if not FileAccess.file_exists(Logbook.PATH) else FileAccess.get_file_as_string(Logbook.PATH).count("\n")
 	Game.finish_mission(DB.item("missions", "moon_1"), {"win": true, "money": 100, "kills": 5, "total": 10, "best_combo": 4, "time": 60.0, "hits": 1})

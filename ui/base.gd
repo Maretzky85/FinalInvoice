@@ -146,9 +146,14 @@ func say(s: String) -> void:
 	face.talk(s.length() * 0.05)
 	strip.queue_redraw()
 
-## An opinion of the keeper about what you look at; never over a tip, and not all the time.
+const CHATTY := 4.0           ## seconds between two opinions
+const READ := 6.0             ## seconds a tip of Dolores has for itself; then the keeper may talk, and she comes back after him
+## An opinion of the keeper about what you look at.
 func remark(about: String) -> void:
-	if coach.id == "" and since > 7.0: say(Keeper.says(about))
+	if since < CHATTY or (coach.id != "" and coach.t < READ): return
+	say(Keeper.says(about))
+	Sfx.play("text_blip", -8.0)
+	Ui.pop(face, 0.0, Vector2(0, 14))
 
 func _process(dt: float) -> void:
 	since += dt

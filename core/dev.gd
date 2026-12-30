@@ -1,6 +1,6 @@
 class_name Dev
 ## The test lab: a file of its own (save_90) in which everything can be had for free. The three files of the player are only ever read.
-## Opened with F12 or from the title. Menus: ui/dev_sheet.gd. In flight: play/dev_flight.gd.
+## Opened with F12 or from the title: ui/lab.gd. In flight: play/dev_flight.gd, and ui/dev_sheet.gd in the pause menu.
 const SLOT := 90
 const RICH := 5000000
 const REGIONS := ["earth", "moon", "mars", "ledger"]
@@ -20,12 +20,112 @@ static var pace := 1.0           ## speed of time
 static var level := 7            ## of the parts handed out
 static var late := false         ## flights start just before the boss
 
-static func on() -> bool: return Game.slot == SLOT
+const PATH := "user://lab.json"
+## What was chosen in the lab, kept in PATH together with the switches above. The ship, its parts and the money are the pilot's own file.
+## pilot: number of STARTS, "file0" to "file2", or "" = nobody knows any more; mission {kind: war, job, shift, hole or recipe; id; sd: which job of that kind}
+const DAY_ONE := {"pilot": "2", "mission": {"kind": "war", "id": "moon_1", "sd": 1}}
+const SWITCHES := {"god": false, "fuel": false, "meter": true, "pace": 1.0, "level": 7, "late": false}
+static var setup := DAY_ONE.duplicate(true)
+static var trial := false        ## a test is running: nothing of it is written down
+static var walking := false      ## a flight of the balance walk: the switches are off for once
 
+static func on() -> bool: return Game.slot == SLOT
+static func trying() -> bool: return trial and on()
+
+## Into the lab. A test that was flown is forgotten here: the file still has the pilot as he was before it.
 static func enter() -> void:
+	trial = false
+	walking = false
+	var known := FileAccess.file_exists(PATH)
+	_recall()
 	if not Game.load_slot(SLOT):
 		Game.start_new(SLOT, "normal")
-		start(2)
+		fresh()
+	elif not known: setup.pilot = ""
+
+static func fresh() -> void:
+	setup = DAY_ONE.duplicate(true)
+	_switch(SWITCHES)
+	Game.p.difficulty = "normal"
+	hire(setup.pilot)
+	remember()
+
+## Everything that is chosen, on disk.
+static func remember() -> void:
+	if walking: return
+	var d := setup.duplicate(true)
+	d.switches = {"god": god, "fuel": fuel, "meter": meter, "pace": pace, "level": level, "late": late}
+	var f := FileAccess.open(PATH, FileAccess.WRITE)
+	if f: f.store_string(JSON.stringify(d))
+	if on(): Game.save()
+
+static func _recall() -> void:
+	var d = JSON.parse_string(FileAccess.get_file_as_string(PATH)) if FileAccess.file_exists(PATH) else null
+	if not d is Dictionary: d = {}
+	setup = DAY_ONE.duplicate(true)
+	if d.get("pilot") is String: setup.pilot = d.pilot
+	if d.get("mission") is Dictionary: setup.mission.merge(d.mission, true)
+	_switch(SWITCHES.merged(d.get("switches", {}), true))
+
+static func _switch(d: Dictionary) -> void:
+	god = bool(d.god)
+	fuel = bool(d.fuel)
+	meter = bool(d.meter)
+	pace = float(d.pace)
+	level = int(d.level)
+	late = bool(d.late)
+
+# ---------- the pilot and the ship ----------
+static func who() -> String:
+	if setup.pilot.begins_with("file"): return "Copy of file %d" % (int(setup.pilot.trim_prefix("file")) + 1)
+	return STARTS[int(setup.pilot)] if setup.pilot != "" else "As you left them"
+
+static func hire(id: String) -> void:
+	if id.begins_with("file"):
+		if not borrow(int(id.trim_prefix("file"))): return
+	else: start(int(id))
+	setup.pilot = id
+
+static func board(ship: String) -> void:
+	if not ship in Game.p.ships: Game.p.ships.append(ship)
+	if Game.cargo_used() > int(DB.item("ships", ship).cargo): Cargo.clear()
+	Game.use_ship(ship)
+
+static func put(sl: String, id: String) -> void: Game.p.loadout[sl] = _part(id)
+
+static func _part(id: String) -> Dictionary:
+	var part := {"id": id, "lvl": mini(level, Game.max_level(id))}
+	if DB.part(id).get("legend", false): part.merge({"found": true, "rare": 4, "clause": ""})
+	return part
+
+const RANKS := ["", "ODD", "FOUND", "LEGEND"]
+static func rank(w: Dictionary) -> int: return 3 if w.get("legend", false) else (2 if w.get("unique", false) or w.has("only_at") else (1 if w.has("odd") else 0))
+
+## Everything there is of one kind of part, the plain and cheap ones first.
+static func parts(kind: String) -> Array:
+	var all := (DB.all("weapons") + DB.all("gear")).filter(func(w): return w.slot == kind)
+	all.sort_custom(func(a, b): return [rank(a), int(a.get("tier", 1)), int(a.get("price", 0))] < [rank(b), int(b.get("tier", 1)), int(b.get("price", 0))])
+	return all
+
+# ---------- the mission ----------
+static func sign_up(kind: String, id: String) -> void:
+	setup.mission.kind = kind
+	setup.mission.id = id
+
+static func roll() -> void: setup.mission.sd = randi() % 9999
+
+## The chosen mission for the pilot as he is now, the same every time. {} = there is no such thing any more.
+static func mission() -> Dictionary:
+	var q: Dictionary = setup.mission
+	var here: String = DB.item("locations", Game.p.loc).region
+	match q.kind:
+		"war": return DB.item("missions", q.id) if DB.has("missions", q.id) else {}
+		"job": return Contracts.make(q.id, here, int(q.sd), Game.power(), 3) if Contracts.KINDS.has(q.id) else {}
+		"shift": return Contracts.overtime()
+		"hole": return Rifts.build(q.id, here) if DB.has("missions", q.id) else {}
+		"recipe":
+			for r in Recipe.mine(): if r.file == q.id and r.bad.is_empty(): return Recipe.build(r.recipe)
+	return {}
 
 ## A pilot as they would be at this point of the story, i into STARTS.
 static func start(i: int) -> void:
@@ -65,6 +165,9 @@ static func pilot(m: Dictionary) -> void:
 
 ## One flight of the balance walk: no cheats, the whole mission, on the normal difficulty.
 static func walk(m: Dictionary) -> void:
+	if on(): remember()
+	trial = true
+	walking = true
 	god = false
 	fuel = false
 	pace = 1.0
@@ -88,8 +191,7 @@ static func borrow(i: int) -> bool:
 
 ## Puts a part on the ship, into the first slot it fits. What was there goes to the stash.
 static func fit(id: String) -> bool:
-	var part := {"id": id, "lvl": mini(level, Game.max_level(id))}
-	if DB.part(id).get("legend", false): part.merge({"found": true, "rare": 4, "clause": ""})
+	var part := _part(id)
 	var homes: Array = Game.homes(part)
 	if homes.is_empty(): return false
 	var free := homes.filter(func(sl): return Game.p.loadout[sl] == null)
@@ -121,8 +223,10 @@ static func cut(def: Dictionary) -> Dictionary:
 	for e in def.events: e.t = float(e.t) - from
 	return def
 
-## A flight chosen in the lab; it leads back there (ui/results.gd).
-static func fly(def: Dictionary) -> void:
-	def = def.duplicate()
+## The chosen test. It leads back to the lab (ui/results.gd), and nothing of it is kept.
+static func fly() -> void:
+	remember()
+	trial = true
+	var def := mission().duplicate()
 	def.lab = true
 	Game.goto("mission", {"mission": Encounters.prepare(cut(def) if late else def)})

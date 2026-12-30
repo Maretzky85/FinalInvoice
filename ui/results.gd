@@ -311,7 +311,8 @@ func on_action(a: String) -> void:
 	if phase == 0: _finish()
 	elif phase == 1:
 		if stamp_t < 0.15: return
-		if r.win and m.get("finale", false): leave("tale", {"tale": "ending", "finale": m})
+		if m.get("lab", false): _dock()          # a test: no story, no loot
+		elif r.win and m.get("finale", false): leave("tale", {"tale": "ending", "finale": m})
 		elif r.get("unlocked", "") != "":
 			var back := {"mission": m, "result": r, "phase": 2}
 			if DB.has("tales", "to_" + str(r.unlocked)): leave("tale", {"tale": "to_" + str(r.unlocked), "to": "results", "args": back})
@@ -364,9 +365,9 @@ func _dock() -> void:
 		_rate()
 		return
 	var finds: Array = r.get("got", []) if keeps else []
-	var home := "lab" if m.get("lab", false) else "base"          # a test flight ends where it began
-	if finds.is_empty(): leave(home)
-	else: leave("loot", {"parts": finds, "to": home})
+	if m.get("lab", false): leave("lab")
+	elif finds.is_empty(): leave("base")
+	else: leave("loot", {"parts": finds, "to": "base"})
 
 func on_cancel() -> void: on_action("ui_accept")
 

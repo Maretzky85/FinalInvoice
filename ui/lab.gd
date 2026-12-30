@@ -1,19 +1,275 @@
 extends UiScreen
-## The test lab, a place of its own: no port, no career behind it. All it has is the menu (ui/dev_sheet.gd); closing that leads back to the title.
-## The port of the lab's pilot is one of the choices there.
-var menu_: UiDev
+## The test lab: put a test together on the left (pilot, ship, mission, rules), choose on the right, press FLY. What is chosen stays lit and is remembered (core/dev.gd).
+## Every flight starts from exactly this; what happens in it is thrown away. The port of the lab's pilot is a page of its own, and keeps what is bought there.
+const PAGES := [["pilot", "PILOT"], ["ship", "SHIP"], ["mission", "MISSION"], ["rules", "RULES"], ["port", "THE PORT"], ["more", "MORE"]]
+const LEFT := 640.0
+static var page := "pilot"
+var deep := ""             ## a page behind a page: a slot of the ship, "walk" or "yours"
+var word := "Your own three files are safe. Nothing here touches them."
+var steps := {}            ## page -> its button on the left
+var fly: UiBtn
+var list: UiList
+var head: UiPanel
+var lit := 0               ## the row that is chosen, where the focus goes first
 
 func _init() -> void:
 	music = "title"
 	Dev.enter()
 
-func _ready() -> void:
-	super()
-	menu_ = UiDev.open(stage)
-	menu_.closed.connect(leave.bind("title"))
+func backdrop() -> void: UiBackdrop.make(self, "gate", 0.45)
 
-func backdrop() -> void: UiBackdrop.make(self, "gate")
+func build() -> void:
+	head = UiPanel.make(stage, Rect2(0, 0, W, 104), Ui.GREEN, func(c):
+		c.draw_rect(Rect2(-600, 0, W + 1200, 98), Color(Ui.INK, 0.88))
+		Ui.text(c, Vector2(44, 14), "TEST LAB", 62, Ui.GREEN, {"title": true})
+		Ui.text(c, Vector2(360, 40), word, 28, Ui.TEXT, {"w": W - 400.0}), {"frame": false})
+	steps.clear()
+	var y := 116.0
+	for i in PAGES.size():
+		var id: String = PAGES[i][0]
+		var h := 92.0 if i < 4 else 70.0
+		if i == 4: y += 14.0
+		steps[id] = UiBtn.at(stage, Rect2(36, y, LEFT, h), PAGES[i][1], _enter, {"accent": Ui.CYAN if i < 4 else Ui.PURPLE, "right": ">", "on_focus": _show.bind(id)})
+		y += h + 2.0
+	y += 14.0
+	fly = UiBtn.at(stage, Rect2(36, y, LEFT, 112), "FLY", _fly, {"accent": Ui.GREEN, "icon": "special", "font_size": 54, "snd": "go"})
+	var fresh := UiBtn.at(stage, Rect2(36, y + 116, LEFT, 62), "START FRESH", _ask_fresh, {"accent": Ui.RED})
+	var home := UiBtn.at(stage, Rect2(36, y + 180, LEFT, 62), "BACK TO THE TITLE", leave.bind("title"), {"accent": Ui.GOLD})
+	Ui.chain(steps.values() + [fly, fresh, home])
+	list = UiList.make(stage, Rect2(LEFT + 60, 112, W - LEFT - 90, H - 112 - 70))
+	prompts([["move", "Choose"], ["ui_accept", "OK"], ["ui_cancel", "Back"]])
+	_fill()
+	refocus.call_deferred()
 
-func build() -> void: prompts([["move", "Choose"], ["ui_accept", "OK"], ["ui_cancel", "Back"]])
+func refocus() -> void: Ui.grab(fly)
 
-func refocus() -> void: menu_.list.grab()
+func on_cancel() -> void:
+	if list.focused() < 0: leave("title")
+	elif deep != "": _go("")
+	else: Ui.grab(steps[page])
+	Sfx.play("ui_back")
+
+func _fly() -> void:
+	if Dev.mission().is_empty(): _say("That mission is gone. Choose another one.")
+	else: leave_by(Dev.fly)
+
+func _ask_fresh() -> void:
+	UiModal.ask(stage, "START FRESH?", "The pilot, the ship, the mission and the rules of the lab go back to how they were on the first day. Your own files stay as they are.", [["KEEP IT", Callable()], ["START FRESH", func():
+		Dev.fresh()
+		deep = ""
+		_say("Everything is as on the first day."), {"accent": Ui.RED}]], Ui.RED)
+
+# ---------- left and right ----------
+func _show(id: String) -> void:
+	if id == page and deep == "": return
+	page = id
+	deep = ""
+	_fill()
+
+func _enter() -> void: list.grab("", lit)
+
+## Behind a page, or with "" back to it.
+func _go(to: String) -> void:
+	var was := deep
+	deep = to
+	_fill()
+	if to != "" or not list.grab(was): list.grab("", lit)
+
+func _say(s: String) -> void:
+	word = s
+	_fill()
+
+func _fill() -> void:
+	var at := list.focused()
+	var key: String = list.keys[at] if at >= 0 else ""
+	list.clear()
+	lit = -1
+	call("_page_" + (page if deep == "" else ("part" if Game.SLOTS.has(deep) else deep)))
+	if deep != "": _row("BACK", _go.bind(""), {"accent": Ui.GOLD})
+	list.done()
+	lit = maxi(lit, 0)
+	var from: UiBtn = steps[page]
+	for b in list.rows: b.focus_neighbor_left = b.get_path_to(from)
+	for id in steps:
+		steps[id].sub = _sum(id)
+		steps[id].on = id == page
+		steps[id].focus_neighbor_right = steps[id].get_path_to(list.rows[lit]) if id == page else NodePath()
+		steps[id].queue_redraw()
+	fly.sub = "%s, with %s" % [_sum("mission"), _sum("ship")]
+	fly.focus_neighbor_right = fly.get_path_to(list.rows[lit])
+	fly.queue_redraw()
+	head.queue_redraw()
+	if at >= 0: list.grab(key, at)
+
+## One line about what is chosen on a page.
+func _sum(id: String) -> String:
+	match id:
+		"pilot": return "%s, %s" % [Dev.who(), str(Game.diff().name).to_lower()]
+		"ship": return "%s, %d parts" % [DB.item("ships", Game.p.ship).name, Game.SLOTS.filter(func(sl): return Game.p.loadout[sl] != null).size()]
+		"mission":
+			var m := Dev.mission()
+			return "Nothing" if m.is_empty() else str(m.name) + (", from the boss" if Dev.late and Dev.boss_time(m) > 0.0 else "")
+		"rules":
+			var a := [[Dev.god, "immortal"], [Dev.fuel, "full tank"], [Dev.pace != 1.0, "speed x%s" % Ui.dec(Dev.pace)]].filter(func(q): return q[0]).map(func(q): return q[1])
+			return ", ".join(a).capitalize() if not a.is_empty() else "As in a career"
+	return ""
+
+func _row(text: String, cb: Callable, o := {}, key := "") -> void:
+	o = {"h": 78.0 if o.has("sub") and o.sub != "" else 60.0}.merged(o, true)
+	list.row(key if key != "" else text, UiBtn.make(text, cb, o))
+
+## One of several: what is chosen stays lit.
+func _pick(text: String, chosen: bool, cb: Callable, says: String, o := {}) -> void:
+	if chosen:
+		if lit < 0: lit = list.rows.size()
+		o = o.merged({"on": true, "accent": Ui.GOLD, "icon": "check", "right": "CHOSEN"}, true)
+	_row(text, func():
+		cb.call()
+		Dev.remember()
+		_say(says), o)
+
+func _switch(text: String, on: bool, cb: Callable, sub := "") -> void:
+	_row(text, func():
+		cb.call()
+		Dev.remember()
+		_say("%s is %s." % [text.capitalize(), "off" if on else "on"]), {"sub": sub, "right": "ON" if on else "OFF", "right_col": Ui.GREEN if on else Ui.DIM, "on": on, "accent": Ui.GREEN if on else Ui.CYAN})
+
+# ---------- pages ----------
+func _page_pilot() -> void:
+	list.heading("WHO FLIES?", Ui.GOLD, "Brings a typical ship, parts and money.")
+	for i in Dev.STARTS.size(): _pick(Dev.STARTS[i].to_upper(), Dev.setup.pilot == str(i), Dev.hire.bind(str(i)), "New pilot: %s." % Dev.STARTS[i])
+	for i in 3:
+		var d := Game.peek_slot(i)
+		if not d.is_empty(): _pick("COPY OF FILE %d" % (i + 1), Dev.setup.pilot == "file%d" % i, Dev.hire.bind("file%d" % i), "A copy of file %d. The file itself stays as it is." % (i + 1), {"sub": "%s, day %d. Choose it again for a new copy." % [Ui.cr(int(d.credits)), int(d.day)]})
+	list.heading("DIFFICULTY", Ui.GOLD)
+	for k in Game.DIFF: _pick(str(Game.DIFF[k].name).to_upper(), Game.p.difficulty == k, func(): Game.p.difficulty = k, "%s it is." % Game.DIFF[k].name)
+
+func _page_ship() -> void:
+	list.heading("PARTS", Ui.GOLD, "Free modifications: in the workshop of THE PORT.")
+	for sl in Game.SLOTS:
+		if not Game.has_slot(sl): continue
+		var it = Game.p.loadout[sl]
+		_row(UiSlots.NAMES[sl], _go.bind(sl), {"sub": "%s, level %d" % [Arms.title(it), int(it.lvl)] if it != null else "Empty", "right": ">"}, sl)
+	list.heading("SHIP", Ui.GOLD, "Parts that do not fit go to the stash.")
+	for s in DB.all("ships"): _pick(str(s.name).to_upper(), Game.p.ship == s.id, Dev.board.bind(s.id), "You are flying %s." % s.name)
+	lit = 0
+
+func _page_part() -> void:
+	var it = Game.p.loadout[deep]
+	list.heading(UiSlots.NAMES[deep], Ui.GOLD)
+	if it != null and Game.max_level(it.id) > 1: _row("LEVEL", func():
+		Dev.level = int(it.lvl) % Game.max_level(it.id) + 1
+		it.lvl = Dev.level
+		Dev.remember()
+		_say("Level %d. New parts come with it too." % Dev.level), {"right": "%d of %d" % [int(it.lvl), Game.max_level(it.id)], "sub": "Press for the next one."})
+	if not UiSlots.needed(deep): _pick("EMPTY", it == null, func(): Game.p.loadout[deep] = null, "Nothing there now.")
+	for w in Dev.parts("front" if deep == "front2" else ("side" if deep in ["left", "right"] else deep)):
+		var r := Dev.rank(w)
+		_pick(str(w.name).to_upper(), it != null and it.id == w.id, Dev.put.bind(deep, w.id), "%s is on your ship." % w.name, {"sub": w.get("odd", w.get("quirk", w.get("desc", ""))), "right": Dev.RANKS[r], "accent": [Ui.CYAN, Ui.GREEN, Ui.PURPLE, Ui.ORANGE][r]})
+
+func _page_mission() -> void:
+	var now: Dictionary = Dev.setup.mission
+	_switch("START JUST BEFORE THE BOSS", Dev.late, func(): Dev.late = not Dev.late, "Only where there is one.")
+	for r in Dev.REGIONS:
+		list.heading("WARS: %s" % str(DB.item("regions", r).name).to_upper(), Ui.col_of(DB.item("regions", r)))
+		for q in Game.story(r): _mission(str(q.name).to_upper(), "war", q.id, "BOSS" if Dev.boss_time(q) > 0.0 else "")
+	list.heading("JOBS", Ui.GOLD, "Where the pilot is, as strong as the pilot is. The same job until you roll another.")
+	for k in Contracts.KINDS:
+		if k == "ambush": continue
+		_mission(k.to_upper(), "job", k)
+		if now.kind == "job" and now.id == k: _row("ANOTHER %s" % k.to_upper(), func():
+			Dev.roll()
+			_say("Now it is %s." % Dev.mission().name), {"sub": "This one: %s" % Dev.mission().name, "accent": Ui.GREEN})
+	_mission("THE ENDLESS SHIFT", "shift", "")
+	list.heading("BLACK HOLES", Ui.PURPLE)
+	for i in range(1, 6): _mission(str(DB.item("missions", "rift_%d" % i).name).to_upper(), "hole", "rift_%d" % i)
+
+func _mission(text: String, kind: String, id: String, note := "", sub := "") -> void:
+	var now: Dictionary = Dev.setup.mission
+	_pick(text, now.kind == kind and now.id == id, Dev.sign_up.bind(kind, id), "Chosen: %s. FLY is on the left." % text.capitalize(), {"right": note, "sub": sub})
+
+func _page_rules() -> void:
+	list.heading("RULES", Ui.GREEN, "Also in the pause menu of a flight.")
+	_switch("IMMORTAL", Dev.god, func(): Dev.god = not Dev.god, "Nothing hurts.")
+	_switch("FULL TANK", Dev.fuel, func(): Dev.fuel = not Dev.fuel, "Energy, overtime, missiles and the special never run out.")
+	_switch("DAMAGE METER", Dev.meter, func(): Dev.meter = not Dev.meter, "Real damage per second, next to what the shop promises.")
+	list.heading("SPEED OF TIME", Ui.GOLD)
+	for q in [[0.5, "HALF"], [1.0, "NORMAL"], [2.0, "DOUBLE"]]: _pick(q[1], Dev.pace == q[0], func(): Dev.pace = q[0], "Time is a suggestion.")
+	lit = 0
+
+func _page_port() -> void:
+	list.heading("THE PORT", Ui.GREEN, "What you buy there stays on the ship of the lab.")
+	_row("GO THERE", _port, {"sub": "%s, day %d. Shops, workshop and jobs. Its menu leads back here." % [DB.item("locations", Game.p.loc).name, int(Game.p.day)], "accent": Ui.GREEN})
+	_do("MORE MONEY", func(): Game.pay(100000), "Printed. Do not hold it against the light.", {"right": "+100 000", "sub": "Now: %s" % Ui.cr(int(Game.p.credits))})
+	_do("NEXT DAY", func(): Game.p.day = int(Game.p.day) + 1, "It is tomorrow. New jobs, new prices.", {"right": "Day %d" % int(Game.p.day)})
+	_do("ALL SHIPS, PLACES AND PAINT JOBS", Dev.open_all, "Everything is open. The paint is under SHIP in the port.")
+	_switch("SHORT SHELF", Shelf.short(), func():
+		Game.settings.short_shelf = not Shelf.short()
+		Game.save_settings(), "The shop shows %d things a slot, others every day. Stays on in your own files too." % Shelf.SIZE)
+
+func _do(text: String, cb: Callable, says: String, o := {}) -> void:
+	_row(text, func():
+		cb.call()
+		Dev.remember()
+		_say(says), o)
+
+func _page_more() -> void:
+	list.heading("MORE", Ui.PURPLE)
+	_row("BALANCE WALK", _go.bind("walk"), {"sub": "Fly, answer two questions, fly again. %d of 20 wars are right. Brings its own pilots." % Tuning.settled(), "right": ">", "accent": Ui.GOLD}, "walk")
+	_row("CRAZY MISSIONS", _go.bind("yours"), {"sub": "Written by your own language model, by you, or by chance.", "right": ">"}, "yours")
+	_switch("ASK ME AFTER EVERY FLIGHT", bool(Game.settings.get("rate", false)), func():
+		Game.settings.rate = not Game.settings.get("rate", false)
+		Game.save_settings(), "Was it fun, was it too hard? In your own files too. The lab always asks.")
+
+func _page_walk() -> void:
+	list.heading("BALANCE WALK", Ui.GOLD, "Your answers count in your own files too.")
+	var nx := Tuning.next()
+	if not nx.is_empty(): _row("FLY THE NEXT ONE: %s" % str(nx.name).to_upper(), _walk.bind(nx), {"sub": "With a typical ship for that point of the story. Too easy or too hard changes it by a step.", "accent": Ui.GREEN})
+	for q in Tuning.wars(): _row(str(q.name).to_upper(), _walk.bind(q), {"right": Tuning.state(q.id), "accent": Ui.col_of(DB.item("regions", q.region))})
+
+func _walk(q: Dictionary) -> void: leave_by(Dev.walk.bind(q))
+
+## Without the banner of a landing: nobody has come from anywhere.
+func _port() -> void:
+	Game.p.flags.landed = Game.p.loc
+	leave("base")
+
+# ---------- missions from outside ----------
+func _page_yours() -> void:
+	list.heading("YOUR MISSIONS", Ui.GOLD, "Strength follows your ship.")
+	for q in Recipe.mine():
+		if q.bad.is_empty(): _mission(str(q.recipe.name).to_upper(), "recipe", q.file, "", str(q.recipe.get("pitch", "")))
+		else: _row(q.file.to_upper(), _say.bind(q.bad[0]), {"sub": q.bad[0], "right": "BROKEN", "accent": Ui.RED})
+	list.heading("NEW ONES", Ui.GREEN)
+	if Muse.now: _row("YOUR MODEL IS THINKING...", _fill, {"sub": "Up to a few minutes. You can fly something meanwhile.", "accent": Ui.GOLD})
+	else: _row("ASK YOUR MODEL", _wish, {"sub": "Say what you want. Or nothing, and be surprised.", "right": ">", "accent": Ui.GREEN})
+	_do("ROLL THE DICE", func():
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		Recipe.keep(Recipe.surprise(rng)), "Something came out. It is in the list.", {"sub": "A random mission from the same building blocks. No model needed."})
+	_do("COPY THE INSTRUCTIONS", func(): DisplayServer.clipboard_set(Muse.kit()), "In the clipboard. Paste them into any chat, add your wish.", {"sub": "All building blocks, for ChatGPT, Claude or whoever you like."})
+	_row("PASTE A MISSION", _paste, {"sub": "Takes the answer of the chat from the clipboard and checks it."})
+	_row("ADDRESS OF YOUR MODEL", _address, {"sub": Muse.settings().url if Muse.settings().url != "" else "Not set. Nothing is contacted."})
+
+func _wish() -> void:
+	if Muse.settings().url == "":
+		word = "First tell me where your model lives."
+		_address()
+		return
+	UiAsk.open(stage, "WHAT SHALL IT BE?", "For example: a wedding of black holes, and everybody brings a gift", "", func(s: String):
+		Muse.ask(s).done.connect(_heard)
+		_say("Asked. It thinks."))
+
+func _heard(ok: bool, text: String) -> void:
+	Sfx.play("ui_stamp" if ok else "ui_deny")
+	_say(("Here it is: %s" % text) if ok else text)
+
+func _address() -> void: UiAsk.open(stage, "ADDRESS OF YOUR MODEL", "http://computer:port, anything that speaks the OpenAI format", Muse.settings().url, func(s: String):
+	Muse.set_url(s)
+	_say("Noted."))
+
+func _paste() -> void:
+	var r = Recipe.read(DisplayServer.clipboard_get())
+	var bad := Recipe.check(r) if r != null else ["There is no mission in the clipboard."]
+	if bad.is_empty(): Recipe.keep(r)
+	_say("%s is in the list." % r.name if bad.is_empty() else bad[0])

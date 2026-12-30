@@ -23,6 +23,7 @@ var painter := Callable()  ## func(btn, heat, ink_color): extra drawing
 var on_side := Callable()  ## func(dir: int): left/right while focused (sliders)
 var snd := "ui_ok"
 var center := false
+var on := false            ## the one that is chosen: stays lit without the focus
 var plain := false         ## no title font
 var badge := ""
 var heat := 0.0
@@ -99,7 +100,7 @@ func _draw() -> void:
 	var q := Ui.quad(r, skew, 2.5, int(size.x) + title.length())
 	var ac := accent if not dull else accent.lerp(Color("6a6a85"), 0.55)
 	draw_colored_polygon(Ui.shift(q, Vector2(6, 7)), Color(Ui.INK, 0.8))
-	draw_colored_polygon(q, Ui.PANEL2.lerp(ac, heat))
+	draw_colored_polygon(q, Ui.PANEL2.lerp(ac, maxf(heat, 0.32 if on else 0.0)))
 	Ui.halftone(self, q, Color(ac.lerp(Color.WHITE, heat * 0.6), 0.12 + 0.18 * heat), 0.75)
 	var c := Ui.closed(q)
 	draw_polyline(c, Ui.INK, 8.0, true)

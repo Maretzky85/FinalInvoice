@@ -96,6 +96,7 @@ func peek_slot(i: int) -> Dictionary:
 	return d if d is Dictionary else {}
 
 func save() -> void:
+	if Dev.trying(): return
 	_write(save_path(slot), p)
 
 func save_settings() -> void:

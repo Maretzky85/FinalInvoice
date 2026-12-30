@@ -154,11 +154,13 @@ func run() -> void:
 		await shot("lab_title", 0.8)
 		UiDev.key()
 		await shot("lab", 1.6)
-		await press("ui_down")
-		await shot("lab_down", 0.4)
-		if Game.SCREENS.has("lab"):
-			Game.screen.menu_._port()
-			await shot("lab_port", 1.4)
+		for p in ["pilot", "ship", "mission", "rules", "port", "more"]:
+			Game.screen._show(p)
+			Game.screen._enter()
+			await shot("lab_" + p, 0.4)
+		Game.screen._show("ship")
+		Game.screen._go("front")
+		await shot("lab_part", 0.4)
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.save_path(Dev.SLOT)))
 	if want("scheme"):
 		sample()

@@ -158,7 +158,9 @@ func _fill_fitted(it: Dictionary) -> void:
 	list.heading("FITTED: " + Arms.title(it).to_upper(), UiEcon.part_color(it))
 	if Game.max_level(it.id) > 1:
 		bar = UiLevelBar.of(it, int(it.lvl) if stay else int(it.lvl) + 1, _deal)
-		bar.tried.connect(func(_l): _see_level())
+		bar.tried.connect(func(_l):
+			_see_level()
+			if bar.level > int(bar.part.lvl): base.remark("look"))
 		_row("levels", bar, _see_level)
 	if slot == "missile":
 		var on := Rack.auto()
@@ -295,7 +297,7 @@ func _to_level(l: int) -> void:
 	if not Game.set_level(slot, l):
 		_did(false, "", Keeper.says("dear"))
 		return
-	_did(true, "ui_buy" if up else "ui_sell", Keeper.says("buy" if up else "sell") if not up or randf() < 0.4 else "")
+	_did(true, "ui_buy" if up else "ui_sell", Keeper.says("buy" if up else "sell"))
 	var open_mods := Arms.open_mods(Game.p.loadout[slot])
 	if up and not open_mods.is_empty(): _pick_mod(open_mods[-1], true)
 

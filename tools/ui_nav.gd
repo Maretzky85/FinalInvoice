@@ -18,7 +18,7 @@ func _ready() -> void:
 	var keep := Game.settings.duplicate()
 	Game.settings.fullscreen = false
 	seed(int(a[1]) if a.size() > 1 else 77)
-	for part: Callable in [tour, workshop, orientation, chapters, options, stick, controls, feedback, credits, answers, reshape, laboratory, trip, monkey]:          # PART=tour,feedback: only these; feedback and answers need tour before them
+	for part: Callable in [tour, workshop, orientation, chapters, options, stick, controls, feedback, credits, answers, reshape, laboratory, keeper, trip, monkey]:          # PART=tour,feedback: only these; feedback and answers need tour before them
 		if OS.get_environment("PART") == "" or str(part.get_method()) in OS.get_environment("PART").split(","): await part.call()
 	Game.settings = keep
 	Game.save_settings()
@@ -28,9 +28,40 @@ func _ready() -> void:
 	print("all done")
 	get_tree().quit(1 if fails else 0)
 
-## The test lab: a place of its own, and every way in leads out again.
+## The keeper of the shop has an opinion about what one looks at, for beginners (who have tips of Dolores on the screen) as well.
+func keeper() -> void:
+	for flown in [3, 20]:
+		Game.start_new(9, "normal")
+		Game.p.stats.missions = flown
+		Game.p.credits = 50000
+		Game.p.flags.landed = Game.p.loc
+		load("res://ui/page_workshop.gd").slot = "front"
+		Game.goto("base")
+		await wait(0.8)
+		Game.screen.show_tab("outfit")
+		await wait(0.4)
+		var b = Game.screen
+		var page = b.page
+		var shelf: Array = page.list.keys.filter(func(k): return k.begins_with("buy"))
+		await wait(6.5)
+		var heard := []
+		for i in 3:
+			var old: String = b.line
+			page.list.grab(shelf[i])
+			await wait(0.3)
+			if b.line != old and b.strip.visible: heard.append(b.line)
+			await wait(4.2)
+		check(heard.size() >= 2, "keeper: talks about the shelf after %d flights, said %s" % [flown, heard])
+		page.list.grab("levels")
+		var was: String = b.line
+		await hits("ok")
+		check(b.line != was and b.strip.visible, "keeper: a word for every upgrade, after %d flights" % flown)
+	wipe_slot(9)
+
+## The test lab: a place of its own; what is chosen stays lit, is remembered, and FLY leads there and back.
 func laboratory() -> void:
 	wipe_slot(Dev.SLOT)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Dev.PATH))
 	pad = false
 	Game.goto("title")
 	await wait(0.6)
@@ -38,33 +69,88 @@ func laboratory() -> void:
 	await wait(1.2)
 	check(at() == "lab" and Dev.on(), "lab: F12 on the title, is %s" % at())
 	check(get_tree().root.find_children("*", "UiArrival", true, false).is_empty(), "lab: no port behind it")
-	var list: UiList = Game.screen.menu_.list
-	await hit("ui_down")
-	check(list.focused() == 1, "lab: the first press moves in the menu, is %d" % list.focused())
+	var s := Game.screen
+	check(focus() == s.fly, "lab: FLY has the focus")
+	# up to the pilot, take the third next one, and back
+	Ui.grab(s.steps.pilot)
 	await hit("ui_accept")
-	await wait(0.2)
+	check(s.list.focused() == 2, "lab: goes to the pilot that is chosen, is %d" % s.list.focused())
+	await hits("d ok")
+	check(Dev.setup.pilot == "3" and s.list.focused() == 3 and s.list.rows[3].on and not s.list.rows[2].on, "lab: the next pilot is chosen and stays lit")
 	await hit("ui_cancel")
-	await wait(0.2)
-	check(at() == "lab" and Game.screen.menu_.page == "main", "lab: back from a page to its menu")
-	Dev.start(3)
-	Game.screen.menu_._port()
-	await wait(0.8)
+	check(focus() == s.steps.pilot, "lab: back leads to the left side")
+	await hits("d r")
+	check(s.page == "ship" and s.list.focused() == 0, "lab: right leads into the page")
+	await hits("ok")
+	check(s.deep == "front", "lab: a slot opens")
+	await hit("ui_cancel")
+	check(s.deep == "" and s.list.focused() == 0, "lab: and closes")
+	await hits("no d r")
+	check(s.page == "mission" and s.list.rows[s.lit].on, "lab: the mission that is chosen")
+	# every page can be laid out, also in a window of another shape
+	for p in ["pilot", "ship", "mission", "rules", "port", "more"]:
+		s._show(p)
+		check(not s.list.rows.is_empty() and s.steps[p].on, "lab: page " + p)
+	for d in ["walk", "yours", "shield", "left", "front2"]:
+		s._go(d)
+		check(s.list.focused() >= 0, "lab: page behind a page, " + d)
+	var was := get_tree().root.size
+	get_tree().root.size = Vector2i(1280, 800)
+	await wait(0.4)
+	check(s.deep == "front2" and s.fly.get_global_rect().end.y < s.stage.size.y, "lab: another window")
+	get_tree().root.size = was
+	await wait(0.4)
+	# the port of its pilot
+	s._go("")
+	s._port()
+	await wait(1.2)
 	check(at() == "base" and get_tree().root.find_children("*", "UiArrival", true, false).is_empty(), "lab: the port, without a landing")
 	UiDev.key()
 	await wait(1.2)
 	check(at() == "lab" and "mars" in Game.p.regions, "lab: F12 in the port, with the same pilot")
-	for x in [[true, "lab"], [false, "base"]]:
-		var def: Dictionary = DB.item("missions", "earth_1").duplicate()
-		if x[0]: def.lab = true
-		var r := Game.finish_mission(def, {"win": true, "money": 100, "kills": 5, "total": 10, "best_combo": 4, "time": 60.0, "hits": 1})
-		Game.goto("results", {"mission": def, "result": r})
-		await wait(0.4)
-		Game.screen.rated = true
-		Game.screen._dock()
-		await wait(1.2)
-		check(at() == x[1], "lab: a flight leads back to %s, is %s" % [x[1], at()])
+	# fly, win, and everything is as before
+	var before := JSON.stringify(Game.p)
+	await hit("ui_accept")
+	await wait(1.6)
+	check(at() == "mission" and Game.screen.def.get("lab", false) and Game.screen.lab != null, "lab: FLY flies, is %s" % at())
+	get_tree().paused = true
+	var layer := CanvasLayer.new()
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	Game.screen.add_child(layer)
+	var desk := Control.new()
+	desk.size = Vector2(1920, 1080)
+	layer.add_child(desk)
+	var menu := UiDev.open(desk, Game.screen)
+	for p in ["kinds", "parts_front", "parts_shield", "main"]:
+		menu._to(p)
+		check(menu.list.focused() == 0, "lab: menu in flight, " + p)
+	await hit("ui_accept")
+	check(Dev.god, "lab: a switch in flight")
+	await hit("ui_accept")
+	check(not Dev.god, "lab: and back")
+	layer.queue_free()
+	get_tree().paused = false
+	Game.p.credits = 1
+	var r := Game.finish_mission(Game.screen.def, {"win": true, "money": 100, "kills": 5, "total": 10, "best_combo": 4, "time": 60.0, "hits": 1})
+	Game.goto("results", {"mission": Game.args.mission, "result": r})
+	await wait(0.4)
+	Game.screen.rated = true
+	Game.screen._dock()
+	await wait(1.2)
+	check(at() == "lab" and focus() == Game.screen.fly, "lab: a test leads back to FLY, is %s" % at())
+	check(JSON.stringify(Game.p) == before, "lab: nothing of the test is kept")
+	# the balance walk has its own pilot and its own rules
+	Dev.god = true
+	Dev.remember()
+	before = JSON.stringify(Game.p)
+	var chosen := Dev.setup.duplicate(true)
+	for i in 2:
+		Dev.walk(DB.item("missions", "earth_1"))
+		await wait(1.6)
+		check(at() == "mission" and not Dev.god, "lab: the walk flies without the switches, is %s" % at())
 	Game.goto("lab")
 	await wait(0.6)
+	check(JSON.stringify(Game.p) == before and Dev.setup == chosen and Dev.god, "lab: the walk leaves the setup alone")
 	await hit("ui_cancel")
 	await wait(1.2)
 	check(at() == "title", "lab: back leads to the title, is %s" % at())
@@ -553,7 +639,7 @@ func reshape() -> void:
 	for x in [["options", func(on): UiOptions.open(on), "> d d"], ["handbook", func(on): UiHandbook.open(on), "> >"], ["scheme", func(on): UiScheme.open(on), "d d"],
 			["small print", func(on): UiPactSheet.open(on, Contracts.make("patrol", "earth", 3, 0.2)), "d d ok"], ["notes", func(on): UiNotes.open(on), "d"], ["controls", func(on): UiControls.open(on), "d d d"],
 			["question", func(on): UiModal.ask(on, "A", "b", [["ONE", Callable()], ["TWO", Callable()], ["THREE", Callable()]]), "d d"], ["long question", func(on): UiModal.ask(on, "A", long, [["ONE", Callable()], ["TWO", Callable()]]), "d r r"],
-			["test lab", func(on): UiDev.open(on), "d d"], ["credits", func(on): UiCredits.open(on), "r"], ["companies", func(on): UiCorp.open(Game.screen), "d d"]]:
+			["credits", func(on): UiCredits.open(on), "r"], ["companies", func(on): UiCorp.open(Game.screen), "d d"]]:
 		x[1].call(Game.screen.stage)
 		await wait(0.2)
 		await hits(x[2])
