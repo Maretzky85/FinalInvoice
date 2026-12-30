@@ -118,6 +118,12 @@ func _exit_tree() -> void: Caches.clear()          # the game is closing
 
 func diff() -> Dictionary: return DIFF[p.get("difficulty", "normal")]
 
+## The chosen difficulty in words, with the war one is in; "" without a game.
+func level_name() -> String:
+	if p.is_empty(): return ""
+	var war := str(screen.def.get("name", "")).to_upper() if screen is Mission else ""
+	return ("%s, " % war if war != "" else "") + "DIFFICULTY: %s" % str(diff().name).to_upper()
+
 ## Moves money: negative = the player pays. "what" is told to the player.
 func pay(n: int, what := "") -> void:
 	_book(n, what)

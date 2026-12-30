@@ -409,11 +409,17 @@ func run() -> void:
 		await shot("ending_2", 2.5)
 	if want("pause"):
 		if Game.screen: Game.screen.queue_free()
-		Game.screen = null
+		var war := Mission.new()                          # only for its name
+		war.def = DB.item("missions", "earth_5")
+		Game.screen = war
 		var p: Control = load("res://ui/pause.gd").new()
 		add_child(p)
 		await shot("pause", 0.8)
+		UiOptions.open(p.root)
+		await shot("options", 0.8)
 		p.queue_free()
+		Game.screen = null
+		war.free()
 
 ## A late profile with every region and lane open, standing at a station.
 func travelled(loc: String) -> void:

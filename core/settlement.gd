@@ -6,7 +6,7 @@ class_name Settlement
 ## (rep, note, goals, own_part, paint, mercy, told, rank, best).
 ## Order: fee and story, or the repair bill; then companies and customs; only then a crash empties the hold, or there would be nothing left for customs to find.
 ## The co-pilot's cut is last.
-const REPORT := {"win": false, "money": 0, "kills": 0, "total": 0, "best_combo": 0, "time": 0.0, "loot": [], "crates": {}, "bosses": 0, "hits": 1, "razed": 0,
+const REPORT := {"win": false, "money": 0, "kills": 0, "total": 0, "best_combo": 0, "time": 0.0, "loot": [], "crates": {}, "bosses": 0, "met": 0, "hits": 1, "razed": 0,
 	"fury": 0, "specials": 0, "close": 0, "low": 0.0, "customs": "", "feats": {}, "dry": 0}
 
 static func book(def: Dictionary, r: Dictionary) -> void:

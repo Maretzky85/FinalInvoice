@@ -616,7 +616,7 @@ func credits() -> void:
 func answers() -> void:
 	Game.settings.rate = true
 	var m := DB.item("missions", "earth_2")
-	var r := {"win": true, "money": 1, "kills": 1, "total": 1, "lines": [["Wrecks", 100]], "total_pay": 100, "grade": "A"}
+	var r := {"win": true, "money": 1, "kills": 1, "total": 1, "met": 1, "lines": [["Wrecks", 100]], "total_pay": 100, "grade": "A"}
 	Logbook.write(m, r)
 	Game.goto("results", {"mission": m, "result": r})
 	await wait(0.6)
@@ -651,6 +651,26 @@ func answers() -> void:
 	await wait(0.3)
 	var log_end := FileAccess.get_file_as_string(Logbook.PATH).strip_edges().right(26)
 	check(log_end.ends_with(",0,-1,\"half a sentence\""), "answers: all in the log, is " + log_end)
+	# lost before the boss came: nothing is asked about it
+	await wait(0.8)
+	Logbook.write(m, r)
+	Game.goto("results", {"mission": m, "result": {"win": false, "money": 1, "kills": 1, "total": 1, "met": 0, "lines": [["Wrecks", 100]], "total_pay": 100, "grade": "F"}})
+	await wait(0.6)
+	Game.screen._finish()
+	await wait(1.0)
+	Game.screen._dock()
+	await wait(0.3)
+	await hits("d ok")
+	await wait(0.3)
+	await hits("ok")
+	await wait(0.3)
+	box = Game.screen.find_children("*", "UiAsk", true, false)
+	check(box.size() == 1, "answers: no question about a boss one never met")
+	if box.is_empty(): return
+	box[0].line.text_submitted.emit("")
+	await wait(0.3)
+	log_end = FileAccess.get_file_as_string(Logbook.PATH).strip_edges().right(12)
+	check(log_end.ends_with(",0,,\"\""), "answers: and the log has none, is " + log_end)
 	Game.settings.rate = false
 	await wait(0.8)
 

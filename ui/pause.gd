@@ -29,12 +29,13 @@ func _page() -> Control:
 	add_child(root)
 	var box := UiPanel.make(root, Rect2(560, vs.y * 0.5 - 319, 800, 618), Ui.CYAN, func(c):
 		Ui.text(c, Vector2(0, 26), "UNPAID BREAK", 84, Ui.CYAN, {"title": true, "w": 800.0, "al": 1})
-		Ui.text(c, Vector2(0, 126), "The war is on hold. Your invoice is not.", 28, Ui.DIM, {"w": 800.0, "al": 1}))
+		Ui.text(c, Vector2(0, 114), "The war is on hold. Your invoice is not.", 28, Ui.DIM, {"w": 800.0, "al": 1})
+		Ui.text(c, Vector2(0, 150), Game.level_name(), 26, Ui.GOLD, {"title": true, "w": 800.0, "al": 1}))
 	var rows := [["BACK TO WORK", func(): resume.emit(), Ui.GREEN], ["HANDBOOK", func(): UiHandbook.open(root), Ui.GOLD], ["OPTIONS", func(): UiOptions.open(root), Ui.CYAN], ["ABANDON CONTRACT", _ask, Ui.RED]]
 	if Game.screen is Mission and Game.screen.school: rows[-1] = ["SKIP THE REST", func(): abandon.emit(), Ui.RED]
 	if UiFeedback.me: rows.insert(3, ["FEEDBACK", func(): UiFeedback.me.open(self), Ui.GOLD])
-	var step := 392.0 / rows.size()
-	for i in rows.size(): btns.append(UiBtn.at(box, Rect2(80, 190 + i * step, 640, step - 8.0), rows[i][0], rows[i][1], {"center": true, "accent": rows[i][2], "font_size": 42}))
+	var step := 388.0 / rows.size()
+	for i in rows.size(): btns.append(UiBtn.at(box, Rect2(80, 200 + i * step, 640, step - 8.0), rows[i][0], rows[i][1], {"center": true, "accent": rows[i][2], "font_size": 42}))
 	if Dev.on(): btns.append(UiBtn.at(root, Rect2(1400, vs.y * 0.5 - 319, 420, 84), "TEST LAB", func(): UiDev.open(root, Game.screen), {"center": true, "accent": Ui.GREEN, "font_size": 38}))
 	Ui.chain(btns)
 	_goals(vs)

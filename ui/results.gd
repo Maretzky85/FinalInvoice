@@ -324,17 +324,18 @@ func on_action(a: String) -> void:
 const FUN := [["GREAT, AGAIN!", 5, Ui.GOLD], ["GOOD", 4, Ui.GREEN], ["IT WAS OK", 3, Ui.CYAN], ["MEH", 2, Ui.DIM], ["BORING", 1, Ui.DIM]]
 const HARD := [["FAR TOO EASY", -2, Ui.CYAN], ["A BIT TOO EASY", -1, Ui.CYAN], ["JUST RIGHT", 0, Ui.GREEN], ["A BIT TOO HARD", 1, Ui.ORANGE], ["FAR TOO HARD", 2, Ui.RED]]
 func _rate() -> void:
-	var boss := Tuning.has_boss(m)
-	_question("WAS IT FUN?", FUN, 0, func(fun: int):
-		_question("THE WAY TO THE BOSS: HOW HARD?" if boss else "HOW HARD WAS IT?", HARD, 2, func(hard: int):
+	var boss := int(r.get("met", 0)) > 0          # nobody can judge a boss they never saw
+	var of := 3 if boss else 2
+	_question("1 OF %d: WAS IT FUN?" % of, FUN, 0, func(fun: int):
+		_question("2 OF 3: BEFORE THE BOSS, HOW HARD?" if boss else "2 OF 2: HOW HARD WAS IT?", HARD, 2, func(hard: int):
 			if not boss: _note(Tuning.NONE, fun, hard)
-			else: _question("AND THE BOSS?", HARD, 2, _note.bind(fun, hard)), false), true)
+			else: _question("3 OF 3: THE BOSS ITSELF, HOW HARD?", HARD, 2, _note.bind(fun, hard)), false), true)
 
 ## Deferred: the question before is still closing.
 func _question(title: String, answers: Array, start: int, then: Callable, skip := false) -> void:
 	var o := answers.map(func(q): return [q[0], func(): then.call(q[1]), {"accent": q[2]}])
 	if skip: o.push_front(["DO NOT COUNT THIS ONE", _walk_on if m.get("walk", false) else _dock])          # preselected: somebody hammering Enter must not balance the game
-	(func(): UiModal.ask(stage, title, ("For the flight log. It stays on this computer." if Courier.lab.is_empty() or not Dev.on() else "For the flight log, here and on your own server.") if skip else "", o, Ui.GOLD, start).on_cancel = _dock).call_deferred()
+	(func(): UiModal.ask(stage, title, ("For the flight log. It stays on this computer." if Courier.lab.is_empty() or not Dev.on() else "For the flight log, here and on your own server.") if skip else "On %s." % Game.diff().name, o, Ui.GOLD, start).on_cancel = _dock).call_deferred()
 
 func _note(boss: int, fun: int, hard: int) -> void:
 	var done := func(s: String):

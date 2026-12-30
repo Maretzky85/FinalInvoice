@@ -52,8 +52,6 @@ static func _move(e: Dictionary, k: String, step: String, last: String, hard: in
 ## Health of the bosses of this war.
 static func boss(def: Dictionary) -> float: return float(of(str(def.get("id", ""))).boss) if def.get("story", false) else 1.0
 
-static func has_boss(def: Dictionary) -> bool: return def.get("events", []).any(func(q): return q.has("boss"))
-
 static func forget(id: String) -> void:
 	table().erase(id)
 	_save()

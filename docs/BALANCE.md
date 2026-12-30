@@ -71,3 +71,10 @@ Bot of 0.6 s, FREELANCER, busy moments before and after, in brackets without the
 A test keeps ordinary enemies under 10 shots a second from one gun. ENEMY SHOTS in the lab no longer changes how much a collision hurts (`Mission.crowd`). `tools/demo.gd` prints the crowd and whose shots it is (CROWD), and `walk=1` now obeys `diff=`.
 Six whole careers with it: all finish. First tries lost: Earth 0 of 30, Moon 9, Mars 7, Ledger 4. Never more than 2 in a row.
 On SENIOR PARTNER (limits 37 and 44): Mars 4 43, Mars 5 44, Ledger 3 47, 4 51, 5 52. Still a little over.
+
+Then on the new version, very tired (four hours of sleep):
+- Moon 2, FREELANCER: won, lowest hull 35%, busy 22, fun 5, "not easy, not too hard, like normal". The first war that is right, as far as Maro goes.
+- SENIOR PARTNER: Mars 2 lost three times (0:57, 1:14, 1:11, busy 36, 50, 42; fun 5 each time), Mars 4 lost at 1:34 (busy 56, fun 5), Ledger 3 lost at 1:11 (busy 49, fun 4, a bit hard). Never reached a boss.
+- "A feeling of bullet hell at later levels: I looked for openings between the shots, not at the enemies. But it does not say too much yet."
+So the edge is where one starts looking for gaps instead of targets: about 40 to 50 in busy moments. The bot sees fewer shots than Maro in the same war (Mars 2 on SENIOR PARTNER 23 against 36 to 50): its numbers are too low there.
+The answers about bosses before this day are worth nothing when the flight was lost early: the question came also without a boss. Now it only comes when one arrived.

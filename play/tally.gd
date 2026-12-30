@@ -7,7 +7,8 @@ var money := 0.0
 var wage := 1.0             ## pay per wreck multiplier
 var kills := 0
 var total := 0
-var bosses := 0
+var bosses := 0             ## shot down
+var met := 0                ## and those that arrived
 var combo := 0
 var combo_t := 0.0
 var best_combo := 0
@@ -64,4 +65,4 @@ func trophy(id: String) -> String:
 
 func result(win: bool) -> Dictionary:
 	return {"win": win, "money": int(money), "kills": kills, "total": maxi(total, kills), "best_combo": best_combo, "time": m.clock,
-		"loot": loot, "crates": crates, "bosses": bosses, "hits": hits, "razed": razed, "fury": fury, "specials": specials, "close": close, "low": low, "customs": customs, "feats": feats, "dry": dry}
+		"loot": loot, "crates": crates, "bosses": bosses, "met": met, "hits": hits, "razed": razed, "fury": fury, "specials": specials, "close": close, "low": low, "customs": customs, "feats": feats, "dry": dry}

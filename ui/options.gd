@@ -28,8 +28,10 @@ func build() -> void:
 	var h: float = 310.0 + PITCH * TABS.map(func(q): return _rows_of(q).size()).max()
 	var box := UiPanel.make(self, Rect2((size.x - W) * 0.5, (size.y - h) * 0.5, W, h), Ui.CYAN, func(c):
 		Ui.text(c, Vector2(50, 26), "OPTIONS", 60, Ui.CYAN, {"title": true})
-		Ui.text(c, Vector2(320, 48), "Complaints are not among them.", 26, Ui.DIM)
-		Ui.text(c, Vector2(W - 350, 48), "%s  %s: NEXT PAGE" % [Pad.glyph("tab_prev"), Pad.glyph("tab_next")], 26, Ui.DIM, {"w": 300.0, "al": 2}))
+		var level := Game.level_name()
+		Ui.text(c, Vector2(320, 48 if level == "" else 28), "Complaints are not among them.", 26, Ui.DIM)
+		Ui.text(c, Vector2(320, 64), level, 28, Ui.GOLD, {"title": true, "w": W - 370.0})
+		Ui.text(c, Vector2(W - 350, 28 if Game.level_name() != "" else 48), "%s  %s: NEXT PAGE" % [Pad.glyph("tab_prev"), Pad.glyph("tab_next")], 26, Ui.DIM, {"w": 300.0, "al": 2}))
 	Pad.device_changed.connect(box.queue_redraw)
 	var w := (W - 88.0) / TABS.size()
 	for i in TABS.size(): tabs.append(UiBtn.at(box, Rect2(44 + i * w, 112, w - 8.0, 66), TABS[i][0], show_tab.bind(i), {"center": true, "snd": "", "on_side": _turn}))
