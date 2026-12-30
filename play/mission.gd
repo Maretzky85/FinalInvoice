@@ -52,6 +52,9 @@ var preview := false
 var bot = null              ## tools: object with think(mission)
 var manual := false         ## tools call step() themselves
 var pause_ui: Control
+const HELL := 1.25
+## So many times the enemy shots, each of them weaker by as much (Battery): as much harm in all, in more or fewer pieces. Flying into an enemy hurts as before.
+var crowd: float = HELL if Game.settings.hell else 1.0
 var lessons := Lessons.new()
 var school: School            ## only in ORIENTATION
 var mate: Copilot              ## null = the seat is empty
@@ -122,7 +125,6 @@ func _mix_flanks() -> void:
 ## How hard they hit and how much they take: chosen difficulty, lost tries, the mission itself, small print, and who is coming (Challenge).
 func _set_strength() -> void:
 	diff = (Game.diff() if not Game.p.is_empty() else Game.DIFF.normal).duplicate()
-	diff.shot = 1.0
 	var tries := Game.mercy(def)          # each lost try at a story mission makes the next a little easier
 	diff.dmg = float(diff.dmg) * (1.0 - 0.12 * tries)
 	diff.hp = float(diff.hp) * (1.0 - 0.08 * tries)
@@ -136,11 +138,6 @@ func _set_strength() -> void:
 		diff.hp = float(diff.hp) * more.hp
 		diff.dmg = float(diff.dmg) * more.dmg
 		tally.wage *= more.pay
-
-## So many times the enemy shots, each of them weaker by as much: as much harm in all, in more or fewer pieces. Flying into an enemy hurts as before.
-func crowd(times: float) -> void:
-	diff.fire = float(diff.fire) * times
-	diff.shot = float(diff.shot) / times
 
 func _scene() -> void:
 	var reg: String = def.get("region", "earth")

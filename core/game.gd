@@ -16,10 +16,11 @@ const SCREENS := {
 const SLOTS := ["front", "front2", "rear", "left", "right", "missile", "special", "shield", "generator"]
 const MAX_LEVEL := 7
 ## push: how much of Tuning.PUSH the story wars get.
+## hp, dmg, pay; fire: how often enemies shoot; shot: how hard each shot hits on top of dmg (collisions do not); push: see Tuning.
 const DIFF := {
-	"easy": {"name": "UNPAID INTERN", "hp": 0.88, "dmg": 0.65, "pay": 0.9, "fire": 0.8, "push": 0.0},
-	"normal": {"name": "FREELANCER", "hp": 1.34, "dmg": 1.32, "pay": 1.0, "fire": 1.0, "push": 1.0},
-	"hard": {"name": "SENIOR PARTNER", "hp": 1.7, "dmg": 1.6, "pay": 1.25, "fire": 1.25, "push": 1.0},
+	"easy": {"name": "UNPAID INTERN", "hp": 0.88, "dmg": 0.65, "pay": 0.9, "fire": 0.8, "shot": 1.0, "push": 0.0},
+	"normal": {"name": "FREELANCER", "hp": 1.34, "dmg": 1.32, "pay": 1.0, "fire": 1.0, "shot": 1.0, "push": 1.0},
+	"hard": {"name": "SENIOR PARTNER", "hp": 1.7, "dmg": 1.6, "pay": 1.25, "fire": 1.0, "shot": 1.25, "push": 1.0},
 }
 
 signal changed              ## profile changed (credits, loadout, cargo...)
@@ -30,7 +31,7 @@ var photo: Texture2D         ## the best wreck of the last flight, for the invoi
 var args := {}              ## arguments given to the current screen
 var p := {}                 ## the profile, see new_profile()
 var slot := 0
-var settings := {"music": 0.7, "sfx": 0.8, "voice": 0.0, "shake": 1.0, "autofire": false, "rumble": true, "fullscreen": true, "quality": "auto", "fps": false, "band": "mixed", "hud": "large", "dolores": "explains", "pad_map": true}
+var settings := {"music": 0.7, "sfx": 0.8, "voice": 0.0, "shake": 1.0, "autofire": false, "rumble": true, "fullscreen": true, "quality": "auto", "fps": false, "band": "mixed", "hud": "large", "dolores": "explains", "pad_map": true, "hell": false}
 
 func _enter_tree() -> void:
 	var s = _read("user://settings.json")
@@ -122,7 +123,7 @@ func diff() -> Dictionary: return DIFF[p.get("difficulty", "normal")]
 func level_name() -> String:
 	if p.is_empty(): return ""
 	var war := str(screen.def.get("name", "")).to_upper() if screen is Mission else ""
-	return ("%s, " % war if war != "" else "") + "DIFFICULTY: %s" % str(diff().name).to_upper()
+	return ("%s, " % war if war != "" else "") + "DIFFICULTY: %s" % str(diff().name).to_upper() + (" + BULLET HELL" if settings.hell and not Dev.on() else "")          # the lab has a switch of its own
 
 ## Moves money: negative = the player pays. "what" is told to the player.
 func pay(n: int, what := "") -> void:

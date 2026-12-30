@@ -29,7 +29,7 @@ func _ready() -> void:
 		if q != null: gear[sl] = "%s:%d%s" % [q.id, int(q.lvl), "".join(q.get("mods", {}).values().map(func(x): return "+" + str(x)))]
 	_add("gear", gear)
 	var s := Contracts.strength()
-	_add("strength", {"dps": float(s.dps), "tough": float(s.tough), "foe_hp": float(m.diff.hp), "foe_dmg": float(m.diff.dmg), "foe_fire": float(m.diff.fire)})
+	_add("strength", {"dps": float(s.dps), "tough": float(s.tough), "foe_hp": float(m.diff.hp), "foe_dmg": float(m.diff.dmg), "foe_fire": float(m.diff.fire), "foe_shot": float(m.diff.shot)})
 
 func _process(_dt: float) -> void:
 	if closed or m.clock - at < EVERY: return

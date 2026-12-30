@@ -2,7 +2,7 @@ extends UiScreen
 ## Title: logo, three save slots, options, quit.
 static var first_slot := 0       ## tests use other files than the player's
 static var can_quit := true
-const DIFF_TEXT := {"easy": "Fewer bullets, thinner walls, slightly less pay. Coffee is your job.", "normal": "The intended amount of being shot at.", "hard": "They have more of everything. So does your tombstone."}
+const DIFF_TEXT := {"easy": "Fewer bullets, thinner walls, slightly less pay. Coffee is your job.", "normal": "The intended amount of being shot at.", "hard": "They take more and hit harder. The pay is better. So is the funeral."}
 var cards := []
 var ship: UiModel
 var t := 0.0

@@ -46,7 +46,7 @@ func step(dt: float) -> void:
 				b[0] -= 1
 				b[1] = float(g.get("gap", 0.12))
 				_fire(g, i)
-		wait[i] -= dt * float(e.m.diff.fire) * e.rush
+		wait[i] -= dt * float(e.m.diff.fire) * e.m.crowd * e.rush
 		if wait[i] <= 0.0:
 			wait[i] = float(g.get("every", 2.0))
 			b[0] = int(g.get("burst", 1))
@@ -62,7 +62,8 @@ func _fire(g: Dictionary, i: int) -> void:
 	v.aim = (e.mark() - v.p).angle()
 	v.n = int(g.get("count", 1))
 	v.speed = float(g.get("speed", 9.0))
-	v.dmg = float(g.get("dmg", 8.0)) * float(e.m.diff.dmg) * float(e.m.diff.shot)
+	var force := float(e.m.diff.dmg) * float(e.m.diff.shot) / e.m.crowd
+	v.dmg = float(g.get("dmg", 30.0 if g.type == "laser" else 8.0)) * force
 	v.size = float(g.get("size", 0.36))
 	v.col = Skins.foe_col(g, who)
 	v.skin = Skins.foe(g, who)
@@ -124,6 +125,6 @@ func _laser(v: Volley) -> void:
 	l.width = float(v.g.get("width", 0.9))
 	l.sweep = float(v.g.get("sweep", 0.0)) * (1.0 if randf() < 0.5 or not v.g.get("flip", false) else -1.0)
 	l.ang = rad_to_deg(v.aim) if v.g.get("aimed", false) else 90.0 + float(v.g.get("angle", 0.0))
-	l.dmg = v.dmg if v.g.has("dmg") else 30.0 * float(e.m.diff.dmg) * float(e.m.diff.shot)
+	l.dmg = v.dmg
 	l.col = Color(v.g.get("color", "ff3860"))
 	e.m.bullets.lasers.append(l)
