@@ -8,9 +8,9 @@ import collections, json, pathlib, sys, urllib.request
 
 def clean(v): return "".join(c if c.isprintable() else "?" for c in str(v))[:120]
 
-def from_server():
+def from_server(door="sessions"):
     c = json.loads((pathlib.Path.home() / ".config/final-invoice/read.json").read_text())
-    base = c["url"].rsplit("/", 1)[0] + "/sessions"
+    base = c["url"].rsplit("/", 1)[0] + "/" + door
     def get(u):
         r = urllib.request.Request(u, headers={"X-Read-Key": c["key"], "User-Agent": "FinalInvoice-tools"})
         return json.load(urllib.request.urlopen(r, timeout=25))

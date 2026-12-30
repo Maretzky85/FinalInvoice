@@ -183,7 +183,7 @@ func _ship(dt: float) -> void:
 	pl.pos = (pl.pos + ship_pull(pl.pos) * dt).clamp(Vector2(-14.6, -11.5), Vector2(14.6, 7.8))
 	for w in wells:
 		if w.h > 0.0 and w.k > 0.7 and pl.pos.distance_to(w.pos) < w.h + pl.r * 0.4:
-			pl.hurt((pl.hull_max * 0.22 + float(pl.sh.get("cap", 0.0)) * 0.3) * dt, pl.pos, true)      # about four seconds from full to dead
+			pl.hurt((pl.hull_max * 0.22 + float(pl.sh.get("cap", 0.0)) * 0.3) * dt, pl.pos, true, 0.0, "rule:gravity")      # about four seconds from full to dead
 			if randf() < dt * 30.0: m.fx.sparks(m.v3(pl.pos), 2, 9.0, TINT)
 			break
 

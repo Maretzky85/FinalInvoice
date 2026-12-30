@@ -822,7 +822,7 @@ func lab() -> void:
 	ok(calm.strong and not calm.thin, "strong guns, the usual shield: %s" % calm.foe)
 	Dev.put("shield", "shield_1")
 	Dev.set_level("shield", 1)
-	ok(LabFit.of(train).thin and LabFit.of(train).foe.fire < calm.foe.fire, "a thin shield is told, and has less to carry: %s" % LabFit.of(train).foe)
+	ok(LabFit.of(train).thin and LabFit.of(train).foe.dmg < calm.foe.dmg, "a thin shield is told, and has less to carry: %s" % LabFit.of(train).foe)
 	for m in Tuning.wars():
 		Dev.pilot(m)
 		ok(absf(log(Contracts.strength().tough / Challenge.BODY[m.region])) < 0.3 or m.id == "earth_1", "%s: BODY is what the typical pilot has" % m.id)
@@ -1958,7 +1958,7 @@ func shots() -> void:
 
 class Trap extends Player:
 	var hit: Callable
-	func hurt(_d: float, _from: Vector2, _steady := false, _leak := 0.0) -> void: hit.call()
+	func hurt(_d: float, _from: Vector2, _steady := false, _leak := 0.0, _by := "") -> void: hit.call()
 
 ## Systems, lanes, routes, the day rule, old saves.
 func places() -> void:

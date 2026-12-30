@@ -2,7 +2,7 @@
 """A stand-in for the feedback server, for tests: the contract of docs/feedback-server-prompt.md in memory. usage: tools/fake_server.py PORT; /_state shows what it has, /_fail/CODE makes the next answer that code."""
 import base64, json, re, sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
-notes, parts, log, fail = {}, {}, [], []
+notes, parts, lab, log, fail = {}, {}, {}, [], []
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def out(self, code, d=None):
@@ -11,23 +11,24 @@ class H(BaseHTTPRequestHandler):
     def guard(self, body=b""):
         log.append([self.command, self.path])
         if fail: return self.out(fail.pop())
+        if self.path == "/api/v1/lab": return True if self.headers.get("X-Lab-Key") == "lab-key" and not self.headers.get("X-Api-Key") else self.out(401)
         if self.headers.get("X-Api-Key") != "test-key": return self.out(401)
         return True
     def do_GET(self):
         m = re.fullmatch(r"/_fail/(\d+)", self.path)
         if m: fail.append(int(m[1]))
-        self.out(200, {"notes": notes, "parts": parts, "log": log})
+        self.out(200, {"notes": notes, "parts": parts, "lab": lab, "log": log})
     def do_POST(self):
         body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
         if self.guard() is not True: return
         d = json.loads(body)
-        if self.path == "/api/v1/sessions":
+        if self.path in ("/api/v1/sessions", "/api/v1/lab"):
             for e in d["events"]:
                 ok = isinstance(e[0], (int, float)) and re.fullmatch("[a-z_]{1,20}", e[1]) and len(e[2]) <= 20
                 ok = ok and all(isinstance(v, (int, float, bool)) or isinstance(v, str) and len(v) <= 200 or isinstance(v, list) and len(v) <= 20 and all(isinstance(x, (int, float)) for x in v) for v in e[2].values())
                 if not ok: return self.out(422)
             if len(body) > 256000 or len(d["events"]) > 3000 or not re.fullmatch(r"[0-9a-f]{32}", d["session"] ) or not re.fullmatch(r"[0-9a-f]{32}", d["install"]): return self.out(422)
-            k = "%s %d" % (d["session"], d["part"]); old = k in parts; parts.setdefault(k, d); return self.out(200 if old else 201)
+            k = "%s %d" % (d["session"], d["part"]); box = lab if self.path.endswith("lab") else parts; old = k in box; box.setdefault(k, d); return self.out(200 if old else 201)
         if not re.fullmatch(r"[0-9a-f]{32}", d["id"]): return self.out(422)
         if d.get("picture"): d["picture"] = "jpg %d" % len(base64.b64decode(d["picture"], validate=True))
         old = d["id"] in notes; notes[d["id"]] = d; self.out(200 if old else 201, {"id": d["id"]})

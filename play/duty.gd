@@ -101,7 +101,7 @@ func step(dt: float) -> void:
 	var playing: bool = m.state == "play" and not p.dead
 	if has("fuel") and playing:
 		fuel = maxf(0.0, fuel - dt * (0.45 if not m.bosses.is_empty() else 1.0))
-		if fuel <= 0.0: p.hurt(p.hull_max * 0.05 * dt + p.shield * dt, p.pos, true)
+		if fuel <= 0.0: p.hurt(p.hull_max * 0.05 * dt + p.shield * dt, p.pos, true, 0.0, "rule:fuel")
 	if has("ammo") and playing and p.input.fire and p.fury_t <= 0.0: ammo_cost = minf(1.0, ammo_cost + dt * float(fx("ammo")))
 	if has("fury") and playing and p.fury >= 100.0: p.use_fury()
 	home_t -= dt
@@ -163,11 +163,11 @@ func killed(e: Enemy) -> void:
 		var rad := float(fx("boom"))
 		m.chain(e, e.pos, rad, maxf(e.hp_max, small() * 2.0))
 		m.fx.p(Fx.FIRE, m.v3(e.pos, 0.3), Vector3.ZERO, rad * 0.4, rad * 0.9, 0.35, Color("ffb35a"))
-		if e.pos.distance_to(m.player.pos) < rad * 0.85: m.player.hurt(small() * 1.6, e.pos)
+		if e.pos.distance_to(m.player.pos) < rad * 0.85: m.player.hurt(small() * 1.6, e.pos, false, 0.0, "rule:boom")
 	if has("revenge") and not e.off and e.pos.distance_to(m.player.pos) > 6.0 and e.pos.y < m.player.pos.y:
 		var at := e.pos
 		m.pending.append([0.22, func():
-			if m.state == "play": m.bullets.shoot(at, (m.player.pos - at).angle(), 7.5, small(), 0.42, Color("ff7ad0"))])
+			if m.state == "play": m.bullets.shoot(at, (m.player.pos - at).angle(), 7.5, small(), 0.42, Color("ff7ad0"), 1, 0.0, 0, "rule:revenge")])
 	job.killed(e)
 
 ## The player was hit (not by a steady beam).
@@ -180,7 +180,7 @@ func missed(b) -> void:
 	if not has("boomerang") or home_t > 0.0 or absf(b.pos.x) > 15.0 or m.state != "play": return
 	home_t = randf_range(0.35, 0.8)
 	var from := Vector2(b.pos.x, -14.0)
-	m.bullets.shoot(from, (m.player.pos + Vector2(randf_range(-4, 4), 0) - from).angle(), 9.5, small(), 0.38, Color("ffd23a"), 10)
+	m.bullets.shoot(from, (m.player.pos + Vector2(randf_range(-4, 4), 0) - from).angle(), 9.5, small(), 0.38, Color("ffd23a"), 10, 0.0, 0, "rule:duty")
 
 func take(c: Dictionary) -> bool: return job.take(c)
 func boss_dead(b: Boss) -> void: job.boss_dead(b)

@@ -96,7 +96,7 @@ func again() -> bool:
 func died() -> void:
 	m.tally.feat("elite")
 	if kind.has("ring"):
-		for i in int(kind.ring): m.bullets.shoot(e.pos, TAU * i / float(kind.ring), 6.5, 9.0 * float(m.diff.dmg), 0.4, col, 1)
+		for i in int(kind.ring): m.bullets.shoot(e.pos, TAU * i / float(kind.ring), 6.5, 9.0 * float(m.diff.dmg), 0.4, col, 1, 0.0, 0, str(e.def.get("id", "")))
 	m.fx.p(Fx.RING, m.v3(e.pos, 0.5), Vector3.ZERO, 0.5, 7.0, 0.6, col)
 	m.comic(LINES.pick_random(), e.pos + Vector2(0, 2.5), 1.0, Color("ffffff"))
 	m.pickups.drop(e.pos, 0.5)

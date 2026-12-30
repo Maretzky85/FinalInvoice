@@ -8,6 +8,9 @@ const TERMS := 3                 ## raise it when terms() says something new: ev
 const AGAIN := 60.0              ## seconds until the next try, doubled up to MAX
 const MAX := 960.0
 static var conf := {}            ## tests put their own here
+## The maker's own computers have a second key, which is in no build: flights of the test lab (play/black_box.gd) go to a door of their own. {"url", "key"}
+const LAB_FILE := "user://lab_key.json"
+static var lab := {}
 static var me: Courier
 var http := HTTPRequest.new()
 var wait := 2.0
@@ -17,12 +20,16 @@ var tried := {}                  ## key -> failed tries
 
 ## Finished builds only: tests and the editor must never reach the real server.
 static func setup() -> void:
-	if conf.is_empty() and OS.has_feature("template") and FileAccess.file_exists(FILE):
-		var d = JSON.parse_string(FileAccess.get_file_as_string(FILE))
-		if d is Dictionary and str(d.get("url", "")).begins_with("https://") and str(d.get("key", "")) != "": conf = d
+	if conf.is_empty() and OS.has_feature("template"): conf = _read(FILE)
+	if lab.is_empty() and DisplayServer.get_name() != "headless": lab = _read(LAB_FILE)          # also from the editor: that is where the lab is used
+
+static func _read(path: String) -> Dictionary:
+	var d = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	return d if d is Dictionary and str(d.get("url", "")).begins_with("https://") and str(d.get("key", "")) != "" else {}
 
 static func ready() -> bool: return not conf.is_empty()
-static func allowed() -> bool: return ready() and int(Game.settings.get("agreed", 0)) >= TERMS
+static func allowed() -> bool: return ready() and _agreed()
+static func _agreed() -> bool: return int(Game.settings.get("agreed", 0)) >= TERMS
 static func host() -> String: return str(conf.get("url", "")).get_slice("://", 1).get_slice("/", 0)
 
 ## What the player agrees to. Everything that is ever sent has to be named here.
@@ -44,11 +51,11 @@ func hurry() -> void:
 	rest.clear()
 
 func _process(dt: float) -> void:
-	if not ready() or not job.is_empty(): return
+	if (conf.is_empty() and lab.is_empty()) or not job.is_empty(): return
 	wait -= dt
 	if wait > 0.0: return
 	wait = 1.0
-	for lane in ["gone", "wipe", "note", "part"]:
+	for lane in (["gone", "wipe", "note", "part"] if ready() else []) + ["lab"]:
 		if Time.get_ticks_msec() < int(rest.get(lane, {}).get("until", 0)): continue
 		_next(lane)
 		if not job.is_empty(): return
@@ -68,6 +75,9 @@ func _next(lane: String) -> void:
 		"part":
 			var f = _least(Recorder.files() if Recorder.allowed() else [])
 			if f != null: _go({"lane": lane, "key": f}, HTTPClient.METHOD_POST, "/sessions", FileAccess.get_file_as_string(f))
+		"lab":
+			var f = _least(BlackBox.files() if not lab.is_empty() and _agreed() else [])
+			if f != null: _go({"lane": lane, "key": f}, HTTPClient.METHOD_POST, "/lab", FileAccess.get_file_as_string(f))
 
 func _least(a: Array):
 	var best = null
@@ -91,7 +101,8 @@ static func install() -> String:
 ## The address in server.json ends in /feedback; the rest of the server is beside it.
 func _go(j: Dictionary, method: int, path: String, body := "") -> void:
 	job = j
-	if http.request(str(conf.url).get_base_dir() + path, ["Content-Type: application/json", "X-Api-Key: " + str(conf.key), "User-Agent: FinalInvoice/" + str(ProjectSettings.get_setting("application/config/version", "?"))], method, body) != OK: _back(HTTPRequest.RESULT_CANT_CONNECT, 0, [], [])
+	var to := lab if j.lane == "lab" else conf
+	if http.request(str(to.url).get_base_dir() + path, ["Content-Type: application/json", ("X-Lab-Key: " if j.lane == "lab" else "X-Api-Key: ") + str(to.key), "User-Agent: FinalInvoice/" + str(ProjectSettings.get_setting("application/config/version", "?"))], method, body) != OK: _back(HTTPRequest.RESULT_CANT_CONNECT, 0, [], [])
 
 func _back(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
 	var j := job
@@ -101,7 +112,7 @@ func _back(result: int, code: int, _h: PackedStringArray, body: PackedByteArray)
 	var never := code in [400, 413, 415, 422]          # the same letter would be refused again
 	# A proxy also says 404 while the server is being restarted: only our own server's words count.
 	if j.lane == "gone" and code == 404 and "not there" in body.get_string_from_utf8(): ok = true
-	if not ok and not (never and j.lane in ["note", "part"]):
+	if not ok and not (never and j.lane in ["note", "part", "lab"]):
 		tried[j.key] = int(tried.get(j.key, 0)) + 1
 		var pause := AGAIN if code == 429 else float(rest.get(j.lane, {}).get("pause", AGAIN))
 		rest[j.lane] = {"until": Time.get_ticks_msec() + int(pause * 1000.0), "pause": minf(pause * 2.0, MAX)}
@@ -114,4 +125,5 @@ func _back(result: int, code: int, _h: PackedStringArray, body: PackedByteArray)
 			Game.settings.erase("wipe")
 			Game.save_settings()
 		"note": Notebook.mark(j.key, "sent" if ok else "refused", j.text)
+		"lab": BlackBox.put_away(j.key, BlackBox.SENT if ok else BlackBox.REFUSED)
 		"part": DirAccess.remove_absolute(ProjectSettings.globalize_path(j.key))

@@ -1,6 +1,6 @@
 extends Node
 ## Plays the whole campaign with a real purse: fly, get paid, shop, repeat. Shows whether the economy and the difficulty fit together.
-## Arguments: lag=0.35 (reaction time)  diff=normal  contracts=0 (extra contracts flown per region)  seed=1  tries=4  story=HP,FIRE,DMG,TOUGH | off (Challenge)
+## Arguments: lag=0.35 (reaction time)  diff=normal  contracts=0 (extra contracts flown per region)  seed=1  tries=4  story=HP,DMG,TOUGH | off (Challenge)
 var a := {"lag": "0.35", "diff": "normal", "contracts": "0", "seed": "1", "tries": "4", "skill": "0.8"}
 func _ready() -> void:
 	for s in OS.get_cmdline_user_args():

@@ -27,6 +27,7 @@ static func rate(fun: int, hard: int, boss := Tuning.NONE, note := "") -> void:
 	if all.size() < 2 or not all[-1].ends_with(",,,,"): return
 	all[-1] = all[-1].trim_suffix(",,,,") + ",%d,%d,%s,\"%s\"" % [fun, hard, "" if boss == Tuning.NONE else str(boss), note.replace("\"", "'").replace("\n", " ")]
 	_put(all)
+	if Dev.on(): BlackBox.rate({"fun": fun, "hard": hard, "boss": boss, "note": note})
 
 static func _put(all: PackedStringArray) -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)

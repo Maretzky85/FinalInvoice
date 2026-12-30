@@ -334,7 +334,7 @@ func _rate() -> void:
 func _question(title: String, answers: Array, start: int, then: Callable, skip := false) -> void:
 	var o := answers.map(func(q): return [q[0], func(): then.call(q[1]), {"accent": q[2]}])
 	if skip: o.push_front(["DO NOT COUNT THIS ONE", _walk_on if m.get("walk", false) else _dock])          # preselected: somebody hammering Enter must not balance the game
-	(func(): UiModal.ask(stage, title, "For the flight log. It stays on this computer." if skip else "", o, Ui.GOLD, start).on_cancel = _dock).call_deferred()
+	(func(): UiModal.ask(stage, title, ("For the flight log. It stays on this computer." if Courier.lab.is_empty() or not Dev.on() else "For the flight log, here and on your own server.") if skip else "", o, Ui.GOLD, start).on_cancel = _dock).call_deferred()
 
 func _note(boss: int, fun: int, hard: int) -> void:
 	var done := func(s: String):

@@ -137,6 +137,7 @@ func _ready() -> void:
 	await now()
 	check(Notebook.all()[-1].state == "refused" and (await server()).log.size() == n, "refused: not sent again and again")
 	await recordings()
+	await laboratory()
 	print("courier ok" if fails == 0 else "courier FAILED: %d" % fails)
 	print("all done")
 	get_tree().quit()
@@ -201,3 +202,32 @@ func recordings() -> void:
 	check(Recorder.files().is_empty() and (await server()).parts.is_empty() and not Game.settings.has("wipe"), "deleted here and there")
 	Recorder.note("press", {"what": "late"})
 	check(Recorder.me.events.is_empty(), "and nothing more is recorded")
+
+## A flight of the test lab goes through its own door with its own key, answers and all; a copy stays here.
+func laboratory() -> void:
+	Game.settings.agreed = Courier.TERMS
+	var before: int = (await server()).parts.size()
+	Dev.enter()
+	Dev.fly()
+	await wait(3.0)
+	var p: Player = Game.screen.player
+	p.control = true
+	p.iframe = 0.0
+	p.hurt(5.0, Vector2.ZERO, false, 0.0, "needle")
+	p.hurt(1.0, Vector2.ZERO, true, 0.0, "laser:needle")
+	await wait(0.3)
+	Game.screen.finish(false)
+	await wait(0.6)
+	Logbook.rate(4, 1, Tuning.NONE, "too many shots")
+	check(BlackBox.files().size() == 2, "the flight and the answers: %s" % [BlackBox.files()])
+	await now()
+	check((await server()).lab.is_empty() and BlackBox.files().size() == 2, "without the lab's key they stay here")
+	Courier.lab = {"url": Courier.conf.url, "key": "lab-key"}
+	for i in 2: await now()
+	var st := await server()
+	check(st.lab.size() == 2 and st.parts.size() == before and BlackBox.files().is_empty() and BlackBox.files(BlackBox.DIR + "/" + BlackBox.SENT).size() == 2, "sent through the door of the lab, and a copy kept: %d" % st.lab.size())
+	var ev := []
+	for q in st.lab.values(): ev += q.events
+	for k in ["setup", "gear", "strength", "fly", "hit", "burn", "end", "rate"]: check(ev.any(func(e): return e[1] == k), "in the box: " + k)
+	check(ev.filter(func(e): return e[1] == "hit").any(func(e): return e[2].by == "needle") and ev.filter(func(e): return e[1] == "rate")[0][2].note == "too many shots", "who it was, and what the pilot said")
+	print("a part: a lab flight, ", ev.size(), " events")

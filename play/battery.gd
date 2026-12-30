@@ -75,7 +75,7 @@ func _fire(g: Dictionary, i: int) -> void:
 	Sfx.play("eshot_laser_warn" if g.type == "laser" else Skins.voice(who, g.type == "homing" or v.size >= 0.5), -9.0)
 	e.m.fx.p(Fx.FLASH, e.m.v3(v.p, 0.4), Vector3.ZERO, v.size * 1.5, v.size * 3.5, 0.1, v.col)
 
-func _shot(v: Volley, p: Vector2, angle: float, speed: float) -> void: e.m.bullets.shoot(p, angle, speed, v.dmg, v.size, v.col, v.shape, v.accel, v.skin)
+func _shot(v: Volley, p: Vector2, angle: float, speed: float) -> void: e.m.bullets.shoot(p, angle, speed, v.dmg, v.size, v.col, v.shape, v.accel, v.skin, str(e.def.get("id", "")))
 
 # ---------- patterns ----------
 func _aimed(v: Volley) -> void: for k in v.n: _shot(v, v.p, v.aim + v.angle(k), v.speed)
@@ -103,7 +103,7 @@ func _wall(v: Volley) -> void:
 
 func _homing(v: Volley) -> void:
 	for k in v.n:
-		var b := e.m.bullets.shoot(v.p, PI / 2.0 + (k - (v.n - 1) / 2.0) * 0.6, v.speed, v.dmg, maxf(v.size, 0.45), Color("ff2a4a"), 12, v.accel)
+		var b := e.m.bullets.shoot(v.p, PI / 2.0 + (k - (v.n - 1) / 2.0) * 0.6, v.speed, v.dmg, maxf(v.size, 0.45), Color("ff2a4a"), 12, v.accel, 0, str(e.def.get("id", "")))
 		if b == null: continue
 		b.turn = float(v.g.get("turn", 1.5))
 		b.hp = float(v.g.get("hp", 6.0))
@@ -112,7 +112,7 @@ func _homing(v: Volley) -> void:
 
 func _mine(v: Volley) -> void:
 	for k in v.n:
-		var b := e.m.bullets.shoot(v.p + Vector2(randf_range(-1, 1) * v.n * 0.5, 0), PI / 2.0 + randf_range(-0.6, 0.6), v.speed * 0.4, v.dmg, maxf(v.size, 0.6), Color("ff5a2a"), 4)
+		var b := e.m.bullets.shoot(v.p + Vector2(randf_range(-1, 1) * v.n * 0.5, 0), PI / 2.0 + randf_range(-0.6, 0.6), v.speed * 0.4, v.dmg, maxf(v.size, 0.6), Color("ff5a2a"), 4, 0.0, 0, str(e.def.get("id", "")))
 		if b: b.hp = float(v.g.get("hp", 14.0))
 
 func _laser(v: Volley) -> void:

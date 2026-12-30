@@ -5,7 +5,7 @@ extends Node
 ##  seed=N  flies the same mission every time and prints a fingerprint of the flight (tools/same.sh compares two versions of the code with it)
 ##  walk=1  a typical pilot for each story mission (Dev.pilot), as in the balance walk
 ##  module=ram  crew=goose
-##  save=FILE  the ship from a real save file (it is only read)   match=0  jobs without Challenge   story=HP,FIRE,DMG,TOUGH | story=off  (Challenge)
+##  save=FILE  the ship from a real save file (it is only read)   match=0  jobs without Challenge   story=HP,DMG,TOUGH | story=off  (Challenge)
 ##  or an explicit loadout: front=ID:LVL rear=ID:LVL left=.. right=.. special=.. shield=.. generator=..
 var a := {"kit": "0", "speed": "1", "skill": "0.8", "every": "5", "max": "420", "diff": "normal"}
 var m: Mission

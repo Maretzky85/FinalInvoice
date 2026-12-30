@@ -188,8 +188,8 @@ func add_fury(n: float) -> void:
 		Sfx.play("fury_ready")
 
 # ---------- damage ----------
-## leak: share of the damage that goes through the shield.
-func hurt(d: float, from: Vector2, steady := false, leak := 0.0) -> void:
+## leak: share of the damage that goes through the shield. by: whose shot it was; "ram:", "laser:" and "rule:" before it say what else.
+func hurt(d: float, from: Vector2, steady := false, leak := 0.0, by := "") -> void:
 	if dead or not control or m.god or safe > 0.0 or m.state == "outro" or (iframe > 0.0 and not steady): return
 	m.tally.hits += 0 if steady else 1
 	if m.duty and not steady: m.duty.hit()
@@ -198,9 +198,9 @@ func hurt(d: float, from: Vector2, steady := false, leak := 0.0) -> void:
 	if not steady and d > shield and m.streak.block():
 		iframe = 0.5
 		return
+	if m.box: m.box.hit(d, by, steady)
 	if Recorder.me and not steady:
-		var by := m.nearest(from, 8.0)
-		Recorder.note("hit", {"at": snappedf(m.clock, 0.1), "dmg": snappedf(d, 0.1), "x": snappedf(pos.x, 0.1), "y": snappedf(pos.y, 0.1), "near": str(by.def.get("id", "")) if by else ""})
+		Recorder.note("hit", {"at": snappedf(m.clock, 0.1), "dmg": snappedf(d, 0.1), "x": snappedf(pos.x, 0.1), "y": snappedf(pos.y, 0.1), "near": by})
 	sh_wait = float(sh.get("delay", 2.0))
 	if shield > 0.0:
 		var a := minf(shield, d * (1.0 - leak))

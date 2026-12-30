@@ -3,8 +3,6 @@ class_name LabFit
 const WEAK := 0.6            ## below this share of what is expected the guns are too weak
 const STRONG := 1.5
 const THIN := 0.5            ## the same for hull and shield
-const THIN_HOT := 0.9        ## when the enemies press this much harder (HOT) because of the guns
-const HOT := 2.0
 
 ## {} = nothing to compare with: jobs like the endless shift take their strength from the ship itself.
 static func of(def: Dictionary) -> Dictionary:
@@ -13,8 +11,8 @@ static func of(def: Dictionary) -> Dictionary:
 	var mine := Contracts.strength()
 	var want := expected(war)
 	var c := Challenge.of(def)
-	var out := {"war": war, "guns": float(mine.dps) / float(want.dps), "body": float(mine.tough) / float(want.tough), "hot": float(c.get("fire", 1.0)) * float(c.get("dmg", 1.0)), "foe": c}
-	out.thin = out.body < (THIN_HOT if out.hot > HOT else THIN)
+	var out := {"war": war, "guns": float(mine.dps) / float(want.dps), "body": float(mine.tough) / float(want.tough), "foe": c}
+	out.thin = out.body < THIN
 	out.weak = out.guns < WEAK
 	out.strong = out.guns > STRONG
 	out.fair = not (out.thin or out.weak or out.strong)
@@ -48,5 +46,5 @@ static func words(f: Dictionary) -> Array:
 	if f.weak: g = "FIREPOWER  %d%% of what it takes" % int(100.0 * f.guns)
 	elif f.strong: g = "FIREPOWER  %sx what it takes%s" % [Ui.dec(f.guns), ": enemies get tougher" if f.foe.get("hp", 1.0) > 1.1 else ""]
 	var b := "SHIELD AND HULL  fine"
-	if f.thin: b = "SHIELD AND HULL  too thin%s" % (" for that" if f.hot > HOT else ", %d%% of the usual" % int(100.0 * f.body))
+	if f.thin: b = "SHIELD AND HULL  %d%% of the usual" % int(100.0 * f.body)
 	return [[g, Ui.GREEN if not (f.weak or f.strong) else Ui.ORANGE], [b, Ui.GREEN if not f.thin else Ui.RED]]

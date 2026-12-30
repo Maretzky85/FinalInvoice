@@ -37,6 +37,7 @@ class B:
 	var gen := 0            ## how often it was copied
 	var hp := 0.0           ## > 0: can be shot down (enemy missiles)
 	var home := Vector2.ZERO
+	var by := ""            ## enemy shots: who fired it
 	var gone := false       ## enemy shots: taken away by Bullets.remove
 class Laser:
 	var owner: Enemy
@@ -86,9 +87,10 @@ func _pool(prio: int) -> MultiMesh:
 	return mm
 
 # ---------- enemy fire ----------
-func shoot(pos: Vector2, dir: float, speed: float, dmg: float, size: float, col: Color, shape := 1, accel := 0.0, skin := 0) -> B:
+func shoot(pos: Vector2, dir: float, speed: float, dmg: float, size: float, col: Color, shape := 1, accel := 0.0, skin := 0, by := "") -> B:
 	if foe.size() > 420: return null
 	var b := _make(pos, dir, speed, dmg, size, col, shape, accel, skin)
+	b.by = by
 	foe.append(b)
 	return b
 
@@ -371,6 +373,7 @@ func _way(b: B, dt: float) -> void:
 					for k in [-1.0, 1.0]:
 						var c := _make(b.pos, b.ang + 0.24 * k, b.spd, b.dmg * 0.7, b.r / 0.7 * 0.75, b.col, b.shape, 0.0, b.skin)
 						c.bounces = 1
+						c.by = b.by
 						_born.append(c)
 					b.life = 0.0
 
@@ -378,15 +381,15 @@ func _way(b: B, dt: float) -> void:
 func _sting(b: B) -> void:
 	var pl := m.player
 	match b.way:
-		"slug": pl.hurt(b.dmg, b.pos, false, 0.3)
+		"slug": pl.hurt(b.dmg, b.pos, false, 0.3, b.by)
 		"drain":
 			pl.energy = maxf(0.0, pl.energy - 2.0)
-			pl.hurt(b.dmg * (1.35 if pl.shield > 0.0 else 0.75), b.pos)
+			pl.hurt(b.dmg * (1.35 if pl.shield > 0.0 else 0.75), b.pos, false, 0.0, b.by)
 		"glue":
 			if pl.slow_t <= 0.0: m.comic("TAXED!", pl.pos + Vector2(0, -2.5), 0.8, Color("ffcf4a"))
 			pl.slow_t = 0.7
-			pl.hurt(b.dmg * 0.8, b.pos)
-		_: pl.hurt(b.dmg, b.pos)
+			pl.hurt(b.dmg * 0.8, b.pos, false, 0.0, b.by)
+		_: pl.hurt(b.dmg, b.pos, false, 0.0, b.by)
 
 func _lasers(dt: float) -> void:
 	wiped = false
@@ -403,7 +406,7 @@ func _lasers(dt: float) -> void:
 			l.ang += l.sweep * dt
 			var d := Vector2.from_angle(deg_to_rad(l.ang))
 			var q := m.player.pos - from
-			if q.dot(d) > 0.0 and absf(q.cross(d)) < l.width * 0.5 + m.player.r * 0.7: m.player.hurt(l.dmg * dt, m.player.pos, true)
+			if q.dot(d) > 0.0 and absf(q.cross(d)) < l.width * 0.5 + m.player.r * 0.7: m.player.hurt(l.dmg * dt, m.player.pos, true, 0.0, "laser:" + str(l.owner.def.get("id", "")))
 			if wiped: return
 			if randf() < dt * 30.0: m.fx.sparks(m.v3(from), 2, 10.0, l.col)
 		if l.t < l.warn + l.dur: keep.append(l)

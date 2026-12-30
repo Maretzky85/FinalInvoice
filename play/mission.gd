@@ -56,6 +56,7 @@ var lessons := Lessons.new()
 var school: School            ## only in ORIENTATION
 var mate: Copilot              ## null = the seat is empty
 var lab: DevFlight            ## only in the test lab
+var box: BlackBox = null      ## writes down a flight of the lab
 var resumed := -9           ## frame in which the pause menu was closed
 var grav: Gravity = null      ## wells, slopes, frozen time (play/gravity.gd); see gravity()
 
@@ -104,6 +105,8 @@ func _ready() -> void:
 	if Dev.on() and not manual:
 		lab = DevFlight.new(self)
 		add_child(lab)
+		box = BlackBox.new(self)
+		add_child(box)
 	Sfx.play_music(band.tune())
 	Sfx.play("go")
 	hud.banner(str(def.get("name", "")).to_upper(), 2.4, Color("28e6ff"))
@@ -131,7 +134,6 @@ func _set_strength() -> void:
 	if not more.is_empty():
 		diff.hp = float(diff.hp) * more.hp
 		diff.dmg = float(diff.dmg) * more.dmg
-		diff.fire = float(diff.fire) * more.fire
 		tally.wage *= more.pay
 
 func _scene() -> void:
@@ -365,7 +367,7 @@ func _ram(dt: float) -> void:
 				player.iframe = 0.15
 				shake(0.3)
 		elif player.iframe <= 0.0:
-			player.hurt(float(e.def.get("collide", 22.0)) * float(diff.dmg), e.pos)
+			player.hurt(float(e.def.get("collide", 22.0)) * float(diff.dmg), e.pos, false, 0.0, "ram:" + str(e.def.get("id", "")))
 			player.iframe = 0.6
 			if e.lone(): e.hurt(40.0 + e.hp_max * 0.3, player.pos)
 
@@ -405,6 +407,7 @@ func finish(win: bool) -> void:
 	if manual:
 		set_meta("result", r)
 		return
+	if box: box.close(r)
 	Game.photo = snap.develop()
 	r = Game.finish_mission(def, r)
 	Game.goto("results", {"mission": def, "result": r})

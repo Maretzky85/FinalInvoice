@@ -1,7 +1,7 @@
 class_name Challenge
 ## How much stronger the enemies are because of who is coming: the only place that compares a pilot with a mission. Mission multiplies its numbers with the answer.
 ## Only upwards, and only part of the way, so that a better gun still feels better. A lost try takes half of it away, a second one all: nobody may be stuck because of good guns. Below that there is Game.mercy().
-## Every answer is {hp, dmg, fire, pay}, or {} for "as written". fire: how often they shoot.
+## Every answer is {hp, dmg, pay}, or {} for "as written". Never more shots: a good ship must not fill the screen (docs/BALANCE.md).
 
 ## Damage per second that a pilot who spends every credit well has before each story war: medians of six to eight whole careers, tools/career.gd, v25.
 const MEASURED := [24, 150, 225, 305, 370, 450, 515, 585, 645, 710, 735, 865, 880, 1200, 1330, 1480, 1570, 1645, 1665, 1865]
@@ -11,18 +11,18 @@ const HUMAN := 0.7                      ## people do not shop like calculators
 const MOST := 8.0                       ## a ship counts as at most this many times too strong
 const OWN_RULES := ["overtime", "founder", "rift"]          ## jobs that scale by themselves
 
-## Share of the difference that the enemies get, as exponents. Strong guns meet more pressure and tougher targets; only who can take more is hit harder.
+## Share of the difference that the enemies get, as exponents. Strong guns meet tougher targets that hit harder; only who can take more is hit harder.
 ## Otherwise good guns behind a thin shield would be a death sentence. tough: from the pilot's hull and shield; the others from the guns.
-static var story := {"hp": 0.8, "fire": 0.8, "dmg": 0.3, "tough": 1.0}
-const JOB := {"hp": 0.6, "fire": 0.0, "dmg": 0.25, "tough": 0.7}
+static var story := {"hp": 0.8, "dmg": 0.3, "tough": 1.0}
+const JOB := {"hp": 0.6, "dmg": 0.25, "tough": 0.7}
 const PER_SKULL := {"hp": 0.1, "dmg": 0.1}                  ## more skulls, less mercy
 const GIVES_UP := 2                    ## lost tries after which a war is as written again
 static var on := true
 
-## For tools: story=HP,FIRE,DMG,TOUGH, or story=off.
+## For tools: story=HP,DMG,TOUGH, or story=off.
 static func tune(words: String) -> void:
 	var v := words.split_floats(",")
-	for i in 4: story[["hp", "fire", "dmg", "tough"][i]] = v[i] if v.size() == 4 else 0.0
+	for i in 3: story[["hp", "dmg", "tough"][i]] = v[i] if v.size() == 3 else 0.0
 
 static func of(def: Dictionary) -> Dictionary:
 	if Game.p.is_empty() or def.get("walk", false): return {}
@@ -47,7 +47,7 @@ static func _story(def: Dictionary) -> Dictionary:
 	var guns := clampf(s.dps / want, 1.0, MOST)
 	var body: float = s.tough / BODY[def.region]
 	var press := maxf(1.0, guns * minf(1.0, body))          # a thin shield is not asked to carry what the guns have earned: a better gun must never make a war harder
-	return _answer(pow(guns, share.hp), pow(press, share.fire), pow(press, share.dmg) * pow(clampf(body, 1.0, minf(guns, 4.0)), share.tough))
+	return _answer(pow(guns, share.hp), pow(press, share.dmg) * pow(clampf(body, 1.0, minf(guns, 4.0)), share.tough))
 
 ## Side jobs know a pilot who outgrew the region: the price of the ship says little, a lucky find can shoot like the next planet.
 static func _job(def: Dictionary) -> Dictionary:
@@ -60,9 +60,9 @@ static func _grow(dps: float, tough: float, share: Dictionary) -> Dictionary:
 	var s := Contracts.strength()
 	var guns := clampf(s.dps / dps, 1.0, MOST)          # how many times stronger than expected
 	var body := clampf(s.tough / tough, 1.0, minf(guns, 4.0))
-	return _answer(pow(guns, share.hp), pow(guns, share.fire), pow(guns, share.dmg) * pow(body, share.tough))
+	return _answer(pow(guns, share.hp), pow(guns, share.dmg) * pow(body, share.tough))
 
-static func _answer(hp: float, fire: float, dmg: float) -> Dictionary: return {"hp": hp, "fire": fire, "dmg": dmg, "pay": 1.0} if maxf(hp, dmg) > 1.02 else {}
+static func _answer(hp: float, dmg: float) -> Dictionary: return {"hp": hp, "dmg": dmg, "pay": 1.0} if maxf(hp, dmg) > 1.02 else {}
 
 ## New Game+: a region meets the pilot at the strength they really have.
 static func _year(def: Dictionary) -> Dictionary:
@@ -70,4 +70,4 @@ static func _year(def: Dictionary) -> Dictionary:
 	var reg := Region.of(def.get("region", "earth"))
 	var s := Contracts.strength()
 	var more := Game.year() - 1
-	return {"hp": clampf(s.dps / reg.dps * 0.7 / maxf(1.0, float(def.get("hp", 1.0))), 1.0, 20.0) * pow(1.2, more), "dmg": clampf(s.tough / reg.tough * 0.7, 1.0, 4.0) * pow(1.1, more), "fire": 1.0, "pay": Contracts.year_pay(def)}
+	return {"hp": clampf(s.dps / reg.dps * 0.7 / maxf(1.0, float(def.get("hp", 1.0))), 1.0, 20.0) * pow(1.2, more), "dmg": clampf(s.tough / reg.tough * 0.7, 1.0, 4.0) * pow(1.1, more), "pay": Contracts.year_pay(def)}
