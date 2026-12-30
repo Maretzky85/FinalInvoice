@@ -5,7 +5,6 @@ const WINDOW := 5.0
 var m: Mission
 var log := []               ## [clock, damage so far]
 var best := 0.0
-var shots := 1.0           ## how many times more the enemies shoot now
 var view: Control
 
 func _init(mission: Mission) -> void:
@@ -20,7 +19,7 @@ func _process(_dt: float) -> void:
 	m.god = Dev.rules.now.god
 	if m.pause_ui == null: Engine.time_scale = Dev.rules.now.pace
 	if Dev.rules.now.fuel: refill()
-	if Dev.rules.now.shots != shots: crowd(Dev.rules.now.shots)
+	m.crowd = float(Dev.rules.now.shots)          # BULLET HELL of the options does not count here
 	log.append([m.clock, m.tally.dealt])
 	while m.clock - log[0][0] > WINDOW: log.pop_front()
 	best = maxf(best, now())
@@ -30,10 +29,6 @@ func now() -> float:
 	if log.is_empty(): return 0.0
 	var t: float = m.clock - log[0][0]
 	return (m.tally.dealt - log[0][1]) / t if t > 1.0 else 0.0
-
-func crowd(to: float) -> void:
-	m.crowd(to / shots)
-	shots = to
 
 func refill() -> void:
 	var p := m.player

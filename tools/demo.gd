@@ -95,7 +95,7 @@ func next() -> void:
 	looks = []
 	m.manual = true
 	add_child(m)
-	if a.has("crowd"): m.crowd(float(a.crowd))
+	if a.has("crowd"): m.crowd = float(a.crowd)
 	m.god = a.has("god")
 	m.bot = Bot.new()
 	m.bot.skill = float(a.skill)

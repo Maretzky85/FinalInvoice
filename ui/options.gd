@@ -7,7 +7,7 @@ const TABS := [
 	["SOUND", ["music", "MUSIC", "s"], ["band", "MUSIC STYLE", "c"], ["sfx", "SOUND EFFECTS", "s"], ["voice", "VOICES", "s"]],
 	["PICTURE", ["fullscreen", "FULLSCREEN", "b"], ["quality", "GRAPHICS", "c"], ["gpu", "GRAPHICS CARD", "go"], ["hud", "SIZE OF DISPLAY", "c"], ["shake", "SCREEN SHAKE", "s"], ["fps", "SHOW FPS", "b"]],
 	["CONTROLS", ["controls", "KEYS AND BUTTONS", "go"], ["autofire", "AUTOFIRE", "b"], ["rumble", "RUMBLE", "b"]],
-	["GAME", ["dolores", "DOLORES", "c"], ["pad_map", "SHOW BUTTONS IN FLIGHT", "b"], ["reports", "MY REPORTS", "go"]]]
+	["GAME", ["dolores", "DOLORES", "c"], ["hell", "BULLET HELL", "b"], ["pad_map", "SHOW BUTTONS IN FLIGHT", "b"], ["reports", "MY REPORTS", "go"]]]
 const W := 1100.0
 const PITCH := 72.0
 static var last := 0        ## the tab that was open
@@ -95,6 +95,7 @@ func _change(key: String, d: int, wrap_it: bool) -> void:
 	Game.settings[key] = v
 	Game.save_settings()
 	if key == "fullscreen": Ui.apply_window()
+	if key == "hell" and Game.screen is Mission: Game.screen.crowd = Mission.HELL if v else 1.0
 	if key in ["quality", "fps"]: Gfx.apply()
 	if key == "band" and Game.screen is Mission and Game.screen.state == "play" and Game.screen.bosses.is_empty(): Sfx.play_music(Game.screen.band.tune())
 	if key == "rumble" and v: Pad.rumble(0.5, 0.5, 0.2)

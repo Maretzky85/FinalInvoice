@@ -1952,11 +1952,24 @@ func shots() -> void:
 	ok(m.state == "outro" and m.bullets.foe.is_empty(), "client lost: state %s, shots left %d" % [m.state, m.bullets.foe.size()])
 	m.free()
 	# no bullet hell (docs/BALANCE.md): fewer shots are heavier shots, a collision stays what it was
-	m = fresh.call(plain)
-	var was: Dictionary = m.diff.duplicate()
-	m.crowd(0.5)
-	ok(is_equal_approx(m.diff.fire, was.fire * 0.5) and is_equal_approx(m.diff.shot, was.shot * 2.0) and is_equal_approx(m.diff.dmg, was.dmg), "half the shots, each twice as strong")
-	m.free()
+	var fired := func(hell: bool, level: String) -> Array:          # [shots, harm of one] of ten seconds under one gun
+		Game.settings.hell = hell
+		Game.p.difficulty = level
+		var war: Mission = fresh.call(plain)
+		var e := Enemy.new()
+		war.add_child(e)
+		e.setup(war, {"id": "t", "hp": 9999, "r": 1.2, "pay": 0, "size": "s", "model": "pickups/crate", "move": {"type": "hold"}, "guns": [{"type": "aimed", "every": 0.5, "delay": 0.5, "speed": 0.01, "dmg": 10}]}, Vector2(0, -8))
+		for i in 600: e.battery.step(1.0 / 60.0)
+		var out := [war.bullets.foe.size(), war.bullets.foe[0].dmg]
+		war.free()
+		return out
+	var calm: Array = fired.call(false, "hard")
+	var hell: Array = fired.call(true, "hard")
+	var usual: Array = fired.call(false, "normal")
+	Game.settings.hell = false
+	ok(absi(calm[0] - usual[0]) <= 1, "SENIOR PARTNER does not shoot more often: %s, FREELANCER %s" % [calm, usual])
+	ok(absf(float(hell[0]) / calm[0] - Mission.HELL) < 0.1 and is_equal_approx(hell[1] * Mission.HELL, calm[1]), "BULLET HELL: more shots, each weaker: %s, without %s" % [hell, calm])
+	ok(is_equal_approx(hell[1], 10.0 * Game.DIFF.hard.dmg), "and as strong as they were before there was a choice")
 	for e in DB.all("enemies"): for g in e.get("guns", []):
 		var rate := float(g.get("count", 1)) * float(g.get("burst", 1)) / float(g.get("every", 2.0))
 		ok(rate <= 10.01, "%s: %.1f shots a second from one gun" % [e.id, rate])

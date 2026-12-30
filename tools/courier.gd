@@ -210,10 +210,9 @@ func laboratory() -> void:
 	Dev.enter()
 	Dev.fly()
 	await wait(3.0)
-	var fire := float(Game.screen.diff.fire)
 	Dev.rules.now.shots = 2.0
 	await wait(0.3)
-	check(is_equal_approx(float(Game.screen.diff.fire), fire * 2.0), "more shots, also in the middle of a flight")
+	check(is_equal_approx(Game.screen.crowd, 2.0), "more shots, also in the middle of a flight")
 	var p: Player = Game.screen.player
 	p.control = true
 	p.iframe = 0.0

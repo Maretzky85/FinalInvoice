@@ -353,7 +353,7 @@ func options() -> void:
 	var o: UiOptions = Game.screen.find_children("*", "UiOptions", true, false)[0]
 	var keys := []
 	for t in UiOptions.TABS: for r in t.slice(1): keys.append(r[0])
-	for k in ["music", "band", "sfx", "voice", "shake", "dolores", "hud", "autofire", "rumble", "fullscreen", "quality", "gpu", "fps", "controls", "pad_map", "reports"]: check(keys.count(k) == 1, "options: %s is there once" % k)
+	for k in ["music", "band", "sfx", "voice", "shake", "dolores", "hud", "autofire", "rumble", "fullscreen", "quality", "gpu", "fps", "controls", "pad_map", "hell", "reports"]: check(keys.count(k) == 1, "options: %s is there once" % k)
 	check(focus() == o.tabs[0], "options: opens on the first tab")
 	await hits("r")
 	check(UiOptions.last == 1 and focus() == o.tabs[1] and o.rows.size() == 5, "options: right leads to the next tab")

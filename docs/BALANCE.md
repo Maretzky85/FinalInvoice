@@ -7,7 +7,7 @@ Decided with Maro on 2026-12-30, in a grilling of three rounds.
 - Lost flights, first try, sensible ship: Earth almost none, Moon and Mars 1 of 4, Ledger 1 of 3. Never more than 3 in a row.
 - A great ship may crush a few wars. Enemies catch up only when it would get boring.
 - Guns: shop guns of one stage about equal, each good at something else. Found ones up to 25% better, legends up to 50%. None useless.
-- **No bullet hell** (neither Tyrian nor Raptor felt like one). Enemy shots on the screen in busy moments (the busiest tenth of a flight): Earth 20, Moon 25, Mars 30, Ledger 35. Bosses more for a few seconds, SENIOR PARTNER a quarter more.
+- **No bullet hell** (neither Tyrian nor Raptor felt like one). Enemy shots on the screen in busy moments (the busiest tenth of a flight): Earth 20, Moon 25, Mars 30, Ledger 35. Bosses more for a few seconds. A quarter more only with BULLET HELL (OPTIONS, GAME), which the player may switch on at any difficulty.
 - Strong guns never bring more shots, only tougher targets.
 - Late wars get hard through tougher and smarter enemies, ones to kill first, attacks from the sides and from behind, targets on the ground, and few heavy shots one can see coming.
 
@@ -78,3 +78,6 @@ Then on the new version, very tired (four hours of sleep):
 - "A feeling of bullet hell at later levels: I looked for openings between the shots, not at the enemies. But it does not say too much yet."
 So the edge is where one starts looking for gaps instead of targets: about 40 to 50 in busy moments. The bot sees fewer shots than Maro in the same war (Mars 2 on SENIOR PARTNER 23 against 36 to 50): its numbers are too low there.
 The answers about bosses before this day are worth nothing when the flight was lost early: the question came also without a boss. Now it only comes when one arrived.
+
+SENIOR PARTNER no longer shoots more often, each shot is a quarter stronger instead (`DIFF.shot`). The crowd it had is an option now, at any difficulty: BULLET HELL (Maro: "so player can decide what goes harder, or how"; `Mission.crowd`, `Mission.HELL`). On SENIOR PARTNER it gives exactly what was there before. The lab ignores it, it has ENEMY SHOTS.
+Bot of 0.6 s on SENIOR PARTNER, busy moments with BULLET HELL and without: Mars 2 23 and 20, Mars 4 46 and 36, Ledger 3 48 and 42, Ledger 5 54 and 41. Won 12 and 9 of 30.

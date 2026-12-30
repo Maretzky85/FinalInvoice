@@ -417,6 +417,8 @@ func run() -> void:
 		await shot("pause", 0.8)
 		UiOptions.open(p.root)
 		await shot("options", 0.8)
+		p.find_children("*", "UiOptions", true, false)[0].show_tab(3)
+		await shot("options_game", 0.4)
 		p.queue_free()
 		Game.screen = null
 		war.free()
