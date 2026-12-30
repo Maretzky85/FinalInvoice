@@ -303,11 +303,11 @@ func orbit(w: Dictionary, key: String, dt: float) -> void:
 		var q := c + Vector2.from_angle(deg_to_rad(base + float(s[1]))) * float(s[0])
 		m.blades.append([q, sz * 2.3, col, m.t, Growth.of(w)])
 		if w.get("block", false):
-			m.bullets.foe = m.bullets.foe.filter(func(b):
-				if b.pos.distance_squared_to(q) > (sz + b.r) * (sz + b.r): return true
+			var got := m.bullets.near(q, sz)
+			for b in got:
 				m.fx.sparks(m.v3(b.pos), 2, 6.0, col)
 				if w.has("reflect"): quirks.reflect(w, b)
-				return false)
+			m.bullets.remove(got)
 	var n := tick(key + "o", w, dt)
 	if n <= 0: return
 	for e in m.enemies:

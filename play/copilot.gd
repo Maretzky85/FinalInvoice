@@ -64,7 +64,7 @@ func gran() -> void:
 func goose() -> void:
 	if cd > 0.0: return
 	var p := m.player.pos
-	if m.bullets.foe.filter(func(b): return b.pos.distance_to(p) < REACH).size() < MANY: return
+	if m.bullets.near(p, REACH, false).size() < MANY: return
 	m.bullets.clear_near(p, REACH)
 	m.fx.p(Fx.RING, m.v3(p), Vector3.ZERO, 1.0, REACH * 2.0, 0.35, Color(d.col))
 	m.comic("HONK!", p + Vector2(0, -3), 1.6, Color(d.col))

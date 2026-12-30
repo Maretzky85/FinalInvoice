@@ -70,7 +70,7 @@ func _holes(dt: float) -> void:
 		m.fx.p(Fx.SPARK, m.v3(h.pos + Vector2.from_angle(randf() * TAU) * rad), Vector3.ZERO, 0.1, 0.05, 0.3, col)
 		if randf() < dt * 20.0: m.fx.p(Fx.RING, m.v3(h.pos), Vector3.ZERO, rad, 0.2, 0.4, col)
 		m.blades.append([h.pos, float(w.size) * 3.0, col, m.t, Growth.of(w)])
-		m.bullets.foe = m.bullets.foe.filter(func(b): return b.pos.distance_to(h.pos) > rad * 0.5)
+		m.bullets.remove(m.bullets.near(h.pos, rad * 0.5, false))
 		h.acc += dt * float(w.rate)
 		var n := int(h.acc)
 		h.acc -= n

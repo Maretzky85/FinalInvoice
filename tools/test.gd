@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "school", "economy", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
+const GROUPS := ["scripts", "school", "economy", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "shots", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -1736,6 +1736,57 @@ func rifts() -> void:
 	for i in 30: m.step(1.0 / 60.0)
 	ok(absf(b.pos.y + 10.0) < 0.3, "bullets hang in frozen time")
 	m.free()
+
+## Enemy shots leave the screen through Bullets.near and remove, also in the middle of their own movement.
+func shots() -> void:
+	Game.p = Game.new_profile()
+	var fresh := func(def: Dictionary) -> Mission:
+		var m := Mission.new()
+		m.def = def
+		m.manual = true
+		m.god = true
+		add_child(m)
+		for i in 120: m.step(1.0 / 60.0)
+		m.bullets.clear_foe()
+		return m
+	var plain := {"id": "t", "region": "earth", "scene": "farms", "events": [{"t": 999.0, "spawn": "earth_dart"}]}
+	# the client is lost: nothing may shoot any more, whatever was in the air first
+	var m: Mission = fresh.call(Contracts.make("escort", "earth", 3, 0.2))
+	var job: Object = m.duty.job
+	for i in 6: m.bullets.shoot(job.pos + Vector2(-9, -8 - i), PI / 2.0, 0.01, 1.0, 0.3, Color.RED)
+	m.bullets.shoot(job.pos, PI / 2.0, 0.01, 1.0, 0.3, Color.RED)
+	job.hp = 0.01
+	job.last = -9.0
+	m.step(1.0 / 60.0)
+	ok(m.state == "outro" and m.bullets.foe.is_empty(), "client lost: state %s, shots left %d" % [m.state, m.bullets.foe.size()])
+	m.free()
+	m = fresh.call(plain)
+	var b := m.bullets
+	var at := Vector2(-8, -8)
+	for x in [0.0, 1.0, 2.0, 5.0]: b.shoot(at + Vector2(x, 0), 0.0, 0.01, 1.0, 1.0, Color.RED)      # radius 0.7
+	ok(b.near(at, 1.5).size() == 3 and b.near(at, 1.5, false).size() == 2, "near: by the edge %d, by the middle %d" % [b.near(at, 1.5).size(), b.near(at, 1.5, false).size()])
+	b.remove(b.near(at, 1.5))
+	ok(b.foe.size() == 1 and b.near(at, 50.0).size() == 1, "remove: the far one stays, left %d" % b.foe.size())
+	b.clear_foe()
+	# a hit takes others away and a new one is fired, while the list is being moved
+	var p := m.player
+	for x in [-6.0, 0.0, 6.0]: b.shoot(p.pos + Vector2(x, 0), 0.0, 0.01, 1.0, 0.3, Color.RED)
+	var trap := Trap.new()
+	trap.pos = p.pos
+	trap.r = p.r
+	trap.hit = func():
+		b.remove(b.near(p.pos, 7.0))
+		b.shoot(p.pos + Vector2(0, -12), 0.0, 0.01, 1.0, 0.3, Color.RED)
+	m.player = trap
+	b._foe(1.0 / 60.0)
+	m.player = p
+	trap.free()
+	ok(b.foe.size() == 1 and b.foe[0].pos.distance_to(p.pos) > 11.0, "removed in the middle of the step, left %d" % b.foe.size())
+	m.free()
+
+class Trap extends Player:
+	var hit: Callable
+	func hurt(_d: float, _from: Vector2, _steady := false, _leak := 0.0) -> void: hit.call()
 
 ## Systems, lanes, routes, the day rule, old saves.
 func places() -> void:

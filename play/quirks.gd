@@ -54,17 +54,17 @@ func coin(b: Bullets.B, en: Enemy) -> void:
 # ---------- odd guns: in every shop (data/weapons/odd.json) ----------
 ## "soak": the shot swallows up to n enemy bullets and gets stronger with each.
 func soak(b: Bullets.B) -> void:
-	var keep: Array[Bullets.B] = []
-	for f in m.bullets.foe:
-		if b.gen >= int(b.w.soak) or f.pos.distance_squared_to(b.pos) > (b.r + f.r + 0.25) * (b.r + f.r + 0.25): keep.append(f)
-		else:
-			b.gen += 1
-			b.dmg *= 1.25
-			b.wid *= 1.1
-			b.len *= 1.1
-			b.r *= 1.1
-			m.fx.sparks(m.v3(f.pos, 0.4), 2, 5.0, b.col)
-	m.bullets.foe = keep
+	var room := maxi(0, int(b.w.soak) - b.gen)
+	if room == 0: return
+	var got := m.bullets.near(b.pos, b.r + 0.25).slice(0, room)
+	for f in got:
+		b.gen += 1
+		b.dmg *= 1.25
+		b.wid *= 1.1
+		b.len *= 1.1
+		b.r *= 1.1
+		m.fx.sparks(m.v3(f.pos, 0.4), 2, 5.0, b.col)
+	m.bullets.remove(got)
 
 ## "pop": the shot ends in a ring of n small ones.
 func pop(b: Bullets.B) -> void:

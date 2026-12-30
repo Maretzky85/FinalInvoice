@@ -37,6 +37,7 @@ class B:
 	var gen := 0            ## how often it was copied
 	var hp := 0.0           ## > 0: can be shot down (enemy missiles)
 	var home := Vector2.ZERO
+	var gone := false       ## enemy shots: taken away by Bullets.remove
 class Laser:
 	var owner: Enemy
 	var at := Vector2.ZERO
@@ -87,6 +88,11 @@ func _pool(prio: int) -> MultiMesh:
 # ---------- enemy fire ----------
 func shoot(pos: Vector2, dir: float, speed: float, dmg: float, size: float, col: Color, shape := 1, accel := 0.0, skin := 0) -> B:
 	if foe.size() > 420: return null
+	var b := _make(pos, dir, speed, dmg, size, col, shape, accel, skin)
+	foe.append(b)
+	return b
+
+func _make(pos: Vector2, dir: float, speed: float, dmg: float, size: float, col: Color, shape: int, accel: float, skin: int) -> B:
 	var b := B.new()
 	b.pos = pos
 	b.vel = Vector2.from_angle(dir) * speed
@@ -107,12 +113,39 @@ func shoot(pos: Vector2, dir: float, speed: float, dmg: float, size: float, col:
 	b.spd = speed
 	b.way = Skins.WAY.get(skin if skin else shape, "")
 	b.bend = 0.45 if b.sd < 0.5 else -0.45
-	foe.append(b)
 	return b
+
+## The enemy shots around a place. edge: a shot counts as soon as its rim is inside, otherwise its middle has to be.
+func near(p: Vector2, reach: float, edge := true) -> Array[B]:
+	var out: Array[B] = []
+	for b in foe:
+		var l := reach + b.r if edge else reach
+		if b.pos.distance_squared_to(p) <= l * l and not b.gone: out.append(b)
+	return out
+
+## Takes these enemy shots off the screen. The only way to do it from outside, besides clear_foe(); works at any moment, also while the shots are being moved.
+func remove(list: Array[B]) -> void:
+	if list.is_empty(): return
+	for b in list: b.gone = true
+	if _moving: _cut = true
+	else: _sweep()
+var _moving := false
+var _cut := false
+
+func _sweep() -> void:
+	var keep: Array[B] = []
+	for b in foe: if not b.gone: keep.append(b)
+	foe = keep
+
+## Puff.
+func fizzle(b: B) -> void: m.fx.p(Fx.VOXEL, m.v3(b.pos), Vector3.ZERO, 0.3, 0.05, 0.4, b.col, 0.0, 1.0, 0.0, 6.0)
+
+## The lasers of one enemy go out, or all of them.
+func cut_lasers(who: Enemy = null) -> void: lasers = lasers.filter(func(l): return who != null and l.owner != who)
 
 func clear_foe(to_coins := false) -> void:
 	for b in foe:
-		m.fx.p(Fx.VOXEL, m.v3(b.pos), Vector3.ZERO, 0.3, 0.05, 0.4, b.col, 0.0, 1.0, 0.0, 6.0)
+		fizzle(b)
 		if to_coins and randf() < 0.35: m.pickups.add("coin", b.pos, 3)
 	foe.clear()
 	_born.clear()
@@ -121,8 +154,9 @@ func clear_foe(to_coins := false) -> void:
 
 ## Only those near p; lasers stay.
 func clear_near(p: Vector2, rad: float) -> void:
-	for b in foe: if b.pos.distance_to(p) < rad: m.fx.p(Fx.VOXEL, m.v3(b.pos), Vector3.ZERO, 0.3, 0.05, 0.4, b.col, 0.0, 1.0, 0.0, 6.0)
-	foe = foe.filter(func(b): return b.pos.distance_to(p) >= rad)
+	var hit := near(p, rad, false)
+	for b in hit: fizzle(b)
+	remove(hit)
 
 # ---------- update ----------
 func step(dt: float) -> void:
@@ -265,7 +299,9 @@ func _foe(dt: float) -> void:
 	_late.clear()
 	var keep: Array[B] = []
 	var pl := m.player
+	_moving = true
 	for b in foe:
+		if b.gone: continue
 		b.t += dt
 		b.life -= dt
 		if b.turn > 0.0 and b.t < 3.2 and not pl.dead:
@@ -288,15 +324,18 @@ func _foe(dt: float) -> void:
 						break
 		if ok and not pl.dead and b.pos.distance_squared_to(pl.pos) < (b.r + pl.r) * (b.r + pl.r):
 			_sting(b)
-			if wiped: return
+			if wiped: break
 			ok = false
 		if ok:
 			keep.append(b)
 			m.graze.watch(b)
+	_moving = false
 	if wiped: return
 	keep.append_array(_born)
 	_born.clear()
 	foe = keep
+	if _cut: _sweep()
+	_cut = false
 
 var _born: Array[B] = []
 ## Movement of the special enemy shots. All of it is slow enough to read, and starts a moment after the shot was fired.
@@ -330,11 +369,9 @@ func _way(b: B, dt: float) -> void:
 				b.bounces = 1
 				if b.sd < 0.4 and foe.size() + _born.size() < 400:
 					for k in [-1.0, 1.0]:
-						var c := shoot(b.pos, b.ang + 0.24 * k, b.spd, b.dmg * 0.7, b.r / 0.7 * 0.75, b.col, b.shape, 0.0, b.skin)
-						if c:
-							foe.erase(c)
-							c.bounces = 1
-							_born.append(c)
+						var c := _make(b.pos, b.ang + 0.24 * k, b.spd, b.dmg * 0.7, b.r / 0.7 * 0.75, b.col, b.shape, 0.0, b.skin)
+						c.bounces = 1
+						_born.append(c)
 					b.life = 0.0
 
 ## An enemy shot hits the ship.

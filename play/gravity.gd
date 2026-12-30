@@ -85,7 +85,7 @@ func add_well(d: Dictionary, boss: Boss = null) -> void:
 func stop(secs: float) -> void:
 	halt = maxf(halt, secs)
 	pocketed = 0
-	m.bullets.lasers.clear()
+	m.bullets.cut_lasers()
 	m.white(0.5, Color("bfe6ff"))
 	Sfx.play("special_emp", 0.0, 0.5)
 	for k in 3: m.fx.p(Fx.RING, m.v3(m.player.pos), Vector3.ZERO, 0.5, 12.0 + k * 9.0, 0.7, Color("bfe6ff"), k * 0.08)
@@ -320,18 +320,15 @@ func _frozen(dt: float) -> void:
 	m.t -= dt * (1.0 if m.bosses.is_empty() and m.state == "play" else 0.0)
 	for q in m.pending + m.later: q[0] += dt
 	m.terrain.move(-m.terrain.speed * dt * 0.96)
-	var keep: Array[Bullets.B] = []
-	for b in m.bullets.foe:
-		if b.pos.distance_to(m.player.pos) > 2.7:
-			keep.append(b)
-			continue
+	var got := m.bullets.near(m.player.pos, 2.7, false)
+	for b in got:
 		pocketed += 1
 		m.fx.p(Fx.VOXEL, m.v3(b.pos), Vector3.ZERO, 0.4, 0.05, 0.4, GOLD, 0.0, 1.0, 0.0, 6.0)
 		m.tally.earn(3.0 * m.tally.wage)
 		m.player.add_fury(0.8)
 		Sfx.play("coin", -8.0, 1.0 + minf(0.8, pocketed * 0.02))
 		if pocketed % 10 == 0: m.comic("%d POCKETED" % pocketed, b.pos, 0.9, Color("ffd23a"))
-	m.bullets.foe = keep
+	m.bullets.remove(got)
 	if randf() < dt * 20.0: m.fx.p(Fx.VOXEL, Vector3(randf_range(-15, 15), 0, randf_range(-13, 9)), Vector3.ZERO, 0.12, 0.02, 1.0, Color("bfe6ff"))
 	if halt - dt <= 0.0:
 		m.white(0.35, Color("ffe0b0"))

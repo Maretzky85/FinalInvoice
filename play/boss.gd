@@ -173,7 +173,7 @@ func next_phase() -> void:
 	adds_t = 1.5
 	var ph: Dictionary = def.phases[phase]
 	battery.fit(ph.get("guns", []) + (def.get("form2", {}).get("guns", []) if formed else []))
-	m.bullets.lasers = m.bullets.lasers.filter(func(l): return l.owner != self)
+	m.bullets.cut_lasers(self)
 	if phase > 0:
 		m.bullets.clear_foe(true)
 		Sfx.play("boss_phase")

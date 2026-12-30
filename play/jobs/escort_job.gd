@@ -55,12 +55,9 @@ func step(dt: float, playing: bool) -> void:
 	if hp < hp_max * 0.6 and randf() < dt * (20.0 if hp < hp_max * 0.3 else 8.0):
 		m.fx.p(Fx.SMOKE, vip.position + Fx.rnd3() * 1.5, Vector3(0, 2, 5), 0.4, 1.5, 1.1, Color(0.1, 0.08, 0.12, 0.7))
 	if not playing: return
-	var keep: Array[Bullets.B] = []
-	for b in m.bullets.foe:
-		if absf(b.pos.x - pos.x) < 2.6 and _touches(b.pos, b.r):
-			_hurt(b.dmg, b.pos)
-		else: keep.append(b)
-	m.bullets.foe = keep
+	var got := m.bullets.near(pos, 4.1).filter(func(b): return absf(b.pos.x - pos.x) < 2.6 and _touches(b.pos, b.r))      # 4.1: from the middle to the ends
+	for b in got: _hurt(b.dmg, b.pos)
+	m.bullets.remove(got)
 	for e in m.enemies:
 		if e.dead or e.off or e.ground or not e.lone() or not _touches(e.pos, e.r * 0.8) or m.clock - float(rams.get(e, -9.0)) < 0.7: continue
 		rams[e] = m.clock
