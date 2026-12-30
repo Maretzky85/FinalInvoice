@@ -81,3 +81,11 @@ The answers about bosses before this day are worth nothing when the flight was l
 
 SENIOR PARTNER no longer shoots more often, each shot is a quarter stronger instead (`DIFF.shot`). The crowd it had is an option now, at any difficulty: BULLET HELL (Maro: "so player can decide what goes harder, or how"; `Mission.crowd`, `Mission.HELL`). On SENIOR PARTNER it gives exactly what was there before. The lab ignores it, it has ENEMY SHOTS.
 Bot of 0.6 s on SENIOR PARTNER, busy moments with BULLET HELL and without: Mars 2 23 and 20, Mars 4 46 and 36, Ledger 3 48 and 42, Ledger 5 54 and 41. Won 12 and 9 of 30.
+
+Mars 2 four more times, the same evening. Twice in a ship made fair for a later war (guns 1.49x, just under the warning at 1.5x): FREELANCER won ("overpowered most of the time", the boss a bit too hard), SENIOR PARTNER won ("felt balanced for me here"). Then in one that fits (guns 0.9x, shield and hull 1.1x): FREELANCER won, lowest hull 64%, busy 34, fun 5, war and boss just right; SENIOR PARTNER lost at 1:10, fun 5, just right.
+**Right on FREELANCER, as far as Maro goes: Moon 2, Mars 2.** SENIOR PARTNER is Maro's level: hard, fair, fun.
+"A bit too much bullets from my ship": the second note of that kind. For the session on guns.
+MAKE IT FAIR now goes along to the next war until a part is changed by hand (`LabFit.follow`), and the lab warns from 1.25x.
+
+**Maro does not fly the Ledger: no spoilers, it is there to be played.** Bots only. It got `Tuning.PUSH` 1.2 (1.3 and 1.45 were too much: 11 and 14 of 25 first tries lost), and Ledger 4 and 5 a `foe` that takes most of it back, because those were lost most and got crowded again.
+Ten whole careers with the final settings: all finish, never more than 2 lost in a row. First tries lost, of 50 each: Earth 1, Moon 16, Mars 11, Ledger 12 (goal about 17; left a little under it, because nobody but the bots has flown it).

@@ -62,6 +62,7 @@ static func _recall() -> void:
 	setup = DAY_ONE.duplicate(true)
 	if d.get("pilot") is String: setup.pilot = d.pilot
 	if d.get("came") is String: setup.came = d.came
+	if d.get("fair") is String: setup.fair = d.fair
 	if d.get("mission") is Dictionary: setup.mission.merge(d.mission, true)
 	rules.take(d.switches if d.get("switches") is Dictionary else {})
 
@@ -84,6 +85,10 @@ static func hire(id: String, keep := false) -> void:
 
 ## The ship is not the one the pilot came with any more. Unknown pilots count as changed.
 static func changed() -> bool: return setup.get("came", "") != _ship_as_text()
+
+## The ship was made fair (LabFit) and nobody has touched it since: it goes along to the next war.
+static func fair() -> bool: return setup.get("fair", "") == _ship_as_text()
+static func call_it_fair() -> void: setup.fair = _ship_as_text()
 
 static func _ship_as_text() -> String:
 	return "%s %s" % [Game.p.ship, " ".join(Game.SLOTS.map(func(sl):

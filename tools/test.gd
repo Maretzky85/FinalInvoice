@@ -1322,8 +1322,8 @@ func push() -> void:
 		Tuning.apply(d, m)
 		return float(d.dmg) / float(Game.DIFF[level].dmg) / float(Tuning.of(id).k)
 	Game.p = Game.new_profile()
-	ok(is_equal_approx(got.call("normal", "moon_2"), 1.35) and is_equal_approx(got.call("hard", "mars_2"), 1.5) and is_equal_approx(got.call("normal", "earth_4"), 1.15), "wars are pushed")
-	ok(is_equal_approx(got.call("easy", "moon_2"), 1.0) and Tuning.GENTLE.all(func(id): return is_equal_approx(got.call("normal", id), 1.0)) and is_equal_approx(got.call("normal", "ledger_2"), 1.0), "not for beginners, not the first war, not yet the Ledger")
+	ok(is_equal_approx(got.call("normal", "moon_2"), 1.35) and is_equal_approx(got.call("hard", "mars_2"), 1.5) and is_equal_approx(got.call("normal", "earth_4"), 1.15) and is_equal_approx(got.call("normal", "ledger_2"), 1.2), "wars are pushed")
+	ok(is_equal_approx(got.call("easy", "moon_2"), 1.0) and Tuning.GENTLE.all(func(id): return is_equal_approx(got.call("normal", id), 1.0)), "not for beginners, not the first war")
 	Game.p.flags.year = 1
 	ok(is_equal_approx(got.call("normal", "moon_2"), 1.0), "New Game+ has its own measure")
 	Game.p = Game.new_profile()
