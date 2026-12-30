@@ -79,6 +79,8 @@ title base map earth moon mars ledger boss_mini boss_earth boss_moon boss_mars b
 
 - A weapon hurts an enemy: always through `player.guns.deal(w, enemy, damage, place)`, never `e.hurt` plus effects by hand. Whom weapons touch at all: `Enemy.solid()`. Test: `hits`
 
+Cargo: always through `Cargo.add(good, n, paid)`, `remove`, `clear` (core/cargo.gd), never by writing to `Game.p.cargo`: the hold keeps what was paid with it. Remembered prices: `Trade.note(station)`, `Trade.known(good)`. Test: `hold`.
+
 Enemy shots: find them with `Bullets.near(place, reach)`, take them away with `Bullets.remove(list)` or `clear_foe()`, at any moment. Never assign `bullets.foe` from outside: a flight that ends meanwhile has cleared it. Lasers: `cut_lasers(who)`. Test: `shots`.
 
 Whatever lies on top of a page (questions, options, handbook) extends `UiSheet` (ui/sheet.gd): fields for the state, `open()` calls `lay()`, `build()` makes the controls and may run again. Layers, focus, menu buttons and a changed window are done there. "Is something open?": `UiSheet.over(stage)`. Test: `PART=reshape tools/ui_nav.sh`

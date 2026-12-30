@@ -586,7 +586,7 @@ func _info_station(c: UiPanel, l: Dictionary) -> void:
 		y += Ui.para(c, Vector2(74, y), s, w - 120.0, 25, Ui.GOLD) + 6.0
 	c.draw_line(Vector2(36, y), Vector2(w - 44, y), Color(c.edge, 0.3), 2.0)
 	y += 12.0
-	var mem: Dictionary = UiEcon.memory().get(l.id, {})
+	var mem: Dictionary = Trade.memory().get(l.id, {})
 	Ui.text(c, Vector2(36, y), "PRICES", 27, Ui.GOLD, {"title": true})
 	var low := c.size.y - (176.0 if Encounters.passenger() != "" else 140.0)
 	if mem.is_empty():
@@ -603,7 +603,7 @@ func _info_station(c: UiPanel, l: Dictionary) -> void:
 			if y > low: break
 			if not mem.has(g.id): continue
 			var pr := int(mem[g.id][0])
-			var n := int(Game.p.cargo.get(g.id, 0))
+			var n := Cargo.have(g.id)
 			var gw := Ui.text(c, Vector2(36, y), ("%d x " % n if n > 0 else "") + g.name, 24, Ui.GOLD if n > 0 else Ui.TEXT, {"w": 250.0})
 			var ev := Trade.event(g.id, l.id)
 			if not ev.is_empty(): Ui.icon(c, "up" if float(ev.mul) > 1.0 else "down", Vector2(54 + gw, y + 15), 10, Ui.ORANGE if float(ev.mul) > 1.0 else Ui.GREEN)

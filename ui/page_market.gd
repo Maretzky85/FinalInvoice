@@ -43,8 +43,8 @@ func _amount(i: int, j: int) -> int:
 	var g: Dictionary = goods[i]
 	var pr := _here(g)
 	if pr <= 0: return 0
-	if COLS[j][0] == "sell": return mini(COLS[j][1], int(Game.p.cargo.get(g.id, 0)))
-	return Trade.affordable(g.id, mini(COLS[j][1], Game.cargo_max() - Game.cargo_used()))
+	if COLS[j][0] == "sell": return mini(COLS[j][1], Cargo.have(g.id))
+	return Trade.affordable(g.id, mini(COLS[j][1], Cargo.room()))
 
 func refresh() -> void:
 	for i in cells.size():
@@ -63,14 +63,11 @@ func _focus(i: int, j: int) -> void:
 func _do(i: int, j: int) -> void:
 	var g: Dictionary = goods[i]
 	if COLS[j][0] == "buy":
-		var money := int(Game.p.credits)
 		var n := Game.buy_good(g.id, COLS[j][1])
 		Sfx.play("ui_buy" if n > 0 else "ui_deny")
-		if n > 0:
-			_paid(g.id, n, money - int(Game.p.credits))
-			if g.get("illegal", false): base.say("You didn't get that from me. I don't know what that is. I don't know what anything is.")
+		if n > 0 and g.get("illegal", false): base.say("You didn't get that from me. I don't know what that is. I don't know what anything is.")
 	else:
-		var paid := int(round(_cost(g.id)))
+		var paid := int(round(Cargo.cost(g.id)))
 		var money := int(Game.p.credits)
 		var n := Game.sell_good(g.id, COLS[j][1])
 		Sfx.play("ui_sell" if n > 0 else "ui_deny")
@@ -79,21 +76,6 @@ func _do(i: int, j: int) -> void:
 			if paid > 0 and gain != 0:
 				base.toast("%s PROFIT" % Ui.cr(gain) if gain > 0 else "%s LOSS" % Ui.cr(gain), Ui.GREEN if gain > 0 else Ui.RED)
 				if gain > 0: Sfx.play("coin")
-			if not Game.p.cargo.has(g.id): _costs().erase(g.id)
-	refresh()          # the margin is known only now
-
-# average price paid, kept in the profile so the player sees his margin
-func _costs() -> Dictionary:
-	if not Game.p.flags.has("paid"): Game.p.flags.paid = {}
-	return Game.p.flags.paid
-
-func _cost(id: String) -> float: return float(_costs().get(id, 0.0)) if Game.p.cargo.has(id) else 0.0
-
-func _paid(id: String, n: int, total: int) -> void:
-	var have := int(Game.p.cargo.get(id, 0))
-	var before := have - n
-	var old := float(_costs().get(id, 0.0)) if before > 0 else 0.0
-	_costs()[id] = (old * before + float(total)) / maxf(1.0, have)
 
 func _draw_rows(c: Control) -> void:
 	for h in [["GOODS", 40.0], ["HOLD", 372.0], ["PRICE", 452.0], ["ELSEWHERE", 548.0]]:
@@ -110,10 +92,10 @@ func _draw_rows(c: Control) -> void:
 		Ui.icon(c, "crate", Vector2(46, mid - 2), 14, Color(g.color))
 		var nw := Ui.text(c, Vector2(72, mid - 18), g.name, 27, Ui.TEXT, {"w": 288.0 if not g.get("illegal", false) else 254.0})
 		if g.get("illegal", false): Ui.icon(c, "skull", Vector2(72 + nw + 20, mid - 1), 12, Ui.RED)
-		var n := int(Game.p.cargo.get(g.id, 0))
+		var n := Cargo.have(g.id)
 		Ui.text(c, Vector2(372, mid - 20), str(n) if n > 0 else "-", 32, Ui.TEXT if n > 0 else Color("6a6a95"), {"title": true, "w": 56.0, "al": 1})
 		var pr := _here(g)
-		var av := UiEcon.average(g.id)
+		var av := Trade.average(g.id)
 		if pr <= 0:
 			Ui.text(c, Vector2(452, mid - 16), "no buyer", 24, Color("8a8ab0"))
 			continue
@@ -150,7 +132,7 @@ func _draw_info(c: Control) -> void:
 	Ui.text(c, Vector2(36, y), "PRICES YOU REMEMBER", 27, Ui.GOLD, {"title": true})
 	y += 40.0
 	var here := _here(g)
-	var mem := UiEcon.known(g.id)
+	var mem := Trade.known(g.id)
 	if mem.is_empty():
 		y += Ui.para(c, Vector2(36, y), "None yet. Fly somewhere and write it on your hand.", w - 80.0, 25, Ui.DIM)
 	for k in mem.slice(0, 7):
@@ -176,6 +158,6 @@ func _draw_info(c: Control) -> void:
 	elif n > 0:
 		Ui.text(c, Vector2(36, yy), "SELL %d" % n, 36, Ui.TEXT, {"title": true, "w": w - 300.0})
 		Ui.price_tag(c, w - 44, yy + 2, Trade.sell_value(g.id, n))
-		var paid := _cost(g.id)
+		var paid := Cargo.cost(g.id)
 		if paid > 0.0: Ui.text(c, Vector2(36, yy + 48), "Paid %d each: %s %s" % [int(paid), Ui.cr(int(Trade.sell_value(g.id, n) - paid * n)), "profit" if Trade.sell_value(g.id, n) > paid * n else "loss"], 25, Ui.GREEN if Trade.sell_value(g.id, n) > paid * n else Ui.RED, {"w": w - 80.0})
 	else: Ui.text(c, Vector2(36, yy), "You have none of it.", 27, Ui.DIM)

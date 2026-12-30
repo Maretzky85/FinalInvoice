@@ -102,11 +102,9 @@ static func _lost(def: Dictionary, r: Dictionary) -> void:
 static func _spill(r: Dictionary) -> void:
 	if Game.p.cargo.is_empty(): return
 	r.lines.append(["Cargo lost: %d units" % Game.cargo_used(), 0])
-	Game.p.cargo.clear()
+	Cargo.clear()
 
 ## Found parts go to the locker, crates to the hold as far as there is room.
 static func _stow(r: Dictionary) -> void:
 	for q in r.loot: Game.give_part(q)
-	for g in r.crates:
-		var n := mini(int(r.crates[g]), Game.cargo_max() - Game.cargo_used())
-		if n > 0: Game.p.cargo[g] = int(Game.p.cargo.get(g, 0)) + n
+	for g in r.crates: Cargo.add(g, int(r.crates[g]))

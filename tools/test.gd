@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "school", "economy", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "shots", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
+const GROUPS := ["scripts", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "shots", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -32,6 +32,42 @@ func scripts(dir := "res://") -> void:
 		if f.ends_with(".gd"): ok(load(dir.path_join(f)).can_instantiate(), "does not compile: " + dir.path_join(f))
 	for d in DirAccess.get_directories_at(dir):
 		if not d.begins_with(".") and d != "build": scripts(dir.path_join(d))
+
+## What is aboard and what was paid for it stay together, whatever happens to the crates.
+func hold() -> void:
+	Game.p = Game.new_profile()
+	Game.p.credits = 100000
+	var money := int(Game.p.credits)
+	var n := Game.buy_good("noodles", 4)
+	var each := float(money - int(Game.p.credits)) / n
+	ok(n == 4 and is_equal_approx(Cargo.cost("noodles"), each), "bought: %.1f each, books say %.1f" % [each, Cargo.cost("noodles")])
+	Encounters.apply({"goods": {"noodles": 4}}, [])
+	ok(Cargo.have("noodles") == 8 and is_equal_approx(Cargo.cost("noodles"), each * 0.5), "four free ones halve the average")
+	Game.sell_good("noodles", 3)
+	ok(Cargo.have("noodles") == 5 and is_equal_approx(Cargo.cost("noodles"), each * 0.5), "selling some leaves the average alone")
+	Game.p = JSON.parse_string(JSON.stringify(Game.p))          # as a saved file gives it back
+	ok(Cargo.have("noodles") == 5 and is_equal_approx(Cargo.cost("noodles"), each * 0.5), "after loading the file too")
+	# every way to lose all of it, then a free crate of the same kind
+	for way in ["crash", "patrol", "thieves", "contraband thieves", "sold"]:
+		Game.p = Game.new_profile()
+		Game.p.stats.missions = 5
+		var g := "fun" if way in ["patrol", "contraband thieves"] else "noodles"
+		Cargo.add(g, 5, 200)
+		match way:
+			"crash", "patrol": Game.finish_mission({"id": "x", "region": "earth"}, {"win": way == "patrol", "money": 0, "kills": 1, "total": 9, "best_combo": 1, "customs": "seized" if way == "patrol" else ""})
+			"thieves": Encounters.apply({"lose": 1.0}, [])
+			"contraband thieves": Encounters.apply({"lose_illegal": true}, [])
+			"sold": Game.sell_good(g, 5)
+		ok(Cargo.have(g) == 0, way + ": still aboard: %d" % Cargo.have(g))
+		Encounters.apply({"goods": {g: 1}}, [])
+		ok(Cargo.have(g) == 1 and Cargo.cost(g) == 0.0, way + ": a free crate costs %.1f" % Cargo.cost(g))
+	# a full hold takes no more, and what did not fit is not in the books
+	Game.p = Game.new_profile()
+	ok(Cargo.add("scrap", 999, 0) == Game.cargo_max() and Cargo.room() == 0 and Cargo.add("noodles", 1, 50) == 0 and Cargo.cost("noodles") == 0.0, "a full hold")
+	ok(Cargo.remove("scrap", 999) == Game.cargo_max() and Cargo.remove("scrap", 1) == 0 and Game.p.cargo.is_empty(), "an empty hold")
+	# prices from a neighbour are noted like one's own
+	Trade.note(Game.neighbours()[0])
+	ok(Trade.memory().has(Game.neighbours()[0]) and not Trade.known(Game.goods_here(Game.neighbours()[0])[0].id).is_empty(), "prices noted")
 
 ## Automatic missiles: only when switched on, only while firing, only when they will hit something.
 func missiles() -> void:

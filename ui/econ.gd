@@ -1,6 +1,6 @@
 class_name UiEcon
 extends RefCounted
-## Numbers the menus show: energy budget, comparisons, price memory, what to tempt the player with.
+## Numbers the menus show: energy budget, comparisons, what to tempt the player with.
 
 ## Everything the current (or a changed) loadout does. swap = {slot: part or null}.
 static func budget(swap := {}, ship_id := "") -> Dictionary:
@@ -122,32 +122,6 @@ static func outro(m: Dictionary) -> Array:
 	var o = m.get("outro", "")
 	if o is Array: return o.map(func(x): return x if x is Dictionary else {"who": "accounts", "text": str(x)})
 	return [] if str(o) == "" else [{"who": "accounts", "text": str(o)}]
-
-# ---------- price memory: Game.p.flags.prices[loc][good] = [price, day] ----------
-static func memory() -> Dictionary:
-	if not Game.p.flags.has("prices"): Game.p.flags.prices = {}
-	return Game.p.flags.prices
-
-static func remember_here() -> void:
-	var m := {}
-	for g in Game.goods_here(): m[g.id] = [Game.price(g.id), int(Game.p.day)]
-	memory()[Game.p.loc] = m
-
-## Known prices of a good at other stations: [[loc id, price, day], ...], best first.
-static func known(good: String) -> Array:
-	var out := []
-	var mem := memory()
-	for l in mem:
-		if l != Game.p.loc and mem[l].has(good) and DB.has("locations", l): out.append([l, int(mem[l][good][0]), int(mem[l][good][1])])
-	out.sort_custom(func(a, b): return a[1] > b[1])
-	return out
-
-static func average(good: String) -> int:
-	var k := known(good)
-	if k.is_empty(): return 0
-	var s := 0
-	for x in k: s += x[1]
-	return s / k.size()
 
 ## Gossip about a place not visited yet; the same all day.
 static func rumour(loc: String) -> String:

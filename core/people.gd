@@ -209,10 +209,7 @@ static func _price(sd: int, chips: Array) -> String:
 	if all.is_empty(): return ""
 	all.sort_custom(func(a, b): return a[0] > b[0])
 	var x: Array = all[sd % mini(3, all.size())]
-	if not Game.p.flags.has("prices"): Game.p.flags.prices = {}
-	var m := {}
-	for g in Game.goods_here(x[2]): m[g.id] = [Game.price(g.id, x[2]), int(Game.p.day)]
-	Game.p.flags.prices[x[2]] = m
+	Trade.note(x[2])
 	chips.append(["Prices of %s noted" % str(DB.item("locations", x[2]).name).capitalize(), 1])
 	return "%s costs %d here and about %d at %s when you get there." % [x[1].name, x[3], x[4], str(DB.item("locations", x[2]).name).capitalize()]
 

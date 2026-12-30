@@ -1,6 +1,6 @@
 class_name Trade
 ## Market depth: news events that move prices for some days, prices that react to big orders, and the station's cut of every sale.
-## State lives in Game.p.flags: news [{id, until}], news_day, depth {"loc|good": [units, day]}. Missing keys mean a quiet market.
+## State lives in Game.p.flags: news [{id, until}], news_day, depth {"loc|good": [units, day]}, prices (below). Missing keys mean a quiet market.
 const STEP := 0.005      ## one unit bought or sold moves the price by this share
 const HEAL := 0.78       ## share of that push left after each day
 const MAX_NEWS := 2
@@ -108,3 +108,30 @@ static func affordable(good: String, n: int) -> int:
 static func moved(good: String, n: int) -> void:
 	_set_push(good, Game.p.loc, _push(good, Game.p.loc) + n)
 	if n < 0 and DB.item("goods", good).get("illegal", false): Corps.smuggled()
+
+# ---------- what the pilot remembers: Game.p.flags.prices[loc][good] = [price, day] ----------
+static func memory() -> Dictionary:
+	if not Game.p.flags.has("prices"): Game.p.flags.prices = {}
+	return Game.p.flags.prices
+
+## Writes down today's prices of a station.
+static func note(loc: String) -> void:
+	var m := {}
+	for g in Game.goods_here(loc): m[g.id] = [Game.price(g.id, loc), int(Game.p.day)]
+	memory()[loc] = m
+
+## Known prices of a good at other stations: [[loc id, price, day], ...], best first.
+static func known(good: String) -> Array:
+	var out := []
+	var mem := memory()
+	for l in mem:
+		if l != Game.p.loc and mem[l].has(good) and DB.has("locations", l): out.append([l, int(mem[l][good][0]), int(mem[l][good][1])])
+	out.sort_custom(func(a, b): return a[1] > b[1])
+	return out
+
+static func average(good: String) -> int:
+	var k := known(good)
+	if k.is_empty(): return 0
+	var s := 0
+	for x in k: s += x[1]
+	return s / k.size()

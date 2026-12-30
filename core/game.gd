@@ -310,20 +310,18 @@ func price(good: String, loc := "", day := -1, extra := 0.0) -> int:
 	return Trade.adjust(float(g.prices[l]) * (1.0 + (float(h % 1000) / 1000.0 - 0.5) * 0.5 * float(g.get("swing", 1.0))), good, l, extra)
 
 func buy_good(good: String, n := 1) -> int:
-	n = mini(n, cargo_max() - cargo_used())
-	n = Trade.affordable(good, n)
+	n = Trade.affordable(good, mini(n, Cargo.room()))
 	if n <= 0: return 0
-	_book(-Trade.buy_cost(good, n), "%d x %s" % [n, DB.item("goods", good).name])
+	var paid := Trade.buy_cost(good, n)
+	_book(-paid, "%d x %s" % [n, DB.item("goods", good).name])
 	Trade.moved(good, n)
-	p.cargo[good] = int(p.cargo.get(good, 0)) + n
+	Cargo.add(good, n, paid)
 	changed.emit()
 	return n
 
 func sell_good(good: String, n := 1) -> int:
-	n = mini(n, int(p.cargo.get(good, 0)))
+	n = Cargo.remove(good, n)
 	if n <= 0: return 0
-	p.cargo[good] = int(p.cargo[good]) - n
-	if p.cargo[good] <= 0: p.cargo.erase(good)
 	var got := Trade.sell_value(good, n)
 	Trade.moved(good, -n)
 	pay(got, "%d x %s, sold" % [n, DB.item("goods", good).name])

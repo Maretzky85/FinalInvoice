@@ -60,7 +60,7 @@ static func missing(c: Dictionary) -> String:
 			"cargo_min":
 				if Game.cargo_used() < int(v): return "Needs cargo"
 			"room":
-				if Game.cargo_max() - Game.cargo_used() < int(v): return "The hold is full"
+				if Cargo.room() < int(v): return "The hold is full"
 			"illegal":
 				if illegal() != bool(v): return "Needs contraband" if v else "Not with contraband aboard"
 			"good":
@@ -94,8 +94,7 @@ static func missing(c: Dictionary) -> String:
 			_: push_error("Encounters: unknown condition " + str(k))
 	return ""
 
-static func illegal() -> bool:
-	return Game.p.cargo.keys().any(func(g): return DB.item("goods", g).get("illegal", false))
+static func illegal() -> bool: return not Cargo.illegal().is_empty()
 
 ## Why a choice cannot be taken, or "".
 static func blocked(c: Dictionary) -> String:
@@ -105,7 +104,7 @@ static func blocked(c: Dictionary) -> String:
 	if int(Game.p.credits) < money(k.get("cr", 0)): return "Not enough credits"
 	if Game.cargo_used() < int(k.get("any", 0)): return "Not enough cargo"
 	for g in k.get("goods", {}):
-		if int(Game.p.cargo.get(g, 0)) < int(k.goods[g]): return "Needs %d %s" % [int(k.goods[g]), DB.item("goods", g).name]
+		if Cargo.have(g) < int(k.goods[g]): return "Needs %d %s" % [int(k.goods[g]), DB.item("goods", g).name]
 	return ""
 
 ## Look of a cost on a button: a price tag for plain credits, text when goods are part of it.
@@ -152,19 +151,14 @@ static func _roll(outs: Array) -> Dictionary:
 		if x <= 0.0: return o
 	return outs[-1]
 
-static func _set_cargo(g: String, n: int) -> void:
-	if n > 0: Game.p.cargo[g] = n
-	else: Game.p.cargo.erase(g)
-
 ## Removes n units, cheapest goods first.
 static func _take(n: int, chips: Array) -> void:
 	var gs: Array = Game.p.cargo.keys()
 	gs.sort_custom(func(a, b): return DB.item("goods", a).base < DB.item("goods", b).base)
 	for g in gs:
-		var m := mini(n, int(Game.p.cargo[g]))
+		var m := Cargo.remove(g, n)
 		if m <= 0: continue
 		n -= m
-		_set_cargo(g, int(Game.p.cargo[g]) - m)
 		chips.append(["-%d %s" % [m, DB.item("goods", g).name], -1])
 
 static func apply(fx: Dictionary, chips: Array) -> Dictionary:
@@ -180,17 +174,12 @@ static func apply(fx: Dictionary, chips: Array) -> Dictionary:
 				if n != 0: chips.append([("Received " if n > 0 else "Paid ") + Ui.cr(n), signi(n)])
 			"goods":
 				for g in v:
-					var have := int(Game.p.cargo.get(g, 0))
-					var n := clampi(int(v[g]), -have, maxi(0, Game.cargo_max() - Game.cargo_used()))
-					_set_cargo(g, have + n)
+					var n := Cargo.add(g, int(v[g])) if int(v[g]) > 0 else -Cargo.remove(g, -int(v[g]))
 					if n != 0: chips.append(["%s%d %s" % ["+" if n > 0 else "", n, DB.item("goods", g).name], signi(n)])
 					elif int(v[g]) > 0: chips.append(["No room for %s" % DB.item("goods", g).name, 0])
 			"lose": _take(ceili(Game.cargo_used() * float(v)), chips)
 			"lose_illegal":
-				for g in Game.p.cargo.keys():
-					if DB.item("goods", g).get("illegal", false):
-						chips.append(["-%d %s" % [int(Game.p.cargo[g]), DB.item("goods", g).name], -1])
-						Game.p.cargo.erase(g)
+				for g in Cargo.illegal(): chips.append(["-%d %s" % [Cargo.remove(g, Cargo.have(g)), DB.item("goods", g).name], -1])
 			"part":
 				var tier: float = clampf(1.0 + ["earth", "moon", "mars", "ledger"].find(DB.item("locations", Game.p.loc).region) + float(v), 1.0, 4.0)
 				var q := Arms.roll(tier)
@@ -221,11 +210,7 @@ static func apply(fx: Dictionary, chips: Array) -> Dictionary:
 				Game.p.day = int(Game.p.day) + int(v)
 				chips.append(["%d day%s lost" % [int(v), "" if int(v) == 1 else "s"], -1])
 			"intel":
-				if not f.has("prices"): f.prices = {}
-				for l in Game.neighbours():
-					var m := {}
-					for g in Game.goods_here(l): m[g.id] = [Game.price(g.id, l), int(Game.p.day)]
-					f.prices[l] = m
+				for l in Game.neighbours(): Trade.note(l)
 				chips.append(["Fresh prices from next door", 1])
 			"fight":
 				fight = Contracts.make("ambush", DB.item("locations", Game.p.loc).get("system", DB.item("locations", Game.p.loc).region), int(Game.p.day) + int(f.get("hops", 0)) * 7, Game.power())
