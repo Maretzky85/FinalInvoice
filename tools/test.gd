@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "shots", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
+const GROUPS := ["scripts", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "hired", "shots", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -1148,6 +1148,24 @@ func hits() -> void:
 			if want == "hired": ok(e.hp == hp, "%s: hits an enemy that was hired" % x[0])
 			else: ok(seen and e.hp < hp, "%s: %s does nothing" % [x[0], want])
 			m.free()
+
+## A hired enemy is paid for as a wreck, wherever its contract ends: in the picture, out of it, or when it flies away. Others still get away for free.
+func hired() -> void:
+	for x in ["in the picture", "out of the picture", "flies away", "was never hired"]:
+		var q := _range({"id": "odd_head", "lvl": 5})
+		var m: Mission = q[0]
+		var e: Enemy = q[1]
+		m.player.input.fire = false
+		if x != "was never hired":
+			m.plague._infect(m.plague._file(e), "turn")
+			ok(e.hired, "hired, %s: could not be hired" % x)
+		if x == "out of the picture": e.pos = Vector2(0, -17)
+		if x in ["flies away", "was never hired"]: e.pos = Vector2(0, 40)
+		var kills: int = m.tally.kills
+		for i in int((Plague.HIRED + 0.5) * 60): m.step(1.0 / 60)
+		ok(e.dead and not e.hired, "hired, %s: still there" % x)
+		ok(m.tally.kills - kills == (0 if x == "was never hired" else 1), "hired, %s: %d wrecks" % [x, m.tally.kills - kills])
+		m.free()
 
 ## A flight with one legendary part and a target that does not move.
 func _range(part: Dictionary, hp := 1e6) -> Array:

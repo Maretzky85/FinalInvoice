@@ -120,9 +120,19 @@ func step(dt: float) -> void:
 	if ((pos.y > 13.0 + reach and not rising) or absf(pos.x) > 25.0) and t > 1.0: leave()
 
 func leave() -> void:
+	if hired:                   # whoever works for the player is not let go without an invoice
+		lay_off()
+		return
 	if elite and elite.again(): return
 	dead = true
 	bury()
+
+## The end of a job for the player, wherever it is by then: a wreck like any other. Not hurt(), which spares what is out of the picture.
+func lay_off() -> void:
+	hired = false
+	spared = false
+	if not off: m.comic("LAID OFF!", pos, 0.9, Plague.BLUE)
+	die()
 
 ## Hidden now, freed later: bullets, lasers and bosses may still refer to it. Boss parts go together with their boss.
 func bury() -> void:

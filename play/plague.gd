@@ -111,11 +111,7 @@ func _work(i: Ill, dt: float) -> void:
 			var to := m.nearest(e.pos, 20.0)
 			if to: m.player.guns.shot({"id": "hired", "kind": "bullet", "class": "energy", "dmg": e.hp_max * 0.12, "speed": 26.0, "size": 0.26, "skin": "chevron", "life": 1.2}, e.pos, rad_to_deg((to.pos - e.pos).angle()) + 90.0, 1.0, BLUE)
 			m.fx.p(Fx.RING, m.v3(e.pos, 0.5), Vector3.ZERO, e.r, e.r * 1.5, 0.3, BLUE)
-		if i.left <= 0.0:
-			m.comic("LAID OFF!", e.pos, 0.9, BLUE)
-			e.hired = false
-			e.spared = false
-			e.hurt(1e9, e.pos)
+		if i.left <= 0.0: e.lay_off()
 	elif i.left <= 0.0:             # cured, and safe for a while
 		i.virus = ""
 		i.load = -CATCH * 2.0
