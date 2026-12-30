@@ -8,7 +8,7 @@ static var site := "https://sikoramarek.com/games/final-invoice/"
 static var on := false           ## finished builds only; tests switch it on
 static var me: Updater
 var state := ""                  ## "" nothing new, "offer", "loading", "ready", "failed"
-var news := {}                   ## {version, url, size, sha256, notes}
+var news := {}                   ## {version, url, size, sha256, notes, history}
 var target := ""                 ## the file this game runs out of, "" = it cannot be replaced
 var asked := false               ## the question was shown since the start of the game
 var http := HTTPRequest.new()
@@ -38,16 +38,29 @@ static func read(text: String, sys: String) -> Dictionary:
 	var files = j.data.get("files")
 	var f = files.get(sys) if files is Dictionary else null
 	if not f is Dictionary or not j.data.get("version") is String or not f.get("url") is String or not f.get("sha256") is String or not (f.get("size") is float or f.get("size") is int): return {}
-	var ok := RegEx.create_from_string("^\\d{1,6}\\.\\d{1,6}(\\.\\d{1,6})?$").search(j.data.version) != null
+	var ok := _number(j.data.version)
 	ok = ok and RegEx.create_from_string("^[0-9a-f]{64}$").search(f.sha256) != null and f.size > 0 and f.size < 2e9
 	ok = ok and f.url.begins_with(site + "files/") and RegEx.create_from_string("^[A-Za-z0-9._-]+$").search(f.url.trim_prefix(site + "files/")) != null
-	return {"version": j.data.version, "url": f.url, "size": int(f.size), "sha256": f.sha256, "notes": _plain(j.data.get("notes"))} if ok else {}
+	return {"version": j.data.version, "url": f.url, "size": int(f.size), "sha256": f.sha256, "notes": _plain(j.data.get("notes")), "history": _history(j.data.get("history"))} if ok else {}
 
 ## What is new, for people to read: optional, and never longer than the question box can take.
 static func _plain(notes) -> String:
 	if not notes is String: return ""
 	var s := RegEx.create_from_string("[^\\P{C}\n]").sub(notes.replace("\r", ""), "", true).strip_edges()
 	return s if s.length() <= 500 else s.left(497) + "..."
+
+## The notes of the last versions, newest first. The site sends them since 0.57; anything odd in the list is left out.
+static func _history(list) -> Array:
+	if not list is Array: return []
+	return list.slice(0, 20).filter(func(q): return q is Dictionary and q.get("version") is String and _number(q.version)).map(func(q): return {"version": q.version, "notes": _plain(q.get("notes"))})
+
+static func _number(s: String) -> bool: return RegEx.create_from_string("^\\d{1,6}\\.\\d{1,6}(\\.\\d{1,6})?$").search(s) != null
+
+## What a player of `since` gets with n (see read): [{version, notes}], newest first, without the versions that have nothing to say.
+static func gains(n: Dictionary, since: String) -> Array:
+	var a: Array = n.get("history", []).filter(func(q): return newer(q.version, since) and not newer(q.version, n.version))
+	if not a.any(func(q): return not newer(n.version, q.version)): a.push_front({"version": n.version, "notes": n.get("notes", "")})
+	return a.filter(func(q): return q.notes != "")
 
 ## APPIMAGE may come from another program that started us: it counts only if we really run inside of it.
 static func own_file(os: String, exe: String, appimage: String, appdir: String) -> String:

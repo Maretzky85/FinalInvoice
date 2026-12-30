@@ -204,3 +204,6 @@ When the shield is gone, its bar pulses red and the left edge of the screen glow
 
 ## 46. A calmer workshop, flights one can watch
 The slots come in systems (WEAPONS, DEFENSE, STASH), the part in action is in the middle, and the level bar stops at what you can pay for. A flight to another system takes about five seconds; a press hurries it, a double press does not.
+
+## 47. The update says everything that is new
+Whoever skipped some versions reads what each of them brought, newest first.

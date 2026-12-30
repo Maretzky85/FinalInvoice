@@ -355,3 +355,8 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - The part in action is in the middle, the choices on the right.
 - The level bar stops at the highest level the purse can pay for (`UiLevelBar.reach`) and says what is missing for the next one.
 - Flights are a journey now (Maro: "looked like 1 second"): the ship waits for the page turn, legs take 0.7 to 1.1 s, the gate 2.8 s, a short stop on arrival. A press hurries 3 times, not 8 to 12, and not in the first 0.7 s: a double press used to skip nearly everything.
+
+## v0.58 (Maro: the update should say what every skipped version brought)
+- latest.json has `history` (the last 20 releases, homelab-iac `historyOf`); `Updater.gains` takes what is newer than the player's own, `notes` alone still works. Older games ignore the new field.
+- `UiModal`: a text too long for the screen scrolls, left and right on any button or the wheel. Pictures: `HISTORY=file tools/ui_shots.sh DIR update`.
+- Feedback from the Deck (0.56): the cards with the fine print lay over the ship while the first enemies shot, and the picture of the pad over the hint. The cards stand in the left column now (`Duty._card`), the hint ends before the pad (`Hud._hint`). Pictures: `tools/show_shots.tscn -- DIR card=union,fumes`.

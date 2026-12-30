@@ -107,11 +107,11 @@ func step(dt: float) -> void:
 	home_t -= dt
 	if dark: _light()
 	job.step(dt, playing)
-	modulate.a = move_toward(modulate.a, 0.3 if _under() and goal_t > 7.0 else 1.0, dt * 5.0)
+	modulate.a = move_toward(modulate.a, 0.3 if _under() else 1.0, dt * 5.0)
 	queue_redraw()
 
 func _under() -> bool:
-	return Rect2(0, 230, 380, 330).has_point(spot(m.v3(m.player.pos))) and not m.player.dead
+	return (Rect2(0, 120, EDGE + 24 + CARD_W, size.y - 500.0) if _card_on() else Rect2(0, 230, 380, 330)).has_point(spot(m.v3(m.player.pos))) and not m.player.dead
 
 func spot(q: Vector3) -> Vector2:
 	return m.stage.cam.unproject_position(q) * size / Vector2(get_viewport().get_visible_rect().size)
@@ -197,6 +197,7 @@ func paint(p: Player, W: float, H: float, blink: bool) -> void:
 	if m.state == "dead" or m.state == "done": return
 	var warn := m.hud.warn_t > 0.0
 	job.paint(W, blink)
+	if _card_on(): return _card(H)          # they stand where the goal and the names are later
 	var y := 456.0                  # below the streak levels of the normal HUD
 	var g := job.goal()
 	if not g.is_empty():
@@ -204,7 +205,6 @@ func paint(p: Player, W: float, H: float, blink: bool) -> void:
 		y += 104.0
 	_riders(y, blink)
 	if not warn: _clock(W, blink)
-	_card(W, H)
 
 func _goal(g: Array, y: float) -> void:
 	var col: Color = g[2]
@@ -241,28 +241,28 @@ func _clock(W: float, blink: bool) -> void:
 	txt(Vector2(0, y), q[0], 68, Color("ff4a4a") if q[1] and blink else Color("ffd23a"), F, HORIZONTAL_ALIGNMENT_CENTER, W, 16)
 	if q[2] != "": txt(Vector2(0, y + 32), q[2], 26, Color.WHITE, F, HORIZONTAL_ALIGNMENT_CENTER, W)
 
-## The opening card with the fine print.
-func _card(W: float, H: float) -> void:
-	var t0 := goal_t - 1.7
-	var dur := 3.0 + 1.6 * riders.size()
-	if t0 > 0.0 and t0 < dur and m.state in ["play", "intro"]:
-		var a := clampf(minf(t0 * 5.0, (dur - t0) * 4.0), 0.0, 1.0)
-		var rows := [["YOUR JOB", str(m.def.goal), Color("28e6ff"), ""]] if m.def.has("goal") else []
-		for r in riders: rows.append([str(r.name).to_upper(), str(r.desc), Color(r.color), "+%d%%" % int(round(float(r.pay) * 100))])
-		var cw := minf(1040.0, W - 700.0)
-		var cy := H * 0.42
-		for i in rows.size():
-			var q: Array = rows[i]
-			var u := ease(clampf((t0 - 0.16 * i) * 4.0, 0.0, 1.0), 0.25)
-			var lines := T.get_multiline_string_size(q[1], HORIZONTAL_ALIGNMENT_LEFT, cw - 80, 28).y
-			var h := 62.0 + lines
-			var x := (W - cw) / 2 + (1.0 - u) * (W if i % 2 else -W)
-			draw_set_transform(Vector2(x, cy), 0.0, Vector2.ONE)
-			var keep := modulate
-			panel(Rect2(0, 0, cw, h), Color(q[2], a))
-			txt(Vector2(36, 40), q[0], 34, Color(q[2], a), F, HORIZONTAL_ALIGNMENT_LEFT, -1, int(10 * a))
-			if q[3] != "": txt(Vector2(cw - 260, 40), "FEE " + q[3], 34, Color(Color("ffd23a"), a), F, HORIZONTAL_ALIGNMENT_RIGHT, 224, int(10 * a))
-			draw_multiline_string(T, Vector2(36, 74), q[1], HORIZONTAL_ALIGNMENT_LEFT, cw - 80, 28, -1, Color(1, 1, 1, a))
-			modulate = keep
-			cy += h + 14.0
-		draw_set_transform(Vector2.ZERO)
+## The fine print, one card each, in the left column: the middle belongs to the ship, the first enemies are already there. Afterwards the names stay (_riders).
+const CARD_T := 1.7              ## s after the start
+const CARD_W := 440.0
+func _reading() -> float: return 3.0 + 1.6 * riders.size()
+func _card_on() -> bool: return goal_t > CARD_T and goal_t < CARD_T + _reading() and m.state in ["play", "intro"]
+
+func _card(H: float) -> void:
+	var t0 := goal_t - CARD_T
+	var a := clampf(minf(t0 * 5.0, (_reading() - t0) * 4.0), 0.0, 1.0)
+	var rows := [["YOUR JOB", str(m.def.goal), Color("28e6ff"), ""]] if m.def.has("goal") else []
+	for r in riders: rows.append([str(r.name).to_upper(), str(r.desc), Color(r.color), "+%d%%" % int(round(float(r.pay) * 100))])
+	var tall := rows.map(func(q): return 58.0 + T.get_multiline_string_size(q[1], HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 52, 24).y)
+	var all := 0.0
+	for h in tall: all += h + 12.0
+	var y := maxf(120.0, H - 396.0 - all)       # ends above the radio
+	for i in rows.size():
+		var q: Array = rows[i]
+		var u := ease(clampf((t0 - 0.16 * i) * 4.0, 0.0, 1.0), 0.25)
+		draw_set_transform(Vector2(EDGE + 24 - (1.0 - u) * (CARD_W + EDGE + 40), y), 0.0, Vector2.ONE)
+		panel(Rect2(0, 0, CARD_W, tall[i]), Color(q[2], a))
+		txt(Vector2(28, 36), q[0], 28, Color(q[2], a), F, HORIZONTAL_ALIGNMENT_LEFT, -1, int(8 * a))
+		if q[3] != "": txt(Vector2(CARD_W - 124, 36), q[3], 28, Color(Color("ffd23a"), a), F, HORIZONTAL_ALIGNMENT_RIGHT, 100, int(8 * a))
+		draw_multiline_string(T, Vector2(28, 74), q[1], HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 52, 24, -1, Color(1, 1, 1, a))
+		y += tall[i] + 12.0
+	draw_set_transform(Vector2.ZERO)

@@ -1,5 +1,5 @@
 extends Node
-## Photographs what is hard to catch in flight. Needs a display (xvfb-run). tools/show_shots.tscn -- DIR wrecks | edges | boss=ID | far=REGION:SCENE | real=BOSS (times a boss death in real time, with slow motion and music)
+## Photographs what is hard to catch in flight. Needs a display (xvfb-run). tools/show_shots.tscn -- DIR wrecks | edges | card | boss=ID | far=REGION:SCENE | real=BOSS (times a boss death in real time, with slow motion and music)
 var m: Mission
 var out := ""
 
@@ -11,10 +11,11 @@ func _ready() -> void:
 	Game.host = self
 	Game.p = Game.new_profile("normal")
 	var what := a[1].split("=")
-	var place: PackedStringArray = what[1].split(":") if what[0] == "far" else PackedStringArray(["earth" if what[0] in ["wrecks", "edges"] else DB.item("bosses", what[1]).id.get_slice("_", 0), "default"])
+	var place: PackedStringArray = what[1].split(":") if what[0] == "far" else PackedStringArray(["earth" if what[0] in ["wrecks", "edges", "card"] else DB.item("bosses", what[1]).id.get_slice("_", 0), "default"])
 	m = Mission.new()
 	m.manual = true
 	m.def = {"id": "show", "name": "", "region": place[0] if DB.has("regions", place[0]) else "earth", "terrain": place[0], "scene": place[1], "events": [{"t": 9999, "say": ""}]}
+	if what[0] == "card": m.def.merge({"goal": "Survive the shift. Leave wrecks.", "riders": Array(what[1].split(","))})
 	add_child(m)
 	await call("_" + what[0], what)
 	get_tree().quit()
@@ -41,6 +42,19 @@ func _edges(_a) -> void:
 	run(3.0)
 	print("later: shield %.0f of %.0f" % [p.shield, float(p.sh.cap)])
 	await snap("edges_later")
+
+## card=RIDER,RIDER: the fine print at the start, with a hint and the picture of the pad.
+func _card(_a) -> void:
+	run(4.5)
+	m.hud.hints = ["WAIT UNTIL THE RED BRACKETS CLOSE, THEN PRESS R"]
+	m.hud.hint_t = 1.0
+	Pad.using_pad = true
+	m.manual = false
+	await snap("card")
+	m.manual = true
+	run(7.0)
+	m.manual = false
+	await snap("card_later")
 
 func _wrecks(_a) -> void:
 	run(2.0)

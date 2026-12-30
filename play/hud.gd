@@ -230,8 +230,8 @@ func _streak() -> void:
 func _hint(W: float, H: float) -> void:
 	if hints.is_empty() or m.state != "play" or (not radio.talk.is_empty() and m.school == null): return          # one text at a time: the radio first
 	var ha := clampf(minf(hint_t * 4.0, (8.0 - hint_t) * 3.0), 0.0, 1.0)
-	var x0 := EDGE + 468.0                                  # between the radio and the ship panel
-	var room := W - EDGE - 302.0 - x0
+	var x0 := EDGE + (468.0 if m.school else 40.0)         # beside the radio, which only the school leaves open
+	var room := (HudPad.area(W, H).position.x - 50.0 if HudPad.on() else W - EDGE - 302.0) - x0
 	var fs := 32
 	while fs > 20 and T.get_string_size(hints[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room - 60.0: fs -= 1
 	var hw := T.get_string_size(hints[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

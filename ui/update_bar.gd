@@ -51,10 +51,12 @@ func ask(since := Time.get_ticks_msec()) -> void:
 	match u.state:
 		"offer":
 			var go := ["UPDATE (%d MB)" % u.megabytes(), sure.call(u.start), {"accent": Ui.GREEN}]
-			UiModal.ask(stage, "VERSION %s IS OUT" % u.news.version, "%s\n\n%s %s" % [_new(u), facts, "It is fetched while you play." if u.can_swap() else "This copy cannot replace itself: fetch the new one from the download page."], [go if u.can_swap() else page, no], Ui.GREEN).on_cancel = u.not_now
-		"ready": UiModal.ask(stage, "RESTART TO UPDATE?", "%s\n\nVersion %s is here. The game closes and comes back as the new one. Or play on, and it is installed when you quit. %s" % [_new(u), u.news.version, facts], [["RESTART NOW", u.restart, {"accent": Ui.GREEN}], ["WHEN I QUIT", Callable()]], Ui.GREEN)
+			UiModal.ask(stage, "VERSION %s IS OUT" % u.news.version, "%s %s\n\n%s" % [facts, "It is fetched while you play." if u.can_swap() else "This copy cannot replace itself: fetch the new one from the download page.", _new(u)], [go if u.can_swap() else page, no], Ui.GREEN, 0, 1100.0).on_cancel = u.not_now
+		"ready": UiModal.ask(stage, "RESTART TO UPDATE?", "Version %s is here. The game closes and comes back as the new one. Or play on, and it is installed when you quit. %s\n\n%s" % [u.news.version, facts, _new(u)], [["RESTART NOW", u.restart, {"accent": Ui.GREEN}], ["WHEN I QUIT", Callable()]], Ui.GREEN, 0, 1100.0)
 		"failed": UiModal.ask(stage, "THE UPDATE FAILED", "This version still works, as far as it ever did.\n\nNo internet, or no room on the disk? Try again, or fetch it from the download page.", [["TRY AGAIN", u.start, {"accent": Ui.GREEN}], page, ["NOT NOW", Callable()]], Ui.RED)
 
+## What is new in every version since the player's own.
 static func _new(u: Updater) -> String:
-	var n: String = u.news.get("notes", "")
-	return "What we broke last time is fixed. Probably." if n == "" else "WHAT'S NEW\n" + n
+	var a := Updater.gains(u.news, Updater.mine())
+	if a.is_empty(): return "What we broke last time is fixed. Probably."
+	return "\n\n".join(a.map(func(q): return "NEW IN %s\n%s" % [q.version, q.notes]))

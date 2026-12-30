@@ -98,6 +98,27 @@ func run() -> void:
 			i += 1
 		await shot("cast")
 		c.free()
+	if want("update"):                                   # the question after some skipped versions; HISTORY = a file with [{version, notes}]
+		Game.goto("title")
+		await get_tree().create_timer(0.6).timeout
+		var up := Updater.new()
+		add_child(up)
+		var past = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("HISTORY")))
+		if not past is Array: past = range(9, 0, -1).map(func(i): return {"version": "99.%d" % i, "notes": "Something new, and something old that works again."})
+		ProjectSettings.set_setting("application/config/version", past[-1].version)
+		up.target = "x"
+		up.news = {"version": past[0].version, "notes": past[0].notes, "history": past, "size": 2.6e8}
+		up.asked = true
+		up.state = "offer"
+		Game.screen.find_children("*", "UiUpdateBar", true, false)[0].ask(0)
+		await shot("update_many", 0.5)
+		await press("ui_right")
+		await shot("update_many_2", 0.3)
+		Game.screen.find_children("*", "UiModal", true, false)[0].close()
+		up.news.history = past.slice(0, 1)
+		Game.screen.find_children("*", "UiUpdateBar", true, false)[0].ask(0)
+		await shot("update_one", 0.5)
+		up.queue_free()
 	if want("title"):
 		Game.goto("title")
 		await shot("title")
