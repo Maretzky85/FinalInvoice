@@ -517,6 +517,7 @@ func controls() -> void:
 ## The feedback button: everywhere, and it leaves everything as it was.
 func feedback() -> void:
 	pad = false                                                       # with a pad four answers come first
+	Pad.using_pad = false                                             # the parts before this one may have used it a moment ago
 	var fb := UiFeedback.new()
 	add_child(fb)
 	Game.start_new(9, "normal")
