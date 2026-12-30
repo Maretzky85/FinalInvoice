@@ -13,18 +13,12 @@ const KITS := [
 	{"ship": "mule", "front": ["plasma", 3], "front2": ["autocannon", 2], "missile": ["ms_swarm", 3], "rear": ["rear_flak", 3], "left": ["side_gatling", 4], "right": ["side_gatling", 4], "special": ["sp_emp", 2], "shield": ["shield_3", 4], "generator": ["gen_4", 3]},
 	{"ship": "stiletto", "front": ["lightning", 5], "front2": ["autocannon", 4], "missile": ["ms_torp", 3], "rear": ["rear_swarm", 3], "left": ["side_rocket", 4], "right": ["side_rocket", 4], "special": ["sp_beam", 2], "shield": ["shield_4", 5], "generator": ["gen_5", 3]},
 	{"ship": "bottomline", "front": ["beam", 6], "front2": ["splitter", 5], "missile": ["ms_board", 4], "rear": ["rear_halo", 5], "left": ["side_lance", 5], "right": ["side_lance", 5], "special": ["sp_hole", 4], "shield": ["shield_5", 5], "generator": ["gen_5", 7]}]
-static var god := false          ## nothing hurts
-static var fuel := false         ## energy, overtime, specials and missiles never run out
-static var meter := true         ## damage per second on the screen
-static var pace := 1.0           ## speed of time
-static var level := 7            ## of the parts handed out
-static var late := false         ## flights start just before the boss
+static var rules := LabRules.new()         ## the switches
 
 const PATH := "user://lab.json"
-## What was chosen in the lab, kept in PATH together with the switches above. The ship, its parts and the money are the pilot's own file.
+## What was chosen in the lab, kept in PATH together with the switches. The ship, its parts and the money are the pilot's own file.
 ## pilot: number of STARTS, "file0" to "file2", or "" = nobody knows any more; mission {kind: war, job, shift, hole or recipe; id; sd: which job of that kind}
 const DAY_ONE := {"pilot": "2", "mission": {"kind": "war", "id": "moon_1", "sd": 1}}
-const SWITCHES := {"god": false, "fuel": false, "meter": true, "pace": 1.0, "level": 7, "late": false}
 static var setup := DAY_ONE.duplicate(true)
 static var trial := false        ## a test is running: nothing of it is written down
 static var walking := false      ## a flight of the balance walk: the switches are off for once
@@ -45,7 +39,7 @@ static func enter() -> void:
 
 static func fresh() -> void:
 	setup = DAY_ONE.duplicate(true)
-	_switch(SWITCHES)
+	rules.reset()
 	Game.p.difficulty = "normal"
 	hire(setup.pilot)
 	remember()
@@ -54,7 +48,7 @@ static func fresh() -> void:
 static func remember() -> void:
 	if walking: return
 	var d := setup.duplicate(true)
-	d.switches = {"god": god, "fuel": fuel, "meter": meter, "pace": pace, "level": level, "late": late}
+	d.switches = rules.now
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f: f.store_string(JSON.stringify(d))
 	if on(): Game.save()
@@ -65,15 +59,7 @@ static func _recall() -> void:
 	setup = DAY_ONE.duplicate(true)
 	if d.get("pilot") is String: setup.pilot = d.pilot
 	if d.get("mission") is Dictionary: setup.mission.merge(d.mission, true)
-	_switch(SWITCHES.merged(d.get("switches", {}), true))
-
-static func _switch(d: Dictionary) -> void:
-	god = bool(d.god)
-	fuel = bool(d.fuel)
-	meter = bool(d.meter)
-	pace = float(d.pace)
-	level = int(d.level)
-	late = bool(d.late)
+	rules.take(d.switches if d.get("switches") is Dictionary else {})
 
 # ---------- the pilot and the ship ----------
 static func who() -> String:
@@ -91,12 +77,29 @@ static func board(ship: String) -> void:
 	if Game.cargo_used() > int(DB.item("ships", ship).cargo): Cargo.clear()
 	Game.use_ship(ship)
 
-static func put(sl: String, id: String) -> void: Game.p.loadout[sl] = _part(id)
+## "" = nothing. What is there already stays as it is, with its modifications.
+static func put(sl: String, id: String) -> void:
+	var it = Game.p.loadout[sl]
+	if id == "": Game.p.loadout[sl] = null
+	elif it == null or it.id != id: Game.p.loadout[sl] = part(id)
 
-static func _part(id: String) -> Dictionary:
-	var part := {"id": id, "lvl": mini(level, Game.max_level(id))}
-	if DB.part(id).get("legend", false): part.merge({"found": true, "rare": 4, "clause": ""})
-	return part
+## The level the ship is at: that of its main gun, unless that one cannot go as far as the others.
+static func level() -> int:
+	var it = Game.p.loadout.front
+	return int(rules.now.level) if it == null or int(it.lvl) == Game.max_level(it.id) and int(it.lvl) < int(rules.now.level) else int(it.lvl)
+
+static func set_level(sl: String, to: int) -> void:
+	var it = Game.p.loadout[sl]
+	if it == null: return
+	it.lvl = clampi(to, 1, Game.max_level(it.id))
+	if it.has("flown"): it.flown = mini(int(it.flown), int(it.lvl))
+	for t in it.get("mods", {}).keys(): if int(t) > int(it.lvl): it.mods.erase(t)
+
+## A new part, as the lab hands it out.
+static func part(id: String) -> Dictionary:
+	var q := {"id": id, "lvl": mini(rules.now.level, Game.max_level(id))}
+	if DB.part(id).get("legend", false): q.merge({"found": true, "rare": 4, "clause": ""})
+	return q
 
 const RANKS := ["", "ODD", "FOUND", "LEGEND"]
 static func rank(w: Dictionary) -> int: return 3 if w.get("legend", false) else (2 if w.get("unique", false) or w.has("only_at") else (1 if w.has("odd") else 0))
@@ -168,9 +171,7 @@ static func walk(m: Dictionary) -> void:
 	if on(): remember()
 	trial = true
 	walking = true
-	god = false
-	fuel = false
-	pace = 1.0
+	rules.honest()
 	pilot(m)
 	m = m.duplicate()
 	m.walk = true
@@ -191,13 +192,13 @@ static func borrow(i: int) -> bool:
 
 ## Puts a part on the ship, into the first slot it fits. What was there goes to the stash.
 static func fit(id: String) -> bool:
-	var part := _part(id)
-	var homes: Array = Game.homes(part)
+	var new := part(id)
+	var homes: Array = Game.homes(new)
 	if homes.is_empty(): return false
 	var free := homes.filter(func(sl): return Game.p.loadout[sl] == null)
 	var sl: String = free[0] if not free.is_empty() else homes[0]
 	if Game.p.loadout[sl] != null: Game.p.stash.append(Game.p.loadout[sl])
-	Game.p.loadout[sl] = part
+	Game.p.loadout[sl] = new
 	Game.changed.emit()
 	return true
 
@@ -229,4 +230,4 @@ static func fly() -> void:
 	trial = true
 	var def := mission().duplicate()
 	def.lab = true
-	Game.goto("mission", {"mission": Encounters.prepare(cut(def) if late else def)})
+	Game.goto("mission", {"mission": Encounters.prepare(cut(def) if rules.now.late else def)})

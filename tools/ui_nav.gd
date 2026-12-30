@@ -81,23 +81,46 @@ func laboratory() -> void:
 	check(focus() == s.steps.pilot, "lab: back leads to the left side")
 	await hits("d r")
 	check(s.page == "ship" and s.list.focused() == 0, "lab: right leads into the page")
+	Ui.grab(s.list.rows[s.list.keys.find("front")])
+	await hit("ui_accept")
+	check(s.deep == "front" and s.bench.list.keys[s.bench.list.focused()] == Game.p.loadout.front.id, "lab: a slot opens at the part on the ship")
+	var gun: String = Game.p.loadout.front.id
+	var lvl := int(Game.p.loadout.front.lvl)
+	await hits("r")
+	check(int(Game.p.loadout.front.lvl) == lvl + 1 and s.bench.list.focused() >= 0, "lab: right raises its level")
+	await hits("d")
+	var next: String = s.bench.list.keys[s.bench.list.focused()]
+	check(next != gun and Game.p.loadout.front.id == gun and s.bench.view.cand.id == next and s.bench.view.duel, "lab: the next one is only shown, beside the old one")
+	await hits("l")
+	check(int(Game.p.loadout.front.lvl) == lvl + 1 and int(s.bench.view.cand.lvl) == lvl, "lab: left lowers what is shown, not what is fitted")
 	await hits("ok")
-	check(s.deep == "front", "lab: a slot opens")
+	check(Game.p.loadout.front.id == next and int(Game.p.loadout.front.lvl) == lvl and s.bench.list.keys[s.bench.list.focused()] == next, "lab: and taken, and the focus stays")
 	await hit("ui_cancel")
-	check(s.deep == "" and s.list.focused() == 0, "lab: and closes")
+	check(s.deep == "" and s.bench == null and s.list.keys[s.list.focused()] == "front", "lab: and closes, back at the slot")
+	s.list.grab("LEVEL OF ALL PARTS")
+	await hits("r")
+	check(int(Game.p.loadout.shield.lvl) == mini(lvl + 1, Game.max_level(Game.p.loadout.shield.id)) and s.list.keys[s.list.focused()] == "LEVEL OF ALL PARTS", "lab: one level for all, and the focus stays")
+	s.list.grab("sets")
+	await hits("ok d ok")
+	check(LabSets.worn(LabSets.SETS[1].parts) and int(Game.p.loadout.front.lvl) == lvl + 1 and s.list.rows[1].on, "lab: a set is fitted and stays lit")
+	await hit("ui_cancel")
+	check(s.list.keys[s.list.focused()] == "sets", "lab: back from the sets")
 	await hits("no d r")
 	check(s.page == "mission" and s.list.rows[s.lit].on, "lab: the mission that is chosen")
 	# every page can be laid out, also in a window of another shape
 	for p in ["pilot", "ship", "mission", "rules", "port", "more"]:
 		s._show(p)
 		check(not s.list.rows.is_empty() and s.steps[p].on, "lab: page " + p)
-	for d in ["walk", "yours", "shield", "left", "front2"]:
+	for d in ["walk", "yours", "sets", "shield", "left", "front2"]:
+		s._go("")
 		s._go(d)
-		check(s.list.focused() >= 0, "lab: page behind a page, " + d)
+		check((s.bench.list if s.bench else s.list).focused() >= 0, "lab: page behind a page, " + d)
 	var was := get_tree().root.size
 	get_tree().root.size = Vector2i(1280, 800)
 	await wait(0.4)
-	check(s.deep == "front2" and s.fly.get_global_rect().end.y < s.stage.size.y, "lab: another window")
+	check(s.deep == "front2" and s.bench.list.focused() >= 0, "lab: a slot in another window")
+	s._go("")
+	check(s.fly.get_global_rect().end.y < s.stage.size.y, "lab: another window")
 	get_tree().root.size = was
 	await wait(0.4)
 	# the port of its pilot
@@ -125,9 +148,9 @@ func laboratory() -> void:
 		menu._to(p)
 		check(menu.list.focused() == 0, "lab: menu in flight, " + p)
 	await hit("ui_accept")
-	check(Dev.god, "lab: a switch in flight")
+	check(Dev.rules.now.god, "lab: a switch in flight")
 	await hit("ui_accept")
-	check(not Dev.god, "lab: and back")
+	check(not Dev.rules.now.god, "lab: and back")
 	layer.queue_free()
 	get_tree().paused = false
 	Game.p.credits = 1
@@ -140,17 +163,17 @@ func laboratory() -> void:
 	check(at() == "lab" and focus() == Game.screen.fly, "lab: a test leads back to FLY, is %s" % at())
 	check(JSON.stringify(Game.p) == before, "lab: nothing of the test is kept")
 	# the balance walk has its own pilot and its own rules
-	Dev.god = true
+	Dev.rules.now.god = true
 	Dev.remember()
 	before = JSON.stringify(Game.p)
 	var chosen := Dev.setup.duplicate(true)
 	for i in 2:
 		Dev.walk(DB.item("missions", "earth_1"))
 		await wait(1.6)
-		check(at() == "mission" and not Dev.god, "lab: the walk flies without the switches, is %s" % at())
+		check(at() == "mission" and not Dev.rules.now.god, "lab: the walk flies without the switches, is %s" % at())
 	Game.goto("lab")
 	await wait(0.6)
-	check(JSON.stringify(Game.p) == before and Dev.setup == chosen and Dev.god, "lab: the walk leaves the setup alone")
+	check(JSON.stringify(Game.p) == before and Dev.setup == chosen and Dev.rules.now.god, "lab: the walk leaves the setup alone")
 	await hit("ui_cancel")
 	await wait(1.2)
 	check(at() == "title", "lab: back leads to the title, is %s" % at())

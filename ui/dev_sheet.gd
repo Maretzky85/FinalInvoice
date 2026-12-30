@@ -38,8 +38,14 @@ func _do(text: String, cb: Callable, says: String, sub := "", right := "") -> vo
 		word = says
 		_fill(), sub, right)
 
-func _switch(text: String, on: bool, cb: Callable, sub: String) -> void:
-	_do(text, cb, "%s is %s." % [text.capitalize(), "off" if on else "on"], sub, "ON" if on else "OFF")
+## One of the switches (core/lab_rules.gd).
+func _rule(k: String) -> void:
+	var q: Dictionary = LabRules.TABLE[k]
+	_row(q.name, func():
+		Dev.rules.turn(k)
+		Dev.remember()
+		word = Dev.rules.says(k)
+		_fill(), q.sub, Dev.rules.label(k))
 
 func _to(where: String) -> void:
 	page = where
@@ -57,10 +63,7 @@ func _fill(top := false) -> void:
 # ---------- pages ----------
 func _main() -> void:
 	list.heading("SWITCHES", Ui.GREEN, "They stay on for the next flights.")
-	_switch("IMMORTAL", Dev.god, func(): Dev.god = not Dev.god, "Nothing hurts.")
-	_switch("FULL TANK", Dev.fuel, func(): Dev.fuel = not Dev.fuel, "Energy, overtime, missiles and the special never run out.")
-	_switch("DAMAGE METER", Dev.meter, func(): Dev.meter = not Dev.meter, "Real damage per second, next to what the shop promises.")
-	_do("SPEED OF TIME", func(): Dev.pace = {1.0: 0.5, 0.5: 2.0}.get(Dev.pace, 1.0), "Time is a suggestion.", "", "x%s" % Ui.dec(Dev.pace))
+	for k in ["god", "fuel", "meter", "pace"]: _rule(k)
 	list.heading("NOW", Ui.GOLD)
 	_do("REPAIR AND REFILL", func():
 		m.player.heal(9999)
@@ -79,13 +82,13 @@ func _parts_rows() -> void:
 	_row("GET A PART", _to.bind("kinds"), "Any gun, shield or generator, for this test only. Start the flight again to use it.", ">")
 
 func _kinds() -> void:
-	_do("LEVEL OF THE PART", func(): Dev.level = Dev.level % 7 + 1, "Modifications are at levels 3, 5 and 7, at any outfitter.", "", str(Dev.level))
+	_rule("level")
 	for q in [["front", "MAIN GUNS"], ["side", "SIDEKICKS"], ["rear", "REAR GUNS"], ["missile", "MISSILES"], ["special", "SPECIALS"], ["shield", "SHIELDS"], ["generator", "GENERATORS"]]: _row(q[1], _to.bind("parts_" + q[0]), "", ">")
 	_back()
 
 func _parts(kind: String) -> void:
 	for w in Dev.parts(kind):
-		var note: String = w.get("odd", w.get("quirk", w.get("desc", "")))
+		var note := "%s, %s" % [UiGist.number(Dev.part(w.id)), UiGist.words(Dev.part(w.id))]
 		_row(str(w.name).to_upper(), func():
 			word = "%s is on your ship." % w.name if Dev.fit(w.id) else "This ship has no slot for that."
 			_fill(), note, Dev.RANKS[Dev.rank(w)], [Ui.CYAN, Ui.GREEN, Ui.PURPLE, Ui.ORANGE][Dev.rank(w)])

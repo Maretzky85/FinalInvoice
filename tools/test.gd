@@ -767,17 +767,17 @@ func lab() -> void:
 	Dev.put("front", "beam")
 	Dev.sign_up("job", "raze")
 	Dev.roll()
-	Dev.god = true
+	Dev.rules.now.god = true
 	Dev.remember()
 	var job := JSON.stringify(Dev.mission())
 	var ship := JSON.stringify(Game.p.loadout)
 	ok(Dev.mission().kind == "raze" and JSON.stringify(Dev.mission()) == job, "the same job every time")
 	for k in 2:                    # as after a flight, and as after the game was closed
 		Dev.setup = {}
-		Dev.god = false
+		Dev.rules.now.god = false
 		Game.p = {}
 		Dev.enter()
-		ok(Dev.setup.pilot == "3" and Dev.god and Game.p.ship == "mule" and JSON.stringify(Game.p.loadout) == JSON.stringify(JSON.parse_string(ship)), "the lab remembers the pilot, the ship and the rules")
+		ok(Dev.setup.pilot == "3" and Dev.rules.now.god and Game.p.ship == "mule" and JSON.stringify(Game.p.loadout) == JSON.stringify(JSON.parse_string(ship)), "the lab remembers the pilot, the ship and the rules")
 		ok(JSON.stringify(Dev.mission()) == job, "and the very job")
 		var file := FileAccess.get_file_as_string(Game.save_path(Dev.SLOT))
 		Dev.trial = true
@@ -791,11 +791,38 @@ func lab() -> void:
 	for q in [["war", "mars_2"], ["shift", ""], ["hole", "rift_2"]] + Contracts.KINDS.keys().filter(func(k): return k != "ambush").map(func(k): return ["job", k]):
 		Dev.sign_up(q[0], q[1])
 		ok(not Dev.mission().is_empty(), "mission: %s %s" % q)
+	# the switches: every value survives the file, nonsense does not
+	for k in LabRules.TABLE:
+		for i in LabRules.TABLE[k].get("values", {0: 0, 1: 1}).size():
+			Dev.rules.turn(k)
+			var r := LabRules.new()
+			r.take(JSON.parse_string(JSON.stringify(Dev.rules.now)))
+			ok(r.now == Dev.rules.now and r.label(k) != "", "switch %s: %s" % [k, r.now])
+	var odd := LabRules.new()
+	odd.take({"god": "yes", "pace": 17, "level": "x", "nobody": 1})
+	ok(odd.now == LabRules.new().now, "nonsense in the file")
+	odd.now.god = true
+	odd.now.meter = false
+	ok(odd.bent() == ["immortal"], "what bends the rules")
+	odd.honest()
+	ok(not odd.now.god and not odd.now.meter, "honest: only what bends the rules")
+	# sets and surprises fit every ship, and every part can be described
+	for hull in DB.all("ships"):
+		Dev.board(hull.id)
+		for q in LabSets.SETS:
+			for sl in q.parts: ok(Game.fits(q.parts[sl], sl), "%s: %s in %s" % [q.name, q.parts[sl], sl])
+			LabSets.wear(q.parts)
+			ok(LabSets.worn(q.parts) and Game.SLOTS.all(func(sl): return (Game.p.loadout[sl] != null) == Game.has_slot(sl)), "%s on %s" % [q.name, hull.id])
+		LabSets.surprise()
+		ok(Game.SLOTS.all(func(sl): return (Game.p.loadout[sl] != null) == Game.has_slot(sl)), "a surprise on " + hull.id)
+	for w in DB.all("weapons") + DB.all("gear"):
+		for l in [1, Game.max_level(w.id)]: ok(UiGist.words({"id": w.id, "lvl": l}) != "" and UiGist.number({"id": w.id, "lvl": l}) != "" and UiGist.GROUPS.any(func(g): return g[0] == UiGist.group(w)), w.id + " in words")
+	if OS.has_environment("GIST"): for w in DB.all("weapons") + DB.all("gear"): print(w.slot, " | ", w.name, " | ", UiGist.group(w), " | ", UiGist.number({"id": w.id, "lvl": 3 if Game.max_level(w.id) > 1 else 1}), " | ", UiGist.words({"id": w.id, "lvl": 3 if Game.max_level(w.id) > 1 else 1}))
 	Dev.sign_up("recipe", "nobody.json")
 	ok(Dev.mission().is_empty(), "a recipe that is gone")
 	Dev.enter()
 	Dev.fresh()
-	ok(Dev.setup == Dev.DAY_ONE and not Dev.god and Game.p.ship == Dev.KITS[2].ship, "start fresh")
+	ok(Dev.setup == Dev.DAY_ONE and not Dev.rules.now.god and Game.p.ship == Dev.KITS[2].ship, "start fresh")
 	Dev.start(2)
 	var n := 0 if not FileAccess.file_exists(Logbook.PATH) else FileAccess.get_file_as_string(Logbook.PATH).count("\n")
 	Game.finish_mission(DB.item("missions", "moon_1"), {"win": true, "money": 100, "kills": 5, "total": 10, "best_combo": 4, "time": 60.0, "hits": 1})

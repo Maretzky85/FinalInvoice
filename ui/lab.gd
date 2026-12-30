@@ -4,10 +4,13 @@ extends UiScreen
 const PAGES := [["pilot", "PILOT"], ["ship", "SHIP"], ["mission", "MISSION"], ["rules", "RULES"], ["port", "THE PORT"], ["more", "MORE"]]
 const LEFT := 640.0
 static var page := "pilot"
-var deep := ""             ## a page behind a page: a slot of the ship, "walk" or "yours"
+var deep := ""             ## a page behind a page: a slot of the ship, "sets", "walk" or "yours"
 var word := "Your own three files are safe. Nothing here touches them."
 var steps := {}            ## page -> its button on the left
 var fly: UiBtn
+var fresh: UiBtn
+var home: UiBtn
+var bench: UiLabParts      ## the page of a slot, while it is open
 var list: UiList
 var head: UiPanel
 var lit := 0               ## the row that is chosen, where the focus goes first
@@ -33,18 +36,21 @@ func build() -> void:
 		y += h + 2.0
 	y += 14.0
 	fly = UiBtn.at(stage, Rect2(36, y, LEFT, 112), "FLY", _fly, {"accent": Ui.GREEN, "icon": "special", "font_size": 54, "snd": "go"})
-	var fresh := UiBtn.at(stage, Rect2(36, y + 116, LEFT, 62), "START FRESH", _ask_fresh, {"accent": Ui.RED})
-	var home := UiBtn.at(stage, Rect2(36, y + 180, LEFT, 62), "BACK TO THE TITLE", leave.bind("title"), {"accent": Ui.GOLD})
+	fresh = UiBtn.at(stage, Rect2(36, y + 116, LEFT, 62), "START FRESH", _ask_fresh, {"accent": Ui.RED})
+	home = UiBtn.at(stage, Rect2(36, y + 180, LEFT, 62), "BACK TO THE TITLE", leave.bind("title"), {"accent": Ui.GOLD})
 	Ui.chain(steps.values() + [fly, fresh, home])
 	list = UiList.make(stage, Rect2(LEFT + 60, 112, W - LEFT - 90, H - 112 - 70))
-	prompts([["move", "Choose"], ["ui_accept", "OK"], ["ui_cancel", "Back"]])
+	bench = null
 	_fill()
 	refocus.call_deferred()
 
-func refocus() -> void: Ui.grab(fly)
+func refocus() -> void:
+	if bench: bench.list.grab(bench._fitted())
+	else: Ui.grab(fly)
 
 func on_cancel() -> void:
-	if list.focused() < 0: leave("title")
+	if bench: _go("")
+	elif list.focused() < 0: leave("title")
 	elif deep != "": _go("")
 	else: Ui.grab(steps[page])
 	Sfx.play("ui_back")
@@ -72,19 +78,40 @@ func _enter() -> void: list.grab("", lit)
 func _go(to: String) -> void:
 	var was := deep
 	deep = to
+	if was != "" and to == "" and bench: word = "Your own three files are safe. Nothing here touches them."
 	_fill()
+	if bench: return
 	if to != "" or not list.grab(was): list.grab("", lit)
 
 func _say(s: String) -> void:
 	word = s
 	_fill()
 
+## A slot has a page as wide as the screen, with the part in action.
+func _bench() -> bool:
+	var want := Game.SLOTS.has(deep)
+	head.queue_redraw()
+	if want and bench != null: return true
+	for c in steps.values() + [fly, fresh, home, list]: c.visible = not want
+	if want:
+		bench = UiLabParts.put(stage, Rect2(36, 112, W - 72, H - 112 - 70), deep)
+		bench.said.connect(func(s):
+			word = s
+			head.queue_redraw())
+		bench._see(bench._fitted())
+	elif bench != null:
+		bench.queue_free()
+		bench = null
+	prompts([["move", "Choose"], ["ui_left", "Level down"], ["ui_right", "Level up"], ["ui_accept", "Put it on the ship"], ["ui_cancel", "Back"]] if want else [["move", "Choose"], ["ui_accept", "OK"], ["ui_cancel", "Back"]])
+	return want
+
 func _fill() -> void:
+	if _bench(): return
 	var at := list.focused()
 	var key: String = list.keys[at] if at >= 0 else ""
 	list.clear()
 	lit = -1
-	call("_page_" + (page if deep == "" else ("part" if Game.SLOTS.has(deep) else deep)))
+	call("_page_" + (page if deep == "" else deep))
 	if deep != "": _row("BACK", _go.bind(""), {"accent": Ui.GOLD})
 	list.done()
 	lit = maxi(lit, 0)
@@ -108,9 +135,9 @@ func _sum(id: String) -> String:
 		"ship": return "%s, %d parts" % [DB.item("ships", Game.p.ship).name, Game.SLOTS.filter(func(sl): return Game.p.loadout[sl] != null).size()]
 		"mission":
 			var m := Dev.mission()
-			return "Nothing" if m.is_empty() else str(m.name) + (", from the boss" if Dev.late and Dev.boss_time(m) > 0.0 else "")
+			return "Nothing" if m.is_empty() else str(m.name) + (", from the boss" if Dev.rules.now.late and Dev.boss_time(m) > 0.0 else "")
 		"rules":
-			var a := [[Dev.god, "immortal"], [Dev.fuel, "full tank"], [Dev.pace != 1.0, "speed x%s" % Ui.dec(Dev.pace)]].filter(func(q): return q[0]).map(func(q): return q[1])
+			var a := Dev.rules.bent()
 			return ", ".join(a).capitalize() if not a.is_empty() else "As in a career"
 	return ""
 
@@ -134,6 +161,14 @@ func _switch(text: String, on: bool, cb: Callable, sub := "") -> void:
 		Dev.remember()
 		_say("%s is %s." % [text.capitalize(), "off" if on else "on"]), {"sub": sub, "right": "ON" if on else "OFF", "right_col": Ui.GREEN if on else Ui.DIM, "on": on, "accent": Ui.GREEN if on else Ui.CYAN})
 
+## A switch of core/lab_rules.gd: on and off in one row, or one of several.
+func _rule(k: String) -> void:
+	var q: Dictionary = LabRules.TABLE[k]
+	if q.start is bool: _switch(q.name, Dev.rules.now[k], Dev.rules.turn.bind(k), q.sub)
+	else:
+		list.heading(q.name, Ui.GOLD, q.sub)
+		for v in q.values: _pick(q.values[v], Dev.rules.now[k] == v, func(): Dev.rules.now[k] = v, "%s: %s." % [str(q.name).capitalize(), str(q.values[v]).to_lower()])
+
 # ---------- pages ----------
 func _page_pilot() -> void:
 	list.heading("WHO FLIES?", Ui.GOLD, "Brings a typical ship, parts and money.")
@@ -145,31 +180,34 @@ func _page_pilot() -> void:
 	for k in Game.DIFF: _pick(str(Game.DIFF[k].name).to_upper(), Game.p.difficulty == k, func(): Game.p.difficulty = k, "%s it is." % Game.DIFF[k].name)
 
 func _page_ship() -> void:
+	list.heading("QUICK", Ui.GREEN)
+	_row("READY-MADE SETS", _go.bind("sets"), {"sub": "The whole ship in one style.", "right": ">", "accent": Ui.GREEN}, "sets")
+	_do("SURPRISE ME", LabSets.surprise, "Something else in every place. Good luck.", {"sub": "Other parts in every place. Again and again, if you like.", "accent": Ui.GREEN})
+	_row("LEVEL OF ALL PARTS", _all_levels.bind(1), {"sub": "Left and right.", "right": "< %d >" % Dev.level(), "accent": Ui.GREEN, "on_side": func(d): _all_levels.call_deferred(d)})
 	list.heading("PARTS", Ui.GOLD, "Free modifications: in the workshop of THE PORT.")
 	for sl in Game.SLOTS:
 		if not Game.has_slot(sl): continue
 		var it = Game.p.loadout[sl]
-		_row(UiSlots.NAMES[sl], _go.bind(sl), {"sub": "%s, level %d" % [Arms.title(it), int(it.lvl)] if it != null else "Empty", "right": ">"}, sl)
+		_row(UiSlots.NAMES[sl], _go.bind(sl), {"sub": "%s: %s" % [Arms.title(it), UiGist.words(it)] if it != null else "Empty", "right": UiGist.number(it) if it != null else "", "right_sub": "level %d" % int(it.lvl) if it != null else "", "icon": sl, "h": 84.0}, sl)
 	list.heading("SHIP", Ui.GOLD, "Parts that do not fit go to the stash.")
 	for s in DB.all("ships"): _pick(str(s.name).to_upper(), Game.p.ship == s.id, Dev.board.bind(s.id), "You are flying %s." % s.name)
 	lit = 0
 
-func _page_part() -> void:
-	var it = Game.p.loadout[deep]
-	list.heading(UiSlots.NAMES[deep], Ui.GOLD)
-	if it != null and Game.max_level(it.id) > 1: _row("LEVEL", func():
-		Dev.level = int(it.lvl) % Game.max_level(it.id) + 1
-		it.lvl = Dev.level
-		Dev.remember()
-		_say("Level %d. New parts come with it too." % Dev.level), {"right": "%d of %d" % [int(it.lvl), Game.max_level(it.id)], "sub": "Press for the next one."})
-	if not UiSlots.needed(deep): _pick("EMPTY", it == null, func(): Game.p.loadout[deep] = null, "Nothing there now.")
-	for w in Dev.parts("front" if deep == "front2" else ("side" if deep in ["left", "right"] else deep)):
-		var r := Dev.rank(w)
-		_pick(str(w.name).to_upper(), it != null and it.id == w.id, Dev.put.bind(deep, w.id), "%s is on your ship." % w.name, {"sub": w.get("odd", w.get("quirk", w.get("desc", ""))), "right": Dev.RANKS[r], "accent": [Ui.CYAN, Ui.GREEN, Ui.PURPLE, Ui.ORANGE][r]})
+## All parts to one level: one up or down from where the main gun is; from the last one a press goes on to the first.
+func _all_levels(d: int) -> void:
+	var to := wrapi(Dev.level() + d, 1, 8)
+	Dev.rules.now.level = to
+	for sl in Game.SLOTS: Dev.set_level(sl, to)
+	Dev.remember()
+	_say("Every part is at level %d, or as far as it goes." % to)
+
+func _page_sets() -> void:
+	list.heading("READY-MADE SETS", Ui.GOLD, "At level %d. The ship stays." % Dev.level())
+	for q in LabSets.SETS: _pick(q.name, LabSets.worn(q.parts), LabSets.wear.bind(q.parts), "%s: fitted. FLY is on the left." % str(q.name).capitalize(), {"sub": q.sub})
 
 func _page_mission() -> void:
 	var now: Dictionary = Dev.setup.mission
-	_switch("START JUST BEFORE THE BOSS", Dev.late, func(): Dev.late = not Dev.late, "Only where there is one.")
+	_rule("late")
 	for r in Dev.REGIONS:
 		list.heading("WARS: %s" % str(DB.item("regions", r).name).to_upper(), Ui.col_of(DB.item("regions", r)))
 		for q in Game.story(r): _mission(str(q.name).to_upper(), "war", q.id, "BOSS" if Dev.boss_time(q) > 0.0 else "")
@@ -190,11 +228,7 @@ func _mission(text: String, kind: String, id: String, note := "", sub := "") -> 
 
 func _page_rules() -> void:
 	list.heading("RULES", Ui.GREEN, "Also in the pause menu of a flight.")
-	_switch("IMMORTAL", Dev.god, func(): Dev.god = not Dev.god, "Nothing hurts.")
-	_switch("FULL TANK", Dev.fuel, func(): Dev.fuel = not Dev.fuel, "Energy, overtime, missiles and the special never run out.")
-	_switch("DAMAGE METER", Dev.meter, func(): Dev.meter = not Dev.meter, "Real damage per second, next to what the shop promises.")
-	list.heading("SPEED OF TIME", Ui.GOLD)
-	for q in [[0.5, "HALF"], [1.0, "NORMAL"], [2.0, "DOUBLE"]]: _pick(q[1], Dev.pace == q[0], func(): Dev.pace = q[0], "Time is a suggestion.")
+	for k in ["god", "fuel", "meter", "pace"]: _rule(k)
 	lit = 0
 
 func _page_port() -> void:
