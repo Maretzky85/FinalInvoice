@@ -179,7 +179,7 @@ func _story(h: float) -> void:
 		plate = UiBtn.at(self, r, "NO MORE WARS", func(): base.show_tab("jobs"), o)
 	elif stop == Game.p.loc:
 		var m := Game.next_story(base.loc.region)
-		o.sub = "Fly it now. Pays %s." % Ui.cr(int(m.reward))
+		o.sub = "Fly it now. Pays %s." % Ui.cr(Contracts.quote(m))
 		plate = UiBtn.at(self, r, str(m.name).to_upper(), func():
 			base.sign_on(m), o)
 	else:

@@ -360,3 +360,9 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - latest.json has `history` (the last 20 releases, homelab-iac `historyOf`); `Updater.gains` takes what is newer than the player's own, `notes` alone still works. Older games ignore the new field.
 - `UiModal`: a text too long for the screen scrolls, left and right on any button or the wheel. Pictures: `HISTORY=file tools/ui_shots.sh DIR update`.
 - Feedback from the Deck (0.56): the cards with the fine print lay over the ship while the first enemies shot, and the picture of the pad over the hint. The cards stand in the left column now (`Duty._card`), the hint ends before the pad (`Hud._hint`). Pictures: `tools/show_shots.tscn -- DIR card=union,fumes`.
+
+## After v0.58 (architecture review: one place for hits, one for the fee)
+- `Guns.deal`: bullets, lightning, beams, blades and the stream of Who You Gonna Bill? used to repeat fire, frost, viruses and Kickback by hand, and had drifted. Now Kickback works on blades and the stream, frost on the stream, everything on beams bent by a gravity well (which also have their damage class there now). The stream's two jumps carry effects too. Overtime and streaks count for frost and Kickback on beams.
+- Hired enemies (Career Change) are left alone by every weapon, not only by bullets (`Enemy.solid`).
+- `Contracts.quote`: dock, briefing, bar and encounters left out difficulty, New Game+ or small print. The invoice itself pays what it always did.
+- To playtest (balance): is Who You Gonna Bill? too strong now that its jumps carry fire, frost and Kickback? Without modifications it measures 1.6 to 2.0 in tools/range.gd (1.0 = fair). If so: effects on the first target only (`Quirks.leash`).

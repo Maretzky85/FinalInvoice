@@ -130,10 +130,17 @@ static func roll_part(rng: RandomNumberGenerator, region: String, danger: int) -
 static func sd_of(q: Dictionary) -> int: return absi(hash("%s%s%d" % [q.id, q.clause, int(q.lvl)])) % 99
 
 # ---------- fee ----------
-static func rider_pay(m: Dictionary) -> float:
-	var k := 0.0
-	for r in m.get("riders", []): k += float(DB.item("riders", r).get("pay", 0))
-	return k
+## The fee before small print, for a job done in full. Whatever was flown before pays less.
+static func base_fee(def: Dictionary) -> int:
+	var v := int(float(def.get("reward", 0)) * float(Game.diff().pay) * year_pay(def))
+	return int(v * 0.4) if def.get("id", "") in Game.p.done else v
+
+## What the player is told a job pays: fee and small print as the invoice will have them if everything goes well. Wrecks, tips and grades come on top.
+static func quote(def: Dictionary) -> int:
+	var base := base_fee(def)
+	var sum := base
+	for id in def.get("riders", []): sum += int(base * float(DB.item("riders", id).get("pay", 0)))
+	return sum
 
 ## Called by Game.finish_mission: invoice lines after the base fee. r.cuts = [[text, fraction of the fee]] from the flight.
 static func settle(def: Dictionary, r: Dictionary, base: int) -> Array:

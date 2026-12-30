@@ -183,7 +183,7 @@ func _build_result(y: float) -> void:
 			Ui.caption(c, Vector2(x, yy - 10.0 * (1.0 - a)), k[0], 30, Color(kc, a), Color(Ui.INK, a))
 			x += cw + 16.0, {"live": true, "skew": 8.0})
 	var fight: bool = not res.fight.is_empty()
-	var b := UiBtn.at(stage, Rect2(60 + w + 20, y, 400, h), "FIGHT" if fight else ("CONTINUE" if res.chips.size() > 0 else "FLY ON"), _go_on, {"center": true, "font_size": 64, "accent": Ui.RED if fight else Ui.CYAN, "snd": "go" if fight else "ui_ok", "sub": ("Pays %s plus wrecks" % Ui.cr(int(res.fight.reward * float(Game.diff().pay)))) if fight else ""})
+	var b := UiBtn.at(stage, Rect2(60 + w + 20, y, 400, h), "FIGHT" if fight else ("CONTINUE" if res.chips.size() > 0 else "FLY ON"), _go_on, {"center": true, "font_size": 64, "accent": Ui.RED if fight else Ui.CYAN, "snd": "go" if fight else "ui_ok", "sub": ("Pays %s plus wrecks" % Ui.cr(Contracts.quote(res.fight))) if fight else ""})
 	btns.append(b)
 	Ui.chain(btns)
 	Ui.grab.call_deferred(b)

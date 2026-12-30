@@ -148,8 +148,16 @@ func _holster(g: Dictionary, dt: float) -> void:
 		g.rl -= dt
 		if g.rl <= 0.0: g.mag = int(g.w.mag)
 
+## A weapon does d damage (dmg_mul() included) to an enemy. The only way in for bullets, lightning, beams and blades, so that whatever
+## a gun or a modification leaves behind works on all of them. Geometry, pictures and sounds stay with the caller.
+func deal(w: Dictionary, e: Enemy, d: float, at: Vector2, knock := 0.0, cls := Arms.cls(w)) -> void:
+	if Plague.carries(w): m.plague.touch(w, e, d)
+	e.hurt(d, at, knock, cls)
+	if w.has("chill"): m.plague.chill(w, e, d)
+	if w.has("vamp"): _feed(w, d)
+
 ## Modification "vamp": hits give a little pl.shield (or pl.hull on ships without one).
-func feed(w: Dictionary, d: float) -> void:
+func _feed(w: Dictionary, d: float) -> void:
 	var a := d * float(w.vamp)
 	if not pl.sh.is_empty(): pl.shield = minf(float(pl.sh.cap), pl.shield + a)
 	elif pl.hull < pl.hull_max * 0.8: pl.hull += a * 0.5
@@ -229,7 +237,7 @@ func _zap(from: Vector2, deg: float, w: Dictionary, dmg: float, col: Color) -> v
 	var best: Enemy = null
 	var bd := 14.5
 	for e in m.enemies:
-		if e.dead or e.off: continue
+		if not e.solid(): continue
 		var d: Vector2 = e.pos - from
 		var l: float = d.length() - e.r
 		if l < bd and absf(angle_difference(d.angle(), dir)) < deg_to_rad(35.0):
@@ -245,15 +253,12 @@ func _zap(from: Vector2, deg: float, w: Dictionary, dmg: float, col: Color) -> v
 		seen[best] = true
 		p = best.pos
 		m.flair.hit(Flair.landing(w), m.v3(p, 0.8), Vector3(0, 0, 1), 0.9, col)
-		_mark(w, best, dmg)
-		best.hurt(dmg, p, 0.0, Arms.cls(w))
-		if w.has("chill"): m.plague.chill(w, best, dmg)
-		if w.has("vamp"): feed(w, dmg)
+		deal(w, best, dmg, p)
 		dmg *= 0.8
 		best = null
 		bd = 6.0
 		for e in m.enemies:
-			if e.dead or e.off or seen.has(e): continue
+			if not e.solid() or seen.has(e): continue
 			var l: float = e.pos.distance_to(p) - e.r
 			if l < bd:
 				bd = l
@@ -277,22 +282,17 @@ func beam(w: Dictionary, x: float, _dt: float, n: int) -> void:
 		if n <= 0: continue
 		if m.terrain.props: m.terrain.props.line(m, p, d, hw, float(w.dmg) * float(s[2]) * n)
 		for e in m.enemies:
-			if e.dead or e.off: continue
+			if not e.solid(): continue
 			for c in [[0.0, 0.0, e.r]] + e.extra:      # big enemies have several hit circles
 				var cr := float(c[2])
 				var q: Vector2 = e.pos + Vector2(c[0], c[1]) - p
 				if q.dot(d) > -cr and absf(q.cross(d)) < hw + cr * 0.9:
-					_mark(w, e, float(w.dmg) * float(s[2]) * n * dmg_mul())
-					e.hurt(float(w.dmg) * float(s[2]) * n * dmg_mul(), p + d * q.dot(d), 0.0, Arms.cls(w))
-					if w.has("chill"): m.plague.chill(w, e, float(w.dmg) * float(s[2]) * n)
-					if w.has("vamp"): feed(w, float(w.dmg) * float(s[2]) * n)
+					deal(w, e, float(w.dmg) * float(s[2]) * n * dmg_mul(), p + d * q.dot(d))
 					m.flair.hit(Flair.landing(w), m.v3(p + d * maxf(0.0, q.dot(d) - cr * 0.5), 0.6), m.v3(-d), 0.6 + hw, col)
 					break
 	if n > 0:
 		m.flair.lens(m.v3(o, 0.3), col)
 		Sfx.play(w.get("sfx", "shot_laser"), -13.0)
-
-func _mark(w: Dictionary, e: Enemy, d: float) -> void: if Plague.carries(w): m.plague.touch(w, e, d)
 
 func orbit(w: Dictionary, key: String, dt: float) -> void:
 	var col := Color(w.color)
@@ -311,11 +311,9 @@ func orbit(w: Dictionary, key: String, dt: float) -> void:
 	var n := tick(key + "o", w, dt)
 	if n <= 0: return
 	for e in m.enemies:
-		if e.dead or e.off: continue
+		if not e.solid(): continue
 		for s in w.shots:
 			var q := c + Vector2.from_angle(deg_to_rad(base + float(s[1]))) * float(s[0])
 			if e.touches(q, sz * 1.2):
-				_mark(w, e, float(w.dmg) * float(s[2]) * n * dmg_mul())
-				e.hurt(float(w.dmg) * float(s[2]) * n * dmg_mul(), q, 0.0, Arms.cls(w))
-				if w.has("chill"): m.plague.chill(w, e, float(w.dmg) * float(s[2]) * n)
+				deal(w, e, float(w.dmg) * float(s[2]) * n * dmg_mul(), q)
 				m.flair.hit(Flair.landing(w), m.v3(q, 0.5), m.v3((q - c).normalized()), 0.8, col)

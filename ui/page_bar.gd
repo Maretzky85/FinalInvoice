@@ -76,7 +76,7 @@ func _fill() -> void:
 	acts.clear()
 	var rows := []                                                       # [title, options, callback]
 	if not out.is_empty() and not out.get("fight", {}).is_empty():
-		rows.append(["STEP OUTSIDE", {"sub": "Pays %s plus wrecks" % Ui.cr(int(out.fight.reward * float(Game.diff().pay))), "accent": Ui.RED, "snd": "go"}, _start.bind(out.fight)])
+		rows.append(["STEP OUTSIDE", {"sub": "Pays %s plus wrecks" % Ui.cr(Contracts.quote(out.fight)), "accent": Ui.RED, "snd": "go"}, _start.bind(out.fight)])
 	elif who == 0:
 		var d := People.drink()
 		var why := People.drink_blocked()
@@ -245,7 +245,7 @@ func _draw_panel(c: UiPanel) -> void:
 		for i in 5:
 			if i < int(job.get("danger", 1)): Ui.icon(c, "skull", Vector2(50 + i * 36, y + 66), 13, Ui.RED)
 			else: c.draw_circle(Vector2(50 + i * 36, y + 66), 4, Color(Ui.DIM, 0.6))
-		Ui.text(c, Vector2(240, y + 48), "Pays %s" % Ui.cr(int(job.reward * float(Game.diff().pay))), 30, Ui.GREEN, {"title": true})
+		Ui.text(c, Vector2(240, y + 48), "Pays %s" % Ui.cr(Contracts.quote(job)), 30, Ui.GREEN, {"title": true})
 		var more := ""
 		if job.has("part"): more = "And a part: %s" % Arms.title(job.part)
 		elif job.has("deliver"): more = "To: %s" % str(DB.item("locations", job.deliver).name).capitalize()

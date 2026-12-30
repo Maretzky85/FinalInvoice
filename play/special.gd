@@ -54,7 +54,7 @@ func use() -> void:
 			for k in 5: m.fx.p(Fx.RING, m.v3(pl.pos), Vector3.ZERO, 0.5, 14.0 + k * 7.0, 0.8, c if k % 2 else Color.WHITE, k * 0.07)
 			for k in 26: m.fx.p(Fx.FIRE, m.v3(pl.pos + Vector2.from_angle(k * TAU / 26) * 2.0), m.v3(Vector2.from_angle(k * TAU / 26) * 26.0), 0.8, 2.6, 0.75, c, randf() * 0.1, 1.2)
 			for e in m.enemies.duplicate():
-				if e.dead or e.off: continue
+				if not e.solid(): continue
 				if w.has("stun"): e.stun = float(w.stun) * (1.0 if e.lone() else 0.4)
 				e.hurt(float(w.dmg) * pl.guns.dmg_mul(), e.pos)
 				if randf() < 0.6: m.fx.explode(m.v3(e.pos, 0.5), 1.4, c)
@@ -75,7 +75,7 @@ func _holes(dt: float) -> void:
 		var n := int(h.acc)
 		h.acc -= n
 		for e in m.enemies:
-			if e.dead or e.off or e.pos.distance_to(h.pos) > rad + e.r: continue
+			if not e.solid() or e.pos.distance_to(h.pos) > rad + e.r: continue
 			if e.lone() and not e.ground:
 				var k: float = {"s": 1.0, "m": 0.5}.get(e.def.get("size", "s"), 0.0)
 				var pull: Vector2 = (h.pos - e.pos).limit_length(1.0) * float(w.gravity) * k * dt

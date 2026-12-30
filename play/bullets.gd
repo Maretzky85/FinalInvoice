@@ -141,7 +141,7 @@ func _sort_enemies() -> void:
 	_cols.clear()
 	for i in COLS: _cols.append([])
 	for en in m.enemies:
-		if en.dead or en.off or en.hired: continue
+		if not en.solid(): continue
 		for i in range(_col(en.pos.x - en.reach - pad), _col(en.pos.x + en.reach + pad) + 1): _cols[i].append(en)
 static func _col(x: float) -> int: return clampi(int(x / 4.0 + 7.0), 0, COLS - 1)
 
@@ -200,20 +200,18 @@ func _mine(dt: float) -> void:
 			if m.duty and b.pos.y < -16.0 and b.hits.is_empty(): m.duty.missed(b)
 		if alive:
 			for en in _cols[_col(b.pos.x)]:
-				if en.dead or en.off: continue
+				if not en.solid(): continue
 				var d: Vector2 = en.pos - b.pos
 				if d.y > en.reach + b.r or d.y < -en.reach - b.r: continue
 				if b.hits.has(en) and (b.shape != 6 or m.clock - b.hits[en] < 0.2): continue
 				if not en.touches(b.pos, b.r): continue
 				b.hits[en] = m.clock
 				if b.splash > 0.0: m.blast(b.pos, b.splash, b.dmg * (1.0 if b.shape == 4 else 0.5), en, b.col, b.cls)
-				if Plague.carries(b.w): m.plague.touch(b.w, en, b.dmg)
-				en.hurt(b.dmg, b.pos, b.knock, b.cls)
+				m.player.guns.deal(b.w, en, b.dmg, b.pos, b.knock, b.cls)
 				m.flair.impact(b)
-				if b.w.has("legend") or b.w.has("chill"): m.player.guns.quirks.hit(b, en)
+				if b.w.has("fee"): m.player.guns.quirks.coin(b, en)
 				if b.w.has("strike"): m.player.guns.quirks.strike(b)
 				if b.w.has("pyramid"): m.player.guns.quirks.recruit(b, en)
-				if b.w.has("vamp"): m.player.guns.feed(b.w, b.dmg)
 				if b.w.has("stun"):
 					for o in m.enemies: if not o.dead and not o.off and o.pos.distance_to(b.pos) < b.splash + o.r: o.stun = maxf(o.stun, float(b.w.stun) * (0.3 if o is Boss or o.boss else 1.0))
 				if int(b.w.get("split", 0)) > 0 and not b.did_split: _split(b)

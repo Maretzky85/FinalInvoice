@@ -87,7 +87,10 @@ func mark() -> Vector2: return m.duty.bait() if prey and m.duty else m.player.po
 ## An enemy of its own: neither a boss nor a part of one.
 func lone() -> bool: return boss == null
 
-## Can it be hit right now? Homing shots do not waste themselves on the rest.
+## Do the player's weapons touch it? Whoever works for him is left alone.
+func solid() -> bool: return not dead and not off and not hired
+
+## Is it worth aiming at? Homing shots do not waste themselves on the rest.
 func open() -> bool: return not dead and not off and not spared
 
 func touches(p: Vector2, pr: float) -> bool:

@@ -341,7 +341,7 @@ func blast(p: Vector2, rad: float, dmg: float, skip: Enemy, col: Color, cls := "
 	fx.p(Fx.RING, v3(p, 0.3), Vector3.ZERO, rad * 0.3, rad, 0.3, col)
 	fx.p(Fx.FIRE, v3(p, 0.3), Vector3.ZERO, rad * 0.4, rad * 0.75, 0.35, col)
 	for e in enemies:
-		if e != skip and not e.dead and not e.off and e.pos.distance_to(p) < rad + e.r: e.hurt(dmg, p, 0.0, cls)
+		if e != skip and e.solid() and e.pos.distance_to(p) < rad + e.r: e.hurt(dmg, p, 0.0, cls)
 	if terrain and terrain.props: terrain.props.blast(self, p, rad, dmg)
 
 ## Chain reactions: neighbours explode a moment later.

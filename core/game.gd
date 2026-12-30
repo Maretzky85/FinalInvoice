@@ -447,8 +447,7 @@ func _statistics(r: Dictionary) -> void:
 
 ## Fee, grade and bonus; the story moves on; loot comes aboard.
 func _won(def: Dictionary, r: Dictionary) -> void:
-	var base := int(def.get("reward", 0) * diff().pay * Contracts.year_pay(def))
-	if def.id in p.done: base = int(base * 0.4)
+	var base := Contracts.base_fee(def)
 	var frac := float(r.kills) / maxf(1.0, r.total)
 	var part := 1.0 if def.get("kind", "") == "courier" else minf(1.0, 0.3 + frac * 1.3)   # full fee from 54% of the wrecks
 	if r.has("fee"): part = float(r.fee)                                  # jobs with their own goal (play/duty.gd)

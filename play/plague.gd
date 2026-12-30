@@ -1,7 +1,7 @@
 class_name Plague
 extends RefCounted
 ## What shots leave behind on an enemy: fire, frost, charge, poison and viruses. Any gun or modification can bring them (fields below),
-## whatever way it shoots: bullets, beams, lightning and blades all call touch() before and chill() after they do damage.
+## whatever way it shoots: bullets, beams, lightning and blades all go through Guns.deal(), which calls touch() before and chill() after the damage.
 ## burn, venom: share of the damage that follows over time. volt: share that jumps to neighbours. chill: seconds of freezing.
 ## virus: spread (jumps on when the host dies), bug (host cannot shoot), turn (host works for you, then falls apart).
 ## bits: n. A host that dies releases n homing scraps. lucky: a different one of these with every hit.

@@ -234,7 +234,7 @@ func on_cancel() -> void:
 func sign_on(plain: Dictionary) -> void:
 	var m := Pact.sign_job(plain)
 	var s := "" if not m.has("goal") else "Goal: %s\n" % m.goal
-	s += "You keep what you find." if m.get("kind", "") == "overtime" else "Pays %s." % Ui.cr(load("res://ui/page_jobs.gd").fee(m))
+	s += "You keep what you find." if m.get("kind", "") == "overtime" else "Pays %s." % Ui.cr(Contracts.quote(m))
 	var print_ := Array(m.get("riders", [])).map(func(id): return DB.item("riders", id))
 	if not print_.is_empty(): s += "\n\nSMALL PRINT"
 	for r in print_: s += "\n%s: %s" % [str(r.name).to_upper(), r.desc]

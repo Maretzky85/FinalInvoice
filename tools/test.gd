@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "school", "economy", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
+const GROUPS := ["scripts", "school", "economy", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "odd", "odd_mods", "hits", "lab", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -1025,6 +1025,29 @@ func paints() -> void:
 	Game.p.stats.missions = 5
 	for k in UiPort.PAGES: ok(UiCoach.open_now(k), k + " is open later")
 
+## The screens promise what the invoice pays: any difficulty, small print, a second flight, a second year.
+func quote() -> void:
+	var war: Dictionary = DB.item("missions", "earth_2")
+	var res := {"win": true, "kills": 60, "total": 100, "best_combo": 0, "hits": 9, "loot": [], "money": 0}      # full fee, grade C: no bonus
+	for hard in ["easy", "normal", "hard"]:
+		for year in [0, 1]:
+			for flown in [false, true]:
+				for riders in [[], ["uninsured", "fumes", "quarter"]]:
+					Game.p = Game.new_profile()
+					Game.p.difficulty = hard
+					Game.p.flags.year = year
+					if flown: Game.p.done = [war.id]
+					var def := war.duplicate(true)
+					def.riders = riders
+					var told := Contracts.quote(def)
+					var got := 0
+					for l in Game.finish_mission(def, res.duplicate(true)).lines:
+						if str(l[0]) == "Contract fee" or str(l[0]).begins_with("Rider:"): got += int(l[1])
+					ok(told == got and got > 0, "%s, year %d, flown %s, %s: told %d, paid %d" % [hard, year, flown, riders, told, got])
+	Game.p = Game.new_profile()
+	Game.p.difficulty = "hard"
+	ok(Contracts.quote(DB.item("missions", "earth_1")) == 812, "a quarter more for a SENIOR PARTNER")
+
 func new_year() -> void:
 	Game.p = Game.new_profile()
 	ok(Challenge.of(DB.item("missions", "earth_3")).is_empty() and Contracts.year_pay({}) == 1.0, "first year is as always")
@@ -1039,6 +1062,35 @@ func new_year() -> void:
 	var y := Challenge.of(DB.item("missions", "earth_3"))
 	var z := Challenge.of(DB.item("missions", "ledger_3"))
 	ok(y.hp > 5.0 and y.pay > 3.0 and z.hp < 2.0 and is_equal_approx(z.pay, 1.0), "scales by region: %s %s" % [y, z])
+
+## Every kind of gun leaves behind what its modifications promise, and leaves the enemies alone that work for the player.
+func hits() -> void:
+	for x in [["bullet", "vulcan"], ["lightning", "lightning"], ["beam", "beam"], ["bent beam", "beam"], ["blades", "side_saw"], ["stream", "leg_bill"]]:
+		for want in ["vamp", "chill", "burn", "hired"]:
+			var q := _range({"id": x[1], "lvl": 7})
+			var m: Mission = q[0]
+			var e: Enemy = q[1]
+			var w: Dictionary = m.player.guns.list[0].w
+			if want != "hired": w[want] = 0.5
+			if x[0] == "bent beam": m.gravity().add_well({"x": 12, "y": -12, "pull": 0.5, "h": 0.1, "drift": [0, 0]})
+			if x[0] == "blades": e.pos = m.player.pos + Vector2.from_angle(0.5) * float(w.shots[0][0])
+			else: e.pos = m.player.pos + Vector2(0, -7)
+			e.hp_max = 500.0           # frost and fire are shares of the health
+			m.player.hull = m.player.hull_max * 0.3
+			var hull := m.player.hull
+			var hp := e.hp
+			var seen := false
+			for i in 120:
+				if want == "hired":
+					e.hired = true
+					e.spared = true
+				m.step(1.0 / 60)
+				if want == "chill" and (e.cold != 0.0 or e.stun > 0.0): seen = true
+				if want == "burn" and e.ill and e.ill.burn > 0.0: seen = true
+			if want == "vamp": seen = m.player.hull > hull
+			if want == "hired": ok(e.hp == hp, "%s: hits an enemy that was hired" % x[0])
+			else: ok(seen and e.hp < hp, "%s: %s does nothing" % [x[0], want])
+			m.free()
 
 ## A flight with one legendary part and a target that does not move.
 func _range(part: Dictionary, hp := 1e6) -> Array:

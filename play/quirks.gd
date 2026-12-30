@@ -47,9 +47,9 @@ func shot(b: Bullets.B) -> void:
 				m.comic("LUCKY!", pl.pos + Vector2(2.5, -2.5), 0.8, b.col)
 			break
 
-func hit(b: Bullets.B, en: Enemy) -> void:
-	if b.w.has("fee") and randf() < float(b.w.fee) and not en.unpaid: m.pickups.add("coin", en.pos, int(3.0 * float(Region.of(m.def.get("region", "earth")).wage)))
-	if b.w.has("chill"): m.plague.chill(b.w, en, b.dmg)
+## "fee": a hit may shake a coin loose.
+func coin(b: Bullets.B, en: Enemy) -> void:
+	if randf() < float(b.w.fee) and not en.unpaid: m.pickups.add("coin", en.pos, int(3.0 * float(Region.of(m.def.get("region", "earth")).wage)))
 
 # ---------- odd guns: in every shop (data/weapons/odd.json) ----------
 ## "soak": the shot swallows up to n enemy bullets and gets stronger with each.
@@ -132,7 +132,7 @@ func reflect(w: Dictionary, b: Bullets.B) -> void:
 
 ## A stream that bends to its target and jumps on from there.
 func leash(w: Dictionary, o: Vector2, n: int, col: Color) -> void:
-	if prey == null or not is_instance_valid(prey) or prey.dead or prey.off or prey.pos.distance_to(o) > 20.0: prey = m.nearest(o + Vector2(0, -4), 17.0)
+	if prey == null or not is_instance_valid(prey) or not prey.solid() or prey.pos.distance_to(o) > 20.0: prey = m.nearest(o + Vector2(0, -4), 17.0)
 	var to := prey.pos if prey else o + Vector2(sin(m.clock * 7.0) * 1.5, -9.0)
 	var mid := o + Vector2(sin(m.clock * 11.0) * 1.6, -minf(7.0, o.distance_to(to) * 0.6))
 	var last := o
@@ -145,12 +145,11 @@ func leash(w: Dictionary, o: Vector2, n: int, col: Color) -> void:
 	var d := float(w.dmg) * n * pl.guns.dmg_mul()
 	var hit_list := [[prey, d]]
 	for e in m.enemies:
-		if e == prey or e.dead or e.off or hit_list.size() > 2 or e.pos.distance_to(prey.pos) > 6.0 + e.r: continue
+		if e == prey or not e.solid() or hit_list.size() > 2 or e.pos.distance_to(prey.pos) > 6.0 + e.r: continue
 		hit_list.append([e, d * 0.5])
 		m.arc(prey.pos, e.pos, Color("6fc8ff"))
 	m.fx.sparks(m.v3(to, 0.6), 2, 9.0, col)
-	if Plague.carries(w): m.plague.touch(w, prey, d)
-	for q in hit_list: q[0].hurt(q[1], q[0].pos, 0.0, Arms.cls(w))
+	for q in hit_list: pl.guns.deal(w, q[0], q[1], q[0].pos)
 	Sfx.play(w.get("sfx", "shot_laser"), -13.0)
 
 # ---------- kills and gear ----------

@@ -47,6 +47,9 @@ static func most() -> int:
 	for d in DB.all("goals"): n += d.goals.size()
 	return n
 
+## What n goals pay. A mission flown before pays as much as a new one.
+static func pay(def: Dictionary, n := 1) -> int: return int(n * PAY * float(def.get("reward", 0)) * float(Game.diff().pay) * Contracts.year_pay(def))
+
 ## After a story mission that was won. Adds to the bill and to the loot; r.goals = what was reached for the first time.
 static func settle(def: Dictionary, r: Dictionary) -> void:
 	if not r.win or not def.get("story", false): return
@@ -57,7 +60,7 @@ static func settle(def: Dictionary, r: Dictionary) -> void:
 	if not Game.p.flags.has("goals"): Game.p.flags.goals = {}
 	Game.p.flags.goals[def.id] = old + fresh
 	r.goals = fresh.map(func(i): return text(all[i]))
-	r.lines.append(["Extra goals: %d" % fresh.size(), int(fresh.size() * PAY * float(def.get("reward", 0)) * float(Game.diff().pay) * Contracts.year_pay(def))])
+	r.lines.append(["Extra goals: %d" % fresh.size(), pay(def, fresh.size())])
 	if old.size() + fresh.size() == all.size():
 		r.goals_part = Arms.improve(Arms.roll(4.0 if Game.year() > 0 else Region.of(def.region).tier, 0.5), 2)
 		if not r.has("loot"): r.loot = []

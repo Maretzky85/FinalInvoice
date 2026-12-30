@@ -93,7 +93,7 @@ func _row(plain: Dictionary, story: bool, key := "") -> void:
 		elif kind == "bounty":
 			var n := int(DB.item("bounties", m.bounty.id).n)
 			Ui.text(c, Vector2(c.size.x - 270, mid - 42), "%d / %d" % [mini(int(m.bounty.have), n), n], 36, ink if hot else Ui.GOLD, {"title": true, "w": 235.0, "al": 2})
-		elif not kind in ["sealed", "newyear"]: Ui.text(c, Vector2(c.size.x - 270, mid - (42 if small else 27)), Ui.cr(fee(m)), 38, ink if hot else Ui.GREEN, {"title": true, "w": 235.0, "al": 2})
+		elif not kind in ["sealed", "newyear"]: Ui.text(c, Vector2(c.size.x - 270, mid - (42 if small else 27)), Ui.cr(Contracts.quote(m)), 38, ink if hot else Ui.GREEN, {"title": true, "w": 235.0, "al": 2})
 		if m.get("story", false): _pips(c, m, Vector2(c.size.x - 52.0, mid + 24.0), ink if hot else Ui.GOLD, not small)
 		if small:       # fine print: one tag per rider, one for a part
 			var y := mid + 10.0
@@ -119,10 +119,6 @@ func _pips(c: Control, m: Dictionary, p: Vector2, col: Color, right: bool) -> vo
 	for i in Goals.of(m.id).size():
 		var q := Rect2(p.x - (2 - i) * 28.0 - 9.0, p.y - 9.0, 18, 18)
 		c.draw_rect(q, col, i in have, -1.0 if i in have else 3.0)
-
-## What the job pays if everything goes well, riders included.
-static func fee(m: Dictionary) -> int:
-	return int(float(m.get("reward", 0)) * Contracts.year_pay(m) * float(Game.diff().pay) * (0.4 if m.id in Game.p.done else 1.0) * (1.0 + Contracts.rider_pay(m)))
 
 static func danger(m: Dictionary) -> int:
 	if m.has("danger"): return int(m.danger)
@@ -191,7 +187,7 @@ func _facts() -> Array:
 		"sealed":
 			var names := ["SIGNATURES", "ONE BREATH"]
 			for n in Contracts.founder_needs(): rows.append([names.pop_front(), "%d of %d" % [mini(n[1], n[2]), n[2]], Ui.GREEN if n[1] >= n[2] else Ui.GOLD])
-		_: rows.append(["FEE", Ui.cr(fee(sel)) + (", wreckage, and a part:" if sel.has("part") else ", plus wreckage"), Ui.GREEN])
+		_: rows.append(["FEE", Ui.cr(Contracts.quote(sel)) + (", wreckage, and a part:" if sel.has("part") else ", plus wreckage"), Ui.GREEN])
 	if story and sel.id in Game.p.done: rows.append(["NOTE", "Done before. Pays 40%.", Ui.TEXT])
 	return rows
 
@@ -226,7 +222,7 @@ func _draw_goals(c: Control, w: float, y: float) -> float:
 		if got: Ui.icon(c, "check", Vector2(303, y + 18), 12, Ui.GREEN)
 		Ui.text(c, Vector2(328, y), Goals.text(all[i]), 27, Ui.DIM if got else Ui.TEXT, {"w": w - 370.0})
 		y += 34.0
-	var pay := int(Goals.PAY * float(sel.get("reward", 0)) * float(Game.diff().pay) * Contracts.year_pay(sel))
+	var pay := Goals.pay(sel)
 	Ui.text(c, Vector2(328, y), "All three done. Well, well." if have.size() >= all.size() else "%s each, once. All three: a good part." % Ui.cr(pay), 24, Ui.GOLD, {"w": w - 370.0})
 	return y + 42.0
 

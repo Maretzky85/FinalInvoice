@@ -424,9 +424,9 @@ func beam(w: Dictionary, p: Vector2, d: Vector2, mult: float, n: int, col: Color
 		var c := GOLD if turned > 0.55 else col
 		m.bullets.beams.append([p - d * 0.12, p + d * (SEG + 0.12), hw * 2.6, c, Growth.of(w)])
 		for e in m.enemies if n > 0 else []:
-			if e.dead or e.off or seen.has(e) or not e.touches(p + d * SEG * 0.5, hw + SEG * 0.45): continue
+			if not e.solid() or seen.has(e) or not e.touches(p + d * SEG * 0.5, hw + SEG * 0.45): continue
 			seen[e] = true
-			e.hurt(float(w.dmg) * mult * n * m.player.guns.dmg_mul() * (1.5 if turned > 0.55 else 1.0), p)
+			m.player.guns.deal(w, e, float(w.dmg) * mult * n * m.player.guns.dmg_mul() * (1.5 if turned > 0.55 else 1.0), p)
 			m.fx.sparks(m.v3(e.pos.move_toward(p, e.r * 0.6), 0.6), 1, 9.0, c)
 		p += d * SEG
 		if absf(p.x) > 18.0 or p.y < -17.0 or p.y > 13.0: return
