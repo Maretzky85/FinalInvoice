@@ -207,3 +207,12 @@ The slots come in systems (WEAPONS, DEFENSE, STASH), the part in action is in th
 
 ## 47. The update says everything that is new
 Whoever skipped some versions reads what each of them brought, newest first.
+
+## 48. Balanced wars
+The wars on the Moon, on Mars and on the Ledger are stronger, and they fit the ships pilots really have there. Strong guns no longer bring more enemy shots. Late wars have fewer enemy shots, each of them heavier: look at the enemies, not for gaps. SENIOR PARTNER hits harder instead of shooting more. Whoever wants the crowd switches on BULLET HELL (OPTIONS, GAME), at any difficulty. The pause menu and the options say which war it is and how hard.
+
+## 49. Voices
+Everybody on the radio has a voice of their own: calm or wild nonsense, or robots who read their real lines (OPTIONS, SOUND, VOICE STYLE). VOICES is at 0% until somebody turns it up.
+
+## 50. Shopkeepers who talk, long flights that do not take long
+Shopkeepers comment on what you look at. On a flight over several systems only the last jump is shown in full, and the tunnel says where it goes.
