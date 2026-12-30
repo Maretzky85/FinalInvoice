@@ -139,6 +139,15 @@ func run() -> void:
 		uc.close()
 		Pad.reset()
 		Pad.using_pad = false
+	if want("jump"):                                      # moments of a flight over two systems, and of a short one
+		sample()
+		Game.p.regions = ["earth", "moon", "mars", "ledger"]
+		for q in [["pass", ["earth", "moon", "mars"], 0, 0.5], ["leave", ["earth", "moon", "mars"], 1, 0.25], ["arrive", ["earth", "moon", "mars"], 1, 0.7], ["short", ["moon", "queue"], 0, 0.7]]:
+			var j := UiJump.make(self, q[1], q[2])
+			j.set_process(false)
+			j.t = q[3]
+			await shot("jump_" + q[0], 0.2)
+			j.free()
 	if want("lab"):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.save_path(Dev.SLOT)))
 		Game.goto("title")
@@ -289,7 +298,7 @@ func run() -> void:
 		sample()
 		Game.goto("map")
 		await get_tree().create_timer(0.8).timeout
-		var j := UiJump.make(Game.screen, "earth", "queue")
+		var j := UiJump.make(Game.screen, ["earth", "queue"], 0)
 		j.set_process(false)
 		for u in [0.3, 0.62]:
 			j.t = u

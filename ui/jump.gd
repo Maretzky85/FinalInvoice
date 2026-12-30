@@ -1,24 +1,29 @@
 class_name UiJump
 extends Control
-## The flight through a gate: a light tunnel from one system colour to the next with the name stamped at the end. LEN seconds, or BRIEF for a system one only passes; skip() hurries it.
-## var j := UiJump.make(parent, from, to, brief); j.middle = when the view behind it may change; await j.done
+## The flight through a gate: a light tunnel from one system colour to the next. It says what is left, passed or reached, and shows the whole way below.
+## LEN seconds, or BRIEF for a system one only passes; skip() hurries it.
+## var j := UiJump.make(parent, way, i) for the jump from way[i] to way[i + 1] (system ids, Systems.path); j.middle = when the view behind it may change; await j.done
 signal middle
 signal done
 const LEN := 2.8
 const BRIEF := 1.0
 var a := Ui.CYAN
 var b := Ui.PINK
-var title := ""
+var way := []
+var leg := 0
+var passing := false        ## there is another gate behind this one
 var t := 0.0
 var rate := 1.0
 var half := false
 
-static func make(parent: Node, from: String, to: String, brief := false) -> UiJump:
+static func make(parent: Node, systems: Array, i: int) -> UiJump:
 	var j := UiJump.new()
-	if brief: j.rate = LEN / BRIEF
-	j.a = Ui.col_of(Systems.info(from))
-	j.b = Ui.col_of(Systems.info(to))
-	j.title = Systems.info(to).name
+	j.way = systems
+	j.leg = i
+	j.passing = i + 2 < systems.size()
+	if j.passing: j.rate = LEN / BRIEF
+	j.a = Ui.col_of(Systems.info(systems[i]))
+	j.b = Ui.col_of(Systems.info(systems[i + 1]))
 	j.z_index = 80
 	j.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(j)
@@ -91,7 +96,34 @@ func _draw() -> void:
 		Ui.ink_poly(self, pts, Color("e9eef8"), 7.0)
 		Ui.neon(self, Ui.closed(pts), Ui.CYAN, 3.0)
 		for q in [-14.0, 14.0]: draw_circle(p + Vector2(q, 14).rotated(rot) * s, 6.0 * s, Color.WHITE, true, -1.0, true)
-	var w := clampf((t - 0.42) / 0.12, 0.0, 1.0)
-	if w > 0.0: Ui.text(self, Vector2(0, c.y - size.y * 0.36), title, int(170.0 + 90.0 * (1.0 - w)), Color(b.lerp(Color.WHITE, 0.25), w), {"title": true, "w": size.x, "al": 1, "ink": 30, "ink_col": Color(Ui.INK, w)})
+	if passing: _sign("PASSING THROUGH", leg + 1, b, clampf(t / 0.12, 0.0, 1.0))
+	else:
+		_sign("LEAVING", leg, a, clampf(t / 0.08, 0.0, 1.0) * clampf((0.42 - t) / 0.05, 0.0, 1.0))
+		_sign("ARRIVING AT", leg + 1, b, clampf((t - 0.44) / 0.12, 0.0, 1.0))
+	_draw_way()
 	var flash := maxf(1.0 - absf(t - 0.08) / 0.08, 1.0 - absf(t - 0.95) / 0.07)
 	if flash > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.7 * flash))
+
+## A small line and under it the name of a system. k: 0 = not there, 1 = stamped.
+func _sign(what: String, i: int, col: Color, k: float) -> void:
+	if k <= 0.0: return
+	var y := size.y * 0.09
+	Ui.text(self, Vector2(0, y), what, 54, Color(Ui.TEXT, k), {"title": true, "w": size.x, "al": 1, "ink": 14, "ink_col": Color(Ui.INK, k)})
+	Ui.text(self, Vector2(0, y + 58.0), Systems.info(way[i]).name, int(150.0 + 70.0 * (1.0 - k)), Color(col.lerp(Color.WHITE, 0.25), k), {"title": true, "w": size.x, "al": 1, "ink": 30, "ink_col": Color(Ui.INK, k)})
+
+## Every system on the way, and the ship between the two of this jump.
+func _draw_way() -> void:
+	var gap := minf(420.0, (size.x - 300.0) / maxf(1.0, way.size() - 1.0))
+	var from := Vector2(size.x * 0.5 - gap * (way.size() - 1) * 0.5, size.y - 150.0)
+	draw_colored_polygon(PackedVector2Array([Vector2(0, from.y - 50), Vector2(size.x, from.y - 62), Vector2(size.x, from.y + 86), Vector2(0, from.y + 98)]), Color(Ui.INK, 0.8))
+	var now := leg + smoothstep(0.1, 0.9, t)
+	draw_line(from, from + Vector2(gap * (way.size() - 1), 0), Ui.DIM, 5.0, true)
+	draw_line(from, from + Vector2(gap * now, 0), Ui.GOLD, 9.0, true)
+	for i in way.size():
+		var p := from + Vector2(gap * i, 0)
+		var on := i == leg + 1
+		draw_circle(p, 22.0, Ui.INK, true, -1.0, true)
+		draw_circle(p, 16.0, Ui.col_of(Systems.info(way[i])), true, -1.0, true)
+		Ui.text(self, p + Vector2(-gap * 0.5, 28), Systems.info(way[i]).name, 34, Ui.GOLD if on else Ui.TEXT, {"title": true, "w": gap, "al": 1})
+	var s := from + Vector2(gap * now, 0)
+	Ui.ink_poly(self, PackedVector2Array([s + Vector2(26, 0), s + Vector2(-16, -17), s + Vector2(-8, 0), s + Vector2(-16, 17)]), Color.WHITE, 6.0)

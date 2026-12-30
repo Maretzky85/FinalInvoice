@@ -268,6 +268,7 @@ func fly(dest: String, hole := "") -> void:
 	if flying or leaving: return
 	var stops := Systems.route(Game.p.loc, dest)
 	if stops.is_empty(): return
+	var way := Systems.path(Systems.of(), Systems.of(dest))
 	flying = true
 	hurry = 1.0
 	aloft = 0.0
@@ -290,10 +291,10 @@ func fly(dest: String, hole := "") -> void:
 		if next == sys: await _leg(ship_pos, at("loc:" + s))
 		else:
 			var from := sys
-			var passing: bool = s != dest
 			await _leg(ship_pos, at("gate:" + next))
 			Sfx.play("glitch", -6.0)
-			jump = UiJump.make(self, from, next, passing)
+			jump = UiJump.make(self, way, way.find(from))
+			var passing := jump.passing
 			if hurry > 1.0: jump.skip()
 			jump.middle.connect(func():
 				sys = next

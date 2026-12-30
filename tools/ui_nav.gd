@@ -89,7 +89,7 @@ func trip() -> void:
 		var frames := Engine.get_process_frames()
 		map.fly(dest)
 		while is_instance_valid(map) and not map.leaving and Engine.get_process_frames() - frames < 60 * 40:
-			if map.jump: (brief if map.jump.rate > 1.0 else full)[map.jump.get_instance_id()] = true
+			if map.jump: (brief if map.jump.passing else full)[map.jump.get_instance_id()] = true
 			await get_tree().process_frame
 		var secs := (Engine.get_process_frames() - frames) / 60.0
 		print("nav trip, %d systems: %.1f s" % [far, secs])
