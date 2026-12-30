@@ -5,6 +5,8 @@ const SLOT := 90
 const RICH := 5000000
 const REGIONS := ["earth", "moon", "mars", "ledger"]
 const STARTS := ["Day one", "Earth, half way", "The Moon", "Mars", "The Ledger", "After the last war"]
+## The war each of them stands before: they come with what it takes.
+const FIRST := ["earth_1", "earth_3", "moon_1", "mars_1", "ledger_1", ""]
 ## Typical purchases by region progress.
 const KITS := [
 	{"ship": "sparrow", "front": ["pulse", 1], "shield": ["shield_1", 1], "generator": ["gen_1", 1]},
@@ -15,6 +17,7 @@ const KITS := [
 	{"ship": "bottomline", "front": ["beam", 6], "front2": ["splitter", 5], "missile": ["ms_board", 4], "rear": ["rear_halo", 5], "left": ["side_lance", 5], "right": ["side_lance", 5], "special": ["sp_hole", 4], "shield": ["shield_5", 5], "generator": ["gen_5", 7]}]
 static var rules := LabRules.new()         ## the switches
 
+const PROMISE := "Your three files are only read here, never written."
 const PATH := "user://lab.json"
 ## What was chosen in the lab, kept in PATH together with the switches. The ship, its parts and the money are the pilot's own file.
 ## pilot: number of STARTS, "file0" to "file2", or "" = nobody knows any more; mission {kind: war, job, shift, hole or recipe; id; sd: which job of that kind}
@@ -58,6 +61,7 @@ static func _recall() -> void:
 	if not d is Dictionary: d = {}
 	setup = DAY_ONE.duplicate(true)
 	if d.get("pilot") is String: setup.pilot = d.pilot
+	if d.get("came") is String: setup.came = d.came
 	if d.get("mission") is Dictionary: setup.mission.merge(d.mission, true)
 	rules.take(d.switches if d.get("switches") is Dictionary else {})
 
@@ -66,11 +70,32 @@ static func who() -> String:
 	if setup.pilot.begins_with("file"): return "Copy of file %d" % (int(setup.pilot.trim_prefix("file")) + 1)
 	return STARTS[int(setup.pilot)] if setup.pilot != "" else "As you left them"
 
-static func hire(id: String) -> void:
+## keep: the ship of the lab stays, only the career behind it changes.
+static func hire(id: String, keep := false) -> void:
+	var mine := {"ship": Game.p.ship, "loadout": Game.p.loadout}
 	if id.begins_with("file"):
 		if not borrow(int(id.trim_prefix("file"))): return
-	else: start(int(id))
+	else:
+		start(int(id))
+		if FIRST[int(id)] != "": dress(typical(DB.item("missions", FIRST[int(id)])))
 	setup.pilot = id
+	setup.came = _ship_as_text()
+	if keep: dress(mine)
+
+## The ship is not the one the pilot came with any more. Unknown pilots count as changed.
+static func changed() -> bool: return setup.get("came", "") != _ship_as_text()
+
+static func _ship_as_text() -> String:
+	return "%s %s" % [Game.p.ship, " ".join(Game.SLOTS.map(func(sl):
+		var it = Game.p.loadout[sl]
+		return "-" if it == null else "%s:%d:%s" % [Arms.key(it), int(it.lvl), "+".join(it.get("mods", {}).values())]))]
+
+## Ship and parts of another pilot {ship, loadout}.
+static func dress(like: Dictionary) -> void:
+	if not like.ship in Game.p.ships: Game.p.ships.append(like.ship)
+	if Game.cargo_used() > int(DB.item("ships", like.ship).cargo): Cargo.clear()
+	Game.p.ship = like.ship
+	Game.p.loadout = like.loadout.duplicate(true)
 
 static func board(ship: String) -> void:
 	if not ship in Game.p.ships: Game.p.ships.append(ship)
@@ -100,6 +125,12 @@ static func part(id: String) -> Dictionary:
 	var q := {"id": id, "lvl": mini(rules.now.level, Game.max_level(id))}
 	if DB.part(id).get("legend", false): q.merge({"found": true, "rare": 4, "clause": ""})
 	return q
+
+## The first region of the story where every port sells things as good as this: 0 = Earth.
+static func stage(w: Dictionary) -> int:
+	for i in REGIONS.size():
+		if DB.all("locations").all(func(l): return l.region != REGIONS[i] or l.has("system") or float(l.tech) >= float(w.get("tier", 1))): return i
+	return REGIONS.size() - 1
 
 const RANKS := ["", "ODD", "FOUND", "LEGEND"]
 static func rank(w: Dictionary) -> int: return 3 if w.get("legend", false) else (2 if w.get("unique", false) or w.has("only_at") else (1 if w.has("odd") else 0))
@@ -132,7 +163,12 @@ static func mission() -> Dictionary:
 
 ## A pilot as they would be at this point of the story, i into STARTS.
 static func start(i: int) -> void:
-	Game.p = Game.new_profile(Game.p.get("difficulty", "normal"))
+	Game.p = career(i, Game.p.get("difficulty", "normal"))
+	Game.save()
+
+static func career(i: int, difficulty := "normal") -> Dictionary:
+	var was: Dictionary = Game.p
+	Game.p = Game.new_profile(difficulty)
 	outfit(KITS[i])
 	var far := clampi(i - 1, 0, 3)
 	Game.p.regions = REGIONS.slice(0, far + 1)
@@ -140,14 +176,23 @@ static func start(i: int) -> void:
 	if i == 1: Game.p.done.append_array(["earth_1", "earth_2"])
 	Game.p.stats.missions = [0, 3, 8, 14, 20, 30][i]
 	Game.p.credits = [1000, 3000, 12000, 40000, 120000, RICH][i]
-	Game.save()
+	for l in DB.all("locations"): if l.region == REGIONS[far] and not l.has("system"):
+		Game.p.loc = l.id
+		break
+	var out: Dictionary = Game.p
+	Game.p = was
+	return out
 
 ## A typical pilot for this story war: the kit of the region, all levels moved until the guns do what pilots really have there.
 static func pilot(m: Dictionary) -> void:
+	Game.p = typical(m)
+	Game.save()
+
+static func typical(m: Dictionary) -> Dictionary:
+	var was: Dictionary = Game.p
 	var r := maxi(0, REGIONS.find(str(m.region)))
 	var nr := int(m.get("order", 1))
-	Game.p = Game.new_profile("normal")
-	start(0 if r == 0 and nr == 1 else r + 1)
+	Game.p = career(0 if r == 0 and nr == 1 else r + 1)
 	Game.p.done = []
 	for q in Tuning.wars():
 		if q.id == m.id: break
@@ -164,7 +209,9 @@ static func pilot(m: Dictionary) -> void:
 				off = miss
 				best = Game.p.loadout.duplicate(true)
 		Game.p.loadout = best
-	Game.save()
+	var out: Dictionary = Game.p
+	Game.p = was
+	return out
 
 ## One flight of the balance walk: no cheats, the whole mission, on the normal difficulty.
 static func walk(m: Dictionary) -> void:

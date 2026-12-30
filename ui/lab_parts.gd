@@ -51,7 +51,7 @@ func _mark() -> void:
 		if id != "":
 			b.sub = UiGist.words(_part(id))
 			b.right = UiGist.number(_part(id))
-			b.right_sub = "level %d" % int(_part(id).lvl) if Game.max_level(id) > 1 else ""
+			b.right_sub = UiGist.stage(DB.part(id))[0] + (", level %d" % int(_part(id).lvl) if Game.max_level(id) > 1 else "")
 		b.queue_redraw()
 
 func _see(id: String) -> void:

@@ -806,6 +806,41 @@ func lab() -> void:
 	ok(odd.bent() == ["immortal"], "what bends the rules")
 	odd.honest()
 	ok(not odd.now.god and not odd.now.meter, "honest: only what bends the rules")
+	# the verdict: the typical pilot fits every war, and the ways not to fit are told apart
+	for m in Tuning.wars():
+		Dev.pilot(m)
+		ok(LabFit.of(m).fair, "%s: fits the typical pilot: %s" % [m.id, LabFit.of(m).foe])
+		Dev.start(0)
+		if m.id != "earth_1": ok(LabFit.of(m).weak, m.id + ": day one is too weak")
+		LabFit.make_fair(m)
+		ok(LabFit.of(m).fair and int(Game.p.credits) == 1000, m.id + ": made fair, the purse stays")
+	var train: Dictionary = DB.item("missions", "moon_2")
+	Dev.start(2)
+	for sl in ["front", "front2", "left", "right"]: Dev.set_level(sl, 7)
+	Dev.put("front2", "leg_fee")
+	var calm: Dictionary = LabFit.of(train)
+	ok(calm.strong and not calm.thin, "strong guns, the usual shield: %s" % calm.foe)
+	Dev.put("shield", "shield_1")
+	Dev.set_level("shield", 1)
+	ok(LabFit.of(train).thin and LabFit.of(train).foe.fire < calm.foe.fire, "a thin shield is told, and has less to carry: %s" % LabFit.of(train).foe)
+	for m in Tuning.wars():
+		Dev.pilot(m)
+		ok(absf(log(Contracts.strength().tough / Challenge.BODY[m.region])) < 0.3 or m.id == "earth_1", "%s: BODY is what the typical pilot has" % m.id)
+	ok(LabFit.of(Contracts.overtime()).is_empty(), "the endless shift fits everybody")
+	for l in 4:
+		Dev.start(l + 1)
+		ok(DB.item("locations", Game.p.loc).region == Dev.REGIONS[l], "a pilot stands where he belongs")
+	ok(["pulse", "wave", "plasma", "beam"].map(func(i): return Dev.stage(DB.part(i))) == [0, 1, 2, 3], "stages")
+	for i in 5:
+		Dev.hire(str(i))
+		ok(LabFit.of(DB.item("missions", Dev.FIRST[i])).fair and not Dev.changed(), "%s fits his first war" % Dev.STARTS[i])
+	# another pilot, the same ship
+	Dev.hire("1")
+	ok(not Dev.changed(), "as he came")
+	Dev.put("front", "leg_hasta")
+	ok(Dev.changed(), "changed by hand")
+	Dev.hire("3", true)
+	ok(Game.p.loadout.front.id == "leg_hasta" and Game.p.ship == "sparrow" and "mars" in Game.p.regions and Dev.changed(), "a new career, the same ship")
 	# sets and surprises fit every ship, and every part can be described
 	for hull in DB.all("ships"):
 		Dev.board(hull.id)
@@ -822,7 +857,7 @@ func lab() -> void:
 	ok(Dev.mission().is_empty(), "a recipe that is gone")
 	Dev.enter()
 	Dev.fresh()
-	ok(Dev.setup == Dev.DAY_ONE and not Dev.rules.now.god and Game.p.ship == Dev.KITS[2].ship, "start fresh")
+	ok(Dev.setup.pilot == Dev.DAY_ONE.pilot and Dev.setup.mission == Dev.DAY_ONE.mission and not Dev.changed() and not Dev.rules.now.god and Game.p.ship == Dev.KITS[2].ship, "start fresh")
 	Dev.start(2)
 	var n := 0 if not FileAccess.file_exists(Logbook.PATH) else FileAccess.get_file_as_string(Logbook.PATH).count("\n")
 	Game.finish_mission(DB.item("missions", "moon_1"), {"win": true, "money": 100, "kills": 5, "total": 10, "best_combo": 4, "time": 60.0, "hits": 1})

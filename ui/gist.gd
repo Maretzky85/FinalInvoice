@@ -9,6 +9,11 @@ static func group(w: Dictionary) -> String:
 	if Dev.rank(w) >= 2: return "legend" if Dev.rank(w) == 3 else "found"
 	return "shop" if w.slot in ["special", "shield", "generator"] else Arms.cls_raw(w)
 
+## Where in the story parts like this belong: [name, colour].
+static func stage(w: Dictionary) -> Array:
+	var r: Dictionary = DB.item("regions", Dev.REGIONS[Dev.stage(w)])
+	return [str(r.name).to_upper().trim_prefix("THE "), Ui.col_of(r)]
+
 static func number(part: Dictionary) -> String:
 	var v: float = UiEcon.stats(part)[0][1]
 	return "%s %s" % [Ui.dec(v) if v < 100.0 else Ui.num(int(v)), UNITS.get(DB.part(part.id).slot, "dmg/s")]
@@ -43,5 +48,5 @@ static func _way(s: Dictionary) -> String:
 	var back := turns.any(func(q): return q > 100.0)
 	if back: return "back" if not turns.any(func(q): return q < 100.0) else ("all around" if turns.size() >= 6 else "front and back")
 	var far: float = turns.max()
-	if turns.size() >= 6 and far < 60.0: return "shotgun, best up close"
+	if s.slot == "front" and Arms.stats(s.id, 1).get("shots", []).size() >= 5 and far < 60.0: return "shotgun, best up close"
 	return "to the sides" if far >= 60.0 else ("wide fan" if far >= 20.0 else ("fan" if far >= 7.0 else "straight ahead"))

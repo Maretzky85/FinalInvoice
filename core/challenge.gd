@@ -5,6 +5,8 @@ class_name Challenge
 
 ## Damage per second that a pilot who spends every credit well has before each story war: medians of six to eight whole careers, tools/career.gd, v25.
 const MEASURED := [24, 150, 225, 305, 370, 450, 515, 585, 645, 710, 735, 865, 880, 1200, 1330, 1480, 1570, 1645, 1665, 1865]
+## Hull and shield (Contracts.strength().tough) of the typical pilot in each region.
+const BODY := {"earth": 286.0, "moon": 549.0, "mars": 739.0, "ledger": 703.0}
 const HUMAN := 0.7                      ## people do not shop like calculators
 const MOST := 8.0                       ## a ship counts as at most this many times too strong
 const OWN_RULES := ["overtime", "founder", "rift"]          ## jobs that scale by themselves
@@ -41,7 +43,11 @@ static func _story(def: Dictionary) -> Dictionary:
 	var left := maxf(0.0, 1.0 - float(Game.mercy(def)) / GIVES_UP)
 	var share := {}
 	for k in story: share[k] = story[k] * left
-	return _grow(want, Region.of(def.region).tough, share)
+	var s := Contracts.strength()
+	var guns := clampf(s.dps / want, 1.0, MOST)
+	var body: float = s.tough / BODY[def.region]
+	var press := maxf(1.0, guns * minf(1.0, body))          # a thin shield is not asked to carry what the guns have earned: a better gun must never make a war harder
+	return _answer(pow(guns, share.hp), pow(press, share.fire), pow(press, share.dmg) * pow(clampf(body, 1.0, minf(guns, 4.0)), share.tough))
 
 ## Side jobs know a pilot who outgrew the region: the price of the ship says little, a lucky find can shoot like the next planet.
 static func _job(def: Dictionary) -> Dictionary:
@@ -54,8 +60,9 @@ static func _grow(dps: float, tough: float, share: Dictionary) -> Dictionary:
 	var s := Contracts.strength()
 	var guns := clampf(s.dps / dps, 1.0, MOST)          # how many times stronger than expected
 	var body := clampf(s.tough / tough, 1.0, minf(guns, 4.0))
-	var r := {"hp": pow(guns, share.hp), "fire": pow(guns, share.fire), "dmg": pow(guns, share.dmg) * pow(body, share.tough), "pay": 1.0}
-	return r if maxf(r.hp, r.dmg) > 1.02 else {}
+	return _answer(pow(guns, share.hp), pow(guns, share.fire), pow(guns, share.dmg) * pow(body, share.tough))
+
+static func _answer(hp: float, fire: float, dmg: float) -> Dictionary: return {"hp": hp, "fire": fire, "dmg": dmg, "pay": 1.0} if maxf(hp, dmg) > 1.02 else {}
 
 ## New Game+: a region meets the pilot at the strength they really have.
 static func _year(def: Dictionary) -> Dictionary:

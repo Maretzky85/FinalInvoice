@@ -5,7 +5,7 @@ var box: UiPanel
 var list: UiList
 var m: Mission
 var page := "main"
-var word := "Your own three files are safe. Nothing here touches them."
+var word := Dev.PROMISE
 
 static func open(parent: Control, mission: Mission) -> UiDev:
 	var o := UiDev.new()

@@ -5,10 +5,13 @@ const PAGES := [["pilot", "PILOT"], ["ship", "SHIP"], ["mission", "MISSION"], ["
 const LEFT := 640.0
 static var page := "pilot"
 var deep := ""             ## a page behind a page: a slot of the ship, "sets", "walk" or "yours"
-var word := "Your own three files are safe. Nothing here touches them."
+var word := Dev.PROMISE
 var steps := {}            ## page -> its button on the left
 var fly: UiBtn
+var fair: UiBtn
 var fresh: UiBtn
+var fit: UiPanel           ## does this ship fit this mission?
+var match_ := {}           ## the answer (LabFit)
 var home: UiBtn
 var bench: UiLabParts      ## the page of a slot, while it is open
 var list: UiList
@@ -30,15 +33,18 @@ func build() -> void:
 	var y := 116.0
 	for i in PAGES.size():
 		var id: String = PAGES[i][0]
-		var h := 92.0 if i < 4 else 70.0
-		if i == 4: y += 14.0
+		var h := 84.0 if i < 4 else 60.0
+		if i == 4: y += 8.0
 		steps[id] = UiBtn.at(stage, Rect2(36, y, LEFT, h), PAGES[i][1], _enter, {"accent": Ui.CYAN if i < 4 else Ui.PURPLE, "right": ">", "on_focus": _show.bind(id)})
 		y += h + 2.0
-	y += 14.0
-	fly = UiBtn.at(stage, Rect2(36, y, LEFT, 112), "FLY", _fly, {"accent": Ui.GREEN, "icon": "special", "font_size": 54, "snd": "go"})
-	fresh = UiBtn.at(stage, Rect2(36, y + 116, LEFT, 62), "START FRESH", _ask_fresh, {"accent": Ui.RED})
-	home = UiBtn.at(stage, Rect2(36, y + 180, LEFT, 62), "BACK TO THE TITLE", leave.bind("title"), {"accent": Ui.GOLD})
-	Ui.chain(steps.values() + [fly, fresh, home])
+	y += 8.0
+	fit = UiPanel.make(stage, Rect2(36, y, LEFT, 118), Ui.DIM, _draw_fit)
+	y += 122.0
+	fly = UiBtn.at(stage, Rect2(36, y, LEFT, 96), "FLY", _fly, {"accent": Ui.GREEN, "icon": "special", "font_size": 50, "snd": "go"})
+	fair = UiBtn.at(stage, Rect2(36, y + 98, LEFT, 58), "MAKE IT FAIR", _fair, {"accent": Ui.CYAN, "snd": "ui_equip"})
+	fresh = UiBtn.at(stage, Rect2(36, y + 158, LEFT, 58), "START FRESH", _ask_fresh, {"accent": Ui.RED})
+	home = UiBtn.at(stage, Rect2(36, y + 218, LEFT, 58), "BACK TO THE TITLE", leave.bind("title"), {"accent": Ui.GOLD})
+	Ui.chain(steps.values() + [fly, fair, fresh, home])
 	list = UiList.make(stage, Rect2(LEFT + 60, 112, W - LEFT - 90, H - 112 - 70))
 	bench = null
 	_fill()
@@ -78,7 +84,7 @@ func _enter() -> void: list.grab("", lit)
 func _go(to: String) -> void:
 	var was := deep
 	deep = to
-	if was != "" and to == "" and bench: word = "Your own three files are safe. Nothing here touches them."
+	if was != "" and to == "" and bench: word = Dev.PROMISE
 	_fill()
 	if bench: return
 	if to != "" or not list.grab(was): list.grab("", lit)
@@ -92,7 +98,7 @@ func _bench() -> bool:
 	var want := Game.SLOTS.has(deep)
 	head.queue_redraw()
 	if want and bench != null: return true
-	for c in steps.values() + [fly, fresh, home, list]: c.visible = not want
+	for c in steps.values() + [fit, fly, fair, fresh, home, list]: c.visible = not want
 	if want:
 		bench = UiLabParts.put(stage, Rect2(36, 112, W - 72, H - 112 - 70), deep)
 		bench.said.connect(func(s):
@@ -122,7 +128,14 @@ func _fill() -> void:
 		steps[id].on = id == page
 		steps[id].focus_neighbor_right = steps[id].get_path_to(list.rows[lit]) if id == page else NodePath()
 		steps[id].queue_redraw()
-	fly.sub = "%s, with %s" % [_sum("mission"), _sum("ship")]
+	fly.sub = _sum("mission")
+	var def := Dev.mission()
+	match_ = LabFit.of(def) if not def.is_empty() else {}
+	fair.dull = match_.is_empty() or match_.fair
+	fair.right = "" if not fair.dull else ("IT IS" if not match_.is_empty() else "ALWAYS")
+	fair.queue_redraw()
+	fit.edge = Ui.DIM if match_.is_empty() else (Ui.GREEN if match_.fair else (Ui.RED if match_.thin else Ui.ORANGE))
+	fit.queue_redraw()
 	fly.focus_neighbor_right = fly.get_path_to(list.rows[lit])
 	fly.queue_redraw()
 	head.queue_redraw()
@@ -132,7 +145,7 @@ func _fill() -> void:
 func _sum(id: String) -> String:
 	match id:
 		"pilot": return "%s, %s" % [Dev.who(), str(Game.diff().name).to_lower()]
-		"ship": return "%s, %d parts" % [DB.item("ships", Game.p.ship).name, Game.SLOTS.filter(func(sl): return Game.p.loadout[sl] != null).size()]
+		"ship": return "%s: %s" % [DB.item("ships", Game.p.ship).name, _parts(["front", "front2", "shield"])]
 		"mission":
 			var m := Dev.mission()
 			return "Nothing" if m.is_empty() else str(m.name) + (", from the boss" if Dev.rules.now.late and Dev.boss_time(m) > 0.0 else "")
@@ -140,6 +153,30 @@ func _sum(id: String) -> String:
 			var a := Dev.rules.bent()
 			return ", ".join(a).capitalize() if not a.is_empty() else "As in a career"
 	return ""
+
+func _parts(slots_: Array) -> String:
+	return ", ".join(slots_.filter(func(sl): return Game.p.loadout[sl] != null).map(func(sl): return "%s %d" % [Arms.title(Game.p.loadout[sl]), int(Game.p.loadout[sl].lvl)]))
+
+func _draw_fit(c: Control) -> void:
+	Ui.text(c, Vector2(24, 10), _parts(["front", "front2", "shield"]), 25, Ui.TEXT, {"w": LEFT - 60.0})
+	var y := 42.0
+	for l in LabFit.words(match_):
+		Ui.text(c, Vector2(24, y), l[0], 28, l[1], {"title": true, "w": LEFT - 60.0})
+		y += 34.0
+
+func _fair() -> void:
+	LabFit.make_fair(Dev.mission())
+	Dev.remember()
+	_say("Now you fly what a typical pilot has there.")
+
+## Another pilot brings another ship. Asks before one that was put together by hand is gone.
+func _hire(id: String, says: String) -> void:
+	var go := func(keep: bool):
+		Dev.hire(id, keep)
+		Dev.remember()
+		_say(says + (" Your ship stays." if keep else ""))
+	if not Dev.changed(): go.call(false)
+	else: UiModal.ask(stage, "WHICH SHIP?", "Your ship is not the one your pilot came with: %s." % _parts(["front", "front2", "shield"]), [["KEEP MY SHIP", go.bind(true), {"accent": Ui.GREEN}], ["TAKE THE NEW PILOT'S SHIP", go.bind(false)]], Ui.GOLD)
 
 func _row(text: String, cb: Callable, o := {}, key := "") -> void:
 	o = {"h": 78.0 if o.has("sub") and o.sub != "" else 60.0}.merged(o, true)
@@ -172,12 +209,17 @@ func _rule(k: String) -> void:
 # ---------- pages ----------
 func _page_pilot() -> void:
 	list.heading("WHO FLIES?", Ui.GOLD, "Brings a typical ship, parts and money.")
-	for i in Dev.STARTS.size(): _pick(Dev.STARTS[i].to_upper(), Dev.setup.pilot == str(i), Dev.hire.bind(str(i)), "New pilot: %s." % Dev.STARTS[i])
+	for i in Dev.STARTS.size(): _pilot(Dev.STARTS[i].to_upper(), str(i), "New pilot: %s." % Dev.STARTS[i])
 	for i in 3:
 		var d := Game.peek_slot(i)
-		if not d.is_empty(): _pick("COPY OF FILE %d" % (i + 1), Dev.setup.pilot == "file%d" % i, Dev.hire.bind("file%d" % i), "A copy of file %d. The file itself stays as it is." % (i + 1), {"sub": "%s, day %d. Choose it again for a new copy." % [Ui.cr(int(d.credits)), int(d.day)]})
+		if not d.is_empty(): _pilot("COPY OF FILE %d" % (i + 1), "file%d" % i, "A copy of file %d. The file itself stays as it is." % (i + 1), "%s, day %d. Choose it again for a new copy." % [Ui.cr(int(d.credits)), int(d.day)])
 	list.heading("DIFFICULTY", Ui.GOLD)
 	for k in Game.DIFF: _pick(str(Game.DIFF[k].name).to_upper(), Game.p.difficulty == k, func(): Game.p.difficulty = k, "%s it is." % Game.DIFF[k].name)
+
+func _pilot(text: String, id: String, says: String, sub := "") -> void:
+	var on: bool = Dev.setup.pilot == id
+	if on and lit < 0: lit = list.rows.size()
+	_row(text, _hire.bind(id, says), {"sub": sub}.merged({"on": true, "accent": Ui.GOLD, "icon": "check", "right": "CHOSEN"} if on else {}))
 
 func _page_ship() -> void:
 	list.heading("QUICK", Ui.GREEN)
@@ -211,7 +253,7 @@ func _page_mission() -> void:
 	for r in Dev.REGIONS:
 		list.heading("WARS: %s" % str(DB.item("regions", r).name).to_upper(), Ui.col_of(DB.item("regions", r)))
 		for q in Game.story(r): _mission(str(q.name).to_upper(), "war", q.id, "BOSS" if Dev.boss_time(q) > 0.0 else "")
-	list.heading("JOBS", Ui.GOLD, "Where the pilot is, as strong as the pilot is. The same job until you roll another.")
+	list.heading("JOBS: %s" % str(DB.item("regions", DB.item("locations", Game.p.loc).region).name).to_upper(), Ui.GOLD, "Where the pilot is. The same job until you roll another.")
 	for k in Contracts.KINDS:
 		if k == "ambush": continue
 		_mission(k.to_upper(), "job", k)
