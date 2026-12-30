@@ -7,7 +7,7 @@ var pool: Array[AudioStreamPlayer] = []
 var music: Array[AudioStreamPlayer] = []
 var guns: Array[AudioStreamPlayer] = []        ## your own shots: explosions cannot take their places, the oldest shot makes room
 var alerts: Array[AudioStreamPlayer] = []      ## what happens to YOUR ship: never dropped, everything else steps back
-var mouths: Array[AudioStreamPlayer] = []     ## voices: own players and volume, so explosions cannot crowd them out
+var mouth: AudioStreamPlayer                  ## voices: own player and volume, so explosions cannot crowd them out
 var duck: Tween
 var cur := 0
 var fades := []
@@ -16,13 +16,10 @@ var muted := false
 var hush := false      ## weapon previews are silent
 var mood := [1.0, 0.0]         ## wanted share of melody and of the overtime layer, see drive()
 var heard := [1.0, 0.0]
-var blah := {}                 ## who spoke when
-## How people sound on the radio: [kind, pitch]. Everybody else gets a voice from the name. "" = says nothing out loud.
-const VOICE := {"you": ["man", 1.12], "handler": ["woman", 0.86], "accounts": ["robot", 0.7], "mags": ["woman", 0.74], "salvage": ["gruff", 1.0], "unit7": ["robot", 1.35], "variance": ["woman", 1.08],
-	"olm": ["man", 1.3], "discount": ["man", 0.86], "captcha": ["robot", 1.1], "halfcent": ["man", 1.5], "overhead": ["gruff", 1.2], "escrow": ["man", 0.76], "quota": ["gruff", 0.86], "depreciator": ["gruff", 0.7],
-	"auditor": ["robot", 0.85], "founder": ["gruff", 0.94], "skipper": ["man", 0.92], "chip": ["man", 1.38], "vivian": ["woman", 0.94], "gus": ["gruff", 1.32], "copy": ["man", 1.16], "gerald": ["man", 0.96],
-	"odette": ["woman", 1.0], "darn": ["woman", 1.22], "widow": ["woman", 0.9], "joy": ["woman", 1.34], "sister": ["woman", 0.8], "gran": ["woman", 1.4], "mum": ["woman", 0.7], "cook": ["woman", 0.78], "print": ["woman", 1.14],
-	"escalation": ["woman", 1.02], "trucker": ["woman", 0.68], "snax": ["robot", 1.5], "npc": ["robot", 1.2], "vend": ["robot", 1.0], "parrot": ["woman", 1.8], "goose": ["gruff", 1.9], "ficus": ["", 1.0], "mime": ["", 1.0], "boss": ["gruff", 0.8]}
+var said := ["", -9999]        ## the line somebody speaks, and since when (ms)
+var said_on: Node              ## the screen they speak on: the voice ends with it
+var mumbled := {}                 ## who -> their last mumble, so none comes twice in a row
+const SILENT := ["", "ficus", "mime"]
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -48,11 +45,9 @@ func _ready() -> void:
 		p.bus = "Alerts"
 		add_child(p)
 		alerts.append(p)
-	for i in 2:
-		var p := AudioStreamPlayer.new()
-		p.bus = "Voices"
-		add_child(p)
-		mouths.append(p)
+	mouth = AudioStreamPlayer.new()
+	mouth.bus = "Voices"
+	add_child(mouth)
 	for i in 2:
 		var p := AudioStreamPlayer.new()
 		p.bus = "Music"
@@ -66,7 +61,6 @@ var alarm := 0.0            ## 1 = an alert is sounding
 var hushed := 0.0           ## seconds the music still stays back, see calm()
 var quiet := 0.0            ## 1 = it is back
 var speech := 0.0           ## 1 = somebody speaks
-var spoke := -9999          ## time of the last syllable, ms
 func apply_volumes() -> void:
 	for b in BUSES: AudioServer.set_bus_volume_db(AudioServer.get_bus_index(b[0]), linear_to_db(maxf(0.0001, float(Game.settings.get(b[1], b[2])))) + b[3] - (16.0 * quiet if b[0] == "Music" else 0.0) - maxf(b[4] * alarm, b[5] * speech))
 
@@ -130,25 +124,37 @@ func _duck(k: float) -> void:
 	alarm = k
 	apply_volumes()
 
-## Radio mumble: one syllable per vowel that was just typed (letters from..to of the text), so pauses and speed follow the words.
+## Somebody starts a line: letters from..to of it were just typed. One sound per line, then the rest is read in peace.
 func talk(who: String, text: String, from: int, to: int) -> void:
-	if muted or hush or float(Game.settings.get("voice", 0.0)) <= 0.0: return
+	if muted or hush or from > 0 or to <= 0: return
 	var now := Time.get_ticks_msec()
-	if now - int(blah.get(who, -999)) < 88: return
-	var v: Array = VOICE.get(who, [["man", "woman", "gruff"][posmod(hash(who), 3)], 0.85 + float(posmod(hash(who + "x"), 40)) / 100.0])
-	if v[0] == "": return
-	for i in range(maxi(0, from), mini(to, text.length())):
-		var c := text[i].to_lower()
-		if not c in "aeiouy": continue
-		blah[who] = now
-		var left := text.length() - i
-		var tune: float = v[1] * (1.0 + 0.07 * sin(i * 0.9) + (0.16 if text.ends_with("?") and left < 8 else (-0.08 if left < 6 else 0.0)))
-		spoke = now
-		var p := mouths[0] if not mouths[0].playing else mouths[1]
-		p.stream = _stream("res://audio/vox_%s_%s.wav" % [v[0], "i" if c == "y" else c])
-		p.pitch_scale = tune * dice.randf_range(0.97, 1.03)
-		p.play()
-		return
+	if text == said[0] and now - int(said[1]) < 500: return
+	said = [text, now]
+	speak(voice_for(who, text))
+
+## Machines read the line itself, people mumble (tools/gen_voices.py makes both). "" = says nothing out loud.
+func voice_for(who: String, text: String) -> String:
+	if who in SILENT: return ""
+	var line := "line_" + text.md5_text().left(8)
+	if ResourceLoader.exists("res://audio/voices/%s.ogg" % line): return line
+	if not ResourceLoader.exists("res://audio/voices/%s_0.ogg" % who): who = "any%d" % posmod(hash(who), 4)
+	var pick := [0, 1, 2]                                                         # a machine without this line
+	if ResourceLoader.exists("res://audio/voices/%s_5.ogg" % who): pick = [5] if text.ends_with("?") else ([0, 1] if text.length() < 30 else [2, 3, 4])
+	if pick.size() > 1: pick.erase(mumbled.get(who, -1))
+	mumbled[who] = pick[dice.randi() % pick.size()]
+	return "%s_%d" % [who, mumbled[who]]
+
+func speak(voice: String) -> void:
+	mouth.stop()
+	if voice == "" or float(Game.settings.get("voice", 0.0)) <= 0.0: return
+	mouth.stream = _stream("res://audio/voices/%s.ogg" % voice)
+	mouth.pitch_scale = 1.0 if voice.begins_with("line_") else dice.randf_range(0.96, 1.04)
+	mouth.volume_db = 0.0
+	mouth.play()
+	said_on = Game.screen
+
+## For the volume slider: a person, a machine, a person ...
+func sample() -> void: speak(["handler_2", "accounts_1", "escrow_3", "captcha_2", "parrot_4"][posmod(Time.get_ticks_msec() / 700, 5)])
 
 ## The fight sets the music: tune = share of the melody, heat = share of the overtime layer. Only tracks that come in layers care.
 func drive(tune: float, heat: float) -> void: mood = [clampf(tune, 0.0, 1.0), clampf(heat, 0.0, 1.0)]
@@ -163,9 +169,12 @@ func _process(dt: float) -> void:
 	if quiet != back:
 		quiet = move_toward(quiet, back, dt * (1.6 if back > 0.0 else 0.7))
 		apply_volumes()
-	var talking := 1.0 if Time.get_ticks_msec() - spoke < 350 else 0.0
+	if mouth.playing and said_on != Game.screen:
+		mouth.volume_db -= dt * 120.0
+		if mouth.volume_db < -40.0: mouth.stop()
+	var talking := 0.0 if not mouth.playing else (0.6 if str(mouth.stream.resource_path).contains("/line_") else 1.0)      # a machine talks longer: the fight steps back less
 	if speech != talking:
-		speech = move_toward(speech, talking, dt * (8.0 if talking > 0.0 else 2.5))
+		speech = move_toward(speech, talking, dt * (8.0 if talking > speech else 2.5))
 		apply_volumes()
 	heard[0] = move_toward(heard[0], mood[0], dt * (0.5 if mood[0] > heard[0] else 0.12))
 	heard[1] = move_toward(heard[1], mood[1], dt * (3.0 if mood[1] > heard[1] else 0.8))

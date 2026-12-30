@@ -98,7 +98,7 @@ func _change(key: String, d: int, wrap_it: bool) -> void:
 	if key in ["quality", "fps"]: Gfx.apply()
 	if key == "band" and Game.screen is Mission and Game.screen.state == "play" and Game.screen.bosses.is_empty(): Sfx.play_music(Game.screen.band.tune())
 	if key == "rumble" and v: Pad.rumble(0.5, 0.5, 0.2)
-	if key == "voice": Sfx.talk("handler", "a", 0, 1)
+	if key == "voice": Sfx.sample()
 	else: Sfx.play("ui_move")
 	for b in rows: b.queue_redraw()
 

@@ -383,3 +383,9 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - Balance has a plan of its own now: docs/BALANCE.md. First two steps built: flights of the lab are written down (`play/black_box.gd`, `tools/flights.py`; enemy shots know who fired them, `Bullets.B.by`), and strong guns no longer make enemies shoot more often (`Challenge` has no `fire` any more).
 - Session 1 of the balance: stronger wars on the Moon and Mars (`Tuning.PUSH`), ENEMY SHOTS in the lab, and what was measured: docs/BALANCE.md.
 - The pause menu and the options say which war it is and on which difficulty (`Game.level_name`; Maro flew three wars on SENIOR PARTNER without knowing). The questions after a flight are numbered, name the difficulty, and ask about a boss only if one arrived (`Tally.met`).
+
+## New voices (branch `voices`, 2026-12-30)
+- Replaces the vowel mumble (`vox_*`, Maro: irritating). One sound per line, then silence: `Sfx.talk` -> `voice_for` -> audio/voices.
+- People: six short nonsense clips each, only the money words are clear (`<id>_0..1` short, `_2..4` normal, `_5` question), never the same twice in a row.
+- Machines (accounts, unit7, captcha, auditor, snax, npc, vend) read the real line: `line_<md5 of the text>`. A new or changed machine line: `tools/gen_voices.py machines`, test group `voices` complains if it is missing in a mission.
+- Still off by default until Maro has listened. Planned: recordings by Maro and friends (Tududi 251) under the same file names; after that do not run gen_voices.py for those people.

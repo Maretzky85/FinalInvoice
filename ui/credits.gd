@@ -17,6 +17,10 @@ Fonts
 Bangers, by The Bangers Project Authors (our 1 has a foot)
 Comic Neue, by The Comic Neue Project Authors
 
+Voices
+Nonsense read by Piper, trained on LibriTTS-R (CC BY 4.0, openslr.org/141)
+Machines read by eSpeak NG
+
 Bows to
 Tyrian 2000, Raptor, Privateer, and every tracker musician of 1992
 

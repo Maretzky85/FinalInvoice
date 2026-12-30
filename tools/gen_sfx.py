@@ -755,28 +755,6 @@ def glitch():
     return filt(mix(.5, *l), 60, 6500)
 
 
-# ---------------------------------------------------------------- radio voices: one syllable per vowel, pitched per character in core/sfx.gd
-VOWEL = dict(a=(760, 1250, 2600), e=(500, 1850, 2550), i=(310, 2250, 2950), o=(480, 860, 2500), u=(340, 700, 2350))
-KIND = dict(man=(122, 1.0, .10), woman=(212, 1.17, .12), gruff=(84, .9, .3), robot=(140, 1.0, .02))
-
-
-def syllable(kind, v):
-    f0, size, rough = KIND[kind]
-    d = .105 if kind != "gruff" else .125
-    t = T(d)
-    f = f0 * (1.08 - .16 * t / d) if kind != "robot" else f0 + 0 * t
-    if rough > .2: f = f * (1 + .05 * np.sign(np.sin(TAU * f0 / 2 * t)))
-    x = osc(f, t, "square" if kind == "robot" else "saw", 5000) + rough * filt(rng.standard_normal(len(t)), 600, 4000)
-    y = sum(g * filt(x, c * size * .86, c * size * 1.16, 3) for c, g in zip(VOWEL[v], (1.0, .7, .3))) + .12 * filt(x, 0, 400)
-    if kind == "robot": y = crush(y / np.abs(y).max(), 4, 5) + .25 * osc(f0 * 3.02 + 0 * t, t, "tri", 3000)
-    y = y * (np.clip(t / .012, 0, 1) * np.clip((d - t) / .04, 0, 1)) ** .8
-    return fade(filt(np.tanh(1.5 * y / np.abs(y).max()), 260, 3600), .003, .02)      # through a small loudspeaker
-
-
-for _k in KIND:
-    for _v in VOWEL: sfx(-22, "vox_%s_%s" % (_k, _v))(lambda k=_k, v=_v: syllable(k, v))
-
-
 @sfx(-13)
 def thunder():
     t = T(3.4)
