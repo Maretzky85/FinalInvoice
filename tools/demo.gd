@@ -4,7 +4,8 @@ extends Node
 ##  shots=DIR every=SECS (needs a display, e.g. xvfb-run)  god=1  diff=easy|normal|hard  from=SECS (skip the timeline ahead)  max=SECS  ship=ID
 ##  seed=N  flies the same mission every time and prints a fingerprint of the flight (tools/same.sh compares two versions of the code with it)
 ##  walk=1  a typical pilot for each story mission (Dev.pilot), as in the balance walk
-##  module=ram  crew=goose
+##  module=ram  crew=goose   crowd=0.6  so many times the enemy shots, each as much stronger (Mission.crowd)
+##  prints CROWD: enemy shots on the screen, usual / busy (the busiest tenth) / worst, busy without a boss, and whose they are in busy moments
 ##  save=FILE  the ship from a real save file (it is only read)   match=0  jobs without Challenge   story=HP,DMG,TOUGH | story=off  (Challenge)
 ##  or an explicit loadout: front=ID:LVL rear=ID:LVL left=.. right=.. special=.. shield=.. generator=..
 var a := {"kit": "0", "speed": "1", "skill": "0.8", "every": "5", "max": "420", "diff": "normal"}
@@ -14,6 +15,7 @@ var next_shot := 0.5
 var n := 0
 var wall := 0
 var peak := 0.0
+var looks := []             ## enemy shots, ten times a second: [how many, boss there, {who: how many}]
 var duel := 0.0             ## seconds from a boss taking its first hit to the last one, all bosses together
 var trace := 0              ## fingerprint of everything that happened so far, with seed=N
 
@@ -80,6 +82,7 @@ func next() -> void:
 	m.def = queue.pop_front()
 	if a.has("walk"):
 		Dev.pilot(m.def)
+		Game.p.difficulty = a.diff
 		Game.slot = 99
 	for k in ["module", "crew"]: if a.has(k): Game.p.flags[k] = a[k]
 	if a.has("contraband"):
@@ -89,8 +92,10 @@ func next() -> void:
 		m.def = m.def.duplicate(true)
 		m.def.events = m.def.events.filter(func(e): return float(e.t) >= float(a.from))
 		for e in m.def.events: e.t = float(e.t) - float(a.from)
+	looks = []
 	m.manual = true
 	add_child(m)
+	if a.has("crowd"): m.crowd(float(a.crowd))
 	m.god = a.has("god")
 	m.bot = Bot.new()
 	m.bot.skill = float(a.skill)
@@ -109,6 +114,7 @@ func _process(_dt: float) -> void:
 		if a.has("seed"): trace = hash([trace, m.player.pos, m.player.hull, m.player.shield, m.player.energy, m.tally.money, m.enemies.size(), m.bullets.foe.size(), m.bullets.mine.size(), m.tally.hits, m.state])
 		peak = maxf(peak, (Time.get_ticks_usec() - t0) / 1000.0)
 		n = maxi(n, m.bullets.foe.size())
+		if m.state == "play" and int(m.clock * 10.0) > looks.size(): _look()
 		if m.state == "done" or m.clock > float(a.max): break
 	m.draw()
 	if a.has("shots") and m.clock > next_shot:
@@ -120,5 +126,28 @@ func _process(_dt: float) -> void:
 		var pay := int(r.money) + (int(m.def.get("reward", 0)) if r.win is bool and r.win else 0)
 		if r.has("job"): print("  job: %s fee=%s cuts=%s" % [r.job, r.get("fee"), r.get("cuts")])
 		print("MISSION %s win=%s t=%.0f kills=%s/%s money=%d (with fee %d) combo=%d elites=%d loot=%d hits=%d close=%d razed=%d low=%d%% cases=%d fury=%d boss=%.0fs hull=%d%% customs=%s dps=%.0f bullets_peak=%d step_peak=%.1fms wall=%.1fs" % [m.def.id, r.win, m.clock, r.kills, r.total, r.money, pay, m.tally.best_combo, m.spawner.elites, m.tally.loot.size(), m.tally.hits, m.tally.close, m.tally.razed, int(100 * m.tally.low), int(m.tally.feats.get("cases", 0)), m.tally.fury, duel, int(100 * m.player.hull / m.player.hull_max), m.tally.customs, m.tally.dealt / maxf(1.0, m.clock), n, peak, (Time.get_ticks_msec() - wall) / 1000.0])
+		_crowd()
 		if a.has("seed"): print("TRACE %s seed=%s %d" % [m.def.id, a.seed, trace])
 		next()
+
+func _look() -> void:
+	var by := {}
+	for b in m.bullets.foe: by[b.by] = int(by.get(b.by, 0)) + 1
+	looks.append([m.bullets.foe.size(), not m.bosses.is_empty(), by])
+
+func _crowd() -> void:
+	if looks.is_empty(): return
+	var q := func(l: Array, share: float) -> int:
+		if l.is_empty(): return 0
+		var v := l.map(func(x): return x[0])
+		v.sort()
+		return v[mini(v.size() - 1, int(v.size() * share))]
+	var busy: int = q.call(looks, 0.9)
+	var who := {}
+	var all := 0
+	for l in looks: if l[0] >= busy: for k in l[2]:
+		who[k] = int(who.get(k, 0)) + l[2][k]
+		all += l[2][k]
+	var top := who.keys()
+	top.sort_custom(func(x, y): return who[x] > who[y])
+	print("CROWD %s usual=%d busy=%d worst=%d calm=%d hits=%d t=%d low=%.2f win=%s who=%s" % [m.def.id, q.call(looks, 0.5), busy, q.call(looks, 1.0), q.call(looks.filter(func(l): return not l[1]), 0.9), m.tally.hits, int(m.clock), m.tally.low, m.get_meta("result", {}).get("win", "?"), ",".join(top.slice(0, 6).map(func(k): return "%s:%d%%" % [k, 100 * who[k] / maxi(1, all)]))])

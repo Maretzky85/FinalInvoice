@@ -907,6 +907,7 @@ func recipes() -> void:
 		rng.seed = i
 		var r := Recipe.surprise(rng)
 		ok(Recipe.check(r).is_empty(), "dice %d: %s" % [i, Recipe.check(r)])
+	var wrecks := 0                        # one flight depends on luck, six together do not
 	for i in 6:
 		rng.seed = i
 		var m := Mission.new()
@@ -919,8 +920,10 @@ func recipes() -> void:
 			m.bot.think(m)
 			m.step(1.0 / 60)
 			if m.state == "done": break
-		ok(m.tally.kills > 10, "dice %d flies: %d wrecks" % [i, m.tally.kills])
+		ok(m.tally.kills > 3, "dice %d flies: %d wrecks" % [i, m.tally.kills])
+		wrecks += m.tally.kills
 		m.free()
+	ok(wrecks > 150, "six surprises: %d wrecks" % wrecks)
 	Recipe.keep(good)
 	ok(Recipe.mine().any(func(q): return q.recipe.name == "Test" and q.bad.is_empty()), "kept")
 
@@ -1948,6 +1951,15 @@ func shots() -> void:
 	m.step(1.0 / 60.0)
 	ok(m.state == "outro" and m.bullets.foe.is_empty(), "client lost: state %s, shots left %d" % [m.state, m.bullets.foe.size()])
 	m.free()
+	# no bullet hell (docs/BALANCE.md): fewer shots are heavier shots, a collision stays what it was
+	m = fresh.call(plain)
+	var was: Dictionary = m.diff.duplicate()
+	m.crowd(0.5)
+	ok(is_equal_approx(m.diff.fire, was.fire * 0.5) and is_equal_approx(m.diff.shot, was.shot * 2.0) and is_equal_approx(m.diff.dmg, was.dmg), "half the shots, each twice as strong")
+	m.free()
+	for e in DB.all("enemies"): for g in e.get("guns", []):
+		var rate := float(g.get("count", 1)) * float(g.get("burst", 1)) / float(g.get("every", 2.0))
+		ok(rate <= 10.01, "%s: %.1f shots a second from one gun" % [e.id, rate])
 	m = fresh.call(plain)
 	var b := m.bullets
 	var at := Vector2(-8, -8)

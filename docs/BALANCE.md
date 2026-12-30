@@ -60,4 +60,14 @@ Before the ships were corrected +60% looked right in the lab, and in careers the
 Six whole careers with it (bot of 0.35 s): all finish. First tries lost: Earth 0 of 30, Moon 9, Mars 8, Ledger 1. Never more than 2 in a row.
 Still over their limit of shots: Mars 4 and 5 (about 50), Moon 3 to 5 a little.
 
-Where does bullet hell start? The lab has ENEMY SHOTS x1 to x4 (`DevFlight.crowd`: more shots, each weaker, so that only the crowd changes), also in the pause menu, and counts them on the screen. Bot, busy moments at x1.5 / x2 / x3 / x4: Earth 4 37/53/75/85, Moon 2 27/48/64/75, Mars 2 57/73/115/149.
+Where does bullet hell start? The lab has ENEMY SHOTS x1 to x4 (`Mission.crowd`: more shots, each weaker, so that only the crowd changes), also in the pause menu, and counts them on the screen. Bot, busy moments at x1.5 / x2 / x3 / x4: Earth 4 37/53/75/85, Moon 2 27/48/64/75, Mars 2 57/73/115/149.
+
+### Session 2, 2026-12-30: Maro on SENIOR PARTNER (by accident), fewer shots
+Three flights, all lost early: Moon 2 at 1:06 (fun 5, "just right"), Mars 2 at 0:41 (fun 4, a bit hard), Moon 2 with ENEMY SHOTS x1.5 at 1:44 (fun 3, "too much bullets"). Maro thought it was FREELANCER: probably SENIOR PARTNER is Maro's level. Collisions did a quarter of the damage.
+Busy moments of 25 and 27 shots were fine, 36 (immortal) to 64 was too much. The limits above stay.
+
+The crowds came from few enemies with rings of 18 to 20 and spirals that are almost walls. Those shoot less now, each shot as much stronger and a bit bigger, so that the harm per second is the same: cube, spinner, balance, popup, copy, shredder; foundry, saw, valve, arbitrator; the late phases of Severance, Steward, the twins, Compound and the Auditor.
+Bot of 0.6 s, FREELANCER, busy moments before and after, in brackets without the boss: Mars 4 53 to 33 (29), Mars 5 50 to 34 (34), Ledger 1 38 to 23, 2 40 to 27, 3 55 to 35, 4 62 to 38 (35), 5 63 to 40 (37). Lowest hull about as before.
+A test keeps ordinary enemies under 10 shots a second from one gun. ENEMY SHOTS in the lab no longer changes how much a collision hurts (`Mission.crowd`). `tools/demo.gd` prints the crowd and whose shots it is (CROWD), and `walk=1` now obeys `diff=`.
+Six whole careers with it: all finish. First tries lost: Earth 0 of 30, Moon 9, Mars 7, Ledger 4. Never more than 2 in a row.
+On SENIOR PARTNER (limits 37 and 44): Mars 4 43, Mars 5 44, Ledger 3 47, 4 51, 5 52. Still a little over.

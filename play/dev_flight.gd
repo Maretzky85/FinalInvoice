@@ -31,10 +31,8 @@ func now() -> float:
 	var t: float = m.clock - log[0][0]
 	return (m.tally.dealt - log[0][1]) / t if t > 1.0 else 0.0
 
-## More enemy shots, each of them weaker: as much harm in all, in more pieces.
 func crowd(to: float) -> void:
-	m.diff.fire = float(m.diff.fire) * to / shots
-	m.diff.dmg = float(m.diff.dmg) * shots / to
+	m.crowd(to / shots)
 	shots = to
 
 func refill() -> void:
