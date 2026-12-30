@@ -20,6 +20,7 @@ var said := ["", -9999]        ## the line somebody speaks, and since when (ms)
 var said_on: Node              ## the screen they speak on: the voice ends with it
 var mumbled := {}                 ## who -> their last mumble, so none comes twice in a row
 const SILENT := ["", "ficus", "mime"]
+const MACHINES := ["accounts", "unit7", "captcha", "auditor", "snax", "npc", "vend"]
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -132,17 +133,23 @@ func talk(who: String, text: String, from: int, to: int) -> void:
 	said = [text, now]
 	speak(voice_for(who, text))
 
-## Machines read the line itself, people mumble (tools/gen_voices.py makes both). "" = says nothing out loud.
+## What to play (tools/gen_voices.py makes all of it). Machines read their lines, people talk nonsense: calm or wild. Style "robots": everybody reads. "" = silent.
 func voice_for(who: String, text: String) -> String:
 	if who in SILENT: return ""
-	var line := "line_" + text.md5_text().left(8)
-	if ResourceLoader.exists("res://audio/voices/%s.ogg" % line): return line
-	if not ResourceLoader.exists("res://audio/voices/%s_0.ogg" % who): who = "any%d" % posmod(hash(who), 4)
-	var pick := [0, 1, 2]                                                         # a machine without this line
-	if ResourceLoader.exists("res://audio/voices/%s_5.ogg" % who): pick = [5] if text.ends_with("?") else ([0, 1] if text.length() < 30 else [2, 3, 4])
-	if pick.size() > 1: pick.erase(mumbled.get(who, -1))
+	var style: String = Game.settings.get("voice_style", "wild")
+	if who in MACHINES or style == "robots":
+		var line := "line_" + text.md5_text().left(8)
+		if _spoken(line): return line
+	if not _spoken(who + "_0"): who = "any%d" % posmod(hash(who), 4)
+	var pick := ["0", "1", "2"]                                                   # a machine without this line
+	if not who in MACHINES:
+		var sort := 2 if text.ends_with("?") else (0 if text.length() < 30 else 1)      # short, normal, question
+		pick = [["w0", "w1", "w2"], ["w3", "w4", "w5", "w6", "w7"], ["w8", "w9"]][sort] if style != "calm" else [["0", "1"], ["2", "3", "4"], ["5"]][sort]
+	if pick.size() > 1: pick.erase(mumbled.get(who, ""))
 	mumbled[who] = pick[dice.randi() % pick.size()]
-	return "%s_%d" % [who, mumbled[who]]
+	return "%s_%s" % [who, mumbled[who]]
+
+func _spoken(voice: String) -> bool: return ResourceLoader.exists("res://audio/voices/%s.ogg" % voice)
 
 func speak(voice: String) -> void:
 	mouth.stop()
@@ -153,8 +160,11 @@ func speak(voice: String) -> void:
 	mouth.play()
 	said_on = Game.screen
 
-## For the volume slider: a person, a machine, a person ...
-func sample() -> void: speak(["handler_2", "accounts_1", "escrow_3", "captcha_2", "parrot_4"][posmod(Time.get_ticks_msec() / 700, 5)])
+## For the options: Dolores in the chosen style, then the client, then the Baron ...
+var tried := -1
+func sample() -> void:
+	tried = (tried + 1) % 3
+	speak(voice_for(["handler", "accounts", "escrow"][tried], ["Then go and collect. I take ten percent.", "REMINDER: BILLBOARDS ARE BILLABLE.", "I am Baron Escrow. I own everything here that has no air. Breathing is billed in blocks of six."][tried]))
 
 ## The fight sets the music: tune = share of the melody, heat = share of the overtime layer. Only tracks that come in layers care.
 func drive(tune: float, heat: float) -> void: mood = [clampf(tune, 0.0, 1.0), clampf(heat, 0.0, 1.0)]

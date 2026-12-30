@@ -1,10 +1,10 @@
 class_name UiOptions
 extends UiSheet
 ## Settings in four tabs, used by the title and the pause menu. Emits closed.
-const CHOICES := {"quality": Gfx.LEVELS, "band": ["mixed", "synth", "rock"], "hud": ["normal", "large", "huge"], "dolores": ["explains", "chats", "silent"]}
+const CHOICES := {"quality": Gfx.LEVELS, "band": ["mixed", "synth", "rock"], "voice_style": ["wild", "calm", "robots"], "hud": ["normal", "large", "huge"], "dolores": ["explains", "chats", "silent"]}
 ## [name, [setting, label, kind]...]. s: slider, c: choice, b: on or off, go: a button, the first word says which (_row).
 const TABS := [
-	["SOUND", ["music", "MUSIC", "s"], ["band", "MUSIC STYLE", "c"], ["sfx", "SOUND EFFECTS", "s"], ["voice", "VOICES", "s"]],
+	["SOUND", ["music", "MUSIC", "s"], ["band", "MUSIC STYLE", "c"], ["sfx", "SOUND EFFECTS", "s"], ["voice", "VOICES", "s"], ["voice_style", "VOICE STYLE", "c"]],
 	["PICTURE", ["fullscreen", "FULLSCREEN", "b"], ["quality", "GRAPHICS", "c"], ["gpu", "GRAPHICS CARD", "go"], ["hud", "SIZE OF DISPLAY", "c"], ["shake", "SCREEN SHAKE", "s"], ["fps", "SHOW FPS", "b"]],
 	["CONTROLS", ["controls", "KEYS AND BUTTONS", "go"], ["autofire", "AUTOFIRE", "b"], ["rumble", "RUMBLE", "b"]],
 	["GAME", ["dolores", "DOLORES", "c"], ["hell", "BULLET HELL", "b"], ["pad_map", "SHOW BUTTONS IN FLIGHT", "b"], ["reports", "MY REPORTS", "go"]]]
@@ -99,7 +99,8 @@ func _change(key: String, d: int, wrap_it: bool) -> void:
 	if key in ["quality", "fps"]: Gfx.apply()
 	if key == "band" and Game.screen is Mission and Game.screen.state == "play" and Game.screen.bosses.is_empty(): Sfx.play_music(Game.screen.band.tune())
 	if key == "rumble" and v: Pad.rumble(0.5, 0.5, 0.2)
-	if key == "voice": Sfx.sample()
+	if key == "voice_style": Sfx.tried = -1
+	if key in ["voice", "voice_style"]: Sfx.sample()
 	else: Sfx.play("ui_move")
 	for b in rows: b.queue_redraw()
 

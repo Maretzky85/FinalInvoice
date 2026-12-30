@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Makes audio/voices/: people talk nonsense in which only the money words are clear, machines read their real lines.
-  people:   <id>_0 .. <id>_5.ogg   (0-1 short, 2-4 normal, 5 question), read by Piper (voice en_US libritts_r, CC BY 4.0)
-  machines: line_<md5 of the text, 8 letters>.ogg for every line in the game, <id>_0 .. 2 for a line nobody prepared (espeak-ng)
-Run again after a machine got a new line:  PIPER_MODEL=/path/en_US-libritts_r-medium.onnx python3 tools/gen_voices.py [machines|people|ID ...]
-Needs: numpy, piper-tts (pip, people only), espeak-ng (machines only, ESPEAK="command" if it is elsewhere), ffmpeg."""
+"""Makes audio/voices/ for the three styles of OPTIONS > VOICE STYLE (Sfx.voice_for picks):
+  calm:   <id>_0 .. _5      nonsense in which only the money words are clear (0-1 short, 2-4 normal, 5 question), read by Piper (en_US libritts_r, CC BY 4.0)
+  wild:   <id>_w0 .. _w9    the same people overacting (0-2 short, 3-7 normal, 8-9 question): Piper, then pitch, throat and timing bent with WORLD
+  robots: line_<md5 of the text, 8 letters>   everybody's real lines by espeak-ng. Machines read theirs in every style; <id>_0 .. _2 for a machine line nobody prepared
+After a changed line:  tools/gen_voices.py lines      Everything: PIPER_MODEL=/path/en_US-libritts_r-medium.onnx python3 tools/gen_voices.py [lines|calm|wild|ID ...]
+Needs numpy, ffmpeg, espeak-ng (lines; ESPEAK="command" if it is elsewhere), piper-tts and pyworld (people)."""
+import multiprocessing as mp
 import glob, hashlib, io, json, os, random, re, shlex, subprocess, sys, wave
 import numpy as np
 from gen_sfx import SR, TAU, crush, fade, filt, limit, loud
@@ -49,6 +51,30 @@ PEOPLE = dict(
     goose=(27, 1.6, 1.0, ["Honk.", "Honk honk.", "Honk. Honk honk. BREAD.", "Honka honka, honk honk honk.", "Hhhhhonk.", "Honk?"]))
 del PEOPLE["overbid"]
 WOMEN = "odette darn cook print escalation mum trucker".split()
+# the actor: id: (how far the pitch swings, throat size <1 = giant >1 = tiny, wobble, growl, stretch of the ending)
+ACT = dict(handler=(2.2, .94, .03, .1, 1.9), you=(1.6, .95, 0, .25, 1.3), escrow=(2.4, .84, .02, .25, 1.8), overhead=(1.9, .92, 0, .5, 1.1), quota=(1.7, .8, 0, .8, 1.3), depreciator=(1.8, .72, .07, .5, 2.2),
+           salvage=(2.2, .88, .02, .5, 1.6), mags=(1.8, .9, 0, .3, 1.5), variance=(2.6, 1.02, .04, 0, 2.1), olm=(1.7, 1.2, .04, 0, 1.8), discount=(.5, .9, .05, 0, 2.3), halfcent=(2.4, 1.3, 0, 0, 1.2),
+           skipper=(2.0, .95, .06, .1, 1.7), founder=(1.8, .8, .08, .4, 1.8), chip=(2.4, 1.15, 0, 0, 1.6), vivian=(2.2, 1.0, 0, 0, 1.8), gus=(2.2, .95, 0, .4, 1.8), inspector=(1.8, 1.02, 0, 0, 1.6),
+           pirate=(2.2, .82, .03, .8, 1.9), widow=(2.6, 1.0, .1, 0, 2.2), gran=(2.4, 1.15, .11, .15, 1.6), joy=(2.9, 1.2, 0, 0, 1.4), lawyer=(1.8, 1.08, 0, 0, 1.1), doc=(2.8, 1.12, .04, 0, 1.4),
+           sister=(1.8, .95, .06, 0, 2.1), parrot=(2.8, 1.45, .06, .5, 1.3), goose=(2.0, 1.35, 0, .9, 1.4))
+# four more lines each for the wild ones: short, normal, normal, question
+MORE = dict(
+    handler=["Tsk, dahling.", "Oh no no no, blooma dooma. TEN percent.", "Mwah! Lovva the explosions, dahling.", "Dahling, you alive?"], you=["Oh, grumph.", "Bang bang, bill bill. Expenses.", "Nobba dies for free, pal.", "Who pays dis?"],
+    escrow=["Ghastly.", "Poppa cockle, breathing costs EXTRA.", "Hoity toity, evict the blighta.", "Hrrm, you BREATHE here?"], overhead=["Kay pee eye!", "Alla units, circla back! OVERTIME!", "Gorra align the stakka holdas!", "Whoza deliverable?"],
+    quota=["Dig!", "Grahh! Shovva da rocks, no refunds!", "Mah granny digga faster!", "Whadda BREAK?"], depreciator=["Duuust.", "All thinga crumbla. Even invoices.", "Usedta be worth more, you.", "Rusty, izzit?"],
+    salvage=["Och!", "Wee dent, wee dent. Full PRICE.", "Scrappa doodle, fell offa moon.", "Ye wanna buy a wing?"], mags=["Pfff.", "Parka wonky, pay twice.", "Lubba dubba, late FEE.", "Whatcha want now?"],
+    variance=["Jackpot!", "Oooh, betta betta, lose lose.", "Kissa kissa, thank you for the money.", "Feela lucky, sweetie?"], olm=["Denied.", "Um, umma, the stampa is on holiday.", "Fillout form, to getta the form.", "Didja queue?"],
+    discount=["Amen.", "Ommma, buy one, regretta one.", "Holy moly, clearance SALE.", "Wanna be saved, ten percent?"], halfcent=["Oopsie!", "Shaka shaka, shaken notta paid!", "Wheee, happa hour is over!", "Fizzy or dizzy?"],
+    skipper=["Mah pension!", "Nooo no no, notta the paint!", "Almosta home, almosta home.", "Izzat a missile?"], founder=["Bah!", "I billa the dinosaurs. Overdue.", "In mah day, war wassa cash only.", "Whereza my cut?"],
+    chip=["Yeet!", "Bruh, daddy's lawya's lawya.", "Lol nubba, buy betta guns.", "You even funded?"], vivian=["Tsk.", "Half price, twica the blast.", "Shoppa around, darling, I dare you.", "They paida you WHAT?"],
+    gus=["Bruuudda!", "Lossa the ship. Again. Lossa yours.", "Mama said you gotta share the money.", "You usin dat gun?"], inspector=["Papers!", "Tutta tut, undeclared sandwich. FINE.", "Rubba glovva time.", "And whatsa DIS?"],
+    pirate=["Arrr!", "Walka da plank, then ratta us five stars.", "Shivva me refunds!", "Yarr, any coupons?"], widow=["Boo hoo.", "Whaaa, he neva paid the coffin.", "Such a lovva corpse. Deposit.", "Willya be next, dear?"],
+    gran=["Yoo hoo!", "Eeeh, I gotta grenade in mah purse.", "Sitta straight, shoota straight.", "Whoza rude boy?"], joy=["Wheee!", "Mandatory hug, mandatory hug!", "Sadness issa late fee!", "Whya notta smiling?"],
+    lawyer=["Sue!", "Pursuant to blabba, you owe me.", "I bill for this breath. And this.", "Canna you prove it?"], doc=["Eureka!", "Bubbla bubbla, boom. Oh dear.", "Itsa safe-ish. Safe-ish!", "Whicha button did you press?"],
+    sister=["Repent.", "Blessa the wallet, open the wallet.", "Heavena takes all major cards.", "Forgotta somethin, child?"], parrot=["Rawk!", "Squawk! Pay the bird! Pay the bird!", "Rawk! He hassa no money!", "Squawk! Whoza ugly?"],
+    goose=["HONK!", "Honk honk, honk. HOOONK.", "Hooonk. Honka honk, BREAD NOW.", "Honk honk honk?"])
+READER = dict(escrow=("en-gb-x-rp", 20), salvage=("en-gb-scotland", 30), pirate=("en-gb-scotland+croak", 15), depreciator=("en-us+croak", 0), overhead=("en-us+m7", 40), quota=("en-us+m5", 5), handler=("en-us+f4", 30), you=("en-us+m1", 35),
+              gran=("en-gb+f5", 75), goose=("en-us+croak", 80), parrot=("en-us+croak", 99), joy=("en-us+f2", 85), chip=("en-us+m4", 70), boss=("en-us+m5", 10))
 SILENT = ["ficus", "mime"]
 SPARES = ["any0", "any1", "any2", "any3"]         # bosses and whoever is not in data/characters
 CHAT = "blarfa dooby wabba snoodle grumma fizzle hooba plonka mervin dibba shabba wuffle brogga lumpa tooda nerfa gibbla vanna moopa crumbla zubba finkle".split()
@@ -68,26 +94,29 @@ def characters():
     return [c["id"] for f in sorted(glob.glob(ROOT + "/data/characters/*.json")) for c in json.load(open(f))]
 
 
-def machine_lines():
-    """{text: who} for everything a machine says through Sfx.talk"""
+def spoken_lines():
+    """{text: who} for everything anybody says through Sfx.talk; the same words said twice: a machine wins"""
     out = {}
+    def add(t, who):
+        if isinstance(t, str) and t and "%" not in t and who not in SILENT and not (out.get(t) in MACHINES): out[t] = who
     def walk(o, who, nested):
         if isinstance(o, list): return [walk(v, who, nested) for v in o]
         if not isinstance(o, dict): return
         mine = o.get("who", who)
         for k in ("say", "text", "says"):
-            if k == "text" and not ("who" in o or nested) or k == "text" and "say" in o: continue
-            for t in o[k] if isinstance(o.get(k), list) else [o.get(k)]:
-                if isinstance(t, str) and mine in MACHINES: out[t] = mine
+            if k == "text" and ("say" in o or not ("who" in o or nested)): continue
+            for t in o[k] if isinstance(o.get(k), list) else [o.get(k)]: add(t, mine)
         for k, v in o.items(): walk(v, mine, nested or k == "choices")
-    for d in "tales missions bosses encounters".split():
-        for f in sorted(glob.glob("%s/data/%s/*.json" % (ROOT, d))): walk(json.load(open(f)), "", False)
-    one = "|".join(MACHINES)
+    for d, who in dict(tales="", missions="handler", bosses="boss", encounters="").items():
+        for f in sorted(glob.glob("%s/data/%s/*.json" % (ROOT, d))): walk(json.load(open(f)), who, False)
+    out.pop("", None)
+    ids = "|".join(characters())
     for f in sorted(glob.glob(ROOT + "/core/*.gd") + glob.glob(ROOT + "/play/*.gd")):
         code = open(f).read()
-        for who, t in re.findall(r'\["(%s)", "([^"%%]+)"\]' % one, code): out[t] = who
-        for t, who in re.findall(r'say\("([^"%%]+)", "(%s)"' % one, code): out[t] = who
-    return out
+        for who, t in re.findall(r'\["(%s)", "([^"]+)"\]' % ids, code): add(t, who)
+        for t, who in re.findall(r'\bsay\("([^"]+)", "(%s)"' % ids, code): add(t, who)
+        for t in re.findall(r'\bsay\("([^"]+)"\)', code): add(t, "handler")
+    return {t: w or "accounts" for t, w in out.items() if w}
 
 
 def up(x, sr, speed=1.0):
@@ -111,7 +140,11 @@ def save(name, x, hi):
 
 
 def machine(who, text, room=99.0):
-    voice, pitch, wpm, how = MACHINES[who]
+    if who in MACHINES: voice, pitch, wpm, how = MACHINES[who]
+    else:
+        r = random.Random(who + "!")
+        voice, pitch = READER.get(who) or ("en-us+" + r.choice(["f1", "f2", "f3", "f4", "f5"] if who in WOMEN + ["mags", "variance", "vivian", "widow", "sister", "escalation"] else ["m1", "m2", "m3", "m4", "m6", "m7"]), r.randint(5, 90))
+        wpm, how = 175, "tin"
     while True:
         b = subprocess.run(shlex.split(os.environ.get("ESPEAK", "espeak-ng")) + ["-v", voice, "-p", str(pitch), "-s", str(wpm), "--stdout", text.lower().replace("snax hq", "snacks H Q")], capture_output=True, check=True).stdout
         i = b.index(b"data") + 8
@@ -128,34 +161,96 @@ def machine(who, text, room=99.0):
     return trim(x)
 
 
+def act(x, sr, how, question, r):
+    """overacting: WORLD takes the voice apart into pitch, throat and breath, each is bent, then it is put together again"""
+    import pyworld as pw
+    swing, throat, wobble, growl, stretch = how
+    x = x.astype(np.float64)
+    f0, t = pw.harvest(x, sr, f0_floor=60, f0_ceil=600)
+    sp, ap = pw.cheaptrick(x, f0, t, sr), pw.d4c(x, f0, t, sr)
+    n, on = len(f0), f0 > 0
+    if on.sum() < 8: return x
+    mid = np.exp(np.log(f0[on]).mean())
+    u = np.linspace(0, 1, n)
+    line = r.choice([.16 * np.sin(TAU * (u * 1.5 + .1)), .22 * (.5 - u), .25 * np.sin(np.pi * u) - .1, .13 * np.sin(TAU * 2.2 * u)])      # the melody of the whole line
+    if question: line = -.12 + .5 * np.clip((u - .55) / .45, 0, 1) ** 1.5
+    lf = np.where(on, np.log(np.maximum(f0, 1) / mid), 0) * swing + line * min(1.4, swing / 1.6)
+    lf += wobble * np.sin(TAU * 5.6 * t) * np.clip(u * 2, .3, 1)
+    f = np.where(on, np.clip(mid * np.exp(np.clip(lf, -.9, .95)), 55, 900), 0)
+    k = np.arange(sp.shape[1])
+    src = np.clip(k / throat, 0, k[-1])
+    lo = src.astype(int); hi = np.minimum(lo + 1, k[-1]); w = src - lo
+    sp, ap = (np.ascontiguousarray(m[:, lo] * (1 - w) + m[:, hi] * w) for m in (sp, ap))
+    if growl: ap = np.clip(ap + .25 * growl * (1 - ap), 0, 1)
+    pace = np.ones(n)                                                     # quick start, drawn-out end
+    last = np.flatnonzero(on)[-1]
+    pace[:int(n * .5)] = .88
+    pace[max(0, last - int(n * .2)):last + 1] = stretch
+    pos = np.interp(np.arange(0, pace.sum()), np.cumsum(pace) - pace[0], np.arange(n))
+    a = np.clip(pos.round().astype(int), 0, n - 1)
+    f, sp, ap = f[a].copy(), sp[a].copy(), ap[a].copy()
+    y = pw.synthesize(f, sp, ap, sr)
+    if growl:
+        g = np.interp(np.arange(len(y)) / sr, np.arange(len(f)) * .005, np.where(f > 0, f, mid)) / 2
+        y = y * (1 - .55 * growl * (.5 + .5 * np.sin(TAU * np.cumsum(g) / sr)))
+    return y
+
+
+def person(job):
+    """one character in one style, in a process of its own"""
+    who, wild = job
+    from piper import PiperVoice, SynthesisConfig
+    global piper
+    if "piper" not in globals(): piper = PiperVoice.load(os.environ["PIPER_MODEL"])
+    spk, pitch, slow, say = PEOPLE.get(who) or made_up(who)
+    r = random.Random(who + "?")
+    if wild:
+        more = MORE.get(who) or [r.choice(CHAT).capitalize() + "!", " ".join(r.sample(CHAT, 4)).capitalize() + ". " + r.choice(MONEY).upper() + "!", " ".join(r.sample(CHAT, 2)).capitalize() + ", " + r.choice(MONEY) + ", " + r.choice(CHAT) + ".", r.choice(MONEY).capitalize() + ", " + r.choice(CHAT) + "?"]
+        say = say[:2] + more[:1] + say[2:5] + more[1:3] + [say[5], more[3]]
+        how = ACT.get(who) or (r.uniform(1.6, 2.7), r.choice([.8, .88, .95, 1.08, 1.2, 1.3]), r.choice([0, 0, .04, .08]), r.choice([0, 0, .3, .6]), r.uniform(1.2, 2.1))
+    ds = []
+    for i, t in enumerate(say):
+        x = np.concatenate([c.audio_float_array for c in piper.synthesize(t, SynthesisConfig(speaker_id=spk, length_scale=slow * pitch, noise_scale=.9 if wild else .8, noise_w_scale=.9))])
+        x = trim(x)
+        if wild: x = act(x, piper.config.sample_rate, how, t.endswith("?"), r)
+        ds.append(save("%s_%s%d" % (who, "w" if wild else "", i), trim(up(x, piper.config.sample_rate, pitch)), 5200 if not wild else 7000))
+    return "%-12s %s %s" % (who, "wild" if wild else "calm", " ".join("%.1f" % d for d in ds))
+
+
+def name_of(t): return "line_" + hashlib.md5(t.encode()).hexdigest()[:8]
+def room_of(t): return len(t) / 22.0 + 2.6                                # how long play/hud_radio.gd shows it
+
+
+def read(job):
+    who, t = job
+    return save(name_of(t), machine(who, t, room_of(t)), 4200) > room_of(t) + .1
+
+
+def two_cores(turn):
+    """otherwise every worker starts a thread for every core and they wait for each other"""
+    with turn.get_lock(): i, turn.value = turn.value, turn.value + 1
+    cores = sorted(os.sched_getaffinity(0))
+    os.sched_setaffinity(0, {cores[(2 * i + k) % len(cores)] for k in (0, 1)})
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
-    want = sys.argv[1:] or ["machines", "people"]
-    if "machines" in want:
-        lines = machine_lines()
-        keep = {"line_" + hashlib.md5(t.encode()).hexdigest()[:8] for t in lines}
-        for f in glob.glob(OUT + "/line_*.ogg"):                # lines that are no longer in the game
-            if os.path.basename(f)[:-4] not in keep: [os.remove(g) for g in (f, f + ".import") if os.path.exists(g)]
-        late = 0
-        for t, who in lines.items():
-            room = len(t) / 22.0 + 2.6                          # how long play/hud_radio.gd shows it
-            d = save("line_" + hashlib.md5(t.encode()).hexdigest()[:8], machine(who, t, room), 4200)
-            late += d > room + .1
-        for who in MACHINES:
-            for i, t in enumerate(SPARE): save("%s_%d" % (who, i), machine(who, t), 4200)
-        print("machines: %d lines, %d too long for the radio" % (len(lines), late))
-    ids = [c for c in characters() + SPARES if c not in MACHINES and c not in SILENT]
-    ids = ids if "people" in want else [c for c in ids if c in want]
-    if ids:
-        from piper import PiperVoice, SynthesisConfig
-        v = PiperVoice.load(os.environ["PIPER_MODEL"])
-        for who in ids:
-            spk, pitch, slow, say = PEOPLE.get(who) or made_up(who)
-            ds = []
-            for i, t in enumerate(say):
-                x = np.concatenate([c.audio_float_array for c in v.synthesize(t, SynthesisConfig(speaker_id=spk, length_scale=slow * pitch, noise_scale=.8, noise_w_scale=.9))])
-                ds.append(save("%s_%d" % (who, i), trim(up(x, v.config.sample_rate, pitch)), 5200))
-            print("%-12s" % who, " ".join("%.1f" % d for d in ds), flush=True)
+    want = sys.argv[1:] or ["lines", "calm", "wild"]          # Piper never reads the same way twice: "calm" also replaces takes that Maro liked
+    ctx = mp.get_context("spawn")
+    with ctx.Pool(6, two_cores, (ctx.Value("i", 0),)) as pool:
+        if "lines" in want:
+            lines = spoken_lines()
+            keep = {name_of(t) for t in lines}
+            for f in glob.glob(OUT + "/line_*.ogg"):                      # lines that are no longer in the game
+                if os.path.basename(f)[:-4] not in keep: [os.remove(g) for g in (f, f + ".import") if os.path.exists(g)]
+            late = sum(pool.map(read, [(w, t) for t, w in lines.items()], 8))
+            for who in MACHINES:
+                for i, t in enumerate(SPARE): save("%s_%d" % (who, i), machine(who, t), 4200)
+            print("lines: %d (%d by machines), %d too long for the radio" % (len(lines), sum(w in MACHINES for w in lines.values()), late))
+        ids = [c for c in characters() + SPARES if c not in MACHINES and c not in SILENT]
+        one = [c for c in ids if c in want]
+        jobs = [(c, w) for w, n in ((False, "calm"), (True, "wild")) for c in (ids if n in want else one)]
+        for l in pool.imap(person, jobs): print(l, flush=True)
 
 
 if __name__ == "__main__": main()

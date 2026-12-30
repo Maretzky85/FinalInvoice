@@ -384,8 +384,8 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - Session 1 of the balance: stronger wars on the Moon and Mars (`Tuning.PUSH`), ENEMY SHOTS in the lab, and what was measured: docs/BALANCE.md.
 - The pause menu and the options say which war it is and on which difficulty (`Game.level_name`; Maro flew three wars on SENIOR PARTNER without knowing). The questions after a flight are numbered, name the difficulty, and ask about a boss only if one arrived (`Tally.met`).
 
-## New voices (branch `voices`, 2026-12-30)
+## New voices (2026-12-30)
 - Replaces the vowel mumble (`vox_*`, Maro: irritating). One sound per line, then silence: `Sfx.talk` -> `voice_for` -> audio/voices.
-- People: six short nonsense clips each, only the money words are clear (`<id>_0..1` short, `_2..4` normal, `_5` question), never the same twice in a row.
-- Machines (accounts, unit7, captcha, auditor, snax, npc, vend) read the real line: `line_<md5 of the text>`. A new or changed machine line: `tools/gen_voices.py machines`, test group `voices` complains if it is missing in a mission.
-- Still off by default until Maro has listened. Planned: recordings by Maro and friends (Tududi 251) under the same file names; after that do not run gen_voices.py for those people.
+- OPTIONS > VOICE STYLE (`voice_style`): `wild` = overacted nonsense (`<id>_w0..w9`), `calm` = the first version, approved by Maro (`<id>_0.._5`), `robots` = everybody reads their real lines (`line_<md5 of the text>`). Only the money words of the nonsense are clear. Machines (`Sfx.MACHINES`) read their lines in every style.
+- `tools/gen_voices.py`: how everybody acts is the table `ACT` (pitch swing, throat, wobble, growl, ending). After a new or changed line: `tools/gen_voices.py lines`; the test group `voices` complains about missing ones in missions. Do not regenerate `calm`: Piper never reads the same way twice.
+- VOICES (the volume) is still 0 by default. Planned: recordings by Maro and friends (Tududi 251) under the same file names; after that do not run the generator for those people.

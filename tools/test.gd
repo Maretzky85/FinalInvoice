@@ -2131,22 +2131,28 @@ func bars() -> void:
 		Game.p.flags.last_job = {"win": false, "grade": "F", "kind": "patrol", "name": "X", "day": Game.p.day, "hits": 9}
 		ok(People.comment() != "", "comment at %s" % l.id)
 
-## Everybody has a voice, and the machines know their lines. A new line for a machine: tools/gen_voices.py machines
+## Everybody has a voice in every style, and the lines are recorded. A new line: tools/gen_voices.py lines
 func voices() -> void:
-	for c in DB.all("characters"):
-		var v := Sfx.voice_for(c.id, "Nobody ever wrote this line down for anyone.")
-		ok((v == "") == (c.id in Sfx.SILENT) and (v == "" or v.begins_with(c.id + "_")), "%s: no own voice, but %s" % [c.id, v])
-	var n := 0
-	for m in DB.all("missions"):
-		for q in m.get("brief", []) + m.get("events", []):
-			var t = q.get("say", q.get("text", ""))
-			if not q.get("who", "") in ["accounts", "unit7", "captcha", "auditor", "snax", "npc", "vend"] or not t is String or t == "": continue
-			n += 1
-			ok(Sfx.voice_for(q.who, t).begins_with("line_"), "not recorded: " + t)
-	ok(n > 30, "machine lines in missions: %d" % n)
-	var before := ""
-	for i in 20:
-		var v := Sfx.voice_for("handler", "A line that is long enough to be a normal one.")
-		ok(v != before and v in ["handler_2", "handler_3", "handler_4"], "never the same twice: " + v)
-		before = v
-	ok(Sfx.voice_for("handler", "Really?") == "handler_5" and Sfx.voice_for("someone new", "Hello.").begins_with("any"), "questions and strangers")
+	var was = Game.settings.get("voice_style", "wild")
+	for style in ["wild", "calm", "robots"]:
+		Game.settings["voice_style"] = style
+		for c in DB.all("characters"):
+			for t in ["Nobody ever wrote this line down for anyone.", "Short one.", "Really?"]:
+				var v := Sfx.voice_for(c.id, t)
+				ok((v == "") == (c.id in Sfx.SILENT) and (v == "" or v.begins_with(c.id + "_") and Sfx._spoken(v)), "%s, %s: %s" % [style, c.id, v])
+		var n := 0
+		for m in DB.all("missions"):
+			for q in m.get("brief", []) + m.get("events", []):
+				var t = q.get("say", q.get("text", ""))
+				var who: String = q.get("who", "handler")
+				if not t is String or t == "" or t.contains("%") or not (style == "robots" or who in Sfx.MACHINES): continue
+				n += 1
+				ok(Sfx.voice_for(who, t).begins_with("line_"), "not recorded: " + t)
+		ok(n > (150 if style == "robots" else 30), "%s: %d lines read" % [style, n])
+		var before := ""
+		for i in 20:
+			var v := Sfx.voice_for("handler", "A line that is long enough to be a normal one.")
+			ok(v != before and Sfx._spoken(v), "never the same twice: " + v)
+			before = v
+		ok(Sfx.voice_for("someone new", "Hello.").begins_with("any"), "strangers")
+	Game.settings["voice_style"] = was
