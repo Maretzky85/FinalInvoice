@@ -25,7 +25,7 @@
   {"t":"LOOK AT THE SANDWICH","hint":"Brave","out":[{"text":"It looks at you. The label says \"For: ACCOUNTS. From: ACCOUNTS.\" The intern says that this is normal. Nothing about the intern's face says so.","fx":{"flag":["bar_lunch"]}}]},
   {"t":"GIVE DIRECTIONS TO THE MOON","hint":"It is at least up","out":[{"text":"\"Up! Of course!\" The intern runs off and comes back for the sandwich. Then for the badge."}]}]},
  {"say":"I got closer! There was a corridor, and a door, and behind the door there was a number. It asked for the sandwich. I said I need a signature. It started to cry, in decimals.","acts":[
-  {"t":"ASK WHAT THE NUMBER WAS","hint":"It could be nothing","out":[{"text":"\"Yours,\" says the intern. \"Your balance. To the credit. It asked how you were.\" You check your purse, then the door behind you.","fx":{"tell":"news"}}]},
+  {"t":"ASK WHAT THE NUMBER WAS","hint":"It could be nothing","out":[{"text":"\"Yours,\" says the intern. \"Your balance. To the credit. It asked how you were.\" You check your purse, then the door behind you.","fx":{"tell":"job"}}]},
   {"t":"BUY THE INTERN DINNER","hint":"Interns run on exposure","cost":{"cr":0.3},"out":[{"text":"The intern eats like somebody with a tray in each hand and a deadline in the other. You get a stolen stapler. It is, for a stapler, excellent.","fx":{"rep":{"parcel":3},"buff":["coffee"]}}]}]},
  {"say":"I have been promoted! I am now Intern No. 11. No. 11 is not available any more. If Accounts ever writes to you, do not answer in round numbers. It likes round numbers.","acts":[
   {"t":"PROMISE NEVER TO ROUND","hint":"You were going to say eleven out of ten","out":[{"text":"The intern hugs you, for 3.7 seconds. You find 212.13 credits' worth of petty cash in your pocket, rounded up. Oh no.","fx":{"cr":0.9}}]}]}]},
@@ -44,7 +44,7 @@
   {"t":"POINT AT THE LEFT ONE","hint":"Confidently","out":[{"text":"The left one straightens his back and orders for both of them. The right one pays. It took nine seconds to invent class.","fx":{"flag":["bar_twin_left"]}}]},
   {"t":"POINT AT THE RIGHT ONE","hint":"Confidently","out":[{"text":"The right one weeps with joy. The left one asks whether copies pay tax. Both of them turn to the lawyer at table four.","fx":{"rep":{"legal":2}}}]}]},
  {"say":"We went to a doctor. She says neither of us is the original. We are numbers six and nine. We may be upside down.","acts":[
-  {"t":"ASK WHERE THE ORIGINAL IS","hint":"Somebody has to","out":[{"text":"\"Retired. On a beach. He sold us to pay for the beach.\" They drink to him. They drink to sand. You hear a useful thing about prices at the beach.","fx":{"tell":"price"}}]},
+  {"t":"ASK WHERE THE ORIGINAL IS","hint":"Somebody has to","out":[{"text":"\"Retired. On a beach. He sold us to pay for the beach.\" They drink to him. They drink to sand. You hear a useful thing about work near the beach.","fx":{"tell":"job"}}]},
   {"t":"BUY SIX AND NINE A DRINK","hint":"One bill, two glasses","cost":{"cr":0.2},"out":[{"text":"They finish each other's drinks. As thanks they check your ship twice, independently, and find the same loose bolt.","fx":{"buff":["kit"]}}]}]},
  {"say":"We found the original. He was very disappointing. So we bought the beach. You are invited, but only one of you. We are strict about that now.","acts":[
   {"t":"ACCEPT, SINGULAR","hint":"Bring a towel","out":[{"text":"You get a postcard, a share in some sand, and a warm feeling. The sand pays dividends.","fx":{"cr":1.0}}]}]}]}

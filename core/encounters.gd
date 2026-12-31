@@ -4,7 +4,8 @@ class_name Encounters
 ## if: regions[], credits_min(units), cargo_min, illegal(bool), good, room, rep{company: min}, rep_max{company: max}, flag, no_flag, passenger, pass_hops, missions_min, deaths_min, done, not_done
 ## choice: {t(label), hint, cost{cr(units), any(units of cargo), goods{id: n}}, if{}, out[{w, text, who, fx{}}]}
 ## fx: cr(units), goods{id: n}, lose(share of the cargo), lose_illegal, part(tier above the region's), rep{company: n}, buff[ids], news(id), flag[names], unflag[names],
-##     passenger(id or ""), days, intel(prices of the neighbours), fight{pay(units), hp, name, text, win{fx}}
+##     passenger(id or ""), days, intel(one true rumour, core/people.gd), fight{pay(units), hp, name, text, win{fx}}
+## Goods a choice costs come out of the hold; what is missing is bought on the spot at its fixed price, so an empty hold closes no door.
 ## A money unit (cr) is worth unit(region): the same joke costs more on Mars.
 const CHANCE := 0.6          ## per hop, never twice in a row: about 4 hops in 10
 
@@ -101,15 +102,30 @@ static func blocked(c: Dictionary) -> String:
 	var why := missing(c.get("if", {}))
 	if why != "": return why
 	var k: Dictionary = c.get("cost", {})
-	if int(Game.p.credits) < money(k.get("cr", 0)): return "Not enough credits"
-	if Game.cargo_used() < int(k.get("any", 0)): return "Not enough cargo"
+	return "Not enough credits" if int(Game.p.credits) < money(k.get("cr", 0)) + extra(k) else ""
+
+## Credits for the goods of a cost that are not aboard.
+const ANY := 50              ## for a unit of just anything
+static func extra(k: Dictionary) -> int:
+	var v := maxi(0, int(k.get("any", 0)) - Game.cargo_used()) * ANY
+	for g in k.get("goods", {}): v += maxi(0, int(k.goods[g]) - Cargo.have(g)) * int(DB.item("goods", g).base)
+	return v
+
+## Pays the goods of a cost, from the hold as far as they are there.
+static func hand_over(k: Dictionary, chips: Array) -> void:
+	var v := extra(k)
+	if v > 0:
+		Game.book(-v, "goods for others")
+		chips.append(["Paid " + Ui.cr(v), -1])
+	if k.has("any"): _take(int(k.any), chips)
 	for g in k.get("goods", {}):
-		if Cargo.have(g) < int(k.goods[g]): return "Needs %d %s" % [int(k.goods[g]), DB.item("goods", g).name]
-	return ""
+		var n := Cargo.remove(g, int(k.goods[g]))
+		if n > 0: chips.append(["-%d %s" % [n, DB.item("goods", g).name], -1])
 
 ## Look of a cost on a button: a price tag for plain credits, text when goods are part of it.
 static func cost_look(c: Dictionary) -> Dictionary:
 	var k: Dictionary = c.get("cost", {})
+	if extra(k) > 0: return {"price": -money(k.get("cr", 0)) - extra(k)}
 	if k.size() == 1 and k.has("cr") and money(k.cr) > 0: return {"price": -money(k.cr)}
 	return {"right": cost_text(c), "right_col": Ui.RED}
 
@@ -134,8 +150,7 @@ static func choose(e: Dictionary, i: int, pick_out := -1) -> Dictionary:
 	if k.has("cr"):
 		apply({"cr": -float(k.cr)}, chips)
 		Game.receipt.emit(-money(k.cr), str(c.t).to_lower())
-	if k.has("any"): _take(int(k.any), chips)
-	for g in k.get("goods", {}): apply({"goods": {g: -int(k.goods[g])}}, chips)
+	hand_over(k, chips)
 	var o: Dictionary = c.out[pick_out] if pick_out >= 0 else _roll(c.out)
 	var fight := apply(o.get("fx", {}), chips)
 	Game.changed.emit()
@@ -209,8 +224,7 @@ static func apply(fx: Dictionary, chips: Array) -> Dictionary:
 				Game.p.day = int(Game.p.day) + int(v)
 				chips.append(["%d day%s lost" % [int(v), "" if int(v) == 1 else "s"], -1])
 			"intel":
-				for l in Game.neighbours(): Trade.note(l)
-				chips.append(["Fresh prices from next door", 1])
+				People.fact("any", People.rngless("intel", int(Game.p.day) + int(f.get("hops", 0))), chips)
 			"fight":
 				fight = Jobs.make("ambush", DB.item("stations", Game.p.station).get("system", DB.item("stations", Game.p.station).region), int(Game.p.day) + int(f.get("hops", 0)) * 7, Pilot.power())
 				for q in ["name", "text"]:

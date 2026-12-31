@@ -1,12 +1,12 @@
 class_name People
 ## Who sits in the bar today. Data: data/people. The same seed, station and day give the same guests.
 ## {id, kind, who(character), weight, if{} (conditions of core/encounters.gd), stations[], wait(days before they come back, 5), say, ...}
-## kind rumour: rumour(news|price|lane|rift|shop|any), ask + hint (button), tell (sentence before the fact), cost{}
+## kind rumour: rumour(job|lane|rift|shop|any), ask + hint (button), tell (sentence before the fact), cost{}
 ##      fixer: job{kind, danger, fee(factor), riders, part(pays in kind), name, text}   dealer: danger, price(share of the shop price), ask, tell
 ##      chat: acts[] = choices like in data/encounters; fx may also hold "tell": rumour kind   story: chapters[{say, acts}], one per meeting, in order
 ##      tender: what the bartender says: last{win, grade, kind, clean} must fit the last job, the most exact one wins; lines[] with {name}
 ## State in Game.p.flags: bar {station: {day, g: [[id, used]]}}, met {id: [day, chapter]}, last_job, drink_at.
-const FACTS := ["news", "price", "lane", "rift", "shop"]
+const FACTS := ["job", "lane", "rift", "shop"]
 
 # ---------- today's guests ----------
 ## [{p: person, used: bool, i: index}]
@@ -134,7 +134,7 @@ static func act(g: Dictionary, i: int, pick_out := -1) -> Dictionary:
 	if k.has("cr"):
 		Encounters.apply({"cr": -float(k.cr)}, chips)
 		Game.receipt.emit(-Encounters.money(k.cr), str(a.t).to_lower())
-	for q in k.get("goods", {}): Encounters.apply({"goods": {q: -int(k.goods[q])}}, chips)
+	Encounters.hand_over(k, chips)
 	var o: Dictionary = a.out[pick_out] if pick_out >= 0 else Encounters._roll(a.out)
 	var fx: Dictionary = o.get("fx", {}).duplicate()
 	var text: String = o.text
@@ -155,7 +155,7 @@ static func _done(g: Dictionary) -> void:
 	if not b.is_empty() and int(g.i) < b.g.size(): b.g[g.i][1] = true
 
 # ---------- rumours: always true ----------
-## One fact, told in a sentence; notes prices, opens lanes, books news. Falls back to a price.
+## One fact, told in a sentence; opens lanes. When there is none of its kind, another one.
 static func fact(kind: String, sd: int, chips: Array) -> String:
 	var order := FACTS.duplicate()
 	if kind == "any":
@@ -164,54 +164,22 @@ static func fact(kind: String, sd: int, chips: Array) -> String:
 		order.erase(kind)
 		order.push_front(kind)
 	for k in order:
-		var s: String = {"news": _news, "price": _price, "lane": _lane, "rift": _rift, "shop": _shop}[k].call(sd, chips)
+		var s: String = {"job": _job, "lane": _lane, "rift": _rift, "shop": _shop}[k].call(sd, chips)
 		if s != "": return s
 	return "Nothing happened anywhere. He seems disappointed as well."
 
-## The next news event, found by running the days ahead; booked, so that it really comes.
-static func coming() -> Dictionary:
-	Trade.news()
-	var f: Dictionary = Game.p.flags
-	var keep: Array = f.news.duplicate(true)
-	var out := {}
-	var day := int(Game.p.day)
-	for d in range(day + 1, day + 6):
-		var had: Array = f.news.map(func(n): return n.id + str(n.until))
-		Trade._roll(f, d)
-		var fresh: Array = f.news.filter(func(n): return not n.id + str(n.until) in had)
-		if not fresh.is_empty():
-			out = {"e": DB.item("news", fresh[0].id), "id": fresh[0].id, "day": d}
-			break
-	f.news = keep
-	return out
-
-static func _news(_sd: int, chips: Array) -> String:
-	var n := coming()
-	if n.is_empty(): return ""
-	Game.p.flags.news_next = [n.id, n.day]
-	var left: int = n.day - int(Game.p.day)
-	var up: bool = float(n.e.mul) > 1.0
-	chips.append(["%s: %s in %d day%s" % [UiCompany.goods_of({"goods": n.e.goods}), "dearer" if up else "cheaper", left, "" if left == 1 else "s"], 0])
-	return "\"%s\" In print %s. %s will cost %s%s." % [str(n.e.head).capitalize() + ".", "tomorrow" if left == 1 else "in %d days" % left, UiCompany.goods_of(n.e), "more" if up else "less", ", by about %d%%" % absi(int(round((float(n.e.mul) - 1.0) * 100.0)))]
-
-static func _price(sd: int, chips: Array) -> String:
-	var here: String = Game.p.station
+## The best of tomorrow's jobs within a day's flight; the boards do not change their mind (Jobs.board).
+static func _job(sd: int, chips: Array) -> String:
 	var all := []
 	for l in DB.all("stations"):
-		if l.id == here or not Systems.station_open(l.id): continue
-		var d := maxi(1, Systems.days_total(here, l.id))
-		if d > 2: continue
-		for g in Game.goods_here(here):
-			if not g.prices.has(l.id): continue
-			var now := Game.price(g.id)
-			var then := Game.price(g.id, l.id, int(Game.p.day) + d)
-			if then > now * 1.1: all.append([float(then - now), g, l.id, now, then])
+		if l.id == Game.p.station or not DB.has("pools", l.region) or not Systems.station_open(l.id) or Systems.days_total(Game.p.station, l.id) > 1: continue
+		for m in Jobs.board(l, int(Game.p.day) + 1, int(Game.p.seed), Pilot.power()): all.append([Jobs.quote(m), m, l.name])
 	if all.is_empty(): return ""
 	all.sort_custom(func(a, b): return a[0] > b[0])
 	var x: Array = all[sd % mini(3, all.size())]
-	Trade.note(x[2])
-	chips.append(["Prices of %s noted" % str(DB.item("stations", x[2]).name).capitalize(), 1])
-	return "%s costs %d here and about %d at %s when you get there." % [x[1].name, x[3], x[4], str(DB.item("stations", x[2]).name).capitalize()]
+	var where := str(x[2]).capitalize()
+	chips.append(["Tomorrow at %s: %s, %s" % [where, x[1].name, Ui.cr(x[0])], 1])
+	return "Tomorrow there is a job at %s called %s. Danger %d of 5, and it pays %s." % [where, x[1].name, int(x[1].danger), Ui.cr(x[0])]
 
 static func _lane(sd: int, chips: Array) -> String:
 	var a := Systems.hidden(Systems.of(), "rumour")

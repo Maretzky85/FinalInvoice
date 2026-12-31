@@ -2349,15 +2349,23 @@ func bars() -> void:
 		for x in a: seen[x] = true
 	ok(least >= 1, "an empty bar")
 	ok(seen.size() >= 20, "only %d people turn up" % seen.size())
-	for d in 30:                                                 # news told in a bar comes true
+	for d in 30:                                                 # a job told in a bar is there tomorrow, for that money
 		_sample("mars", false)
 		Game.p.seed = d * 31
 		Game.p.day = 4 + d
 		var c := []
-		if People._news(0, c) == "": continue
-		var b: Array = Game.p.flags.news_next.duplicate()
-		while int(Game.p.day) < int(b[1]): Game.p.day = int(Game.p.day) + 1; Trade.news()
-		ok(Trade.news().any(func(e): return e.id == b[0]), "a false rumour: %s" % b[0])
+		var told := People.fact("job", d, c)
+		Game.p.day = 5 + d
+		ok(c.size() == 1 and DB.all("stations").any(func(l): return str(l.name).capitalize() in told and Game.jobs(l.id).any(func(m): return m.name in told and Ui.cr(Jobs.quote(m)) in told)), "a false rumour: " + told)
+	# goods that are not aboard are bought on the spot, at their fixed price
+	Game.p = Game.new_profile()
+	Game.p.credits = 1000
+	Cargo.add("noodles", 1)
+	var chips := []
+	Encounters.hand_over({"goods": {"noodles": 3}}, chips)
+	ok(int(Game.p.credits) == 1000 - 72 and Game.p.cargo.is_empty(), "two noodles bought, one from the hold: %s" % [chips])
+	Game.p.credits = 60
+	ok(Encounters.blocked({"cost": {"goods": {"noodles": 2}}}) != "" and Encounters.blocked({"cost": {"goods": {"noodles": 1}}}) == "", "only with the money for it")
 	for l in DB.all("stations"):
 		_sample("earth")
 		Game.p.station = l.id

@@ -57,7 +57,7 @@
   {"t":"CATCH IT","hint":"Priceless, therefore sellable","out":[
    {"w":3,"text":"You have ended the longest shot in history. A collector pays in cash. The crowd is still following you.","fx":{"cr":2.2,"rep":{"wellness":-6}}},
    {"w":1,"text":"Eight kilometres per second is quite fast, it turns out.","fx":{"buff":["dented"]}}]},
-  {"t":"CLAP","hint":"Softly","out":[{"text":"A man in the crowd passes you a sandwich and a stock tip. Golf people know things.","fx":{"intel":true}}]},
+  {"t":"CLAP","hint":"Softly","out":[{"text":"A man in the crowd passes you a sandwich and a tip. Golf people know things.","fx":{"intel":true}}]},
   {"t":"DIG IT A HOLE","hint":"Costs a day. Somebody should.","out":[{"text":"It drops in. Grown men weep. You are made an honorary member and given the club's good coffee.","fx":{"days":1,"buff":["coffee"],"rep":{"wellness":6}}}]}]},
 
 {"id":"form88","name":"FORM 88","art":{"model":"mars/picket","sign":"PERMITS"},"rest":16,"if":{"regions":["mars"]},
@@ -97,7 +97,7 @@
   {"t":"SELECT NONE","hint":"Be a machine","out":[
    {"text":"\"Welcome back, colleague.\" You are paid a day of robot wages. It is more than yours.","fx":{"cr":1.3}},
    {"text":"\"Robots do not hesitate.\" They do not hesitate.","fx":{"fight":{"pay":1.5,"name":"FAILED VERIFICATION","text":"You have two attempts left. So do they."}}}]},
-  {"t":"PAY FOR THE AUDIO VERSION","hint":"An accessible apology","cost":{"cr":0.8},"out":[{"text":"It reads out every price in the sector, slowly, and then cries for a bit. You get used to it.","fx":{"intel":true,"buff":["bonus"]}}]}]},
+  {"t":"PAY FOR THE AUDIO VERSION","hint":"An accessible apology","cost":{"cr":0.8},"out":[{"text":"It reads out every secret in the sector, slowly, and then cries for a bit. You get used to it.","fx":{"intel":true,"buff":["bonus"]}}]}]},
 
 {"id":"rounding","name":"ROUNDED","art":{"model":"ledger/percent","sign":"0.49999"},"once":true,"if":{"regions":["ledger"]},
  "text":"Something sweeps the lane, and everything it touches becomes a whole number. Your left wing had been about 0.8 of a wing.",
