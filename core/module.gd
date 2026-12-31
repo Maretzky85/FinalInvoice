@@ -1,6 +1,8 @@
 class_name Module
 ## The module bay: one slot, for a talent that otherwise only one ship has (talent in data/ships, data/modules). Bought once, changed for free.
-## Opens after Earth. State: Game.p.flags.module = fitted id, Game.p.flags.modules = owned ids. Effects: Player.can(), UiEcon.budget().
+## Opens after Earth. State: Game.p.flags.module = fitted id, Game.p.flags.modules = owned ids. Effects: Player.can(), Pilot.strength(), UiEcon.budget().
+const DRONE_BOOST := 1.4             ## how much faster sidekicks fire with the talent drone_boost
+
 static func is_open() -> bool: return Game.p.get("regions", []).size() > 1 or Game.year() > 0
 static func fitted() -> String: return str(Game.p.get("flags", {}).get("module", "")) if not Game.p.is_empty() else ""
 static func owned(id: String) -> bool: return id in Game.p.flags.get("modules", [])

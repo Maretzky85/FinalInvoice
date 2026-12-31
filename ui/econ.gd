@@ -19,7 +19,7 @@ static func budget(swap := {}, ship_id := "") -> Dictionary:
 			main.append([Arms.dps_of(it) * f, Arms.drain_of(it) * f])
 		elif sl in ["rear", "left", "right"]:
 			var k := float(ship.get("fire", 1.0))
-			if Module.has("drone_boost", ship) and sl in ["left", "right"]: k *= 1.4
+			if Module.has("drone_boost", ship) and sl in ["left", "right"]: k *= Module.DRONE_BOOST
 			out.dps += Arms.dps_of(it) * k
 			out.draw += Arms.drain_of(it) * k
 	main.sort_custom(func(a, b): return a[0] > b[0])

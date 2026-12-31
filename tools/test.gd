@@ -66,6 +66,15 @@ func pilot() -> void:
 	Game.p = Dev.career(3)
 	var rich := Pilot.strength()
 	ok(rich.dps > bare.dps and rich.tough > bare.tough and Pilot.power() > 0.2 and Pilot.power() <= 1.0, "a later pilot is more of everything")
+	Game.p.flags.module = "drone_boost"
+	var helped := Pilot.strength()
+	ok(is_equal_approx(helped.tough, rich.tough) and helped.dps > rich.dps, "a sidekick boost counts, and only for the guns")
+	ok(is_equal_approx(UiEcon.budget().dps - helped.dps, Arms.dps_of(Game.p.loadout.rear) * float(DB.item("ships", Game.p.ship).get("fire", 1.0)) * 0.6), "the workshop shows the same, but for the rear gun")
+	Game.p.loadout.left = null
+	Game.p.loadout.right = null
+	var alone: float = Pilot.strength().dps
+	Game.p.flags.module = ""
+	ok(is_equal_approx(Pilot.strength().dps, alone), "no sidekicks, nothing to boost")
 
 ## Files as version 0.59 wrote them, read by this one: nothing of the player's is lost, and it happens once.
 func migrate() -> void:

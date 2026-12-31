@@ -31,6 +31,9 @@ To decide then: when homing may appear and what it costs, how wide a gun of each
 ## Later: a game that adapts to the pilot (Maro, 2026-12-30)
 Enemies get stronger or weaker by how well the pilot has been doing. After the baselines: it needs a normal to move around. Half of it exists (a lost try makes the war easier, `Game.mercy`).
 
+## To check: the sidekick boost (2026-12-31)
+Enemies now scale up for pilots with `drone_boost` (The Committee, or the module Motivational Poster). Measured with bots only, nobody has flown it. What to fly and the numbers: `docs/agents/pilot-strength.md`.
+
 ## Where the flights go
 `user://lab_flights`, always. If the computer has `user://lab_key.json` and recording was agreed to, also to the server, through a door of its own (`/api/v1/lab`). That key is in no build. Players' flights are never in there.
 
