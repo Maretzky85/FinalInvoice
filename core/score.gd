@@ -113,7 +113,7 @@ func write(kind: String, len: float, m: Dictionary) -> void:
 			play(shuffled(["pincer", "stairs", "duo", "rush"]), end - 3.0)
 			ev.append({"t": t, "drop": "repair", "x": 0})
 			ev.append({"t": t + 2.5, "boss": Region.of(m.region).rival, "mini": true, "hp": hp})
-		"courier":
+		"courier", "smuggle":
 			rush(); hello(); talk()
 			play(shuffled(["rush", "stairs", "pincer", "curtain", "rush"]), t + 28.0)
 			breather()

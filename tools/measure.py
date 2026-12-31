@@ -111,7 +111,7 @@ def ships():
     return [demo("all=mars", "kit=3", f"ship={s['id']}", f"seed={n}") for s, n in jobs], done
 
 def jobs():
-    kinds = ("patrol", "hunt", "raze", "courier", "escort", "salvage", "duel", "chase"); todo = [(k, r) for r in REGIONS for k in kinds]
+    kinds = ("patrol", "hunt", "raze", "courier", "escort", "salvage", "duel", "chase", "smuggle"); todo = [(k, r) for r in REGIONS for k in kinds]
     extra = [demo(f"all={r}", "walk=1", "seed=3") for r in REGIONS]
     def done(outs):
         base = {r: mean([f["pay"] / f["t"] for f in flights(o)]) for r, o in zip(REGIONS, outs[len(todo):])}

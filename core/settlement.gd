@@ -22,6 +22,7 @@ static func book(def: Dictionary, r: Dictionary) -> void:
 	var wrecks := int(r.money * Game.diff().pay)
 	r.lines = [["Wrecks, itemised", wrecks]]
 	var insured := Companies.perk("parcel")           # as it was up there: this flight may cost the friendship
+	Customs.judge(def, r)
 	if r.win: _won(def, r)
 	elif keeps:
 		r.grade = "O"
@@ -33,7 +34,7 @@ static func book(def: Dictionary, r: Dictionary) -> void:
 	Companies.on_mission(def, r)
 	if "bonus" in def.get("buffs", []): r.lines.append(["Hazard pay, 25%", int(wrecks * 0.25)])
 	Encounters.settle(def, r)
-	Customs.settle(r)                             # after Companies: Grave & Sons do not pay fines
+	Customs.settle(def, r)                             # after Companies: Grave & Sons do not pay fines
 	if r.win or keeps: Cargo.pay_out(r)
 	elif not insured: _spill(r)
 	Rifts.settle(def, r)

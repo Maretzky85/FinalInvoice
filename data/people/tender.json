@@ -10,6 +10,7 @@
 {"id":"t_story","kind":"tender","last":{"win":true,"kind":"story"},"lines":["{name}. That one was in the papers. They spelled your name INVOICE.","Accounts paid you for {name}, I hear. Do they ever tell you what it is all for? No? Drink up."]},
 {"id":"t_escort","kind":"tender","last":{"win":true,"kind":"escort"},"lines":["The skipper made it. Three days to retirement. He has been saying it for nineteen years."]},
 {"id":"t_courier","kind":"tender","last":{"win":true,"kind":"courier"},"lines":["You delivered it? In one piece? Parcel & Peril will be furious. You are raising expectations."]},
+{"id":"t_smuggle","kind":"tender","last":{"win":true,"kind":"smuggle"},"lines":["I did not see you come in. You did not see me pour this. The box, I hear, did not exist beautifully."]},
 {"id":"t_duel","kind":"tender","last":{"win":true,"kind":"duel"},"lines":["The other pilot was in here. He says that you cheated by being good. I sold him a very large drink."]},
 {"id":"t_chase","kind":"tender","last":{"win":true,"kind":"chase"},"lines":["So it was you who stopped the train. Four of my regulars were on that train. They are not regular any more."]},
 {"id":"t_salvage","kind":"tender","last":{"win":true,"kind":"salvage"},"lines":["You smell of other people's belongings. That is not an insult here. That is the cologne."]},

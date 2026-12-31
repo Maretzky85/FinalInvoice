@@ -10,7 +10,7 @@ const TYPES := {
 	Type.RIFT: {"sets_own_strength": true},
 	Type.TRAINING: {}}
 const KINDS := {
-	"patrol": [Type.JOB], "hunt": [Type.JOB], "raze": [Type.JOB], "courier": [Type.JOB], "salvage": [Type.JOB], "duel": [Type.JOB],
+	"patrol": [Type.JOB], "hunt": [Type.JOB], "raze": [Type.JOB], "courier": [Type.JOB], "smuggle": [Type.JOB], "salvage": [Type.JOB], "duel": [Type.JOB],
 	"chase": [Type.JOB, {"allows_surprises": false}],
 	"escort": [Type.JOB, {"allows_surprises": false}],
 	"founder": [Type.JOB, {"for_a_company": false, "takes_small_print": false, "allows_surprises": false, "sets_own_strength": true}],

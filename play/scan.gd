@@ -30,7 +30,7 @@ var _beep := 0.0
 ## Takes the place of the surprise of this mission.
 func plan(mission: Mission) -> void:
 	m = mission
-	if Game.p.is_empty() or not Customs.watching() or (randf() > CHANCE and not m.def.has("scan")): return
+	if Game.p.is_empty() or not Customs.watching(m.def) or (randf() > CHANCE and not m.def.has("scan") and not Customs.smuggling(m.def)): return
 	at = Surprise.moment(m.def)
 	if at >= 0.0: m.surprise.at = -1.0
 

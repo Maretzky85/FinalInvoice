@@ -5,9 +5,9 @@ var list: UiList
 var info: UiPanel
 var jobs := []
 var sel := {}
-const KIND := {"patrol": ["ship", "PATROL"], "hunt": ["skull", "REPO JOB"], "bounty": ["star", "BOUNTY"], "newyear": ["star", "NEW GAME +"], "raze": ["special", "DEMOLITION"], "courier": ["crate", "DELIVERY"], "story": ["star", "STORY"],
+const KIND := {"patrol": ["ship", "PATROL"], "hunt": ["skull", "REPO JOB"], "bounty": ["star", "BOUNTY"], "newyear": ["star", "NEW GAME +"], "raze": ["special", "DEMOLITION"], "courier": ["crate", "DELIVERY"], "smuggle": ["skull", "SMUGGLING"], "story": ["star", "STORY"],
 	"escort": ["shield", "ESCORT"], "salvage": ["crate", "SALVAGE"], "duel": ["front", "DUEL"], "chase": ["arrow", "TRAIN ROBBERY"], "endless": ["energy", "ENDLESS"], "founder": ["coin", "INVITATION"], "sealed": ["lock", "SEALED ENVELOPE"]}
-const WHO := {"patrol": "handler", "hunt": "accounts", "raze": "accounts", "courier": "handler", "escort": "skipper", "salvage": "handler", "chase": "accounts", "endless": "accounts", "founder": "founder", "sealed": "variance"}
+const WHO := {"patrol": "handler", "hunt": "accounts", "raze": "accounts", "courier": "handler", "smuggle": "handler", "escort": "skipper", "salvage": "handler", "chase": "accounts", "endless": "accounts", "founder": "founder", "sealed": "variance"}
 
 func open() -> void:
 	list = UiList.make(self, Rect2(0, 0, 860, size.y))

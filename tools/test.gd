@@ -780,6 +780,31 @@ func smuggler() -> void:
 				if win: ok(Game.p.cargo.is_empty() and _delivered(r) == (2920 if fun else 40), what + "the hold is paid out")
 				else: ok(_delivered(r) == 0 and Game.p.cargo.has("fun") == (parcel and fun) and Game.p.cargo.has("scrap") == parcel, what + "the hold")
 
+	# the smuggling job: always a patrol, paid in full when the box gets through, nothing when it does not
+	for reg in DB.all("regions"):
+		for d in range(1, 6):
+			var q := Jobs.make("smuggle", reg.id, d * 31, 0.5, d)
+			for i in 20: ok(Surprise.moment(q) > 0.0, "%s: no time for the patrol" % q.id)
+	Game.p = Game.new_profile()
+	var job := Jobs.make("smuggle", "earth", 7, 0.3, 3)
+	job.client = ""
+	ok(Customs.watching(job) and not Customs.watching(), "the patrol looks for the box, not for the hold")
+	for win in [true, false]:
+		for way in ["", "lost", "shot", "dumped", "seized"]:
+			Game.p = Game.new_profile()
+			Game.p.credits = 5000
+			var r := Game.finish_mission(job, {"win": win, "money": 0, "kills": 9, "total": 20, "best_combo": 1, "customs": way})
+			var fee: int = r.lines.reduce(func(a, l): return a + (int(l[1]) if str(l[0]).begins_with("Contract fee") else 0), 0)
+			var fine: int = r.lines.reduce(func(a, l): return a + (int(l[1]) if l[0] == "Customs fine" else 0), 0)
+			var what := "smuggling, %s, %s: " % [way, "home" if win else "shot down"]
+			ok(fee == (Jobs.base_fee(job) if win and not way in ["dumped", "seized"] else 0), what + "fee %d" % fee)
+			ok((fine < 0) == (way == "seized"), what + "fine %d" % fine)
+			ok(Companies.rep("legal") == (-Customs.GRUDGE if way == "shot" else 0), what + "the lawyers")
+	Game.p.station = "nofix_desk"
+	Game.p.regions = ["earth", "moon"]
+	for day in 60: ok(not Jobs.board(DB.item("stations", "nofix_desk"), day, 1, 0.5).any(func(q): return q.kind == "smuggle"), "nothing to smuggle where nobody looks")
+	ok(range(60).any(func(day): return Jobs.board(DB.item("stations", "moon_casino"), day, 1, 0.5).any(func(q): return q.kind == "smuggle")), "smuggling on the board")
+
 ## What the invoice pays for the hold.
 func _delivered(r: Dictionary) -> int:
 	return r.lines.reduce(func(a, l): return a + (int(l[1]) if str(l[0]).begins_with("Cargo delivered") else 0), 0)

@@ -19,6 +19,10 @@ const KINDS := {
 		"texts": ["Take the parcel. Do not open the parcel. Do not listen to the parcel.", "Delivery within the hour or your money back. It is not your money."],
 		"objective": "Arrive. Everything else is optional.",
 		"radio": [["handler", "The parcel is purring? Turn the radio up."], ["handler", "Do not shake it. They have added a paragraph about shaking it."]]},
+	"smuggle": {"len": 84, "fee": 1.1, "speed": 9.0, "names": ["Nothing to Declare", "A Box of Nothing", "Personal Use Only", "Officially, a Fridge"],
+		"texts": ["Carry a box past a customs patrol. It is not heavy. It is not legal. It is not, we stress, giggling.", "The client needs something moved and would rather not say what. Customs would rather he did."],
+		"objective": "Get the box past the patrol. No box, no fee.",
+		"radio": [["handler", "If anybody asks, it is soup. If they ask again, it is their soup."], ["accounts", "This job is not in our books. Please make sure that you are not either."], ["handler", "The box has stopped giggling. I liked it better when it giggled."]]},
 	"escort": {"len": 100, "fee": 1.3, "names": ["Bodyguard for a Barge", "Slow Boat, Fast Enemies", "Retirement Party", "Mind the Pension"],
 		"texts": ["Guard a slow ship full of pension money. Half the enemies want it more than they want you. Take the bullets yourself, or shoot first.", "The convoy pilot retires in three days. Everybody within range has seen that film. Keep the ship alive."],
 		"objective": "Keep the convoy ship alive. The more of it arrives, the more you earn.",
@@ -38,7 +42,7 @@ const KINDS := {
 	"ambush": {"len": 45, "fee": 0.0, "speed": 9.0, "names": ["Ambush!"], "texts": ["Pirates. They would like your cargo, your ship and a five-star review."], "objective": "Survive.", "radio": []},
 }
 ## Which jobs a station has more of.
-const LOVES := {"earth_port": ["courier", "escort"], "earth_yard": ["salvage", "raze"], "moon_base": ["salvage", "escort"], "moon_casino": ["duel", "hunt"],
+const LOVES := {"earth_port": ["courier", "escort"], "earth_yard": ["salvage", "raze"], "moon_base": ["salvage", "escort"], "moon_casino": ["duel", "hunt", "smuggle"],
 	"mars_dig": ["raze", "chase"], "mars_bazaar": ["chase", "duel"], "ledger_gate": ["hunt", "patrol"], "ledger_core": ["duel", "salvage"]}
 const FOUNDER_AT := "moon_casino"
 
@@ -46,9 +50,10 @@ const FOUNDER_AT := "moon_casino"
 static func board(station: Dictionary, day: int, sd: int, power: float) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%s|%d|%d" % [station.id, day, sd])
-	var kinds := ["patrol", "hunt", "raze", "courier", "escort", "salvage", "duel", "chase"]
+	var kinds := ["patrol", "hunt", "raze", "courier", "escort", "salvage", "duel", "chase", "smuggle"]
 	var open: Array = Game.neighbours(station.id)
 	if open.is_empty(): kinds.erase("courier")
+	if Systems.house_rule("no_police", false, station.id): kinds.erase("smuggle")          # nobody to smuggle it past
 	var bag := kinds.duplicate()
 	for k in station.get("loves", LOVES.get(station.id, [])): if k in kinds: bag.append_array([k, k])
 	var green := int(Game.p.get("stats", {}).get("missions", 9)) < 2      # the first two flights: no small print
