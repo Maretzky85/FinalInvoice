@@ -19,6 +19,8 @@ How the whole game gets balanced, with Maro in the middle. What "balanced" means
 Numbers find what is broken. Only Maro says what is fun. Do not tune the Ledger by asking Maro to fly it: no spoilers.
 
 ## In which order
+Before any of this: what the game is about (three pillars) and what to keep, merge or cut. Maro decides both in the report "What Final Invoice is about, and how to balance it", https://claude.ai/artifact/QKP1QuiqVrD5AcG5HTLDBc (a Claude Doc, private to Maro; read it with the docs tools). Until the table there is filled in, remove nothing and do not balance what it proposes to cut. The full order of work is in it too.
+
 Each area by itself first, the story as the fixed point: the wars are the measure for guns, ships and pay. Then the areas together, because they push each other (better guns make jobs easier, easier jobs bring money, money buys guns).
 
 ## Commands
