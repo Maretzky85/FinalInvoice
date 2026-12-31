@@ -43,6 +43,13 @@ func flights() -> void:
 	var rift := Flight.of(Rifts.build("rift_1", "earth"))
 	ok(rift.type == Flight.Type.RIFT and rift.sets_own_strength and not rift.for_a_company, "a rift")
 	ok(Flight.of(School.def()).type == Flight.Type.TRAINING, "orientation")
+	for q in [["a job", Jobs.make("patrol", "earth", 1, 0.3), 1], ["a rift", Rifts.build("rift_1", "earth"), 0], ["an ambush", Jobs.make("ambush", "earth", 1, 0.3), 0]]:
+		var was := int(Game.p.stats.get("jobs", 0))
+		Game.finish_mission(q[1], {"win": true, "money": 100, "kills": 50, "total": 50})
+		ok(int(Game.p.stats.get("jobs", 0)) - was == q[2], "signed contracts after " + q[0])
+	var ev := range(9).map(func(i): return {"t": 100.0 + i, "say": "x"})
+	ok(Surprise.moment({"id": "t", "kind": "patrol", "events": ev}) > 0.0, "a patrol can be interrupted")
+	ok(Surprise.moment({"id": "t", "kind": "chase", "events": ev}) < 0.0, "a train robbery is not")
 
 ## Files as version 0.59 wrote them, read by this one: nothing of the player's is lost, and it happens once.
 func migrate() -> void:

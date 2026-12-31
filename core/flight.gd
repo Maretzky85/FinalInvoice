@@ -7,10 +7,11 @@ const TYPES := {
 	Type.STORY: {"takes_small_print": true, "allows_surprises": true},
 	Type.JOB: {"counts_as_job": true, "for_a_company": true, "takes_small_print": true, "allows_surprises": true},
 	Type.AMBUSH: {},
-	Type.RIFT: {"counts_as_job": true, "sets_own_strength": true},
+	Type.RIFT: {"sets_own_strength": true},
 	Type.TRAINING: {}}
 const KINDS := {
-	"patrol": [Type.JOB], "hunt": [Type.JOB], "raze": [Type.JOB], "courier": [Type.JOB], "salvage": [Type.JOB], "duel": [Type.JOB], "chase": [Type.JOB],
+	"patrol": [Type.JOB], "hunt": [Type.JOB], "raze": [Type.JOB], "courier": [Type.JOB], "salvage": [Type.JOB], "duel": [Type.JOB],
+	"chase": [Type.JOB, {"allows_surprises": false}],
 	"escort": [Type.JOB, {"allows_surprises": false}],
 	"founder": [Type.JOB, {"for_a_company": false, "takes_small_print": false, "allows_surprises": false, "sets_own_strength": true}],
 	"endless": [Type.JOB, {"counts_as_job": false, "for_a_company": false, "takes_small_print": false, "allows_surprises": false, "sets_own_strength": true, "keeps_all_on_death": true}],
