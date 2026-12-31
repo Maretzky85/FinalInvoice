@@ -3,6 +3,7 @@ extends SceneTree
 ## (b) a stream of small ones while the ship lines up with them. Compares with the money curve of tools/balance.py.
 ##   timeout 300 godot --headless --path . -s tools/range.gd [-- weapon ids]
 var G; var DBx; var M; var E
+var own := 0.0           ## own shots on the screen, mean of the last run
 func _initialize() -> void: _go()
 
 func _go() -> void:
@@ -12,16 +13,16 @@ func _go() -> void:
 	G.slot = 98
 	G.p = G.new_profile()
 	var pick := OS.get_cmdline_user_args()
-	print("%-13s %3s %9s | %6s %6s | %6s %6s | index boss/crowd/mean (1.0 = fair)" % ["id", "lvl", "credits", "paper", "curve", "boss", "crowd"])
+	print("%-13s %3s %9s | %6s %6s | %6s %6s | index boss/crowd/mean (1.0 = fair) | own shots on the screen" % ["id", "lvl", "credits", "paper", "curve", "boss", "crowd"])
 	for sl in ["front", "rear", "side"]:
 		for w in DBx.all("weapons"):
 			if w.slot != sl or (pick.size() and not w.id in pick): continue
 			for l in [1, 4, 7]:
-				var v: float = G.value({"id": w.id, "lvl": l})
+				var v: float = load("res://core/loadout.gd").value({"id": w.id, "lvl": l})
 				var cur: float = 48.0 * pow(v / 4000.0, 0.57) * {"front": 1.0, "rear": 0.95, "side": 0.7}[sl]
 				var a := await run(w.id, sl, l, false)
 				var b := await run(w.id, sl, l, true)
-				print("%-13s %3d %9d | %6.0f %6.0f | %6.0f %6.0f | %5.2f %5.2f %5.2f" % [w.id if l == 1 else "", l, v, load("res://play/arms.gd").dps(w.id, l), cur, a, b, a / cur, b / cur, (a + b) / 2 / cur])
+				print("%-13s %3d %9d | %6.0f %6.0f | %6.0f %6.0f | %5.2f %5.2f %5.2f | %4.0f" % [w.id if l == 1 else "", l, v, load("res://play/arms.gd").dps(w.id, l), cur, a, b, a / cur, b / cur, (a + b) / 2 / cur, own])
 	quit()
 
 func run(id: String, sl: String, lvl: int, crowd: bool) -> float:
@@ -40,6 +41,7 @@ func run(id: String, sl: String, lvl: int, crowd: bool) -> float:
 	var x := 0.0
 	var start := 0.0
 	var big: Object = null
+	own = 0.0
 	for i in int((secs + 4.0) * 60):
 		var t := i / 60.0
 		if crowd and t >= next:
@@ -60,6 +62,7 @@ func run(id: String, sl: String, lvl: int, crowd: bool) -> float:
 		for e in m.enemies:
 			if crowd and not e.dead and e.pos.distance_to(m.player.pos) < 2.2: e.leave()   # just before it rams the ship
 		m.step(1.0 / 60.0)
+		if t >= 4.0: own += m.bullets.mine.size() / (secs * 60.0)
 	var r: float = (m.tally.dealt - start) / secs
 	m.queue_free()
 	await process_frame

@@ -1,0 +1,812 @@
+{
+ "areas": [
+  {
+   "id": "story",
+   "name": "Story",
+   "tududi": "E",
+   "task": "bqif8zpi1j6d9pm",
+   "question": "Do I want to see the next world?",
+   "does": "Twenty fixed wars, five in each region. They are the spine of the balance: everything else is compared with them.",
+   "items": [
+    {
+     "id": "climb",
+     "name": "The climb",
+     "does": "Each region loses you a few more first tries than the one before. A lost try makes the next one easier, so nobody gets stuck.",
+     "metrics": [
+      {
+       "key": "money.lost.earth",
+       "label": "First tries lost, Earth",
+       "low": 0,
+       "high": 5,
+       "agreed": true,
+       "unit": "%"
+      },
+      {
+       "key": "money.lost.moon",
+       "label": "First tries lost, the Moon",
+       "low": 15,
+       "high": 35,
+       "agreed": true,
+       "unit": "%"
+      },
+      {
+       "key": "money.lost.mars",
+       "label": "First tries lost, Mars",
+       "low": 15,
+       "high": 35,
+       "agreed": true,
+       "unit": "%"
+      },
+      {
+       "key": "money.lost.ledger",
+       "label": "First tries lost, the Ledger",
+       "low": 23,
+       "high": 43,
+       "agreed": true,
+       "unit": "%"
+      },
+      {
+       "key": "money.row",
+       "label": "Most losses in a row",
+       "low": 0,
+       "high": 3,
+       "agreed": true
+      }
+     ],
+     "fly": "The next war that is not settled: test lab, balance walk, MAKE IT FAIR.",
+     "ask": "Too easy, right or too hard? And was it fun?",
+     "knobs": [
+      "core/tuning.gd: PUSH (a whole region)",
+      "data/tuning/story.json (one war)",
+      "core/game.gd: DIFF, mercy"
+     ]
+    },
+    {
+     "id": "crowd",
+     "name": "Few shots, heavy shots",
+     "does": "Late wars hit harder instead of filling the screen. You watch enemies, not gaps.",
+     "metrics": [
+      {
+       "key": "story.busy.earth",
+       "label": "Busiest war without its boss, enemy shots, Earth",
+       "low": 0,
+       "high": 20,
+       "agreed": true
+      },
+      {
+       "key": "story.busy.moon",
+       "label": "Busiest war without its boss, enemy shots, the Moon",
+       "low": 0,
+       "high": 25,
+       "agreed": true
+      },
+      {
+       "key": "story.busy.mars",
+       "label": "Busiest war without its boss, enemy shots, Mars",
+       "low": 0,
+       "high": 30,
+       "agreed": true
+      },
+      {
+       "key": "story.busy.ledger",
+       "label": "Busiest war without its boss, enemy shots, the Ledger",
+       "low": 0,
+       "high": 35,
+       "agreed": true
+      }
+     ],
+     "fly": "Mars 4 or Mars 5 on FREELANCER.",
+     "ask": "Did you look at the enemies, or for gaps between the shots?",
+     "knobs": [
+      "data/enemies: guns (every, count, burst)",
+      "core/threat.gd: HELL, only for the option"
+     ]
+    },
+    {
+     "id": "length",
+     "name": "How long a war lasts",
+     "does": "A war takes about three minutes, with the boss at the end.",
+     "metrics": [
+      {
+       "key": "story.minutes.earth",
+       "label": "Minutes for a won war, Earth",
+       "low": 2,
+       "high": 3.5,
+       "unit": "min"
+      },
+      {
+       "key": "story.minutes.moon",
+       "label": "Minutes for a won war, the Moon",
+       "low": 2,
+       "high": 3.5,
+       "unit": "min"
+      },
+      {
+       "key": "story.minutes.mars",
+       "label": "Minutes for a won war, Mars",
+       "low": 2,
+       "high": 3.5,
+       "unit": "min"
+      },
+      {
+       "key": "story.minutes.ledger",
+       "label": "Minutes for a won war, the Ledger",
+       "low": 2,
+       "high": 3.5,
+       "unit": "min"
+      }
+     ],
+     "fly": "Any war you have flown before.",
+     "ask": "Did you look at the clock?",
+     "knobs": [
+      "data/missions: times of the events"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "guns",
+   "name": "Guns",
+   "tududi": "B",
+   "task": "ryuujq0vdcykxti",
+   "question": "Do I always know what to buy next, and why?",
+   "does": "Shop guns of one stage should be equally good, each at something else. Found ones may be a little better, legends clearly better.",
+   "items": [
+    {
+     "id": "equal",
+     "name": "Every shop gun has a job",
+     "does": "Guns of one stage cost about the same and do about the same damage, some to one target, some to a crowd.",
+     "metrics": [
+      {
+       "key": "guns.odd",
+       "label": "Shop guns far from the others of their stage",
+       "low": 0,
+       "high": 10,
+       "agreed": true,
+       "unit": "%"
+      }
+     ],
+     "fly": "Scatter against Vulcan on Earth 3, both at level 5. Then Pulse Popper at level 7.",
+     "ask": "Is there a gun you would never buy, or one you would always buy?",
+     "knobs": [
+      "data/weapons: dmg, rate, levels",
+      "tools/measure.py guns"
+     ]
+    },
+    {
+     "id": "found",
+     "name": "Found guns and legends",
+     "does": "A found gun beats the shop by a quarter, a legend by a half. Each legend breaks a rule.",
+     "metrics": [
+      {
+       "key": "guns.found",
+       "label": "Found guns against shop guns",
+       "low": 1.0,
+       "high": 1.25,
+       "agreed": true,
+       "unit": "x"
+      },
+      {
+       "key": "guns.legend",
+       "label": "Legends against shop guns",
+       "low": 1.2,
+       "high": 1.5,
+       "agreed": true,
+       "unit": "x"
+      }
+     ],
+     "fly": "Mars 3 with Say Hello to My Little Fee, or another legend at the top of the table.",
+     "ask": "Exciting, or did the war stop mattering?",
+     "knobs": [
+      "data/weapons: dmg, worth of the legend",
+      "core/rarity.gd: LEVELS power"
+     ]
+    },
+    {
+     "id": "sweep",
+     "name": "Guns that sweep the level",
+     "does": "At level 7 some guns clear a crowd by themselves, and some fill the screen with your own shots.",
+     "metrics": [
+      {
+       "key": "guns.sweep",
+       "label": "Guns that clear crowds 1.5 times as well as the shop",
+       "low": 0,
+       "high": 2
+      },
+      {
+       "key": "guns.shots",
+       "label": "Guns with more than 25 own shots in the air",
+       "low": 0,
+       "high": 2
+      }
+     ],
+     "fly": "Moon 2 with Wave at level 6, then with Scatter at level 6.",
+     "ask": "Were you shooting at something, or just holding the button?",
+     "knobs": [
+      "data/weapons: shots, size, speed, pierce",
+      "play/growth.gd (looks only)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ships",
+   "name": "Ships",
+   "tududi": "C",
+   "task": "5jsjyadzah0nfrd",
+   "question": "Does a new ship feel different?",
+   "does": "Seven ships that trade hull, speed, guns and hold against each other. Enemies answer a tough ship, so a dearer one is not simply safer.",
+   "items": [
+    {
+     "id": "ladder",
+     "name": "A dearer ship is worth it",
+     "does": "Ships cost from nothing to 130,000. The same guns on all of them, on the five Mars wars.",
+     "metrics": [
+      {
+       "key": "ships.worse",
+       "label": "Ships that come home in worse shape than a cheaper one",
+       "low": 0,
+       "high": 2
+      },
+      {
+       "key": "ships.spread",
+       "label": "Hull points between the safest and the riskiest ship",
+       "low": 15,
+       "high": 45
+      }
+     ],
+     "fly": "Mars 1 in the Mule, then in the Stiletto, same guns.",
+     "ask": "Could you tell them apart with your eyes closed?",
+     "knobs": [
+      "data/ships: hull, speed, fire, energy, talent",
+      "core/challenge.gd: tough"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "money",
+   "name": "Money and pace",
+   "tududi": "B",
+   "task": "ryuujq0vdcykxti",
+   "question": "Do I always know what to buy next, and why?",
+   "does": "Fly, get paid, get stronger. A pilot who only flies the story should be able to finish, and side jobs should be a choice.",
+   "items": [
+    {
+     "id": "pace",
+     "name": "A new thing every war",
+     "does": "Pay for a war buys an upgrade or a part before the next one.",
+     "metrics": [
+      {
+       "key": "money.still",
+       "label": "Wars after which the guns did not get better",
+       "low": 0,
+       "high": 15,
+       "unit": "%"
+      },
+      {
+       "key": "money.finished",
+       "label": "Bot careers that finish the story",
+       "low": 100,
+       "high": 100,
+       "unit": "%"
+      }
+     ],
+     "fly": "A new file, Earth 1 to 5, without the lab.",
+     "ask": "After each war: was there something you wanted and could pay for?",
+     "knobs": [
+      "core/region.gd: TABLE pay",
+      "data/weapons: price",
+      "core/loadout.gd: upgrade price"
+     ]
+    },
+    {
+     "id": "length",
+     "name": "A whole career",
+     "does": "The story alone, with the lost tries.",
+     "metrics": [
+      {
+       "key": "money.minutes",
+       "label": "Minutes in the air for the story",
+       "low": 60,
+       "high": 120,
+       "unit": "min"
+      },
+      {
+       "key": "money.left",
+       "label": "Purse left at the end, in fees of the last war",
+       "low": 0,
+       "high": 2,
+       "unit": "x"
+      }
+     ],
+     "fly": "Nothing to fly: look at your own file.",
+     "ask": "Did money stop mattering at some point? When?",
+     "knobs": [
+      "core/region.gd: TABLE pay, wage",
+      "data/ships: price"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "trade",
+   "name": "Shipping",
+   "tududi": "H",
+   "task": "tgef9sfea9g5ej5",
+   "question": "Is this Privateer freedom, or a chore?",
+   "does": "Buy low, fly, sell high. Big orders move the price, stations take a cut, full holds attract pirates.",
+   "items": [
+    {
+     "id": "worth",
+     "name": "A day of trading against a day of flying",
+     "does": "The best deal there is, for a pilot who knows every price, against the fee of a job with two skulls.",
+     "metrics": [
+      {
+       "key": "trade.share.earth",
+       "label": "Best trade of a day, in job fees, Earth",
+       "low": 0.4,
+       "high": 0.9,
+       "unit": "x"
+      },
+      {
+       "key": "trade.share.moon",
+       "label": "Best trade of a day, in job fees, the Moon",
+       "low": 0.4,
+       "high": 0.9,
+       "unit": "x"
+      },
+      {
+       "key": "trade.share.mars",
+       "label": "Best trade of a day, in job fees, Mars",
+       "low": 0.4,
+       "high": 0.9,
+       "unit": "x"
+      },
+      {
+       "key": "trade.share.ledger",
+       "label": "Best trade of a day, in job fees, the Ledger",
+       "low": 0.4,
+       "high": 0.9,
+       "unit": "x"
+      }
+     ],
+     "fly": "In a Mule with an empty hold: three trips on Mars, no jobs.",
+     "ask": "Would you do a fourth trip?",
+     "knobs": [
+      "data/goods: base, swing, prices",
+      "core/trade.gd: STEP, HEAL, cut",
+      "data/ships: cargo"
+     ]
+    },
+    {
+     "id": "smuggle",
+     "name": "Smuggling pays for the trouble",
+     "does": "Contraband risks a fine and a fight. It should beat honest goods.",
+     "metrics": [
+      {
+       "key": "trade.smuggle.earth",
+       "label": "Best contraband of a day, in job fees, Earth",
+       "low": 0.5,
+       "high": 1.2,
+       "unit": "x"
+      },
+      {
+       "key": "trade.smuggle.moon",
+       "label": "Best contraband of a day, in job fees, the Moon",
+       "low": 0.5,
+       "high": 1.2,
+       "unit": "x"
+      },
+      {
+       "key": "trade.smuggle.mars",
+       "label": "Best contraband of a day, in job fees, Mars",
+       "low": 0.5,
+       "high": 1.2,
+       "unit": "x"
+      },
+      {
+       "key": "trade.smuggle.ledger",
+       "label": "Best contraband of a day, in job fees, the Ledger",
+       "low": 0.5,
+       "high": 1.2,
+       "unit": "x"
+      }
+     ],
+     "fly": "One load of contraband past a patrol.",
+     "ask": "Was your heart beating, and was it worth it?",
+     "knobs": [
+      "data/goods: illegal",
+      "core/customs.gd: FINE, THRILL"
+     ]
+    },
+    {
+     "id": "pirates",
+     "name": "A full hold is a target",
+     "does": "The chance of an ambush grows with what the cargo is worth, up to 55%.",
+     "metrics": [
+      {
+       "key": "trade.risk.earth",
+       "label": "Chance of an ambush with the best legal load, Earth",
+       "low": 8,
+       "high": 20,
+       "unit": "%"
+      },
+      {
+       "key": "trade.risk.moon",
+       "label": "Chance of an ambush with the best legal load, the Moon",
+       "low": 10,
+       "high": 30,
+       "unit": "%"
+      },
+      {
+       "key": "trade.risk.mars",
+       "label": "Chance of an ambush with the best legal load, Mars",
+       "low": 15,
+       "high": 40,
+       "unit": "%"
+      },
+      {
+       "key": "trade.risk.ledger",
+       "label": "Chance of an ambush with the best legal load, the Ledger",
+       "low": 20,
+       "high": 45,
+       "unit": "%"
+      }
+     ],
+     "fly": "Two trips with a full hold on Mars.",
+     "ask": "Did you think about flying with less?",
+     "knobs": [
+      "core/game.gd: travel, risk",
+      "core/companies.gd: ambush_risk"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jobs",
+   "name": "Side jobs",
+   "tududi": "F",
+   "task": "vg8p8p8krdqdd0r",
+   "question": "Are they worth it, or just filler?",
+   "does": "Eight kinds of job, new ones each day, one to five skulls. The skulls should say how hard, the fee how much.",
+   "items": [
+    {
+     "id": "crowd",
+     "name": "As many shots as the wars",
+     "does": "The limit on enemy shots was agreed for the whole game, but only the wars were tuned to it.",
+     "metrics": [
+      {
+       "key": "jobs.busy.earth",
+       "label": "Enemy shots in busy moments, three skulls, Earth",
+       "low": 0,
+       "high": 20,
+       "agreed": true
+      },
+      {
+       "key": "jobs.busy.moon",
+       "label": "Enemy shots in busy moments, three skulls, the Moon",
+       "low": 0,
+       "high": 25,
+       "agreed": true
+      },
+      {
+       "key": "jobs.busy.mars",
+       "label": "Enemy shots in busy moments, three skulls, Mars",
+       "low": 0,
+       "high": 30,
+       "agreed": true
+      },
+      {
+       "key": "jobs.busy.ledger",
+       "label": "Enemy shots in busy moments, three skulls, the Ledger",
+       "low": 0,
+       "high": 35,
+       "agreed": true
+      }
+     ],
+     "fly": "A patrol of three skulls on Mars, right after Mars 2.",
+     "ask": "More crowded than the war?",
+     "knobs": [
+      "core/score.gd: waves of the jobs",
+      "data/pools: which enemies",
+      "data/enemies: guns"
+     ]
+    },
+    {
+     "id": "fair",
+     "name": "Three skulls mean three skulls",
+     "does": "A job of three skulls should be won more often than not, in every region.",
+     "metrics": [
+      {
+       "key": "jobs.won.earth",
+       "label": "Jobs of three skulls won, Earth",
+       "low": 80,
+       "high": 100,
+       "unit": "%"
+      },
+      {
+       "key": "jobs.won.moon",
+       "label": "Jobs of three skulls won, the Moon",
+       "low": 65,
+       "high": 95,
+       "unit": "%"
+      },
+      {
+       "key": "jobs.won.mars",
+       "label": "Jobs of three skulls won, Mars",
+       "low": 65,
+       "high": 95,
+       "unit": "%"
+      },
+      {
+       "key": "jobs.won.ledger",
+       "label": "Jobs of three skulls won, the Ledger",
+       "low": 60,
+       "high": 90,
+       "unit": "%"
+      }
+     ],
+     "fly": "One job of three skulls in each region.",
+     "ask": "Did the skulls tell the truth?",
+     "knobs": [
+      "core/challenge.gd: JOB, PER_SKULL",
+      "core/jobs.gd: make, scale"
+     ]
+    },
+    {
+     "id": "pay",
+     "name": "Jobs pay a little less than the story",
+     "does": "Per minute, compared with the wars of the same region.",
+     "metrics": [
+      {
+       "key": "jobs.pay.earth",
+       "label": "Pay per minute, war = 1, Earth",
+       "low": 0.5,
+       "high": 1.0,
+       "unit": "x"
+      },
+      {
+       "key": "jobs.pay.moon",
+       "label": "Pay per minute, war = 1, the Moon",
+       "low": 0.5,
+       "high": 1.0,
+       "unit": "x"
+      },
+      {
+       "key": "jobs.pay.mars",
+       "label": "Pay per minute, war = 1, Mars",
+       "low": 0.5,
+       "high": 1.0,
+       "unit": "x"
+      },
+      {
+       "key": "jobs.pay.ledger",
+       "label": "Pay per minute, war = 1, the Ledger",
+       "low": 0.5,
+       "high": 1.0,
+       "unit": "x"
+      }
+     ],
+     "fly": "Look at the board after a war.",
+     "ask": "Did you take one because you wanted to, or because you had to?",
+     "knobs": [
+      "core/region.gd: TABLE pay",
+      "core/jobs.gd: fee of the kind"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hazard",
+   "name": "Hazard",
+   "tududi": "F",
+   "task": "vg8p8p8krdqdd0r",
+   "question": "Are they worth it, or just filler?",
+   "does": "Trouble you choose (small print, rifts) and trouble that finds you (ambushes, black holes, customs). Chosen trouble has to pay for itself.",
+   "items": [
+    {
+     "id": "print",
+     "name": "Small print is a real choice",
+     "does": "Fourteen riders. Each makes the flight harder and raises the fee.",
+     "metrics": [
+      {
+       "key": "hazard.free",
+       "label": "Riders that pay 40% or more and cost nothing",
+       "low": 0,
+       "high": 1
+      },
+      {
+       "key": "hazard.useless",
+       "label": "Riders that hurt a lot and pay little",
+       "low": 0,
+       "high": 0
+      }
+     ],
+     "fly": "A patrol with the two riders at the top of the table.",
+     "ask": "Which one do you always take? Which never?",
+     "knobs": [
+      "data/riders: pay, fx"
+     ]
+    },
+    {
+     "id": "rifts",
+     "name": "Rifts are strange, not cruel",
+     "does": "Five rifts with their own gravity. They fit the pilot, whoever comes.",
+     "metrics": [
+      {
+       "key": "hazard.rift_won",
+       "label": "Rifts won",
+       "low": 60,
+       "high": 90,
+       "unit": "%"
+      },
+      {
+       "key": "hazard.rift_busy",
+       "label": "Enemy shots in busy moments",
+       "low": 0,
+       "high": 35
+      }
+     ],
+     "fly": "Rift 2 from the lab.",
+     "ask": "Did you know what killed you?",
+     "knobs": [
+      "data/missions/rift.json",
+      "core/rifts.gd: build",
+      "play/gravity.gd"
+     ]
+    },
+    {
+     "id": "ambush",
+     "name": "An ambush is a scare, not the end",
+     "does": "Pirates who come for the cargo. Losing means losing the load.",
+     "metrics": [
+      {
+       "key": "hazard.ambush_won",
+       "label": "Ambushes won",
+       "low": 80,
+       "high": 98,
+       "unit": "%"
+      }
+     ],
+     "fly": "Fly with a full hold until it happens.",
+     "ask": "Scary, annoying, or both?",
+     "knobs": [
+      "core/jobs.gd: KINDS.ambush",
+      "core/game.gd: travel"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "luck",
+   "name": "Luck",
+   "tududi": "D",
+   "task": "z9nrs6esmf3wzun",
+   "question": "Am I happy when something drops?",
+   "does": "Briefcases with random parts, and meetings on the way. Luck should give stories, not decide wars.",
+   "items": [
+    {
+     "id": "drops",
+     "name": "A briefcase worth opening",
+     "does": "Two or three briefcases a flight. White to orange, better from the Moon on.",
+     "metrics": [
+      {
+       "key": "luck.useful.earth",
+       "label": "Finds better than what is fitted, Earth",
+       "low": 20,
+       "high": 60,
+       "unit": "%"
+      },
+      {
+       "key": "luck.useful.moon",
+       "label": "Finds better than what is fitted, the Moon",
+       "low": 15,
+       "high": 40,
+       "unit": "%"
+      },
+      {
+       "key": "luck.useful.mars",
+       "label": "Finds better than what is fitted, Mars",
+       "low": 15,
+       "high": 40,
+       "unit": "%"
+      },
+      {
+       "key": "luck.useful.ledger",
+       "label": "Finds better than what is fitted, the Ledger",
+       "low": 15,
+       "high": 40,
+       "unit": "%"
+      },
+      {
+       "key": "luck.cases.earth",
+       "label": "Briefcases a won war, Earth",
+       "low": 1,
+       "high": 3
+      },
+      {
+       "key": "luck.cases.moon",
+       "label": "Briefcases a won war, the Moon",
+       "low": 1,
+       "high": 3
+      },
+      {
+       "key": "luck.cases.mars",
+       "label": "Briefcases a won war, Mars",
+       "low": 1,
+       "high": 3
+      },
+      {
+       "key": "luck.cases.ledger",
+       "label": "Briefcases a won war, the Ledger",
+       "low": 1,
+       "high": 3
+      }
+     ],
+     "fly": "Any three flights: open every briefcase.",
+     "ask": "How many did you look at twice?",
+     "knobs": [
+      "core/rarity.gd: PLAIN, LUCKY",
+      "core/region.gd: TABLE tier, case",
+      "play/arms.gd: roll"
+     ]
+    },
+    {
+     "id": "orange",
+     "name": "Legends are rare",
+     "does": "None before the Moon's better briefcases, normal from Mars on.",
+     "metrics": [
+      {
+       "key": "luck.orange.mars",
+       "label": "Orange finds, Mars",
+       "low": 2,
+       "high": 5,
+       "unit": "%"
+      },
+      {
+       "key": "luck.orange.ledger",
+       "label": "Orange finds, the Ledger",
+       "low": 2,
+       "high": 6,
+       "unit": "%"
+      }
+     ],
+     "fly": "Nothing special: note the day you find one.",
+     "ask": "Did you tell somebody?",
+     "knobs": [
+      "core/rarity.gd: PLAIN",
+      "play/arms.gd: legends_at"
+     ]
+    },
+    {
+     "id": "meet",
+     "name": "Meetings on the way",
+     "does": "Fifty encounters, never two in a row. More of the endings are good than bad.",
+     "metrics": [
+      {
+       "key": "luck.meet",
+       "label": "Hops with an encounter",
+       "low": 30,
+       "high": 45,
+       "unit": "%"
+      },
+      {
+       "key": "luck.good",
+       "label": "Endings that leave you better off",
+       "low": 55,
+       "high": 75,
+       "unit": "%"
+      }
+     ],
+     "fly": "Five hops across the map.",
+     "ask": "Did you read them, or press OK?",
+     "knobs": [
+      "core/encounters.gd: CHANCE",
+      "data/encounters: weight, out"
+     ]
+    }
+   ]
+  }
+ ]
+}

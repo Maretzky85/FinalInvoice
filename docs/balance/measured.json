@@ -1,0 +1,3269 @@
+{
+ "values": {
+  "trade.share.earth": {
+   "v": 0.326,
+   "was": null,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "trade.smuggle.earth": {
+   "v": 0.138,
+   "was": null,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "trade.risk.earth": {
+   "v": 12.16,
+   "was": null,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "trade.share.moon": {
+   "v": 0.246,
+   "was": null,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "trade.smuggle.moon": {
+   "v": 0.167,
+   "was": null,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "trade.risk.moon": {
+   "v": 20.96,
+   "was": null,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "trade.share.mars": {
+   "v": 0.543,
+   "was": null,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "trade.smuggle.mars": {
+   "v": 0.0,
+   "was": null,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "trade.risk.mars": {
+   "v": 55.0,
+   "was": null,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "trade.share.ledger": {
+   "v": 0.146,
+   "was": null,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "trade.smuggle.ledger": {
+   "v": 0.0,
+   "was": null,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "trade.risk.ledger": {
+   "v": 36.8,
+   "was": null,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "luck.useful.earth": {
+   "v": 86.55,
+   "was": 86.55,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "luck.orange.earth": {
+   "v": 0.0,
+   "was": 0.0,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "luck.useful.moon": {
+   "v": 42.95,
+   "was": 42.95,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "luck.orange.moon": {
+   "v": 0.0,
+   "was": 0.0,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "luck.useful.mars": {
+   "v": 33.175,
+   "was": 33.175,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "luck.orange.mars": {
+   "v": 2.9,
+   "was": 2.9,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "luck.useful.ledger": {
+   "v": 43.2,
+   "was": 43.2,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "luck.orange.ledger": {
+   "v": 3.35,
+   "was": 3.35,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "luck.meet": {
+   "v": 37.35,
+   "was": 58.75,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "luck.good": {
+   "v": 73.333,
+   "was": 73.333,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "guns.shop": {
+   "v": 1.03,
+   "was": null,
+   "n": 75,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "guns.found": {
+   "v": 1.28,
+   "was": null,
+   "n": 12,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "guns.legend": {
+   "v": 1.53,
+   "was": null,
+   "n": 21,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "guns.odd": {
+   "v": 22.667,
+   "was": null,
+   "n": 75,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "guns.sweep": {
+   "v": 6.0,
+   "was": null,
+   "n": 36,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "guns.shots": {
+   "v": 4.0,
+   "was": null,
+   "n": 36,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "guns.shots_usual": {
+   "v": 7.0,
+   "was": null,
+   "n": 36,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "story.busy.earth": {
+   "v": 21.333,
+   "was": null,
+   "n": 15,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "story.low.earth": {
+   "v": 81.067,
+   "was": null,
+   "n": 15,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "story.minutes.earth": {
+   "v": 3.029,
+   "was": null,
+   "n": 15,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "luck.cases.earth": {
+   "v": 1.4,
+   "was": null,
+   "n": 15,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "story.busy.moon": {
+   "v": 28.333,
+   "was": null,
+   "n": 15,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "story.low.moon": {
+   "v": 79.667,
+   "was": null,
+   "n": 15,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "story.minutes.moon": {
+   "v": 2.849,
+   "was": null,
+   "n": 15,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "luck.cases.moon": {
+   "v": 2.467,
+   "was": null,
+   "n": 15,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "story.busy.mars": {
+   "v": 28.667,
+   "was": null,
+   "n": 15,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "story.low.mars": {
+   "v": 66.533,
+   "was": null,
+   "n": 15,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "story.minutes.mars": {
+   "v": 3.123,
+   "was": null,
+   "n": 15,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "luck.cases.mars": {
+   "v": 2.2,
+   "was": null,
+   "n": 15,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "story.busy.ledger": {
+   "v": 38.333,
+   "was": null,
+   "n": 15,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "story.low.ledger": {
+   "v": 81.667,
+   "was": null,
+   "n": 15,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "story.minutes.ledger": {
+   "v": 3.123,
+   "was": null,
+   "n": 15,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "luck.cases.ledger": {
+   "v": 1.333,
+   "was": null,
+   "n": 15,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "ships.worse": {
+   "v": 4.0,
+   "was": null,
+   "n": 7,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "ships.spread": {
+   "v": 19.6,
+   "was": null,
+   "n": 70,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "jobs.busy.earth": {
+   "v": 20.531,
+   "was": null,
+   "n": 32,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "jobs.won.earth": {
+   "v": 96.875,
+   "was": null,
+   "n": 32,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "jobs.pay.earth": {
+   "v": 1.244,
+   "was": null,
+   "n": 32,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "jobs.busy.moon": {
+   "v": 32.25,
+   "was": null,
+   "n": 32,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "jobs.won.moon": {
+   "v": 71.875,
+   "was": null,
+   "n": 32,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "jobs.pay.moon": {
+   "v": 1.025,
+   "was": null,
+   "n": 32,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "jobs.busy.mars": {
+   "v": 51.219,
+   "was": null,
+   "n": 32,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "jobs.won.mars": {
+   "v": 93.75,
+   "was": null,
+   "n": 32,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "jobs.pay.mars": {
+   "v": 0.952,
+   "was": null,
+   "n": 32,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "jobs.busy.ledger": {
+   "v": 42.312,
+   "was": null,
+   "n": 32,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "jobs.won.ledger": {
+   "v": 68.75,
+   "was": null,
+   "n": 32,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "jobs.pay.ledger": {
+   "v": 1.146,
+   "was": null,
+   "n": 32,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "hazard.free": {
+   "v": 1.0,
+   "was": null,
+   "n": 120,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "hazard.useless": {
+   "v": 0.0,
+   "was": null,
+   "n": 120,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "hazard.rift_won": {
+   "v": 75.0,
+   "was": null,
+   "n": 20,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "hazard.rift_busy": {
+   "v": 40.4,
+   "was": null,
+   "n": 20,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "hazard.ambush_won": {
+   "v": 100.0,
+   "was": null,
+   "n": 16,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "money.lost.earth": {
+   "v": 0.0,
+   "was": null,
+   "n": 40,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "money.lost.moon": {
+   "v": 30.0,
+   "was": null,
+   "n": 40,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "money.lost.mars": {
+   "v": 22.5,
+   "was": null,
+   "n": 40,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "money.lost.ledger": {
+   "v": 25.0,
+   "was": null,
+   "n": 40,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "money.row": {
+   "v": 2.0,
+   "was": null,
+   "n": 8,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "money.finished": {
+   "v": 100.0,
+   "was": null,
+   "n": 8,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "money.minutes": {
+   "v": 75.125,
+   "was": null,
+   "n": 8,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "money.left": {
+   "v": 1.389,
+   "was": null,
+   "n": 8,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  },
+  "money.still": {
+   "v": 10.526,
+   "was": null,
+   "n": 152,
+   "date": "2026-12-31",
+   "commit": "a9d13be"
+  }
+ },
+ "tables": {
+  "trade": [
+   {
+    "best deal a day": 407,
+    "contraband a day": 173,
+    "hold": 8,
+    "job fee": 1250,
+    "purse": 3000,
+    "region": "earth",
+    "usual good": "decaf"
+   },
+   {
+    "best deal a day": 785,
+    "contraband a day": 534,
+    "hold": 12,
+    "job fee": 3190,
+    "purse": 12000,
+    "region": "moon",
+    "usual good": "rust"
+   },
+   {
+    "best deal a day": 3400,
+    "contraband a day": 0,
+    "hold": 45,
+    "job fee": 6260,
+    "purse": 40000,
+    "region": "mars",
+    "usual good": "rust"
+   },
+   {
+    "best deal a day": 1826,
+    "contraband a day": 0,
+    "hold": 8,
+    "job fee": 12530,
+    "purse": 120000,
+    "region": "ledger",
+    "usual good": "halfcents"
+   }
+  ],
+  "luck": [
+   {
+    "better than fitted %": 86.5,
+    "blue %": 24.9,
+    "green %": 47.0,
+    "orange %": 0.0,
+    "purple %": 13.7,
+    "region": "earth",
+    "white %": 14.4
+   },
+   {
+    "better than fitted %": 43.0,
+    "blue %": 25.5,
+    "green %": 47.5,
+    "orange %": 0.0,
+    "purple %": 13.2,
+    "region": "moon",
+    "white %": 13.7
+   },
+   {
+    "better than fitted %": 33.2,
+    "blue %": 24.9,
+    "green %": 48.1,
+    "orange %": 2.9,
+    "purple %": 9.8,
+    "region": "mars",
+    "white %": 14.3
+   },
+   {
+    "better than fitted %": 43.2,
+    "blue %": 25.0,
+    "green %": 47.7,
+    "orange %": 3.4,
+    "purple %": 10.5,
+    "region": "ledger",
+    "white %": 13.4
+   }
+  ],
+  "guns": [
+   {
+    "gun": "pulse",
+    "slot": "front",
+    "group": "shop",
+    "stage": 1,
+    "level": 1,
+    "one target": 0.83,
+    "crowd": 0.61,
+    "power": 0.72,
+    "own shots": 1
+   },
+   {
+    "gun": "pulse",
+    "slot": "front",
+    "group": "shop",
+    "stage": 1,
+    "level": 4,
+    "one target": 0.7,
+    "crowd": 0.52,
+    "power": 0.61,
+    "own shots": 3
+   },
+   {
+    "gun": "pulse",
+    "slot": "front",
+    "group": "shop",
+    "stage": 1,
+    "level": 7,
+    "one target": 0.59,
+    "crowd": 0.46,
+    "power": 0.52,
+    "own shots": 8
+   },
+   {
+    "gun": "odd_corn",
+    "slot": "front",
+    "group": "shop",
+    "stage": 1,
+    "level": 1,
+    "one target": 1.07,
+    "crowd": 0.99,
+    "power": 1.03,
+    "own shots": 7
+   },
+   {
+    "gun": "odd_corn",
+    "slot": "front",
+    "group": "shop",
+    "stage": 1,
+    "level": 4,
+    "one target": 1.06,
+    "crowd": 1.11,
+    "power": 1.09,
+    "own shots": 14
+   },
+   {
+    "gun": "odd_corn",
+    "slot": "front",
+    "group": "shop",
+    "stage": 1,
+    "level": 7,
+    "one target": 1.02,
+    "crowd": 1.05,
+    "power": 1.04,
+    "own shots": 30
+   },
+   {
+    "gun": "scatter",
+    "slot": "front",
+    "group": "shop",
+    "stage": 1,
+    "level": 1,
+    "one target": 2.17,
+    "crowd": 1.59,
+    "power": 1.88,
+    "own shots": 3
+   },
+   {
+    "gun": "scatter",
+    "slot": "front",
+    "group": "shop",
+    "stage": 1,
+    "level": 4,
+    "one target": 2.07,
+    "crowd": 1.41,
+    "power": 1.74,
+    "own shots": 5
+   },
+   {
+    "gun": "scatter",
+    "slot": "front",
+    "group": "shop",
+    "stage": 1,
+    "level": 7,
+    "one target": 1.8,
+    "crowd": 1.38,
+    "power": 1.59,
+    "own shots": 7
+   },
+   {
+    "gun": "rear_flank",
+    "slot": "rear",
+    "group": "shop",
+    "stage": 1,
+    "level": 1,
+    "one target": 0.0,
+    "crowd": 1.03,
+    "power": 0.52,
+    "own shots": 8
+   },
+   {
+    "gun": "rear_flank",
+    "slot": "rear",
+    "group": "shop",
+    "stage": 1,
+    "level": 4,
+    "one target": 0.0,
+    "crowd": 1.22,
+    "power": 0.61,
+    "own shots": 11
+   },
+   {
+    "gun": "rear_flank",
+    "slot": "rear",
+    "group": "shop",
+    "stage": 1,
+    "level": 7,
+    "one target": 0.87,
+    "crowd": 1.18,
+    "power": 1.02,
+    "own shots": 20
+   },
+   {
+    "gun": "side_mine",
+    "slot": "side",
+    "group": "shop",
+    "stage": 2,
+    "level": 1,
+    "one target": 0.82,
+    "crowd": 1.0,
+    "power": 0.91,
+    "own shots": 2
+   },
+   {
+    "gun": "side_mine",
+    "slot": "side",
+    "group": "shop",
+    "stage": 2,
+    "level": 4,
+    "one target": 1.0,
+    "crowd": 1.04,
+    "power": 1.02,
+    "own shots": 3
+   },
+   {
+    "gun": "side_mine",
+    "slot": "side",
+    "group": "shop",
+    "stage": 2,
+    "level": 7,
+    "one target": 1.0,
+    "crowd": 1.0,
+    "power": 1.0,
+    "own shots": 8
+   },
+   {
+    "gun": "leg_wax",
+    "slot": "side",
+    "group": "legend",
+    "stage": 3,
+    "level": 1,
+    "one target": 0.0,
+    "crowd": 0.57,
+    "power": 0.29,
+    "own shots": 0
+   },
+   {
+    "gun": "leg_wax",
+    "slot": "side",
+    "group": "legend",
+    "stage": 3,
+    "level": 4,
+    "one target": 0.0,
+    "crowd": 0.63,
+    "power": 0.31,
+    "own shots": 0
+   },
+   {
+    "gun": "leg_wax",
+    "slot": "side",
+    "group": "legend",
+    "stage": 3,
+    "level": 7,
+    "one target": 0.0,
+    "crowd": 0.8,
+    "power": 0.4,
+    "own shots": 0
+   },
+   {
+    "gun": "vulcan",
+    "slot": "front",
+    "group": "shop",
+    "stage": 1,
+    "level": 1,
+    "one target": 0.9,
+    "crowd": 0.72,
+    "power": 0.81,
+    "own shots": 1
+   },
+   {
+    "gun": "vulcan",
+    "slot": "front",
+    "group": "shop",
+    "stage": 1,
+    "level": 4,
+    "one target": 0.88,
+    "crowd": 0.73,
+    "power": 0.81,
+    "own shots": 3
+   },
+   {
+    "gun": "vulcan",
+    "slot": "front",
+    "group": "shop",
+    "stage": 1,
+    "level": 7,
+    "one target": 0.83,
+    "crowd": 0.68,
+    "power": 0.75,
+    "own shots": 11
+   },
+   {
+    "gun": "ion",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 1,
+    "one target": 0.64,
+    "crowd": 0.73,
+    "power": 0.69,
+    "own shots": 2
+   },
+   {
+    "gun": "ion",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 4,
+    "one target": 0.65,
+    "crowd": 0.77,
+    "power": 0.71,
+    "own shots": 4
+   },
+   {
+    "gun": "ion",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 7,
+    "one target": 0.68,
+    "crowd": 0.62,
+    "power": 0.65,
+    "own shots": 8
+   },
+   {
+    "gun": "rear_flak",
+    "slot": "rear",
+    "group": "shop",
+    "stage": 2,
+    "level": 1,
+    "one target": 2.0,
+    "crowd": 1.21,
+    "power": 1.6,
+    "own shots": 3
+   },
+   {
+    "gun": "rear_flak",
+    "slot": "rear",
+    "group": "shop",
+    "stage": 2,
+    "level": 4,
+    "one target": 2.0,
+    "crowd": 0.87,
+    "power": 1.43,
+    "own shots": 4
+   },
+   {
+    "gun": "rear_flak",
+    "slot": "rear",
+    "group": "shop",
+    "stage": 2,
+    "level": 7,
+    "one target": 2.0,
+    "crowd": 1.09,
+    "power": 1.55,
+    "own shots": 9
+   },
+   {
+    "gun": "leg_corner",
+    "slot": "rear",
+    "group": "legend",
+    "stage": 3,
+    "level": 1,
+    "one target": 0.77,
+    "crowd": 1.46,
+    "power": 1.11,
+    "own shots": 11
+   },
+   {
+    "gun": "leg_corner",
+    "slot": "rear",
+    "group": "legend",
+    "stage": 3,
+    "level": 4,
+    "one target": 0.84,
+    "crowd": 1.61,
+    "power": 1.22,
+    "own shots": 11
+   },
+   {
+    "gun": "leg_corner",
+    "slot": "rear",
+    "group": "legend",
+    "stage": 3,
+    "level": 7,
+    "one target": 0.99,
+    "crowd": 1.99,
+    "power": 1.49,
+    "own shots": 11
+   },
+   {
+    "gun": "odd_yoyo",
+    "slot": "side",
+    "group": "shop",
+    "stage": 1,
+    "level": 1,
+    "one target": 1.79,
+    "crowd": 1.0,
+    "power": 1.39,
+    "own shots": 1
+   },
+   {
+    "gun": "odd_yoyo",
+    "slot": "side",
+    "group": "shop",
+    "stage": 1,
+    "level": 4,
+    "one target": 1.14,
+    "crowd": 1.06,
+    "power": 1.1,
+    "own shots": 3
+   },
+   {
+    "gun": "odd_yoyo",
+    "slot": "side",
+    "group": "shop",
+    "stage": 1,
+    "level": 7,
+    "one target": 1.41,
+    "crowd": 1.0,
+    "power": 1.2,
+    "own shots": 5
+   },
+   {
+    "gun": "side_saw",
+    "slot": "side",
+    "group": "shop",
+    "stage": 2,
+    "level": 1,
+    "one target": 0.0,
+    "crowd": 1.0,
+    "power": 0.5,
+    "own shots": 0
+   },
+   {
+    "gun": "side_saw",
+    "slot": "side",
+    "group": "shop",
+    "stage": 2,
+    "level": 4,
+    "one target": 0.0,
+    "crowd": 0.98,
+    "power": 0.49,
+    "own shots": 0
+   },
+   {
+    "gun": "side_saw",
+    "slot": "side",
+    "group": "shop",
+    "stage": 2,
+    "level": 7,
+    "one target": 0.0,
+    "crowd": 1.19,
+    "power": 0.6,
+    "own shots": 0
+   },
+   {
+    "gun": "spread",
+    "slot": "front",
+    "group": "shop",
+    "stage": 1,
+    "level": 1,
+    "one target": 1.66,
+    "crowd": 1.16,
+    "power": 1.41,
+    "own shots": 2
+   },
+   {
+    "gun": "spread",
+    "slot": "front",
+    "group": "shop",
+    "stage": 1,
+    "level": 4,
+    "one target": 1.69,
+    "crowd": 0.98,
+    "power": 1.34,
+    "own shots": 8
+   },
+   {
+    "gun": "spread",
+    "slot": "front",
+    "group": "shop",
+    "stage": 1,
+    "level": 7,
+    "one target": 1.22,
+    "crowd": 0.99,
+    "power": 1.11,
+    "own shots": 13
+   },
+   {
+    "gun": "odd_ball",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 1,
+    "one target": 0.76,
+    "crowd": 1.31,
+    "power": 1.03,
+    "own shots": 1
+   },
+   {
+    "gun": "odd_ball",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 4,
+    "one target": 0.54,
+    "crowd": 0.79,
+    "power": 0.66,
+    "own shots": 1
+   },
+   {
+    "gun": "odd_ball",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 7,
+    "one target": 0.69,
+    "crowd": 0.75,
+    "power": 0.72,
+    "own shots": 2
+   },
+   {
+    "gun": "twinwire",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 1,
+    "one target": 1.34,
+    "crowd": 1.27,
+    "power": 1.31,
+    "own shots": 4
+   },
+   {
+    "gun": "twinwire",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 4,
+    "one target": 1.35,
+    "crowd": 1.49,
+    "power": 1.42,
+    "own shots": 7
+   },
+   {
+    "gun": "twinwire",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 7,
+    "one target": 1.43,
+    "crowd": 1.59,
+    "power": 1.51,
+    "own shots": 8
+   },
+   {
+    "gun": "rear_swarm",
+    "slot": "rear",
+    "group": "shop",
+    "stage": 3,
+    "level": 1,
+    "one target": 2.0,
+    "crowd": 1.69,
+    "power": 1.84,
+    "own shots": 4
+   },
+   {
+    "gun": "rear_swarm",
+    "slot": "rear",
+    "group": "shop",
+    "stage": 3,
+    "level": 4,
+    "one target": 2.0,
+    "crowd": 1.74,
+    "power": 1.87,
+    "own shots": 7
+   },
+   {
+    "gun": "rear_swarm",
+    "slot": "rear",
+    "group": "shop",
+    "stage": 3,
+    "level": 7,
+    "one target": 2.0,
+    "crowd": 1.65,
+    "power": 1.83,
+    "own shots": 15
+   },
+   {
+    "gun": "local_bags",
+    "slot": "side",
+    "group": "shop",
+    "stage": 2,
+    "level": 1,
+    "one target": 1.26,
+    "crowd": 1.56,
+    "power": 1.41,
+    "own shots": 1
+   },
+   {
+    "gun": "local_bags",
+    "slot": "side",
+    "group": "shop",
+    "stage": 2,
+    "level": 4,
+    "one target": 0.6,
+    "crowd": 1.0,
+    "power": 0.8,
+    "own shots": 4
+   },
+   {
+    "gun": "local_bags",
+    "slot": "side",
+    "group": "shop",
+    "stage": 2,
+    "level": 7,
+    "one target": 0.91,
+    "crowd": 0.94,
+    "power": 0.93,
+    "own shots": 6
+   },
+   {
+    "gun": "side_rocket",
+    "slot": "side",
+    "group": "shop",
+    "stage": 3,
+    "level": 1,
+    "one target": 1.12,
+    "crowd": 0.5,
+    "power": 0.81,
+    "own shots": 1
+   },
+   {
+    "gun": "side_rocket",
+    "slot": "side",
+    "group": "shop",
+    "stage": 3,
+    "level": 4,
+    "one target": 1.06,
+    "crowd": 0.46,
+    "power": 0.76,
+    "own shots": 1
+   },
+   {
+    "gun": "side_rocket",
+    "slot": "side",
+    "group": "shop",
+    "stage": 3,
+    "level": 7,
+    "one target": 1.1,
+    "crowd": 0.69,
+    "power": 0.9,
+    "own shots": 2
+   },
+   {
+    "gun": "wave",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 1,
+    "one target": 0.6,
+    "crowd": 1.06,
+    "power": 0.83,
+    "own shots": 2
+   },
+   {
+    "gun": "wave",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 4,
+    "one target": 0.61,
+    "crowd": 1.47,
+    "power": 1.04,
+    "own shots": 4
+   },
+   {
+    "gun": "wave",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 7,
+    "one target": 0.65,
+    "crowd": 1.42,
+    "power": 1.03,
+    "own shots": 8
+   },
+   {
+    "gun": "odd_disco",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 1,
+    "one target": 1.0,
+    "crowd": 0.73,
+    "power": 0.87,
+    "own shots": 2
+   },
+   {
+    "gun": "odd_disco",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 4,
+    "one target": 1.0,
+    "crowd": 0.93,
+    "power": 0.96,
+    "own shots": 3
+   },
+   {
+    "gun": "odd_disco",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 7,
+    "one target": 1.05,
+    "crowd": 0.8,
+    "power": 0.93,
+    "own shots": 8
+   },
+   {
+    "gun": "local_thunder",
+    "slot": "front",
+    "group": "shop",
+    "stage": 3,
+    "level": 1,
+    "one target": 0.94,
+    "crowd": 1.4,
+    "power": 1.17,
+    "own shots": 0
+   },
+   {
+    "gun": "local_thunder",
+    "slot": "front",
+    "group": "shop",
+    "stage": 3,
+    "level": 4,
+    "one target": 0.93,
+    "crowd": 1.57,
+    "power": 1.25,
+    "own shots": 0
+   },
+   {
+    "gun": "local_thunder",
+    "slot": "front",
+    "group": "shop",
+    "stage": 3,
+    "level": 7,
+    "one target": 1.0,
+    "crowd": 1.49,
+    "power": 1.25,
+    "own shots": 0
+   },
+   {
+    "gun": "autocannon",
+    "slot": "front",
+    "group": "shop",
+    "stage": 3,
+    "level": 1,
+    "one target": 0.83,
+    "crowd": 0.9,
+    "power": 0.86,
+    "own shots": 1
+   },
+   {
+    "gun": "autocannon",
+    "slot": "front",
+    "group": "shop",
+    "stage": 3,
+    "level": 4,
+    "one target": 0.82,
+    "crowd": 0.99,
+    "power": 0.91,
+    "own shots": 1
+   },
+   {
+    "gun": "autocannon",
+    "slot": "front",
+    "group": "shop",
+    "stage": 3,
+    "level": 7,
+    "one target": 0.89,
+    "crowd": 1.0,
+    "power": 0.94,
+    "own shots": 2
+   },
+   {
+    "gun": "rear_halo",
+    "slot": "rear",
+    "group": "shop",
+    "stage": 4,
+    "level": 1,
+    "one target": 1.0,
+    "crowd": 1.0,
+    "power": 1.0,
+    "own shots": 10
+   },
+   {
+    "gun": "rear_halo",
+    "slot": "rear",
+    "group": "shop",
+    "stage": 4,
+    "level": 4,
+    "one target": 1.0,
+    "crowd": 1.0,
+    "power": 1.0,
+    "own shots": 18
+   },
+   {
+    "gun": "rear_halo",
+    "slot": "rear",
+    "group": "shop",
+    "stage": 4,
+    "level": 7,
+    "one target": 1.0,
+    "crowd": 1.0,
+    "power": 1.0,
+    "own shots": 30
+   },
+   {
+    "gun": "side_tesla",
+    "slot": "side",
+    "group": "shop",
+    "stage": 3,
+    "level": 1,
+    "one target": 1.0,
+    "crowd": 1.2,
+    "power": 1.1,
+    "own shots": 0
+   },
+   {
+    "gun": "side_tesla",
+    "slot": "side",
+    "group": "shop",
+    "stage": 3,
+    "level": 4,
+    "one target": 1.0,
+    "crowd": 1.28,
+    "power": 1.14,
+    "own shots": 0
+   },
+   {
+    "gun": "side_tesla",
+    "slot": "side",
+    "group": "shop",
+    "stage": 3,
+    "level": 7,
+    "one target": 1.0,
+    "crowd": 1.39,
+    "power": 1.2,
+    "own shots": 0
+   },
+   {
+    "gun": "flame",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 1,
+    "one target": 1.14,
+    "crowd": 0.94,
+    "power": 1.04,
+    "own shots": 5
+   },
+   {
+    "gun": "flame",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 4,
+    "one target": 1.15,
+    "crowd": 1.07,
+    "power": 1.11,
+    "own shots": 19
+   },
+   {
+    "gun": "flame",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 7,
+    "one target": 1.93,
+    "crowd": 1.14,
+    "power": 1.54,
+    "own shots": 41
+   },
+   {
+    "gun": "odd_gossip",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 1,
+    "one target": 1.05,
+    "crowd": 0.72,
+    "power": 0.89,
+    "own shots": 1
+   },
+   {
+    "gun": "odd_gossip",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 4,
+    "one target": 1.05,
+    "crowd": 0.87,
+    "power": 0.96,
+    "own shots": 3
+   },
+   {
+    "gun": "odd_gossip",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 7,
+    "one target": 1.11,
+    "crowd": 0.87,
+    "power": 0.99,
+    "own shots": 5
+   },
+   {
+    "gun": "rift_sling",
+    "slot": "front",
+    "group": "found",
+    "stage": 2,
+    "level": 1,
+    "one target": 1.24,
+    "crowd": 0.56,
+    "power": 0.9,
+    "own shots": 8
+   },
+   {
+    "gun": "rift_sling",
+    "slot": "front",
+    "group": "found",
+    "stage": 2,
+    "level": 4,
+    "one target": 1.25,
+    "crowd": 0.81,
+    "power": 1.03,
+    "own shots": 10
+   },
+   {
+    "gun": "rift_sling",
+    "slot": "front",
+    "group": "found",
+    "stage": 2,
+    "level": 7,
+    "one target": 1.42,
+    "crowd": 0.93,
+    "power": 1.17,
+    "own shots": 28
+   },
+   {
+    "gun": "leg_hasta",
+    "slot": "front",
+    "group": "legend",
+    "stage": 3,
+    "level": 1,
+    "one target": 1.31,
+    "crowd": 1.0,
+    "power": 1.16,
+    "own shots": 2
+   },
+   {
+    "gun": "leg_hasta",
+    "slot": "front",
+    "group": "legend",
+    "stage": 3,
+    "level": 4,
+    "one target": 1.42,
+    "crowd": 1.2,
+    "power": 1.31,
+    "own shots": 2
+   },
+   {
+    "gun": "leg_hasta",
+    "slot": "front",
+    "group": "legend",
+    "stage": 3,
+    "level": 7,
+    "one target": 1.77,
+    "crowd": 1.3,
+    "power": 1.54,
+    "own shots": 2
+   },
+   {
+    "gun": "local_walker",
+    "slot": "rear",
+    "group": "shop",
+    "stage": 3,
+    "level": 1,
+    "one target": 0.0,
+    "crowd": 0.31,
+    "power": 0.16,
+    "own shots": 2
+   },
+   {
+    "gun": "local_walker",
+    "slot": "rear",
+    "group": "shop",
+    "stage": 3,
+    "level": 4,
+    "one target": 0.0,
+    "crowd": 0.26,
+    "power": 0.13,
+    "own shots": 3
+   },
+   {
+    "gun": "local_walker",
+    "slot": "rear",
+    "group": "shop",
+    "stage": 3,
+    "level": 7,
+    "one target": 0.0,
+    "crowd": 0.35,
+    "power": 0.17,
+    "own shots": 5
+   },
+   {
+    "gun": "side_lance",
+    "slot": "side",
+    "group": "shop",
+    "stage": 4,
+    "level": 1,
+    "one target": 1.0,
+    "crowd": 1.0,
+    "power": 1.0,
+    "own shots": 0
+   },
+   {
+    "gun": "side_lance",
+    "slot": "side",
+    "group": "shop",
+    "stage": 4,
+    "level": 4,
+    "one target": 1.0,
+    "crowd": 1.0,
+    "power": 1.0,
+    "own shots": 0
+   },
+   {
+    "gun": "side_lance",
+    "slot": "side",
+    "group": "shop",
+    "stage": 4,
+    "level": 7,
+    "one target": 1.0,
+    "crowd": 1.0,
+    "power": 1.0,
+    "own shots": 0
+   },
+   {
+    "gun": "rail",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 1,
+    "one target": 1.0,
+    "crowd": 1.06,
+    "power": 1.03,
+    "own shots": 0
+   },
+   {
+    "gun": "rail",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 4,
+    "one target": 1.0,
+    "crowd": 1.14,
+    "power": 1.07,
+    "own shots": 1
+   },
+   {
+    "gun": "rail",
+    "slot": "front",
+    "group": "shop",
+    "stage": 2,
+    "level": 7,
+    "one target": 0.95,
+    "crowd": 1.13,
+    "power": 1.04,
+    "own shots": 1
+   },
+   {
+    "gun": "leg_copier",
+    "slot": "front",
+    "group": "legend",
+    "stage": 3,
+    "level": 1,
+    "one target": 0.77,
+    "crowd": 0.4,
+    "power": 0.59,
+    "own shots": 1
+   },
+   {
+    "gun": "leg_copier",
+    "slot": "front",
+    "group": "legend",
+    "stage": 3,
+    "level": 4,
+    "one target": 0.83,
+    "crowd": 0.52,
+    "power": 0.68,
+    "own shots": 2
+   },
+   {
+    "gun": "leg_copier",
+    "slot": "front",
+    "group": "legend",
+    "stage": 3,
+    "level": 7,
+    "one target": 1.04,
+    "crowd": 0.54,
+    "power": 0.79,
+    "own shots": 2
+   },
+   {
+    "gun": "local_lorem",
+    "slot": "front",
+    "group": "shop",
+    "stage": 4,
+    "level": 1,
+    "one target": 1.28,
+    "crowd": 1.07,
+    "power": 1.18,
+    "own shots": 3
+   },
+   {
+    "gun": "local_lorem",
+    "slot": "front",
+    "group": "shop",
+    "stage": 4,
+    "level": 4,
+    "one target": 1.31,
+    "crowd": 1.11,
+    "power": 1.21,
+    "own shots": 7
+   },
+   {
+    "gun": "local_lorem",
+    "slot": "front",
+    "group": "shop",
+    "stage": 4,
+    "level": 7,
+    "one target": 1.28,
+    "crowd": 1.08,
+    "power": 1.18,
+    "own shots": 13
+   },
+   {
+    "gun": "odd_banana",
+    "slot": "rear",
+    "group": "shop",
+    "stage": 2,
+    "level": 1,
+    "one target": 0.0,
+    "crowd": 0.79,
+    "power": 0.4,
+    "own shots": 6
+   },
+   {
+    "gun": "odd_banana",
+    "slot": "rear",
+    "group": "shop",
+    "stage": 2,
+    "level": 4,
+    "one target": 0.0,
+    "crowd": 1.13,
+    "power": 0.57,
+    "own shots": 18
+   },
+   {
+    "gun": "odd_banana",
+    "slot": "rear",
+    "group": "shop",
+    "stage": 2,
+    "level": 7,
+    "one target": 0.0,
+    "crowd": 0.91,
+    "power": 0.45,
+    "own shots": 28
+   },
+   {
+    "gun": "rift_moon",
+    "slot": "side",
+    "group": "found",
+    "stage": 2,
+    "level": 1,
+    "one target": 0.56,
+    "crowd": 1.28,
+    "power": 0.92,
+    "own shots": 0
+   },
+   {
+    "gun": "rift_moon",
+    "slot": "side",
+    "group": "found",
+    "stage": 2,
+    "level": 4,
+    "one target": 0.55,
+    "crowd": 1.29,
+    "power": 0.92,
+    "own shots": 0
+   },
+   {
+    "gun": "rift_moon",
+    "slot": "side",
+    "group": "found",
+    "stage": 2,
+    "level": 7,
+    "one target": 0.87,
+    "crowd": 1.73,
+    "power": 1.3,
+    "own shots": 0
+   },
+   {
+    "gun": "side_stapler",
+    "slot": "side",
+    "group": "shop",
+    "stage": 2,
+    "level": 1,
+    "one target": 1.5,
+    "crowd": 0.88,
+    "power": 1.19,
+    "own shots": 2
+   },
+   {
+    "gun": "side_stapler",
+    "slot": "side",
+    "group": "shop",
+    "stage": 2,
+    "level": 4,
+    "one target": 1.49,
+    "crowd": 1.12,
+    "power": 1.3,
+    "own shots": 4
+   },
+   {
+    "gun": "side_stapler",
+    "slot": "side",
+    "group": "shop",
+    "stage": 2,
+    "level": 7,
+    "one target": 1.81,
+    "crowd": 1.23,
+    "power": 1.52,
+    "own shots": 5
+   },
+   {
+    "gun": "leg_fee",
+    "slot": "front",
+    "group": "legend",
+    "stage": 3,
+    "level": 1,
+    "one target": 1.97,
+    "crowd": 1.51,
+    "power": 1.74,
+    "own shots": 2
+   },
+   {
+    "gun": "leg_fee",
+    "slot": "front",
+    "group": "legend",
+    "stage": 3,
+    "level": 4,
+    "one target": 2.11,
+    "crowd": 1.91,
+    "power": 2.01,
+    "own shots": 2
+   },
+   {
+    "gun": "leg_fee",
+    "slot": "front",
+    "group": "legend",
+    "stage": 3,
+    "level": 7,
+    "one target": 2.64,
+    "crowd": 2.1,
+    "power": 2.37,
+    "own shots": 2
+   },
+   {
+    "gun": "plasma",
+    "slot": "front",
+    "group": "shop",
+    "stage": 3,
+    "level": 1,
+    "one target": 1.06,
+    "crowd": 0.88,
+    "power": 0.97,
+    "own shots": 1
+   },
+   {
+    "gun": "plasma",
+    "slot": "front",
+    "group": "shop",
+    "stage": 3,
+    "level": 4,
+    "one target": 1.07,
+    "crowd": 0.96,
+    "power": 1.02,
+    "own shots": 1
+   },
+   {
+    "gun": "plasma",
+    "slot": "front",
+    "group": "shop",
+    "stage": 3,
+    "level": 7,
+    "one target": 1.16,
+    "crowd": 0.96,
+    "power": 1.06,
+    "own shots": 3
+   },
+   {
+    "gun": "odd_head",
+    "slot": "front",
+    "group": "shop",
+    "stage": 3,
+    "level": 1,
+    "one target": 1.0,
+    "crowd": 0.84,
+    "power": 0.92,
+    "own shots": 0
+   },
+   {
+    "gun": "odd_head",
+    "slot": "front",
+    "group": "shop",
+    "stage": 3,
+    "level": 4,
+    "one target": 1.0,
+    "crowd": 0.71,
+    "power": 0.85,
+    "own shots": 1
+   },
+   {
+    "gun": "odd_head",
+    "slot": "front",
+    "group": "shop",
+    "stage": 3,
+    "level": 7,
+    "one target": 1.07,
+    "crowd": 0.74,
+    "power": 0.91,
+    "own shots": 3
+   },
+   {
+    "gun": "rift_regret",
+    "slot": "rear",
+    "group": "found",
+    "stage": 2,
+    "level": 1,
+    "one target": 0.0,
+    "crowd": 1.02,
+    "power": 0.51,
+    "own shots": 2
+   },
+   {
+    "gun": "rift_regret",
+    "slot": "rear",
+    "group": "found",
+    "stage": 2,
+    "level": 4,
+    "one target": 0.0,
+    "crowd": 0.89,
+    "power": 0.44,
+    "own shots": 3
+   },
+   {
+    "gun": "rift_regret",
+    "slot": "rear",
+    "group": "found",
+    "stage": 2,
+    "level": 7,
+    "one target": null,
+    "crowd": null,
+    "power": null,
+    "own shots": 4
+   },
+   {
+    "gun": "loot_earth",
+    "slot": "side",
+    "group": "found",
+    "stage": 2,
+    "level": 1,
+    "one target": 0.91,
+    "crowd": 1.04,
+    "power": 0.98,
+    "own shots": 6
+   },
+   {
+    "gun": "loot_earth",
+    "slot": "side",
+    "group": "found",
+    "stage": 2,
+    "level": 4,
+    "one target": 0.63,
+    "crowd": 0.88,
+    "power": 0.76,
+    "own shots": 9
+   },
+   {
+    "gun": "loot_earth",
+    "slot": "side",
+    "group": "found",
+    "stage": 2,
+    "level": 7,
+    "one target": 0.66,
+    "crowd": 0.95,
+    "power": 0.8,
+    "own shots": 15
+   },
+   {
+    "gun": "leg_billed",
+    "slot": "front",
+    "group": "legend",
+    "stage": 3,
+    "level": 1,
+    "one target": 1.84,
+    "crowd": 1.41,
+    "power": 1.62,
+    "own shots": 5
+   },
+   {
+    "gun": "leg_billed",
+    "slot": "front",
+    "group": "legend",
+    "stage": 3,
+    "level": 4,
+    "one target": 1.98,
+    "crowd": 1.71,
+    "power": 1.85,
+    "own shots": 5
+   },
+   {
+    "gun": "leg_billed",
+    "slot": "front",
+    "group": "legend",
+    "stage": 3,
+    "level": 7,
+    "one target": 2.47,
+    "crowd": 1.91,
+    "power": 2.19,
+    "own shots": 5
+   },
+   {
+    "gun": "boomerang",
+    "slot": "front",
+    "group": "shop",
+    "stage": 3,
+    "level": 1,
+    "one target": 1.14,
+    "crowd": 1.07,
+    "power": 1.11,
+    "own shots": 3
+   },
+   {
+    "gun": "boomerang",
+    "slot": "front",
+    "group": "shop",
+    "stage": 3,
+    "level": 4,
+    "one target": 1.14,
+    "crowd": 1.0,
+    "power": 1.07,
+    "own shots": 8
+   },
+   {
+    "gun": "boomerang",
+    "slot": "front",
+    "group": "shop",
+    "stage": 3,
+    "level": 7,
+    "one target": 0.71,
+    "crowd": 0.77,
+    "power": 0.74,
+    "own shots": 15
+   },
+   {
+    "gun": "odd_plane",
+    "slot": "front",
+    "group": "shop",
+    "stage": 3,
+    "level": 1,
+    "one target": 1.18,
+    "crowd": 1.0,
+    "power": 1.09,
+    "own shots": 3
+   },
+   {
+    "gun": "odd_plane",
+    "slot": "front",
+    "group": "shop",
+    "stage": 3,
+    "level": 4,
+    "one target": 1.18,
+    "crowd": 1.12,
+    "power": 1.15,
+    "own shots": 4
+   },
+   {
+    "gun": "odd_plane",
+    "slot": "front",
+    "group": "shop",
+    "stage": 3,
+    "level": 7,
+    "one target": 1.26,
+    "crowd": 1.02,
+    "power": 1.14,
+    "own shots": 10
+   },
+   {
+    "gun": "loot_mars",
+    "slot": "front",
+    "group": "found",
+    "stage": 3,
+    "level": 1,
+    "one target": 1.29,
+    "crowd": 1.13,
+    "power": 1.21,
+    "own shots": 2
+   },
+   {
+    "gun": "loot_mars",
+    "slot": "front",
+    "group": "found",
+    "stage": 3,
+    "level": 4,
+    "one target": 1.27,
+    "crowd": 1.24,
+    "power": 1.25,
+    "own shots": 3
+   },
+   {
+    "gun": "loot_mars",
+    "slot": "front",
+    "group": "found",
+    "stage": 3,
+    "level": 7,
+    "one target": 1.4,
+    "crowd": 1.21,
+    "power": 1.3,
+    "own shots": 7
+   },
+   {
+    "gun": "rift_hold",
+    "slot": "front",
+    "group": "found",
+    "stage": 4,
+    "level": 1,
+    "one target": 0.77,
+    "crowd": 2.74,
+    "power": 1.75,
+    "own shots": 2
+   },
+   {
+    "gun": "rift_hold",
+    "slot": "front",
+    "group": "found",
+    "stage": 4,
+    "level": 4,
+    "one target": 0.82,
+    "crowd": 5.58,
+    "power": 3.2,
+    "own shots": 4
+   },
+   {
+    "gun": "rift_hold",
+    "slot": "front",
+    "group": "found",
+    "stage": 4,
+    "level": 7,
+    "one target": 0.87,
+    "crowd": 5.82,
+    "power": 3.34,
+    "own shots": 7
+   },
+   {
+    "gun": "leg_clerk",
+    "slot": "front",
+    "group": "legend",
+    "stage": 3,
+    "level": 1,
+    "one target": 1.96,
+    "crowd": 1.59,
+    "power": 1.77,
+    "own shots": 1
+   },
+   {
+    "gun": "leg_clerk",
+    "slot": "front",
+    "group": "legend",
+    "stage": 3,
+    "level": 4,
+    "one target": 2.11,
+    "crowd": 1.82,
+    "power": 1.97,
+    "own shots": 1
+   },
+   {
+    "gun": "leg_clerk",
+    "slot": "front",
+    "group": "legend",
+    "stage": 3,
+    "level": 7,
+    "one target": 2.64,
+    "crowd": 2.04,
+    "power": 2.34,
+    "own shots": 1
+   },
+   {
+    "gun": "lightning",
+    "slot": "front",
+    "group": "shop",
+    "stage": 3,
+    "level": 1,
+    "one target": 0.95,
+    "crowd": 1.4,
+    "power": 1.17,
+    "own shots": 0
+   },
+   {
+    "gun": "lightning",
+    "slot": "front",
+    "group": "shop",
+    "stage": 3,
+    "level": 4,
+    "one target": 0.95,
+    "crowd": 1.6,
+    "power": 1.27,
+    "own shots": 0
+   },
+   {
+    "gun": "lightning",
+    "slot": "front",
+    "group": "shop",
+    "stage": 3,
+    "level": 7,
+    "one target": 1.0,
+    "crowd": 1.49,
+    "power": 1.24,
+    "own shots": 0
+   },
+   {
+    "gun": "loot_ledger",
+    "slot": "front",
+    "group": "found",
+    "stage": 4,
+    "level": 1,
+    "one target": 1.1,
+    "crowd": 1.5,
+    "power": 1.3,
+    "own shots": 10
+   },
+   {
+    "gun": "loot_ledger",
+    "slot": "front",
+    "group": "found",
+    "stage": 4,
+    "level": 4,
+    "one target": 1.14,
+    "crowd": 1.38,
+    "power": 1.26,
+    "own shots": 17
+   },
+   {
+    "gun": "loot_ledger",
+    "slot": "front",
+    "group": "found",
+    "stage": 4,
+    "level": 7,
+    "one target": 1.3,
+    "crowd": 1.48,
+    "power": 1.39,
+    "own shots": 42
+   },
+   {
+    "gun": "side_drone",
+    "slot": "side",
+    "group": "shop",
+    "stage": 1,
+    "level": 1,
+    "one target": 0.74,
+    "crowd": 0.32,
+    "power": 0.53,
+    "own shots": 1
+   },
+   {
+    "gun": "side_drone",
+    "slot": "side",
+    "group": "shop",
+    "stage": 1,
+    "level": 4,
+    "one target": 0.73,
+    "crowd": 0.44,
+    "power": 0.59,
+    "own shots": 3
+   },
+   {
+    "gun": "side_drone",
+    "slot": "side",
+    "group": "shop",
+    "stage": 1,
+    "level": 7,
+    "one target": 0.64,
+    "crowd": 0.4,
+    "power": 0.52,
+    "own shots": 9
+   },
+   {
+    "gun": "odd_help",
+    "slot": "side",
+    "group": "shop",
+    "stage": 3,
+    "level": 1,
+    "one target": 0.83,
+    "crowd": 1.0,
+    "power": 0.92,
+    "own shots": 0
+   },
+   {
+    "gun": "odd_help",
+    "slot": "side",
+    "group": "shop",
+    "stage": 3,
+    "level": 4,
+    "one target": 0.83,
+    "crowd": 1.0,
+    "power": 0.92,
+    "own shots": 0
+   },
+   {
+    "gun": "odd_help",
+    "slot": "side",
+    "group": "shop",
+    "stage": 3,
+    "level": 7,
+    "one target": 0.8,
+    "crowd": 1.0,
+    "power": 0.9,
+    "own shots": 0
+   },
+   {
+    "gun": "leg_payer",
+    "slot": "front",
+    "group": "legend",
+    "stage": 3,
+    "level": 1,
+    "one target": 0.67,
+    "crowd": 0.86,
+    "power": 0.76,
+    "own shots": 1
+   },
+   {
+    "gun": "leg_payer",
+    "slot": "front",
+    "group": "legend",
+    "stage": 3,
+    "level": 4,
+    "one target": 0.72,
+    "crowd": 1.19,
+    "power": 0.96,
+    "own shots": 1
+   },
+   {
+    "gun": "leg_payer",
+    "slot": "front",
+    "group": "legend",
+    "stage": 3,
+    "level": 7,
+    "one target": 0.9,
+    "crowd": 1.33,
+    "power": 1.12,
+    "own shots": 1
+   },
+   {
+    "gun": "beam",
+    "slot": "front",
+    "group": "shop",
+    "stage": 4,
+    "level": 1,
+    "one target": 1.01,
+    "crowd": 0.9,
+    "power": 0.95,
+    "own shots": 0
+   },
+   {
+    "gun": "beam",
+    "slot": "front",
+    "group": "shop",
+    "stage": 4,
+    "level": 4,
+    "one target": 1.03,
+    "crowd": 1.04,
+    "power": 1.04,
+    "own shots": 0
+   },
+   {
+    "gun": "beam",
+    "slot": "front",
+    "group": "shop",
+    "stage": 4,
+    "level": 7,
+    "one target": 1.01,
+    "crowd": 1.06,
+    "power": 1.03,
+    "own shots": 0
+   },
+   {
+    "gun": "odd_pyramid",
+    "slot": "front",
+    "group": "shop",
+    "stage": 4,
+    "level": 1,
+    "one target": 0.99,
+    "crowd": 1.17,
+    "power": 1.08,
+    "own shots": 4
+   },
+   {
+    "gun": "odd_pyramid",
+    "slot": "front",
+    "group": "shop",
+    "stage": 4,
+    "level": 4,
+    "one target": 0.97,
+    "crowd": 0.95,
+    "power": 0.96,
+    "own shots": 8
+   },
+   {
+    "gun": "odd_pyramid",
+    "slot": "front",
+    "group": "shop",
+    "stage": 4,
+    "level": 7,
+    "one target": 0.99,
+    "crowd": 0.94,
+    "power": 0.97,
+    "own shots": 17
+   },
+   {
+    "gun": "side_missile",
+    "slot": "side",
+    "group": "shop",
+    "stage": 1,
+    "level": 1,
+    "one target": 1.0,
+    "crowd": 1.0,
+    "power": 1.0,
+    "own shots": 1
+   },
+   {
+    "gun": "side_missile",
+    "slot": "side",
+    "group": "shop",
+    "stage": 1,
+    "level": 4,
+    "one target": 1.0,
+    "crowd": 1.0,
+    "power": 1.0,
+    "own shots": 2
+   },
+   {
+    "gun": "side_missile",
+    "slot": "side",
+    "group": "shop",
+    "stage": 1,
+    "level": 7,
+    "one target": 1.0,
+    "crowd": 1.06,
+    "power": 1.03,
+    "own shots": 3
+   },
+   {
+    "gun": "loot_secret",
+    "slot": "side",
+    "group": "found",
+    "stage": 3,
+    "level": 1,
+    "one target": 0.0,
+    "crowd": 0.61,
+    "power": 0.3,
+    "own shots": 0
+   },
+   {
+    "gun": "loot_secret",
+    "slot": "side",
+    "group": "found",
+    "stage": 3,
+    "level": 4,
+    "one target": 0.0,
+    "crowd": 0.7,
+    "power": 0.35,
+    "own shots": 0
+   },
+   {
+    "gun": "loot_secret",
+    "slot": "side",
+    "group": "found",
+    "stage": 3,
+    "level": 7,
+    "one target": 0.0,
+    "crowd": 0.92,
+    "power": 0.46,
+    "own shots": 0
+   },
+   {
+    "gun": "odd_bubble",
+    "slot": "front",
+    "group": "shop",
+    "stage": 1,
+    "level": 1,
+    "one target": 0.93,
+    "crowd": 1.01,
+    "power": 0.97,
+    "own shots": 3
+   },
+   {
+    "gun": "odd_bubble",
+    "slot": "front",
+    "group": "shop",
+    "stage": 1,
+    "level": 4,
+    "one target": 0.94,
+    "crowd": 1.02,
+    "power": 0.98,
+    "own shots": 7
+   },
+   {
+    "gun": "odd_bubble",
+    "slot": "front",
+    "group": "shop",
+    "stage": 1,
+    "level": 7,
+    "one target": 0.98,
+    "crowd": 1.01,
+    "power": 0.99,
+    "own shots": 15
+   },
+   {
+    "gun": "leg_bill",
+    "slot": "front",
+    "group": "legend",
+    "stage": 3,
+    "level": 1,
+    "one target": 1.11,
+    "crowd": 1.18,
+    "power": 1.14,
+    "own shots": 0
+   },
+   {
+    "gun": "leg_bill",
+    "slot": "front",
+    "group": "legend",
+    "stage": 3,
+    "level": 4,
+    "one target": 1.19,
+    "crowd": 1.4,
+    "power": 1.29,
+    "own shots": 0
+   },
+   {
+    "gun": "leg_bill",
+    "slot": "front",
+    "group": "legend",
+    "stage": 3,
+    "level": 7,
+    "one target": 1.49,
+    "crowd": 1.56,
+    "power": 1.53,
+    "own shots": 0
+   },
+   {
+    "gun": "splitter",
+    "slot": "front",
+    "group": "shop",
+    "stage": 4,
+    "level": 1,
+    "one target": 0.95,
+    "crowd": 0.93,
+    "power": 0.94,
+    "own shots": 7
+   },
+   {
+    "gun": "splitter",
+    "slot": "front",
+    "group": "shop",
+    "stage": 4,
+    "level": 4,
+    "one target": 0.94,
+    "crowd": 0.96,
+    "power": 0.95,
+    "own shots": 14
+   },
+   {
+    "gun": "splitter",
+    "slot": "front",
+    "group": "shop",
+    "stage": 4,
+    "level": 7,
+    "one target": 0.92,
+    "crowd": 0.82,
+    "power": 0.87,
+    "own shots": 25
+   },
+   {
+    "gun": "rear_tail",
+    "slot": "rear",
+    "group": "shop",
+    "stage": 1,
+    "level": 1,
+    "one target": 2.0,
+    "crowd": 0.97,
+    "power": 1.48,
+    "own shots": 3
+   },
+   {
+    "gun": "rear_tail",
+    "slot": "rear",
+    "group": "shop",
+    "stage": 1,
+    "level": 4,
+    "one target": 2.0,
+    "crowd": 0.78,
+    "power": 1.39,
+    "own shots": 5
+   },
+   {
+    "gun": "rear_tail",
+    "slot": "rear",
+    "group": "shop",
+    "stage": 1,
+    "level": 7,
+    "one target": 1.13,
+    "crowd": 0.82,
+    "power": 0.98,
+    "own shots": 9
+   },
+   {
+    "gun": "side_gatling",
+    "slot": "side",
+    "group": "shop",
+    "stage": 2,
+    "level": 1,
+    "one target": 1.0,
+    "crowd": 0.48,
+    "power": 0.74,
+    "own shots": 3
+   },
+   {
+    "gun": "side_gatling",
+    "slot": "side",
+    "group": "shop",
+    "stage": 2,
+    "level": 4,
+    "one target": 1.0,
+    "crowd": 0.44,
+    "power": 0.72,
+    "own shots": 8
+   },
+   {
+    "gun": "side_gatling",
+    "slot": "side",
+    "group": "shop",
+    "stage": 2,
+    "level": 7,
+    "one target": 1.21,
+    "crowd": 0.46,
+    "power": 0.84,
+    "own shots": 12
+   }
+  ],
+  "story": [
+   {
+    "war": "earth_1",
+    "won": "3/3",
+    "lowest hull %": 95,
+    "busy shots": 11,
+    "without boss": 11,
+    "limit": 20,
+    "boss s": 0
+   },
+   {
+    "war": "earth_2",
+    "won": "3/3",
+    "lowest hull %": 62,
+    "busy shots": 19,
+    "without boss": 12,
+    "limit": 20,
+    "boss s": 40
+   },
+   {
+    "war": "earth_3",
+    "won": "3/3",
+    "lowest hull %": 80,
+    "busy shots": 21,
+    "without boss": 21,
+    "limit": 20,
+    "boss s": 0
+   },
+   {
+    "war": "earth_4",
+    "won": "3/3",
+    "lowest hull %": 75,
+    "busy shots": 21,
+    "without boss": 18,
+    "limit": 20,
+    "boss s": 35
+   },
+   {
+    "war": "earth_5",
+    "won": "3/3",
+    "lowest hull %": 94,
+    "busy shots": 30,
+    "without boss": 16,
+    "limit": 20,
+    "boss s": 37
+   },
+   {
+    "war": "moon_1",
+    "won": "3/3",
+    "lowest hull %": 81,
+    "busy shots": 19,
+    "without boss": 19,
+    "limit": 25,
+    "boss s": 0
+   },
+   {
+    "war": "moon_2",
+    "won": "3/3",
+    "lowest hull %": 39,
+    "busy shots": 18,
+    "without boss": 18,
+    "limit": 25,
+    "boss s": 0
+   },
+   {
+    "war": "moon_3",
+    "won": "3/3",
+    "lowest hull %": 92,
+    "busy shots": 28,
+    "without boss": 28,
+    "limit": 25,
+    "boss s": 12
+   },
+   {
+    "war": "moon_4",
+    "won": "3/3",
+    "lowest hull %": 95,
+    "busy shots": 25,
+    "without boss": 24,
+    "limit": 25,
+    "boss s": 11
+   },
+   {
+    "war": "moon_5",
+    "won": "3/3",
+    "lowest hull %": 92,
+    "busy shots": 29,
+    "without boss": 26,
+    "limit": 25,
+    "boss s": 27
+   },
+   {
+    "war": "mars_1",
+    "won": "3/3",
+    "lowest hull %": 38,
+    "busy shots": 23,
+    "without boss": 23,
+    "limit": 30,
+    "boss s": 0
+   },
+   {
+    "war": "mars_2",
+    "won": "3/3",
+    "lowest hull %": 52,
+    "busy shots": 27,
+    "without boss": 21,
+    "limit": 30,
+    "boss s": 30
+   },
+   {
+    "war": "mars_3",
+    "won": "3/3",
+    "lowest hull %": 65,
+    "busy shots": 27,
+    "without boss": 27,
+    "limit": 30,
+    "boss s": 0
+   },
+   {
+    "war": "mars_4",
+    "won": "3/3",
+    "lowest hull %": 86,
+    "busy shots": 31,
+    "without boss": 27,
+    "limit": 30,
+    "boss s": 43
+   },
+   {
+    "war": "mars_5",
+    "won": "3/3",
+    "lowest hull %": 92,
+    "busy shots": 32,
+    "without boss": 29,
+    "limit": 30,
+    "boss s": 44
+   },
+   {
+    "war": "ledger_1",
+    "won": "3/3",
+    "lowest hull %": 92,
+    "busy shots": 25,
+    "without boss": 25,
+    "limit": 35,
+    "boss s": 0
+   },
+   {
+    "war": "ledger_2",
+    "won": "3/3",
+    "lowest hull %": 81,
+    "busy shots": 29,
+    "without boss": 28,
+    "limit": 35,
+    "boss s": 10
+   },
+   {
+    "war": "ledger_3",
+    "won": "3/3",
+    "lowest hull %": 60,
+    "busy shots": 38,
+    "without boss": 38,
+    "limit": 35,
+    "boss s": 0
+   },
+   {
+    "war": "ledger_4",
+    "won": "3/3",
+    "lowest hull %": 87,
+    "busy shots": 41,
+    "without boss": 37,
+    "limit": 35,
+    "boss s": 20
+   },
+   {
+    "war": "ledger_5",
+    "won": "3/3",
+    "lowest hull %": 88,
+    "busy shots": 38,
+    "without boss": 35,
+    "limit": 35,
+    "boss s": 49
+   }
+  ],
+  "ships": [
+   {
+    "ship": "Sparrow",
+    "price": 0,
+    "hull": 100,
+    "speed": 17,
+    "hold": 8,
+    "won": "2/10",
+    "lowest hull %": 5
+   },
+   {
+    "ship": "Pickpocket",
+    "price": 5000,
+    "hull": 90,
+    "speed": 22,
+    "hold": 12,
+    "won": "1/10",
+    "lowest hull %": 2
+   },
+   {
+    "ship": "Tax Mule",
+    "price": 14000,
+    "hull": 280,
+    "speed": 14,
+    "hold": 45,
+    "won": "5/10",
+    "lowest hull %": 20
+   },
+   {
+    "ship": "Stiletto",
+    "price": 32000,
+    "hull": 70,
+    "speed": 21.5,
+    "hold": 8,
+    "won": "0/10",
+    "lowest hull %": 0
+   },
+   {
+    "ship": "Dynamo",
+    "price": 48000,
+    "hull": 280,
+    "speed": 17,
+    "hold": 16,
+    "won": "4/10",
+    "lowest hull %": 3
+   },
+   {
+    "ship": "The Committee",
+    "price": 70000,
+    "hull": 170,
+    "speed": 18.5,
+    "hold": 24,
+    "won": "1/10",
+    "lowest hull %": 2
+   },
+   {
+    "ship": "The Bottom Line",
+    "price": 130000,
+    "hull": 240,
+    "speed": 21,
+    "hold": 20,
+    "won": "3/10",
+    "lowest hull %": 12
+   }
+  ],
+  "jobs": [
+   {
+    "job": "patrol",
+    "region": "earth",
+    "won": "4/4",
+    "lowest hull %": 68,
+    "busy shots": 27,
+    "limit": 20,
+    "pay a minute, war = 1": 1.15
+   },
+   {
+    "job": "hunt",
+    "region": "earth",
+    "won": "3/4",
+    "lowest hull %": 63,
+    "busy shots": 20,
+    "limit": 20,
+    "pay a minute, war = 1": 1.13
+   },
+   {
+    "job": "raze",
+    "region": "earth",
+    "won": "4/4",
+    "lowest hull %": 60,
+    "busy shots": 18,
+    "limit": 20,
+    "pay a minute, war = 1": 1.25
+   },
+   {
+    "job": "courier",
+    "region": "earth",
+    "won": "4/4",
+    "lowest hull %": 84,
+    "busy shots": 27,
+    "limit": 20,
+    "pay a minute, war = 1": 1.29
+   },
+   {
+    "job": "escort",
+    "region": "earth",
+    "won": "4/4",
+    "lowest hull %": 86,
+    "busy shots": 16,
+    "limit": 20,
+    "pay a minute, war = 1": 1.51
+   },
+   {
+    "job": "salvage",
+    "region": "earth",
+    "won": "4/4",
+    "lowest hull %": 66,
+    "busy shots": 20,
+    "limit": 20,
+    "pay a minute, war = 1": 1.02
+   },
+   {
+    "job": "duel",
+    "region": "earth",
+    "won": "4/4",
+    "lowest hull %": 77,
+    "busy shots": 16,
+    "limit": 20,
+    "pay a minute, war = 1": 1.36
+   },
+   {
+    "job": "chase",
+    "region": "earth",
+    "won": "4/4",
+    "lowest hull %": 84,
+    "busy shots": 20,
+    "limit": 20,
+    "pay a minute, war = 1": 1.26
+   },
+   {
+    "job": "patrol",
+    "region": "moon",
+    "won": "1/4",
+    "lowest hull %": 8,
+    "busy shots": 48,
+    "limit": 25,
+    "pay a minute, war = 1": 0.66
+   },
+   {
+    "job": "hunt",
+    "region": "moon",
+    "won": "3/4",
+    "lowest hull %": 43,
+    "busy shots": 34,
+    "limit": 25,
+    "pay a minute, war = 1": 0.95
+   },
+   {
+    "job": "raze",
+    "region": "moon",
+    "won": "0/4",
+    "lowest hull %": 0,
+    "busy shots": 62,
+    "limit": 25,
+    "pay a minute, war = 1": 0.25
+   },
+   {
+    "job": "courier",
+    "region": "moon",
+    "won": "4/4",
+    "lowest hull %": 83,
+    "busy shots": 20,
+    "limit": 25,
+    "pay a minute, war = 1": 1.38
+   },
+   {
+    "job": "escort",
+    "region": "moon",
+    "won": "4/4",
+    "lowest hull %": 97,
+    "busy shots": 20,
+    "limit": 25,
+    "pay a minute, war = 1": 1.42
+   },
+   {
+    "job": "salvage",
+    "region": "moon",
+    "won": "3/4",
+    "lowest hull %": 75,
+    "busy shots": 28,
+    "limit": 25,
+    "pay a minute, war = 1": 0.9
+   },
+   {
+    "job": "duel",
+    "region": "moon",
+    "won": "4/4",
+    "lowest hull %": 77,
+    "busy shots": 28,
+    "limit": 25,
+    "pay a minute, war = 1": 1.31
+   },
+   {
+    "job": "chase",
+    "region": "moon",
+    "won": "4/4",
+    "lowest hull %": 96,
+    "busy shots": 19,
+    "limit": 25,
+    "pay a minute, war = 1": 1.33
+   },
+   {
+    "job": "patrol",
+    "region": "mars",
+    "won": "4/4",
+    "lowest hull %": 47,
+    "busy shots": 55,
+    "limit": 30,
+    "pay a minute, war = 1": 0.96
+   },
+   {
+    "job": "hunt",
+    "region": "mars",
+    "won": "3/4",
+    "lowest hull %": 49,
+    "busy shots": 46,
+    "limit": 30,
+    "pay a minute, war = 1": 0.66
+   },
+   {
+    "job": "raze",
+    "region": "mars",
+    "won": "4/4",
+    "lowest hull %": 24,
+    "busy shots": 74,
+    "limit": 30,
+    "pay a minute, war = 1": 1.01
+   },
+   {
+    "job": "courier",
+    "region": "mars",
+    "won": "4/4",
+    "lowest hull %": 58,
+    "busy shots": 67,
+    "limit": 30,
+    "pay a minute, war = 1": 1.0
+   },
+   {
+    "job": "escort",
+    "region": "mars",
+    "won": "4/4",
+    "lowest hull %": 92,
+    "busy shots": 40,
+    "limit": 30,
+    "pay a minute, war = 1": 1.29
+   },
+   {
+    "job": "salvage",
+    "region": "mars",
+    "won": "3/4",
+    "lowest hull %": 62,
+    "busy shots": 38,
+    "limit": 30,
+    "pay a minute, war = 1": 0.73
+   },
+   {
+    "job": "duel",
+    "region": "mars",
+    "won": "4/4",
+    "lowest hull %": 76,
+    "busy shots": 46,
+    "limit": 30,
+    "pay a minute, war = 1": 0.75
+   },
+   {
+    "job": "chase",
+    "region": "mars",
+    "won": "4/4",
+    "lowest hull %": 86,
+    "busy shots": 44,
+    "limit": 30,
+    "pay a minute, war = 1": 1.22
+   },
+   {
+    "job": "patrol",
+    "region": "ledger",
+    "won": "1/4",
+    "lowest hull %": 25,
+    "busy shots": 51,
+    "limit": 35,
+    "pay a minute, war = 1": 0.78
+   },
+   {
+    "job": "hunt",
+    "region": "ledger",
+    "won": "2/4",
+    "lowest hull %": 27,
+    "busy shots": 40,
+    "limit": 35,
+    "pay a minute, war = 1": 0.84
+   },
+   {
+    "job": "raze",
+    "region": "ledger",
+    "won": "2/4",
+    "lowest hull %": 29,
+    "busy shots": 51,
+    "limit": 35,
+    "pay a minute, war = 1": 0.8
+   },
+   {
+    "job": "courier",
+    "region": "ledger",
+    "won": "3/4",
+    "lowest hull %": 47,
+    "busy shots": 57,
+    "limit": 35,
+    "pay a minute, war = 1": 1.21
+   },
+   {
+    "job": "escort",
+    "region": "ledger",
+    "won": "4/4",
+    "lowest hull %": 60,
+    "busy shots": 32,
+    "limit": 35,
+    "pay a minute, war = 1": 1.71
+   },
+   {
+    "job": "salvage",
+    "region": "ledger",
+    "won": "4/4",
+    "lowest hull %": 60,
+    "busy shots": 38,
+    "limit": 35,
+    "pay a minute, war = 1": 1.31
+   },
+   {
+    "job": "duel",
+    "region": "ledger",
+    "won": "2/4",
+    "lowest hull %": 8,
+    "busy shots": 41,
+    "limit": 35,
+    "pay a minute, war = 1": 0.84
+   },
+   {
+    "job": "chase",
+    "region": "ledger",
+    "won": "4/4",
+    "lowest hull %": 91,
+    "busy shots": 28,
+    "limit": 35,
+    "pay a minute, war = 1": 1.68
+   }
+  ],
+  "riders": [
+   {
+    "rider": "(none)",
+    "pay": "",
+    "won": "5/8",
+    "hull it costs": 0
+   },
+   {
+    "rider": "Uninsured",
+    "pay": "+60%",
+    "won": "0/8",
+    "hull it costs": 32
+   },
+   {
+    "rider": "Quarterly Targets",
+    "pay": "+50%",
+    "won": "0/8",
+    "hull it costs": 32
+   },
+   {
+    "rider": "Security Deposit",
+    "pay": "+80%",
+    "won": "7/8",
+    "hull it costs": -10
+   },
+   {
+    "rider": "Fragile, This Way Up",
+    "pay": "+25%",
+    "won": "8/8",
+    "hull it costs": -62
+   },
+   {
+    "rider": "Running on Fumes",
+    "pay": "+55%",
+    "won": "5/8",
+    "hull it costs": 4
+   },
+   {
+    "rider": "Executive Class",
+    "pay": "+35%",
+    "won": "2/8",
+    "hull it costs": 19
+   },
+   {
+    "rider": "Friendly Fire Insurance: Void",
+    "pay": "+40%",
+    "won": "2/8",
+    "hull it costs": 17
+   },
+   {
+    "rider": "Unpaid Electricity Bill",
+    "pay": "+40%",
+    "won": "5/8",
+    "hull it costs": 4
+   },
+   {
+    "rider": "Front Gun on Strike",
+    "pay": "+40%",
+    "won": "4/8",
+    "hull it costs": 17
+   },
+   {
+    "rider": "Big Personalities",
+    "pay": "+20%",
+    "won": "5/8",
+    "hull it costs": 6
+   },
+   {
+    "rider": "Downsizing",
+    "pay": "+35%",
+    "won": "5/8",
+    "hull it costs": 4
+   },
+   {
+    "rider": "Mandatory Overtime",
+    "pay": "+25%",
+    "won": "6/8",
+    "hull it costs": -16
+   },
+   {
+    "rider": "Itemised Ammunition",
+    "pay": "+80%",
+    "won": "5/8",
+    "hull it costs": 4
+   },
+   {
+    "rider": "Posthumous Complaints",
+    "pay": "+45%",
+    "won": "4/8",
+    "hull it costs": 8
+   }
+  ],
+  "rifts": [
+   {
+    "rift": 1,
+    "won": "4/4",
+    "lowest hull %": 44,
+    "busy shots": 21
+   },
+   {
+    "rift": 2,
+    "won": "4/4",
+    "lowest hull %": 52,
+    "busy shots": 78
+   },
+   {
+    "rift": 3,
+    "won": "4/4",
+    "lowest hull %": 64,
+    "busy shots": 58
+   },
+   {
+    "rift": 4,
+    "won": "0/4",
+    "lowest hull %": 0,
+    "busy shots": 19
+   },
+   {
+    "rift": 5,
+    "won": "3/4",
+    "lowest hull %": 58,
+    "busy shots": 26
+   }
+  ]
+ }
+}

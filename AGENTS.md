@@ -11,3 +11,7 @@ The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+### Balance
+
+The game is balanced area by area, with Maro's verdicts in between. Before changing any number of the game read `docs/balance/README.md`.

@@ -1,6 +1,6 @@
 # Balance: what it means here, and how it is found
 
-Decided with Maro on 2026-12-30, in a grilling of three rounds.
+Decided with Maro on 2026-12-30, in a grilling of three rounds. Since 2026-12-31 the same loop covers the whole game, area by area: `docs/balance/README.md`.
 
 ## What "balanced" means
 - Measured on FREELANCER (normal), with Maro as the player it has to fit. UNPAID INTERN is for beginners, SENIOR PARTNER for those who find that slow. Which of them Maro is, three flights will tell (Earth, Moon, Mars, MAKE IT FAIR).

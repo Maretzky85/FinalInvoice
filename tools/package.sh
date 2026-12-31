@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds what goes on sikoramarek.com: build/release/final-invoice-<version>-{windows.exe,linux.AppImage,mac.zip} + SHA256SUMS.
-# The version comes from project.godot. Uploading is by hand: the admin panel -> Releases (README of homelab-iac, "homepage").
+# The version comes from project.godot. TeamCity publishes a release from its tag (release-X.Y): pushing the tag is going live. This script is for a build to try first.
 # Needs no screen and asks nothing. build/release only changes when everything has worked.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
