@@ -48,7 +48,7 @@ const PAGES := [
 		["crate", "ff5fa8", "EXTRA JOBS", "A new list after every flight. The skulls show the danger. One or two at the start."],
 		["up", "4dff9a", "WORKSHOP", "Try any gun or level before you pay. Until you fly you get all your money back, after that 70%. Finds bring scrap value."],
 		["front", "28e6ff", "LEVELS 3, 5 AND 7", "A gun gets one free modification at each. Choose it in the WORKSHOP. It works all the time, unlike the bonuses of a combo."],
-		["crate", "ffb35a", "CARGO", "Crates go into your hold. Land safely and all of it is paid out. Crash and it is gone."],
+		["crate", "ffb35a", "CARGO", "Crates go into your hold. Land safely and all of it is paid out. Crash and it is gone. Deliveries pay more in a ship with a large hold."],
 		["skull", "ff4a5a", "WHEN YOU CRASH", "You lose some money, never your ship or guns. A story job gets a little easier with every try."]]],
 	["LOOT AND EXTRAS", "Found, not bought. Usually not returned either.", [
 		["crate", "4aa8ff", "BRIEFCASES", "The light shows how good it is: white, green, blue, purple, orange. Elites always carry one."],

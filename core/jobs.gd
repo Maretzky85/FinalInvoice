@@ -151,7 +151,12 @@ static func quote(def: Dictionary) -> int:
 	var base := base_fee(def)
 	var sum := base
 	for id in def.get("riders", []): sum += int(base * float(DB.item("riders", id).get("pay", 0)))
-	return sum
+	return sum + int(base * bulk(def))
+
+## A delivery pays for the room in the hold: this share of the fee on top. Small ships get the plain fee.
+const ROOM := 12             ## the hold a plain fee is for
+const BULK := 0.018          ## for every unit above that: +59% in the Tax Mule (45), +7 to +22% in the other large ones
+static func bulk(def: Dictionary) -> float: return maxi(0, Game.cargo_max() - ROOM) * BULK if def.get("kind", "") == "courier" else 0.0
 
 ## Called by Settlement: invoice lines after the base fee. r.cuts = [[text, fraction of the fee]] from the flight.
 static func settle(def: Dictionary, r: Dictionary, base: int) -> Array:
@@ -160,6 +165,7 @@ static func settle(def: Dictionary, r: Dictionary, base: int) -> Array:
 	for id in def.get("riders", []):
 		var q: Dictionary = DB.item("riders", id)
 		if base > 0: out.append(["Rider: %s" % q.name, int(base * float(q.get("pay", 0)))])
+	if int(base * bulk(def)) > 0: out.append(["Freight, a hold of %d" % Game.cargo_max(), int(base * bulk(def))])
 	for c in r.get("cuts", []): if int(base * float(c[1])) != 0: out.append([c[0], int(base * float(c[1]))])
 	if def.has("part") and float(r.get("fee", 1.0)) >= 0.5:
 		r.loot.append(def.part)

@@ -1921,6 +1921,16 @@ func jobs() -> void:
 	lost.fee = 0.0
 	lost = Game.finish_mission(job, lost)
 	ok(int(lost.total_pay) == 0 and lost.grade == "D", "a lost convoy pays nothing, got %s %s" % [lost.total_pay, lost.grade])
+	# a delivery pays by the size of the hold, and the board says so
+	var parcel := {"id": "c_d", "kind": "courier", "region": "earth", "reward": 1000, "client": "", "riders": ["uninsured"]}
+	var pays := {}
+	for s in ["sparrow", "mule"]:
+		Game.p.ship = s
+		var done := Game.finish_mission(parcel, {"win": true, "money": 0, "kills": 1, "total": 10, "best_combo": 1, "hits": 1})
+		pays[s] = int(done.total_pay)
+		ok(Jobs.quote(parcel) == pays[s], "%s: promised %d, paid %d" % [s, Jobs.quote(parcel), pays[s]])
+	ok(pays.mule - pays.sparrow == 594, "the Mule's freight: %s" % pays)
+	Game.p.ship = "sparrow"
 	# The Endless Shift: nothing is lost, best shifts first
 	ok(not Jobs.endless_open(), "overtime opens after the first region")
 	for m in Game.story("earth"): Game.p.done.append(m.id)
