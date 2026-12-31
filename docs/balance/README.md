@@ -19,7 +19,7 @@ How the whole game gets balanced, with Maro in the middle. What "balanced" means
 Numbers find what is broken. Only Maro says what is fun. Do not tune the Ledger by asking Maro to fly it: no spoilers.
 
 ## In which order
-Before any of this: what the game is about (three pillars) and what to keep, merge or cut. Maro decides both in the report "What Final Invoice is about, and how to balance it", https://claude.ai/artifact/QKP1QuiqVrD5AcG5HTLDBc (a Claude Doc, private to Maro; read it with the docs tools). Until the table there is filled in, remove nothing and do not balance what it proposes to cut. The full order of work is in it too.
+Before any of this: what the game is about (three pillars) and what to keep, merge or cut. Maro decides both in the report "What Final Invoice is about, and how to balance it", https://claude.ai/artifact/QKP1QuiqVrD5AcG5HTLDBc (a Claude Doc, private to Maro; read it with the docs tools). He has answered: see "Decided" below, which wins where the two differ. Do not balance what is going to be cut or merged. The full order of work is in it too.
 
 Each area by itself first, the story as the fixed point: the wars are the measure for guns, ships and pay. Then the areas together, because they push each other (better guns make jobs easier, easier jobs bring money, money buys guns).
 
@@ -52,5 +52,6 @@ Maro's answers in the report, 2026-12-31. Nothing of it is built yet.
 - **Merge:** contraband and patrols into jobs, companies and reputation (keep the clients and the jokes), bounties with extra goals.
 - **Cut:** company gifts.
 - **Fly first:** module bay, co-pilot.
-- **Trade: open.** "Keep" in the table, but Maro also said: trading probably came from Privateer, "but in Privateer I liked freedom, evolving main character and missions, not trading. I always ignored trading". Ask before touching it.
-- **Open:** the direction (ticked, but not which one), the three pillars, the budget for the extras.
+- **Direction: a shooter with a garage, plus freedom.** Maro: "in Privateer I liked freedom, evolving main character and missions, not trading". So companies should open different missions rather than change prices by a few percent.
+- **Trade: remove the market, keep cargo in jobs and encounters.** This replaces the "Keep" in the table. Plan: https://github.com/Maretzky85/FinalInvoice/issues/1. Contraband becomes a job in the same go.
+- **Open:** the three pillars in Maro's words, the budget for the extras. Drafts for the pillars: I choose where I go and who I work for; my pilot and ship grow with every flight; war is paperwork.
