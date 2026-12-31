@@ -4,6 +4,7 @@ usage: tools/measure.py [story guns ships money trade jobs hazard luck]   defaul
        tools/measure.py --show     what was measured last, against the bands of docs/balance/areas.json
        tools/measure.py --page     writes build/balance/index.html, the page Maro answers on (docs/balance/README.md)
        tools/measure.py --check    does areas.json only name files and numbers that exist?
+       tools/measure.py --try      does every tool still run, and print what is read here? One short run each, saves nothing (part of tools/test.sh)
 Writes docs/balance/measured.json. "was" is the value before this run, so that a change can be seen."""
 import collections, datetime, json, os, re, shutil, statistics as st, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -13,12 +14,16 @@ REGIONS = ("earth", "moon", "mars", "ledger")
 KIT = {"earth": 1, "moon": 2, "mars": 3, "ledger": 4}
 LIMIT = {"earth": 20, "moon": 25, "mars": 30, "ledger": 35}          # docs/BALANCE.md
 load = lambda c: [x for f in sorted(os.listdir(f"{ROOT}/data/{c}")) if f.endswith(".json") for x in (lambda q: q if isinstance(q, list) else [q])(json.load(open(f"{ROOT}/data/{c}/{f}")))]
+# What the tools print, line by line. --try reads them with the same expressions.
+WAR = r"^((\w+?)_\d)\s+(WIN|DIED).*?t=\s*([\d.]+)\s+pay\s+(-?\d+)\s+purse\s+(\d+).*?dps ([\d.]+)"          # tools/career.gd
+GUN = r"^(\S*)\s+(\d)\s+(\d+) \|.*?\|\s+(\d+)\s+(\d+) \|.*?\|\s+(\d+)"          # tools/range.gd
+VALUE = r"^VALUE (\S+) (\S+)"          # tools/measure.gd
 values, tables, counts, trouble = {}, collections.defaultdict(list), {}, []
 
-def run(a):
+def run(a, limit=900):
     home = tempfile.mkdtemp(prefix="measure-")
     try:
-        p = subprocess.run(["timeout", "900", "godot", "--headless", "--path", ROOT, *a], env={**os.environ, "XDG_DATA_HOME": home}, capture_output=True, text=True)
+        p = subprocess.run(["timeout", str(limit), "godot", "--headless", "--path", ROOT, *a], env={**os.environ, "XDG_DATA_HOME": home}, capture_output=True, text=True)
         out = p.stdout + p.stderr
         if "SCRIPT ERROR" in out or p.returncode == 124: trouble.append(" ".join(a) + ": " + (re.search(r"SCRIPT ERROR.*", out) or ["took too long"])[0][:200])
         return p.stdout
@@ -57,7 +62,7 @@ def money():
         first, row, minutes, left, gains = collections.defaultdict(list), [], [], [], []
         for o in outs:
             seen, streak, worst, dps = set(), 0, 0, []
-            for q in re.finditer(r"^((\w+?)_\d)\s+(WIN|DIED).*?t=\s*([\d.]+)\s+pay\s+(-?\d+)\s+purse\s+(\d+).*?dps ([\d.]+)", o, re.M):
+            for q in re.finditer(WAR, o, re.M):
                 if q[1] not in seen: first[q[2]].append(q[3] == "DIED"); dps.append(float(q[7]))
                 seen.add(q[1]); streak = 0 if q[3] == "WIN" else streak + 1; worst = max(worst, streak)
             row.append(worst); gains += [b / a for a, b in zip(dps, dps[1:]) if a]
@@ -76,7 +81,7 @@ def guns():
     def done(outs):
         rows, name = [], ""
         for o in outs:
-            for q in re.finditer(r"^(\S*)\s+(\d)\s+(\d+) \|.*?\|\s+(\d+)\s+(\d+) \|.*?\|\s+(\d+)", o, re.M):
+            for q in re.finditer(GUN, o, re.M):
                 name = q[1] or name; w = ws[name]
                 rows.append({"gun": name, "slot": w["slot"], "group": "legend" if w.get("legend") else "found" if w.get("unique") else "shop", "stage": int(w.get("tier", 1)), "level": int(q[2]), "one": float(q[4]), "crowd": float(q[5]), "own shots": int(q[6])})
         same = lambda r, k: [x[k] for x in rows if x["group"] == "shop" and all(x[f] == r[f] for f in ("slot", "stage", "level"))]
@@ -143,7 +148,7 @@ def hazard():
 def rules(name):
     def make():
         def done(outs):
-            for k, v in re.findall(r"^VALUE (\S+) (\S+)", outs[0], re.M): put(k, v)
+            for k, v in re.findall(VALUE, outs[0], re.M): put(k, v)
             for t, d in re.findall(r"^ROW (\S+) (.*)", outs[0], re.M): tables[t].append({k: round(v, 1) if isinstance(v, float) else v for k, v in json.loads(d).items()})
         return [["res://tools/measure.tscn", "--", name]], done
     return make
@@ -169,6 +174,19 @@ def check():
             bad += [f"{i['id']}: no number {m['key']}" for m in i["metrics"] if m["key"] not in d]
             bad += [f"{i['id']}: no file {k}" for k in (re.match(r"[\w/.]+", x)[0] for x in i["knobs"]) if not os.path.exists(f"{ROOT}/{k}")]
     print("\n".join(bad) or "areas ok"); sys.exit(bool(bad))
+def try_tools():
+    """A tool that stopped working, or prints something else, would give wrong numbers without a word."""
+    keys = {m["key"] for a in json.load(open(AREAS))["areas"] for i in a["items"] for m in i["metrics"]}
+    rules_keys = lambda n: len([k for k in keys if k.startswith(n + ".") and not k.startswith("luck.cases")])
+    found = lambda n: lambda o: len(keys & {k for k, _ in re.findall(VALUE, o, re.M)})
+    todo = [("range", ["-s", "tools/range.gd", "--", "vulcan"], lambda o: len(re.findall(GUN, o, re.M)), 3),
+        ("career", ["res://tools/career.tscn", "--", "seed=3", "wars=1"], lambda o: len(re.findall(WAR, o, re.M)), 1),
+        ("demo, a war", demo("mission=earth_1", "seed=3"), lambda o: len(flights(o)), 1),
+        ("demo, a job", demo("job=patrol:earth:1", "n=1", "kit=1", "seed=3"), lambda o: len(flights(o)), 1)] + [
+        (n, ["res://tools/measure.tscn", "--", n], found(n), rules_keys(n)) for n in ("trade", "luck")]
+    with ThreadPoolExecutor(3) as ex: outs = list(ex.map(lambda t: run(t[1], 60), todo))
+    bad = trouble + [f"{n}: {read(o)} of {want} results could be read" for (n, _, read, want), o in zip(todo, outs) if read(o) != want]
+    print("\n".join("TOOLS FAILED " + b for b in bad) or "TOOLS OK"); sys.exit(bool(bad))
 def page():
     d = json.load(open(OUT)); version = re.search(r'config/version="([^"]+)"', open(f"{ROOT}/project.godot").read())[1]
     data = {"version": version, "areas": json.load(open(AREAS))["areas"], "values": d["values"], "tables": d["tables"]}
@@ -177,7 +195,7 @@ def page():
     print(f"{ROOT}/build/balance/index.html")
 
 def main():
-    for word, f in (("--show", show), ("--check", check), ("--page", page)):
+    for word, f in (("--show", show), ("--check", check), ("--page", page), ("--try", try_tools)):
         if word in sys.argv: return f()
     names = sys.argv[1:] or list(ALL)
     if bad := [n for n in names if n not in ALL]: sys.exit(f"no such area: {bad}. There are: {' '.join(ALL)}")

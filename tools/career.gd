@@ -1,6 +1,6 @@
 extends Node
 ## Plays the whole campaign with a real purse: fly, get paid, shop, repeat. Shows whether the economy and the difficulty fit together.
-## Arguments: lag=0.35 (reaction time)  diff=normal  jobs=0 (extra jobs flown per region)  seed=1  tries=4  story=HP,DMG,TOUGH | off (Challenge)
+## Arguments: lag=0.35 (reaction time)  diff=normal  jobs=0 (extra jobs flown per region)  seed=1  tries=4  story=HP,DMG,TOUGH | off (Challenge)  wars=0 (stop after so many flights)
 var a := {"lag": "0.35", "diff": "normal", "jobs": "0", "seed": "1", "tries": "4", "skill": "0.8"}
 func _ready() -> void:
 	for s in OS.get_cmdline_user_args():
@@ -12,6 +12,7 @@ func _ready() -> void:
 	Game.p = Game.new_profile(a.diff)
 	var fails := 0
 	var clock := 0.0
+	var flown := 0
 	for reg in DB.all("regions"):
 		var extra := int(a.jobs)
 		while not Game.next_story(reg.id).is_empty():
@@ -28,6 +29,8 @@ func _ready() -> void:
 			r = Game.finish_mission(def, r)
 			print("%-22s %-4s hull %3d%% hits %3d  %s %3d/%3d  t=%3.0f  pay %6d  purse %6d | %s dps %.0f shield %d" % [def.id, "WIN" if r.win else "DIED", hull, r.hits, r.grade, r.kills, r.total, r.time, r.total_pay, Game.p.credits, Game.p.ship, dps(), shield()])
 			if float(r.time) > 470.0: print("TIMEOUT ", def.id, " ", JSON.stringify(Game.p.loadout))
+			flown += 1
+			if flown == int(a.get("wars", "0")): done(); return
 			fails = 0 if r.win else fails + 1
 			if fails >= int(a.tries):
 				print("STUCK at ", def.id, " with ", JSON.stringify(Game.p.loadout))

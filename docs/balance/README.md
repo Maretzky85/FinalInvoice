@@ -28,6 +28,7 @@ Each area by itself first, the story as the fixed point: the wars are the measur
     tools/measure.py guns trade   some areas; guns, trade and luck take under a minute
     tools/measure.py --show       the last numbers against their bands
     tools/measure.py --check      does areas.json only name files and numbers that exist?
+    tools/measure.py --try        a short run of every measuring tool; part of tools/test.sh
     tools/measure.py --page       builds build/balance/index.html from the three files
 
 An area with a script error or a run that hangs is not saved.
