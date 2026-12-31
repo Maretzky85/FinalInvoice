@@ -166,7 +166,7 @@
        "unit": "%"
       }
      ],
-     "fly": "Petty Cash at level 7 on Earth 3, with only missile and shield beside it. Then Pulse Popper at level 7 the same way.",
+     "fly": "Pulse Popper at level 7 on Earth 3, with only missile and shield beside it. Petty Cash, Loose Change and Scattergram are done.",
      "ask": "Is there a gun you would never buy, or one you would always buy?",
      "knobs": [
       "data/weapons: dmg, rate, levels",
