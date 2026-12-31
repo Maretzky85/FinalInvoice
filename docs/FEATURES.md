@@ -9,7 +9,7 @@ State: version 22, 2026-12-26. Table 1 describes version 10; later versions foll
 | 4 places with own graphics and enemies | IN. Earth, Moon, Mars, the Ledger. Later six small systems with their own enemies and scenery |
 | "Miodność" first | OPEN. Bots can say it is winnable, only you can say it is fun |
 | A few ships to buy | IN. 7 ships, each with a different trait |
-| Privateer buying and selling | IN. 15 goods, prices per station, market news, limited hold |
+| Privateer buying and selling | OUT since v0.61 (Maro never used it). Cargo stays: crates pay on landing, smuggling and deliveries are jobs |
 | Godot or Love2D | Godot. Love2D OUT: it has no 3D |
 | Separate agents for graphics, sound, worlds | IN for the first versions |
 | Ready by 22:00 | OUT. You dropped the deadline |
@@ -125,7 +125,7 @@ Test lab (F12: any part, any flight, any start, immortality, damage meter), Dolo
 Balance walk: fly a war with a typical ship, answer two questions, and the war adjusts until it is right. Crazy missions: by your own language model, by paste from any chat, or by dice.
 
 ## 20. Port menu, module bay, co-pilot (v30)
-PORT | MISSIONS: story, side jobs | SHIP: upgrades, ships, extras, paint | TOWN: market, bar, news. Module bay after Earth: one talent of another ship. Co-pilot after two Moon wars: Nanny Darn, Grandma Vortex or the Goose, for a cut of the pay.
+PORT | MISSIONS: story, side jobs | SHIP: upgrades, ships, extras, paint | TOWN: news, bar. Module bay after Earth: one talent of another ship. Co-pilot after two Moon wars: Nanny Darn, Grandma Vortex or the Goose, for a cut of the pay.
 
 ## 21. Version 27
 Every kind of gun has its own flash, trail and impact. Five rock tracks with guitars (four worlds and the mini-bosses) play in every second story mission and about half of the jobs; OPTIONS → MUSIC STYLE: mixed, synth or rock. (Version 26, the new menu, waits on its own branch.)

@@ -1,89 +1,5 @@
 {
  "values": {
-  "trade.share.earth": {
-   "v": 0.326,
-   "was": null,
-   "n": 0,
-   "date": "2026-12-31",
-   "commit": "a9d13be"
-  },
-  "trade.smuggle.earth": {
-   "v": 0.138,
-   "was": null,
-   "n": 0,
-   "date": "2026-12-31",
-   "commit": "a9d13be"
-  },
-  "trade.risk.earth": {
-   "v": 12.16,
-   "was": null,
-   "n": 0,
-   "date": "2026-12-31",
-   "commit": "a9d13be"
-  },
-  "trade.share.moon": {
-   "v": 0.246,
-   "was": null,
-   "n": 0,
-   "date": "2026-12-31",
-   "commit": "a9d13be"
-  },
-  "trade.smuggle.moon": {
-   "v": 0.167,
-   "was": null,
-   "n": 0,
-   "date": "2026-12-31",
-   "commit": "a9d13be"
-  },
-  "trade.risk.moon": {
-   "v": 20.96,
-   "was": null,
-   "n": 0,
-   "date": "2026-12-31",
-   "commit": "a9d13be"
-  },
-  "trade.share.mars": {
-   "v": 0.543,
-   "was": null,
-   "n": 0,
-   "date": "2026-12-31",
-   "commit": "a9d13be"
-  },
-  "trade.smuggle.mars": {
-   "v": 0.0,
-   "was": null,
-   "n": 0,
-   "date": "2026-12-31",
-   "commit": "a9d13be"
-  },
-  "trade.risk.mars": {
-   "v": 55.0,
-   "was": null,
-   "n": 0,
-   "date": "2026-12-31",
-   "commit": "a9d13be"
-  },
-  "trade.share.ledger": {
-   "v": 0.146,
-   "was": null,
-   "n": 0,
-   "date": "2026-12-31",
-   "commit": "a9d13be"
-  },
-  "trade.smuggle.ledger": {
-   "v": 0.0,
-   "was": null,
-   "n": 0,
-   "date": "2026-12-31",
-   "commit": "a9d13be"
-  },
-  "trade.risk.ledger": {
-   "v": 36.8,
-   "was": null,
-   "n": 0,
-   "date": "2026-12-31",
-   "commit": "a9d13be"
-  },
   "luck.useful.earth": {
    "v": 86.55,
    "was": 86.55,
@@ -205,115 +121,115 @@
   },
   "story.busy.earth": {
    "v": 21.333,
-   "was": null,
+   "was": 21.333,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "story.low.earth": {
    "v": 81.067,
-   "was": null,
+   "was": 81.067,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "story.minutes.earth": {
    "v": 3.029,
-   "was": null,
+   "was": 3.029,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "luck.cases.earth": {
    "v": 1.4,
-   "was": null,
+   "was": 1.4,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "story.busy.moon": {
    "v": 28.333,
-   "was": null,
+   "was": 28.333,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "story.low.moon": {
    "v": 79.667,
-   "was": null,
+   "was": 79.667,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "story.minutes.moon": {
    "v": 2.849,
-   "was": null,
+   "was": 2.849,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "luck.cases.moon": {
    "v": 2.467,
-   "was": null,
+   "was": 2.467,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "story.busy.mars": {
    "v": 28.667,
-   "was": null,
+   "was": 28.667,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "story.low.mars": {
    "v": 66.533,
-   "was": null,
+   "was": 66.533,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "story.minutes.mars": {
    "v": 3.123,
-   "was": null,
+   "was": 3.123,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "luck.cases.mars": {
    "v": 2.2,
-   "was": null,
+   "was": 2.2,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "story.busy.ledger": {
    "v": 38.333,
-   "was": null,
+   "was": 38.333,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "story.low.ledger": {
    "v": 81.667,
-   "was": null,
+   "was": 81.667,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "story.minutes.ledger": {
    "v": 3.123,
-   "was": null,
+   "was": 3.123,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "luck.cases.ledger": {
    "v": 1.333,
-   "was": null,
+   "was": 1.333,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "ships.worse": {
    "v": 4.0,
@@ -330,88 +246,88 @@
    "commit": "a9d13be"
   },
   "jobs.busy.earth": {
-   "v": 20.531,
-   "was": null,
-   "n": 32,
+   "v": 20.694,
+   "was": 20.531,
+   "n": 36,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "jobs.won.earth": {
-   "v": 96.875,
-   "was": null,
-   "n": 32,
+   "v": 97.222,
+   "was": 96.875,
+   "n": 36,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "jobs.pay.earth": {
-   "v": 1.244,
-   "was": null,
-   "n": 32,
+   "v": 1.257,
+   "was": 1.244,
+   "n": 36,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "jobs.busy.moon": {
-   "v": 32.25,
-   "was": null,
-   "n": 32,
+   "v": 31.528,
+   "was": 32.25,
+   "n": 36,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "jobs.won.moon": {
-   "v": 71.875,
-   "was": null,
-   "n": 32,
+   "v": 75.0,
+   "was": 71.875,
+   "n": 36,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "jobs.pay.moon": {
-   "v": 1.025,
-   "was": null,
-   "n": 32,
+   "v": 1.075,
+   "was": 1.025,
+   "n": 36,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "jobs.busy.mars": {
-   "v": 51.219,
-   "was": null,
-   "n": 32,
+   "v": 51.444,
+   "was": 51.219,
+   "n": 36,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "jobs.won.mars": {
-   "v": 93.75,
-   "was": null,
-   "n": 32,
+   "v": 94.444,
+   "was": 93.75,
+   "n": 36,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "jobs.pay.mars": {
-   "v": 0.952,
-   "was": null,
-   "n": 32,
+   "v": 0.966,
+   "was": 0.952,
+   "n": 36,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "jobs.busy.ledger": {
-   "v": 42.312,
-   "was": null,
-   "n": 32,
+   "v": 44.222,
+   "was": 42.312,
+   "n": 36,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "jobs.won.ledger": {
-   "v": 68.75,
-   "was": null,
-   "n": 32,
+   "v": 69.444,
+   "was": 68.75,
+   "n": 36,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "jobs.pay.ledger": {
-   "v": 1.146,
-   "was": null,
-   "n": 32,
+   "v": 1.171,
+   "was": 1.146,
+   "n": 36,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "hazard.free": {
    "v": 1.0,
@@ -449,108 +365,154 @@
    "commit": "a9d13be"
   },
   "money.lost.earth": {
-   "v": 0.0,
-   "was": null,
+   "v": 2.5,
+   "was": 0.0,
    "n": 40,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "money.lost.moon": {
-   "v": 30.0,
-   "was": null,
+   "v": 45.0,
+   "was": 30.0,
    "n": 40,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "money.lost.mars": {
-   "v": 22.5,
-   "was": null,
+   "v": 20.0,
+   "was": 22.5,
    "n": 40,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "money.lost.ledger": {
-   "v": 25.0,
-   "was": null,
+   "v": 15.0,
+   "was": 25.0,
    "n": 40,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "money.row": {
-   "v": 2.0,
-   "was": null,
+   "v": 3.0,
+   "was": 2.0,
    "n": 8,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "money.finished": {
    "v": 100.0,
-   "was": null,
+   "was": 100.0,
    "n": 8,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "money.minutes": {
-   "v": 75.125,
-   "was": null,
+   "v": 74.75,
+   "was": 75.125,
    "n": 8,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "money.left": {
-   "v": 1.389,
-   "was": null,
+   "v": 1.273,
+   "was": 1.389,
    "n": 8,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
   },
   "money.still": {
-   "v": 10.526,
-   "was": null,
+   "v": 8.553,
+   "was": 10.526,
    "n": 152,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "a028075"
+  },
+  "cargo.mule.earth": {
+   "v": 1.517,
+   "was": null,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a028075"
+  },
+  "cargo.crate.earth": {
+   "v": 22.138,
+   "was": null,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a028075"
+  },
+  "cargo.mule.moon": {
+   "v": 1.514,
+   "was": null,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a028075"
+  },
+  "cargo.crate.moon": {
+   "v": 8.694,
+   "was": null,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a028075"
+  },
+  "cargo.mule.mars": {
+   "v": 1.515,
+   "was": null,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a028075"
+  },
+  "cargo.crate.mars": {
+   "v": 2.778,
+   "was": null,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a028075"
+  },
+  "cargo.mule.ledger": {
+   "v": 1.515,
+   "was": null,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a028075"
+  },
+  "cargo.crate.ledger": {
+   "v": 2.212,
+   "was": null,
+   "n": 0,
+   "date": "2026-12-31",
+   "commit": "a028075"
+  },
+  "jobs.smuggle.earth": {
+   "v": 1.089,
+   "was": null,
+   "n": 4,
+   "date": "2026-12-31",
+   "commit": "a028075"
+  },
+  "jobs.smuggle.moon": {
+   "v": 1.446,
+   "was": null,
+   "n": 4,
+   "date": "2026-12-31",
+   "commit": "a028075"
+  },
+  "jobs.smuggle.mars": {
+   "v": 1.129,
+   "was": null,
+   "n": 4,
+   "date": "2026-12-31",
+   "commit": "a028075"
+  },
+  "jobs.smuggle.ledger": {
+   "v": 1.198,
+   "was": null,
+   "n": 4,
+   "date": "2026-12-31",
+   "commit": "a028075"
   }
  },
  "tables": {
-  "trade": [
-   {
-    "best deal a day": 407,
-    "contraband a day": 173,
-    "hold": 8,
-    "job fee": 1250,
-    "purse": 3000,
-    "region": "earth",
-    "usual good": "decaf"
-   },
-   {
-    "best deal a day": 785,
-    "contraband a day": 534,
-    "hold": 12,
-    "job fee": 3190,
-    "purse": 12000,
-    "region": "moon",
-    "usual good": "rust"
-   },
-   {
-    "best deal a day": 3400,
-    "contraband a day": 0,
-    "hold": 45,
-    "job fee": 6260,
-    "purse": 40000,
-    "region": "mars",
-    "usual good": "rust"
-   },
-   {
-    "best deal a day": 1826,
-    "contraband a day": 0,
-    "hold": 8,
-    "job fee": 12530,
-    "purse": 120000,
-    "region": "ledger",
-    "usual good": "halfcents"
-   }
-  ],
   "luck": [
    {
     "better than fitted %": 86.5,
@@ -2925,6 +2887,15 @@
     "pay a minute, war = 1": 1.26
    },
    {
+    "job": "smuggle",
+    "region": "earth",
+    "won": "4/4",
+    "lowest hull %": 71,
+    "busy shots": 22,
+    "limit": 20,
+    "pay a minute, war = 1": 1.36
+   },
+   {
     "job": "patrol",
     "region": "moon",
     "won": "1/4",
@@ -2995,6 +2966,15 @@
     "busy shots": 19,
     "limit": 25,
     "pay a minute, war = 1": 1.33
+   },
+   {
+    "job": "smuggle",
+    "region": "moon",
+    "won": "4/4",
+    "lowest hull %": 79,
+    "busy shots": 26,
+    "limit": 25,
+    "pay a minute, war = 1": 1.48
    },
    {
     "job": "patrol",
@@ -3069,6 +3049,15 @@
     "pay a minute, war = 1": 1.22
    },
    {
+    "job": "smuggle",
+    "region": "mars",
+    "won": "4/4",
+    "lowest hull %": 66,
+    "busy shots": 53,
+    "limit": 30,
+    "pay a minute, war = 1": 1.08
+   },
+   {
     "job": "patrol",
     "region": "ledger",
     "won": "1/4",
@@ -3139,6 +3128,15 @@
     "busy shots": 28,
     "limit": 35,
     "pay a minute, war = 1": 1.68
+   },
+   {
+    "job": "smuggle",
+    "region": "ledger",
+    "won": "3/4",
+    "lowest hull %": 49,
+    "busy shots": 60,
+    "limit": 35,
+    "pay a minute, war = 1": 1.37
    }
   ],
   "riders": [
@@ -3263,6 +3261,40 @@
     "won": "3/4",
     "lowest hull %": 58,
     "busy shots": 26
+   }
+  ],
+  "cargo": [
+   {
+    "average crate": 263,
+    "delivery pays": 1190,
+    "hold": 8,
+    "in the Mule": 1896,
+    "region": "earth",
+    "ship": "Sparrow"
+   },
+   {
+    "average crate": 263,
+    "delivery pays": 3030,
+    "hold": 12,
+    "in the Mule": 4829,
+    "region": "moon",
+    "ship": "Pickpocket"
+   },
+   {
+    "average crate": 263,
+    "delivery pays": 9484,
+    "hold": 45,
+    "in the Mule": 9484,
+    "region": "mars",
+    "ship": "Tax Mule"
+   },
+   {
+    "average crate": 263,
+    "delivery pays": 11910,
+    "hold": 8,
+    "in the Mule": 18984,
+    "region": "ledger",
+    "ship": "Stiletto"
    }
   ]
  }

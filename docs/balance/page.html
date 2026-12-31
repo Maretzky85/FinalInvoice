@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Final Invoice balance</title>
-<meta name="claude:search" content="A balance board for an arcade space shooter. It lists what the game does now in eight areas such as story, guns, trade and luck, with measured numbers drawn against the range they should be in. The player picks an item, flies it, and answers how it felt. Looks like a yellow comic-book invoice; a playtest tracker or tuning dashboard.">
+<meta name="claude:search" content="A balance board for an arcade space shooter. It lists what the game does now in eight areas such as story, guns, cargo and luck, with measured numbers drawn against the range they should be in. The player picks an item, flies it, and answers how it felt. Looks like a yellow comic-book invoice; a playtest tracker or tuning dashboard.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17132b);--ink:light-dark(#17132b,#f6f3ff);--soft:light-dark(#5b5672,#b9b2d6);--line:light-dark(#17132b,#4a4370);--panel:light-dark(#f3f1fa,#221c3f);--gold:#ffd23a;--bad:light-dark(#c81e55,#ff6b97);--ok:light-dark(#00707f,#4fe3f5);--track:light-dark(#dcd8ea,#3a3360)}
@@ -44,7 +44,7 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:700;padding:10px 0}.s
 <script>
 {
 const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const TAB={story:['story'],guns:['guns'],ships:['ships'],trade:['trade'],jobs:['jobs'],hazard:['riders','rifts'],luck:['luck']};
+const TAB={story:['story'],guns:['guns'],ships:['ships'],cargo:['cargo'],jobs:['jobs'],hazard:['riders','rifts'],luck:['luck']};
 const ANSWER={right:'Right, leave it',work:'Needs work',again:'Not sure, fly again'},LABEL={...ANSWER,note:'Note'};
 const items=D.areas.flatMap(a=>a.items.map(i=>({...i,area:a}))),by=Object.fromEntries(items.map(i=>[i.area.id+'-'+i.id,i]));
 const num=v=>v==null?'?':Math.abs(v)>=100?Math.round(v).toLocaleString('en'):String(+v.toFixed(v<10?2:1)),unit=(v,u)=>num(v)+(u==='%'||u==='x'?u:u?' '+u:'');

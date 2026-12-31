@@ -122,6 +122,8 @@ def jobs():
                 fl = flights(o); every += fl
                 tables["jobs"].append({"job": k, "region": r, "won": f"{sum(f['won'] for f in fl)}/{len(fl)}", "lowest hull %": round(mean([f["low"] for f in fl])), "busy shots": round(mean([f["calm"] for f in fl])), "limit": LIMIT[r], "pay a minute, war = 1": round(mean([f["pay"] / f["t"] for f in fl]) / base[r], 2)})
             put(f"jobs.busy.{r}", mean([f["calm"] for f in every]), len(every)); put(f"jobs.won.{r}", share([f["won"] for f in every]), len(every))
+            minute = lambda k: mean([f["pay"] / f["t"] for (x, q), o in zip(todo, outs) if q == r and (x == "smuggle") == k for f in flights(o)])
+            put(f"jobs.smuggle.{r}", minute(True) / minute(False), 4)
             put(f"jobs.pay.{r}", mean([f["pay"] / f["t"] for f in every]) / base[r], len(every))
     return [demo(f"job={k}:{r}:3", "n=4", f"kit={KIT[r]}", "seed=3") for k, r in todo] + extra, done
 

@@ -39,9 +39,9 @@ All fields not marked * are optional.
 **regions**: id*, name*, order*, color*, terrain*, music*, boss_music, pool{small[],medium[],large[],ground[],mini[]} (used by jobs), scenes[] (terrain variants)
 **stations**: id*, name*, region* (whose pools, music and story it uses), tech*(1-4), pos*[x,y] (0-1, inside the system view), system* (data/systems), company, desc*, keeper{name,lines[]} (shopkeeper), look (data/looks + ui/backdrop.gd or ui/skyline.gd), bar*{name, drink{name, cr, line, buff}, tender}, house_rules{repair, cut (share), no_police, fee{kind: factor}}, loves[goods]. Neighbours come from the jump lanes: Game.neighbours(), core/systems.gd
 **systems** (core/systems.gd): id*, name*, music (missions flown there; default: the region's), main (one of the four story regions), region, pos*[x,y] (galaxy), star (ui/celestial.gd), color, tagline, desc, only (what it alone has), lanes[{to, hint, open{rumour, chart: credits, rep{company: n}, done: region}}]; a lane without `open` is always there. A jump costs a day; inside a system an empty hold flies free, cargo costs a day (customs). Encounters and ambushes happen only on flights that cost a day. The story never needs a hidden lane.
-**looks**: id*, wall, trim, glow (colours), roof, folk, prop, signs{jobs, outfit, hangar, market}: how ui/station_art.gd draws a station.
+**looks**: id*, wall, trim, glow (colours), roof, folk, prop, signs{jobs, outfit, hangar, news}: how ui/station_art.gd draws a station.
 **people** (core/people.gd, format in its header): who sits in the bar; kinds rumour, fixer, dealer, story, chat, tender. Rumours are always true. Weapons, gear and goods with `only_at`[station ids] are sold only there.
-**goods**: id*, name*, desc*, base*, prices*{station: price} (sold only where listed), swing, illegal, color
+**goods**: id*, name*, desc*, base* (the fixed price of one unit), illegal, color
 **missions**: id*, region*, order*, name*, story(true), scene(terrain variant), music, reward*, brief*[{who, text}...] (2-4 comic panels), outro, unlocks(region id), speed(scroll, default 7), events*[]
  event: {"t": seconds*, one of:
   "spawn": enemy id, n, form(line|v|col|arc|rand|pair|wall|sides), x, gap(s, for col), y, side("top"|"left"|"right"), move{override}, hp(mult), guns[override], elite(true: golden, 3x hp, drops a briefcase; use once or twice per mission)
@@ -55,7 +55,7 @@ All fields not marked * are optional.
 `func look(scene: String) -> Dictionary` (colours for sky, fog, sun, ambient) and `func build_chunk(scene: String, rng: RandomNumberGenerator, index: int) -> Node3D`; chunks are Terrain.LEN long and WIDTH wide; use MultiMesh through `scatter()`.
 
 ## API you may call
-`DB.item(cat, id)`, `DB.all(cat)`; `Game.*` (core/game.gd: profile `Game.p`, shop, market, travel, jobs, finish_mission); `Sfx.play(name, db, pitch)`, `Sfx.play_music(name)`; `Pad.glyph(action)`; `Kit.model(id)`.
+`DB.item(cat, id)`, `DB.all(cat)`; `Game.*` (core/game.gd: profile `Game.p`, shop, travel, jobs, finish_mission); `Sfx.play(name, db, pitch)`, `Sfx.play_music(name)`; `Pad.glyph(action)`; `Kit.model(id)`.
 
 ## Sound names (audio/<name>.wav)
 UI: ui_move ui_ok ui_back ui_buy ui_sell ui_deny ui_equip ui_page ui_travel ui_stamp
@@ -84,7 +84,7 @@ title base map earth moon mars ledger boss_mini boss_earth boss_moon boss_mars b
 
 - A weapon hurts an enemy: always through `player.guns.deal(w, enemy, damage, place)`, never `e.hurt` plus effects by hand. Whom weapons touch at all: `Enemy.solid()`. Test: `hits`
 
-Cargo: always through `Cargo.add(good, n, paid)`, `remove`, `clear` (core/cargo.gd), never by writing to `Game.p.cargo`: the hold keeps what was paid with it. Remembered prices: `Trade.note(station)`, `Trade.known(good)`. Test: `hold`.
+Cargo: always through `Cargo.add(good, n)`, `remove`, `clear` (core/cargo.gd), never by writing to `Game.p.cargo`. There is no market: `Cargo.pay_out` puts the fixed price of everything aboard on the invoice when the pilot comes home.
 
 Enemy shots: find them with `Bullets.near(place, reach)`, take them away with `Bullets.remove(list)` or `clear_foe()`, at any moment. Never assign `bullets.foe` from outside: a flight that ends meanwhile has cleared it. Lasers: `cut_lasers(who)`. Test: `shots`.
 

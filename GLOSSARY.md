@@ -1,6 +1,6 @@
 # Final Invoice
 
-A vertical shooter with trading, in which a freelance mercenary flies for pay and every act of war is an invoice line. These terms are for code, data, docs and issues. Text the player reads may use other words where that is funnier ("war", "twist", "fine print"), except for Overtime, which always means one thing.
+A vertical shooter with a garage, in which a freelance mercenary flies for pay and every act of war is an invoice line. These terms are for code, data, docs and issues. Text the player reads may use other words where that is funnier ("war", "twist", "fine print"), except for Overtime, which always means one thing.
 
 ## Language
 
@@ -70,7 +70,7 @@ One of the four chapters of the story (Earth, the Moon, Mars, the Ledger), which
 _Avoid_: World, chapter
 
 **Station**:
-A place inside a system where the pilot can dock, trade and take jobs.
+A place inside a system where the pilot can dock, refit and take jobs.
 _Avoid_: Location, base
 
 **Port**:

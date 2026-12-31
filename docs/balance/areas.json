@@ -330,135 +330,93 @@
    ]
   },
   {
-   "id": "trade",
-   "name": "Shipping",
+   "id": "cargo",
+   "name": "Cargo",
    "tududi": "H",
    "task": "tgef9sfea9g5ej5",
-   "question": "Is this Privateer freedom, or a chore?",
-   "does": "Buy low, fly, sell high. Big orders move the price, stations take a cut, full holds attract pirates.",
+   "question": "Do I care what is in my hold?",
+   "does": "No market. Crates found in flight are paid out on landing at a fixed price; a crash loses them. A delivery pays more in a ship with a large hold.",
    "items": [
     {
-     "id": "worth",
-     "name": "A day of trading against a day of flying",
-     "does": "The best deal there is, for a pilot who knows every price, against the fee of a job with two skulls.",
+     "id": "freight",
+     "name": "The Tax Mule has a purpose",
+     "does": "A delivery in the Mule, with its hold of 45, against a patrol of the same danger.",
      "metrics": [
       {
-       "key": "trade.share.earth",
-       "label": "Best trade of a day, in job fees, Earth",
-       "low": 0.4,
-       "high": 0.9,
+       "key": "cargo.mule.earth",
+       "label": "Delivery in the Mule, plain job = 1, Earth",
+       "low": 1.2,
+       "high": 1.6,
        "unit": "x"
       },
       {
-       "key": "trade.share.moon",
-       "label": "Best trade of a day, in job fees, the Moon",
-       "low": 0.4,
-       "high": 0.9,
+       "key": "cargo.mule.moon",
+       "label": "Delivery in the Mule, plain job = 1, the Moon",
+       "low": 1.2,
+       "high": 1.6,
        "unit": "x"
       },
       {
-       "key": "trade.share.mars",
-       "label": "Best trade of a day, in job fees, Mars",
-       "low": 0.4,
-       "high": 0.9,
+       "key": "cargo.mule.mars",
+       "label": "Delivery in the Mule, plain job = 1, Mars",
+       "low": 1.2,
+       "high": 1.6,
        "unit": "x"
       },
       {
-       "key": "trade.share.ledger",
-       "label": "Best trade of a day, in job fees, the Ledger",
-       "low": 0.4,
-       "high": 0.9,
+       "key": "cargo.mule.ledger",
+       "label": "Delivery in the Mule, plain job = 1, the Ledger",
+       "low": 1.2,
+       "high": 1.6,
        "unit": "x"
       }
      ],
-     "fly": "In a Mule with an empty hold: three trips on Mars, no jobs.",
-     "ask": "Would you do a fourth trip?",
+     "fly": "One delivery in the Mule on Mars.",
+     "ask": "Would you change ships for a delivery?",
      "knobs": [
-      "data/goods: base, swing, prices",
-      "core/trade.gd: STEP, HEAL, cut",
+      "core/jobs.gd: BULK, ROOM, fee of the courier",
       "data/ships: cargo"
      ]
     },
     {
-     "id": "smuggle",
-     "name": "Smuggling pays for the trouble",
-     "does": "Contraband risks a fine and a fight. It should beat honest goods.",
+     "id": "crates",
+     "name": "A crate worth catching",
+     "does": "What an average crate brings, against the fee of a delivery. Goods cost the same everywhere, fees grow with the region.",
      "metrics": [
       {
-       "key": "trade.smuggle.earth",
-       "label": "Best contraband of a day, in job fees, Earth",
-       "low": 0.5,
-       "high": 1.2,
-       "unit": "x"
-      },
-      {
-       "key": "trade.smuggle.moon",
-       "label": "Best contraband of a day, in job fees, the Moon",
-       "low": 0.5,
-       "high": 1.2,
-       "unit": "x"
-      },
-      {
-       "key": "trade.smuggle.mars",
-       "label": "Best contraband of a day, in job fees, Mars",
-       "low": 0.5,
-       "high": 1.2,
-       "unit": "x"
-      },
-      {
-       "key": "trade.smuggle.ledger",
-       "label": "Best contraband of a day, in job fees, the Ledger",
-       "low": 0.5,
-       "high": 1.2,
-       "unit": "x"
-      }
-     ],
-     "fly": "One load of contraband past a patrol.",
-     "ask": "Was your heart beating, and was it worth it?",
-     "knobs": [
-      "data/goods: illegal",
-      "core/customs.gd: FINE, THRILL"
-     ]
-    },
-    {
-     "id": "pirates",
-     "name": "A full hold is a target",
-     "does": "The chance of an ambush grows with what the cargo is worth, up to 55%.",
-     "metrics": [
-      {
-       "key": "trade.risk.earth",
-       "label": "Chance of an ambush with the best legal load, Earth",
-       "low": 8,
-       "high": 20,
+       "key": "cargo.crate.earth",
+       "label": "An average crate, in percent of a fee, Earth",
+       "low": 3,
+       "high": 15,
        "unit": "%"
       },
       {
-       "key": "trade.risk.moon",
-       "label": "Chance of an ambush with the best legal load, the Moon",
-       "low": 10,
-       "high": 30,
+       "key": "cargo.crate.moon",
+       "label": "An average crate, in percent of a fee, the Moon",
+       "low": 3,
+       "high": 15,
        "unit": "%"
       },
       {
-       "key": "trade.risk.mars",
-       "label": "Chance of an ambush with the best legal load, Mars",
-       "low": 15,
-       "high": 40,
+       "key": "cargo.crate.mars",
+       "label": "An average crate, in percent of a fee, Mars",
+       "low": 3,
+       "high": 15,
        "unit": "%"
       },
       {
-       "key": "trade.risk.ledger",
-       "label": "Chance of an ambush with the best legal load, the Ledger",
-       "low": 20,
-       "high": 45,
+       "key": "cargo.crate.ledger",
+       "label": "An average crate, in percent of a fee, the Ledger",
+       "low": 3,
+       "high": 15,
        "unit": "%"
       }
      ],
-     "fly": "Two trips with a full hold on Mars.",
-     "ask": "Did you think about flying with less?",
+     "fly": "Any flight: go for one crate that is not on your way.",
+     "ask": "Did you want it, or was it just there?",
      "knobs": [
-      "core/game.gd: travel, risk",
-      "core/companies.gd: ambush_risk"
+      "data/goods: base",
+      "play/pickups.gd: which goods"
      ]
     }
    ]
@@ -469,7 +427,7 @@
    "tududi": "F",
    "task": "vg8p8p8krdqdd0r",
    "question": "Are they worth it, or just filler?",
-   "does": "Eight kinds of job, new ones each day, one to five skulls. The skulls should say how hard, the fee how much.",
+   "does": "Nine kinds of job, new ones each day, one to five skulls. The skulls should say how hard, the fee how much.",
    "items": [
     {
      "id": "crowd",
@@ -594,6 +552,48 @@
       "core/region.gd: TABLE pay",
       "core/jobs.gd: fee of the kind"
      ]
+    },
+    {
+     "id": "smuggle",
+     "name": "Smuggling pays for the trouble",
+     "does": "Carry a box past a customs patrol. Through: the whole fee. Overboard or found: nothing.",
+     "metrics": [
+      {
+       "key": "jobs.smuggle.earth",
+       "label": "Pay per minute, the other jobs = 1, Earth",
+       "low": 1.0,
+       "high": 1.4,
+       "unit": "x"
+      },
+      {
+       "key": "jobs.smuggle.moon",
+       "label": "Pay per minute, the other jobs = 1, the Moon",
+       "low": 1.0,
+       "high": 1.4,
+       "unit": "x"
+      },
+      {
+       "key": "jobs.smuggle.mars",
+       "label": "Pay per minute, the other jobs = 1, Mars",
+       "low": 1.0,
+       "high": 1.4,
+       "unit": "x"
+      },
+      {
+       "key": "jobs.smuggle.ledger",
+       "label": "Pay per minute, the other jobs = 1, the Ledger",
+       "low": 1.0,
+       "high": 1.4,
+       "unit": "x"
+      }
+     ],
+     "fly": "One smuggling job with three skulls.",
+     "ask": "Was your heart beating, and was it worth it?",
+     "knobs": [
+      "core/jobs.gd: fee of the kind",
+      "core/customs.gd: FINE",
+      "play/scan.gd: NEED, PATIENCE"
+     ]
     }
    ]
   },
@@ -669,7 +669,7 @@
        "unit": "%"
       }
      ],
-     "fly": "Fly with a full hold until it happens.",
+     "fly": "Jump from system to system until it happens.",
      "ask": "Scary, annoying, or both?",
      "knobs": [
       "core/jobs.gd: KINDS.ambush",
