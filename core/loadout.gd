@@ -133,11 +133,7 @@ static func give_part(part: Dictionary) -> void:
 ## Parts on sale here: tier within the station's tech level, not "unique".
 static func stock(sl: String, station := "") -> Array:
 	var l: Dictionary = DB.item("stations", station if station != "" else Game.p.station)
-	return Shelf.today((DB.all("weapons") + DB.all("gear")).filter(func(w): return w.slot == kind(sl) and sold_at(w, l)), l.id)
-
-static func sold_at(w: Dictionary, l: Dictionary) -> bool:
-	if w.get("unique", false) or w.get("legend", false) or float(w.get("tier", 1)) > float(l.tech): return false
-	return not w.has("only_at") or l.id in w.only_at
+	return Shelf.today((DB.all("weapons") + DB.all("gear")).filter(func(w): return w.slot == kind(sl) and Catalogue.sold_at(w, l)), l.id)
 
 # ---------- ships ----------
 static func ship_stock(station := "") -> Array:

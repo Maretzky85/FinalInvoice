@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "migrate", "flights", "pilot", "threat", "wishes", "earned", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "push", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "hired", "shots", "lab", "keepers", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks", "voices"]
+const GROUPS := ["scripts", "migrate", "flights", "pilot", "threat", "wishes", "earned", "takeoff", "tape", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "push", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "hired", "shots", "lab", "keepers", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks", "voices"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -142,6 +142,58 @@ func earned() -> void:
 	ok(Loadout.buy_back(0) and int(Game.p.credits) == 100000 and Game.p.stash[-1].id == "vulcan", "bought back for the same money")
 	Encounters.apply({"cr": 1}, [])
 	ok(int(Game.p.stats.earned) > was and int(Game.p.stats.earned) - was == int(Game.p.credits) - 100000, "a gift is")
+
+## Every door into a flight leads to the same one, and it can be flown again.
+func takeoff() -> void:
+	Game.p = Dev.career(3)
+	var buff: String = DB.all("buffs")[0].id
+	for late in [false, true]:
+		Game.p.flags.buffs = [buff]
+		var flown := Takeoff.of(DB.item("missions", "mars_2"), late)
+		ok(flown.buffs == [buff] and Encounters.buffs().is_empty(), "the buff is used, late start: %s" % late)
+		for from_boss in [false, true]:
+			var twice := Takeoff.again(flown, from_boss)
+			ok(twice.get("buffs", []) == [buff], "and still there the second time, late start: %s, then %s" % [late, from_boss])
+			ok(Takeoff.boss_time(twice) > 0.0 or from_boss, "all of it, or only the end")
+	var job := Jobs.make("patrol", "mars", 1, 0.5, 2)
+	job.riders = []
+	Game.p.stats.missions = 20
+	ok(Pact.toggle(job, Pact.choices(job)[0].id) and Takeoff.of(job).riders.size() == 1 and Takeoff.of(job).own.size() == 1, "the pilot's own small print is signed")
+	# the lab offers what the port offers
+	Dev.fresh()
+	Dev.sign_up("job", "patrol")
+	for l in DB.all("stations"):
+		Game.p.station = l.id
+		var want := Jobs.make("patrol", Systems.of(l.id), int(Dev.setup.mission.sd), Pilot.power(), 3)
+		ok(Dev.mission().scene == want.scene and Dev.mission().events.size() == want.events.size(), "%s: the lab flies %s, the port %s" % [l.id, Dev.mission().scene, want.scene])
+		for q in [["job", "duel"], ["hole", "rift_1"]]:
+			Dev.sign_up(q[0], q[1])
+			ok(DB.has("regions", str(Dev.mission().region)) and LabFit.words(LabFit.of(Dev.mission())).size() == 2, "%s: the lab knows where %s is" % [l.id, q[1]])
+		Dev.sign_up("job", "patrol")
+
+## Files of events: numbered parts of one session, the oldest make room.
+func tape() -> void:
+	var dir := "user://test_tape"
+	for f in Tape.files(dir): DirAccess.remove_absolute(f)
+	var t := Tape.new(dir, 3)
+	t.flush()
+	ok(t.is_blank() and Tape.files(dir).is_empty(), "nothing happened, nothing written")
+	for i in Tape.FULL + 1: t.add(i * 0.1, "x", {"i": i})
+	ok(Tape.files(dir).size() == 1 and t.events.size() == 1 and not t.is_blank(), "a full part is written at once")
+	t.flush()
+	var all := Tape.files(dir).map(func(f): return JSON.parse_string(FileAccess.get_file_as_string(f)))
+	ok(all.size() == 2 and all[0].session == all[1].session and int(all[0].part) == 0 and int(all[1].part) == 1 and all[0].events.size() == Tape.FULL, "two parts of one session")
+	for k in ["session", "install", "part", "version", "system", "started", "events"]: ok(all[0].has(k), "tools and server need " + k)
+	for i in 3:
+		t.add(0.0, "y", Tape.short({"text": "z".repeat(999), "n": 1}))
+		t.flush()
+	ok(Tape.files(dir).size() == 3 and JSON.parse_string(FileAccess.get_file_as_string(Tape.files(dir)[-1])).events[0][2].text.length() == Tape.LONG, "the oldest are gone, long texts are cut")
+	var was := t.session
+	t.add(0.0, "secret", {})
+	t.rewind()
+	ok(t.is_blank() and t.session != was, "a new session knows nothing of the old one")
+	for f in Tape.files(dir): DirAccess.remove_absolute(f)
+	DirAccess.remove_absolute(dir)
 
 ## Files as version 0.59 wrote them, read by this one: nothing of the player's is lost, and it happens once.
 func migrate() -> void:
@@ -770,7 +822,7 @@ func odd() -> void:
 	ok(all.size() == 11, "eleven odd guns: %d" % all.size())
 	Game.p = Game.new_profile()
 	for w in all:
-		ok(DB.all("stations").any(func(l): return Loadout.sold_at(w, l)), w.id + ": sold somewhere")
+		ok(DB.all("stations").any(func(l): return Catalogue.sold_at(w, l)), w.id + ": sold somewhere")
 		ok(Loadout.max_level(w.id) == 7, w.id + ": seven levels")
 	for w in all:
 		var q := _range({"id": w.id, "lvl": 3})
@@ -906,8 +958,8 @@ func lab() -> void:
 	Game.save()
 	ok(FileAccess.get_file_as_string(Game.save_path(0)) == before, "file 1 is untouched")
 	for d in DB.all("missions"):
-		var c := Dev.cut(d)
-		if Dev.boss_time(d) > 0.0: ok(c.events.size() < d.events.size() and c.events.any(func(e): return e.has("boss")) and c.whole == d, d.id + ": from the boss")
+		var c := Takeoff.cut(d)
+		if Takeoff.boss_time(d) > 0.0: ok(c.events.size() < d.events.size() and c.events.any(func(e): return e.has("boss")) and c.whole == d, d.id + ": from the boss")
 		else: ok(c == d, d.id + ": nothing to cut")
 	# what is chosen is remembered, and a test leaves no trace
 	Dev.fresh()
@@ -980,8 +1032,8 @@ func lab() -> void:
 	ok(LabFit.of(Jobs.endless()).is_empty(), "the endless shift fits everybody")
 	for l in 4:
 		Dev.start(l + 1)
-		ok(DB.item("stations", Game.p.station).region == Dev.REGIONS[l], "a pilot stands where he belongs")
-	ok(["pulse", "wave", "plasma", "beam"].map(func(i): return Dev.stage(DB.part(i))) == [0, 1, 2, 3], "stages")
+		ok(DB.item("stations", Game.p.station).region == Region.ORDER[l], "a pilot stands where he belongs")
+	ok(["pulse", "wave", "plasma", "beam"].map(func(i): return Catalogue.stage(DB.part(i))) == [0, 1, 2, 3], "stages")
 	for i in 5:
 		Dev.hire(str(i))
 		ok(LabFit.of(DB.item("missions", Dev.FIRST[i])).fair and not Dev.changed(), "%s fits his first war" % Dev.STARTS[i])
@@ -1568,7 +1620,7 @@ func legends() -> void:
 	ok(all.size() == 11, "eleven legendary parts")
 	for w in all:
 		ok(str(w.get("quirk", "")) != "" and Loadout.max_level(w.id) >= 5, w.id + ": data")
-		for l in DB.all("stations"): ok(not Loadout.sold_at(w, l), w.id + ": not in shops")
+		for l in DB.all("stations"): ok(not Catalogue.sold_at(w, l), w.id + ": not in shops")
 	var seen := {}
 	Game.p = Game.new_profile()
 	for i in 300:

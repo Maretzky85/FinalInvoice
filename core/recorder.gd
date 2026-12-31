@@ -5,14 +5,10 @@ extends Node
 ## What is recorded has to be named in Courier.terms(). Never anything the player typed.
 const DIR := "user://recordings"
 const PART := 60.0
-const FULL := 2500               ## events in a part
 const KEEP := 240                ## parts that wait for the internet; the oldest go first
 const USED := ["swap", "missile", "special", "overtime", "mode"]
 static var me: Recorder
-var session := Notebook.new_id()
-var started := Time.get_datetime_string_from_system()
-var part := 0
-var events := []
+var tape := Tape.new(DIR, KEEP)
 var age := 0.0
 var sec := 0.0                   ## until the next look at the flight
 var frames := []
@@ -31,21 +27,14 @@ static func note(kind: String, d := {}) -> void:
 ## Deletes all recordings of this player, here and on the server.
 static func wipe() -> void:
 	if me:          # what follows belongs to a new session
-		me.events.clear()
-		me.session = Notebook.new_id()
-		me.started = Time.get_datetime_string_from_system()
-		me.part = 0
+		me.tape.rewind()
 		me.place = ""
-	for f in files(): DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	for f in files(): DirAccess.remove_absolute(f)
 	Game.settings.wipe = true
 	Game.save_settings()
 	if Courier.me: Courier.me.hurry()
 
-static func files() -> Array:
-	var a := Array(DirAccess.get_files_at(DIR)) if DirAccess.dir_exists_absolute(DIR) else []
-	a = a.filter(func(f): return f.ends_with(".json"))
-	a.sort()
-	return a.map(func(f): return DIR + "/" + f)
+static func files() -> Array: return Tape.files(DIR)
 
 func _ready() -> void:
 	me = self
@@ -65,23 +54,15 @@ func _exit_tree() -> void:
 	if me == self: me = null
 
 func _add(kind: String, d: Dictionary) -> void:
-	if events.is_empty() and part == 0:
+	var now := Time.get_ticks_msec() / 1000.0
+	if tape.is_blank():
 		var v := DisplayServer.window_get_size()
-		events.append([0.0, "start", {"screen": "%dx%d" % [v.x, v.y], "quality": str(Game.settings.quality), "hud": str(Game.settings.get("hud", "")), "dolores": str(Game.settings.get("dolores", ""))}])
-	for k in d: if d[k] is String: d[k] = d[k].left(200)
-	events.append([snappedf(Time.get_ticks_msec() / 1000.0, 0.01), kind, d])
-	if events.size() >= FULL: _flush()
+		tape.add(0.0, "start", {"screen": "%dx%d" % [v.x, v.y], "quality": str(Game.settings.quality), "hud": str(Game.settings.get("hud", "")), "dolores": str(Game.settings.get("dolores", ""))})
+	tape.add(now, kind, Tape.short(d))
 
 func _flush() -> void:
 	age = 0.0
-	if events.is_empty(): return
-	DirAccess.make_dir_recursive_absolute(DIR)
-	var f := FileAccess.open("%s/%s_%s_%04d.json" % [DIR, started.replace(":", "-"), session.left(8), part], FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify({"session": session, "install": Courier.install(), "part": part, "version": ProjectSettings.get_setting("application/config/version", "?"), "system": OS.get_name(), "started": started, "events": events}))
-	part += 1
-	events = []
-	var old := files()
-	for i in old.size() - KEEP: DirAccess.remove_absolute(ProjectSettings.globalize_path(old[i]))
+	tape.flush()
 
 func _input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion or (e is InputEventJoypadMotion and absf(e.axis_value) < 0.4): return

@@ -23,7 +23,7 @@ func _build() -> void:
 	view = UiPartView.put(self, Rect2(size.x - VIEW_W, 0, VIEW_W, size.y - 10.0))
 	list = UiList.make(self, Rect2(0, 0, size.x - VIEW_W - 16.0, size.y))
 	if not Loadout.needed(slot): _row("", "EMPTY", {"icon": "cross", "sub": "Nothing in this place."})
-	var all := Dev.parts(Loadout.kind(slot))
+	var all := Catalogue.parts(Loadout.kind(slot))
 	for g in UiGist.GROUPS:
 		var some := all.filter(func(w): return UiGist.group(w) == g[0])
 		if some.is_empty(): continue

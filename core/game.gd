@@ -227,7 +227,7 @@ func jobs(station := "") -> Array:
 func start_mission(def: Dictionary) -> void:
 	Loadout.takeoff()
 	save()
-	def = Encounters.prepare(Pact.sign_job(def))
+	def = Takeoff.of(def)
 	goto("brief" if def.has("brief") else "mission", {"mission": def})
 
 ## Lost tries in a row at this story mission, 0 to 4.

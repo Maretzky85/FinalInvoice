@@ -23,7 +23,7 @@ static func worn(parts: Dictionary) -> bool:
 static func surprise() -> void:
 	var got := {}
 	for sl in Loadout.SLOTS:
-		var all := Dev.parts(Loadout.kind(sl)).filter(func(w): return not w.id in [got.get("front"), Game.p.loadout[sl].id if Game.p.loadout[sl] != null else ""])
+		var all := Catalogue.parts(Loadout.kind(sl)).filter(func(w): return not w.id in [got.get("front"), Game.p.loadout[sl].id if Game.p.loadout[sl] != null else ""])
 		if sl == "generator": all = all.filter(func(w): return int(w.get("tier", 1)) >= 3)
 		got[sl] = all.pick_random().id
 	wear(got)

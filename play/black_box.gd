@@ -1,19 +1,17 @@
 class_name BlackBox
 extends Node
 ## Writes down one flight of the test lab, ten times a second: where the pilot was, how they were doing, what was shot at them and what hit them. For the balance (docs/BALANCE.md); read by tools/flights.py.
-## Never the player's own flights: those belong to Recorder. Files have the same form as its parts: events are [clock of the flight, kind, {..}].
+## Never the player's own flights: those belong to Recorder. The files: Tape. The seconds of an event are the clock of the flight.
 ## Courier sends them if this computer has the lab's key, and moves them to SENT: a copy always stays here.
 const DIR := "user://lab_flights"
 const SENT := "sent"
 const REFUSED := "refused"       ## the server did not want them
 const EVERY := 0.1
 const NEAR := 3.0                ## a shot this close is one to think about
-const FULL := 2500               ## events in a part
 const KEEP := 400                ## files in a folder; the oldest go first
-static var last := {}            ## the flight that ended last, for the answers after it: {session, started, part}
+static var last: Tape            ## the flight that ended last, for the answers after it
 var m: Mission
-var me := {"session": Notebook.new_id(), "started": Time.get_datetime_string_from_system(), "part": 0}
-var events := []
+var tape := Tape.new(DIR, KEEP)
 var at := -1.0
 var burns := {}                  ## what hurts all the time (lasers, gravity) -> damage since the last look
 var closed := false
@@ -54,46 +52,25 @@ func close(r: Dictionary) -> void:
 	if closed: return
 	closed = true
 	_add("end", {"won": bool(r.get("win", false)), "left": r.is_empty(), "secs": int(m.clock), "hits": int(m.tally.hits), "kills": int(m.tally.kills), "of": int(m.tally.total), "low": snappedf(float(r.get("low", 0.0)), 0.01)})
-	_flush()
-	last = me
+	tape.flush()
+	last = tape
 
 func _exit_tree() -> void: close({})          # walked out, or started again
 
-func _add(kind: String, d: Dictionary) -> void:
-	events.append([snappedf(m.clock, 0.01), kind, d])
-	if events.size() >= FULL: _flush()
-
-func _flush() -> void:
-	_write(me, events)
-	events = []
+func _add(kind: String, d: Dictionary) -> void: tape.add(m.clock, kind, d)
 
 ## What the pilot thought of it: a last part of its own, because the rest may be on its way already.
 static func rate(d: Dictionary) -> void:
-	if last.is_empty(): return
-	for k in d: if d[k] is String: d[k] = d[k].left(200)
-	_write(last, [[0.0, "rate", d]])
-	last = {}
-
-static func _write(who: Dictionary, list: Array) -> void:
-	DirAccess.make_dir_recursive_absolute(DIR)
-	var f := FileAccess.open("%s/%s_%s_%02d.json" % [DIR, who.started.replace(":", "-"), who.session.left(8), who.part], FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify({"session": who.session, "install": Courier.install(), "part": who.part, "version": ProjectSettings.get_setting("application/config/version", "?"), "system": OS.get_name(), "started": who.started, "events": list}))
-	who.part += 1
-	_tidy(DIR)
+	if last == null: return
+	last.add(0.0, "rate", Tape.short(d))
+	last.flush()
+	last = null
 
 ## Those that wait to be sent.
-static func files(dir := DIR) -> Array:
-	var a := Array(DirAccess.get_files_at(dir)) if DirAccess.dir_exists_absolute(dir) else []
-	a = a.filter(func(f): return f.ends_with(".json"))
-	a.sort()
-	return a.map(func(f): return dir + "/" + f)
+static func files(dir := DIR) -> Array: return Tape.files(dir)
 
 static func put_away(path: String, where: String) -> void:
 	var dir := DIR + "/" + where
 	DirAccess.make_dir_recursive_absolute(dir)
 	DirAccess.rename_absolute(path, dir + "/" + path.get_file())
-	_tidy(dir)
-
-static func _tidy(dir: String) -> void:
-	var a := files(dir)
-	for i in a.size() - KEEP: DirAccess.remove_absolute(a[i])
+	Tape.tidy(dir, KEEP)

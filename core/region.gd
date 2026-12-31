@@ -11,4 +11,7 @@ const TABLE := {
 ## case, tier: how good parts in briefcases and rewards are. rift: fee of a rift compared to a job.
 ## rival: boss id of the duel. loan: sidekick lent by the union.
 
+## The regions as the story goes through them.
+const ORDER := ["earth", "moon", "mars", "ledger"]
+
 static func of(id: String) -> Dictionary: return TABLE.get(id, TABLE.earth)

@@ -72,7 +72,7 @@ func _ready() -> void:
 	check(left[0] == 1 and not Courier.allowed(), "quit quits")
 	fb._close()
 	await wait(1.6)
-	check(fb.busy and Recorder.me.events.is_empty() and (await server()).log.is_empty(), "nothing is recorded or sent before the agreement, and it asks again")
+	check(fb.busy and Recorder.me.tape.events.is_empty() and (await server()).log.is_empty(), "nothing is recorded or sent before the agreement, and it asks again")
 	var box: UiModal = fb.stage.find_children("*", "UiModal", true, false)[0]
 	await push(JOY_BUTTON_DPAD_DOWN)
 	var on := get_viewport().gui_get_focus_owner()
@@ -201,7 +201,7 @@ func recordings() -> void:
 	await now()
 	check(Recorder.files().is_empty() and (await server()).parts.is_empty() and not Game.settings.has("wipe"), "deleted here and there")
 	Recorder.note("press", {"what": "late"})
-	check(Recorder.me.events.is_empty(), "and nothing more is recorded")
+	check(Recorder.me.tape.events.is_empty(), "and nothing more is recorded")
 
 ## A flight of the test lab goes through its own door with its own key, answers and all; a copy stays here.
 func laboratory() -> void:

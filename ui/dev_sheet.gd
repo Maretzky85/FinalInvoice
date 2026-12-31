@@ -74,7 +74,7 @@ func _main() -> void:
 	_row("WIN THIS", _out.bind(func(): m.finish(true)))
 	list.heading("START THIS FLIGHT AGAIN", Ui.CYAN)
 	_row("FROM THE BEGINNING", _again.bind(false))
-	if Dev.boss_time(_whole()) > 0.0: _row("JUST BEFORE THE BOSS", _again.bind(true))
+	if Takeoff.boss_time(Takeoff.again(_flown(), false)) > 0.0: _row("JUST BEFORE THE BOSS", _again.bind(true))
 	_parts_rows()
 	_row("DONE", close, "", "", Ui.GOLD)
 
@@ -87,11 +87,11 @@ func _kinds() -> void:
 	_back()
 
 func _parts(kind: String) -> void:
-	for w in Dev.parts(kind):
+	for w in Catalogue.parts(kind):
 		var note := "%s, %s" % [UiGist.number(Dev.part(w.id)), UiGist.words(Dev.part(w.id))]
 		_row(str(w.name).to_upper(), func():
 			word = "%s is on your ship." % w.name if Dev.fit(w.id) else "This ship has no slot for that."
-			_fill(), note, Dev.RANKS[Dev.rank(w)], [Ui.CYAN, Ui.GREEN, Ui.PURPLE, Ui.ORANGE][Dev.rank(w)])
+			_fill(), note, Catalogue.RANKS[Catalogue.rank(w)], [Ui.CYAN, Ui.GREEN, Ui.PURPLE, Ui.ORANGE][Catalogue.rank(w)])
 	_back()
 
 func _back() -> void: _row("BACK", _to.bind("main"), "", "", Ui.GOLD)
@@ -101,14 +101,12 @@ func _out(cb: Callable) -> void:
 	get_tree().paused = false
 	cb.call()
 
-## The mission as it was signed: m.def has been worked on since.
-func _whole() -> Dictionary:
-	var def: Dictionary = Game.args.get("mission", m.def)
-	return def.get("whole", def)
+## The flight as it took off: m.def has been worked on since.
+func _flown() -> Dictionary: return Game.args.get("mission", m.def)
 
 func _again(boss: bool) -> void:
-	var def := _whole()
-	_out(func(): Game.goto("mission", {"mission": Dev.cut(def) if boss else def}))
+	var def := Takeoff.again(_flown(), boss)
+	_out(func(): Game.goto("mission", {"mission": def}))
 
 func on_key(a: String) -> bool:
 	if page == "main" or not a in ["ui_cancel", "pause"]: return false

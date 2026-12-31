@@ -6,12 +6,12 @@ const GROUPS := [["energy", "ENERGY", "Good against shields."], ["kinetic", "KIN
 
 ## The group it is listed in: found things apart, guns by damage.
 static func group(w: Dictionary) -> String:
-	if Dev.rank(w) >= 2: return "legend" if Dev.rank(w) == 3 else "found"
+	if Catalogue.rank(w) >= 2: return "legend" if Catalogue.rank(w) == 3 else "found"
 	return "shop" if w.slot in ["special", "shield", "generator"] else Arms.cls_raw(w)
 
 ## Where in the story parts like this belong: [name, colour].
 static func stage(w: Dictionary) -> Array:
-	var r: Dictionary = DB.item("regions", Dev.REGIONS[Dev.stage(w)])
+	var r: Dictionary = DB.item("regions", Region.ORDER[Catalogue.stage(w)])
 	return [str(r.name).to_upper().trim_prefix("THE "), Ui.col_of(r)]
 
 static func number(part: Dictionary) -> String:

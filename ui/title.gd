@@ -153,7 +153,7 @@ func _card(b: UiBtn, _heat: float, ink: Color, i: int, d: Dictionary) -> void:
 	Ui.text(b, Vector2(32, 176), "Flying: %s" % sh.name, 25, ink if hot else Ui.DIM)
 	Ui.text(b, Vector2(32, 208), "%s wrecks, %d deaths" % [Ui.num(int(st.get("kills", 0))), int(st.get("deaths", 0))], 25, ink if hot else Ui.DIM)
 	for r in 4:
-		var id: String = ["earth", "moon", "mars", "ledger"][r]
+		var id: String = Region.ORDER[r]
 		var open: bool = id in d.get("regions", [])
 		b.draw_circle(Vector2(410 + r * 36, 222), 14, Ui.INK, true, -1.0, true)
 		b.draw_circle(Vector2(410 + r * 36, 222), 10, Ui.col_of(DB.item("regions", id)) if open else Color("3a3464"), true, -1.0, true)

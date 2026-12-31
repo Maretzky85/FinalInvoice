@@ -76,7 +76,7 @@ static func push(def: Dictionary) -> float: return 1.0 if Game.year() > 0 or def
 
 static func story_missions() -> Array:
 	var a := []
-	for r in Dev.REGIONS: a.append_array(Game.story(r))
+	for r in Region.ORDER: a.append_array(Game.story(r))
 	return a
 
 static func settled() -> int: return story_missions().filter(func(m): return of(m.id).ok).size()

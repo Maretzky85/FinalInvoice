@@ -148,7 +148,7 @@ func _sum(id: String) -> String:
 		"ship": return "%s: %s" % [DB.item("ships", Game.p.ship).name, _parts(["front", "front2", "shield"])]
 		"mission":
 			var m := Dev.mission()
-			return "Nothing" if m.is_empty() else str(m.name) + (", from the boss" if Dev.rules.now.late and Dev.boss_time(m) > 0.0 else "")
+			return "Nothing" if m.is_empty() else str(m.name) + (", from the boss" if Dev.rules.now.late and Takeoff.boss_time(m) > 0.0 else "")
 		"rules":
 			var a := Dev.rules.bent()
 			return ", ".join(a).capitalize() if not a.is_empty() else "As in a career"
@@ -250,9 +250,9 @@ func _page_sets() -> void:
 func _page_mission() -> void:
 	var now: Dictionary = Dev.setup.mission
 	_rule("late")
-	for r in Dev.REGIONS:
+	for r in Region.ORDER:
 		list.heading("WARS: %s" % str(DB.item("regions", r).name).to_upper(), Ui.col_of(DB.item("regions", r)))
-		for q in Game.story(r): _mission(str(q.name).to_upper(), "story_mission", q.id, "BOSS" if Dev.boss_time(q) > 0.0 else "")
+		for q in Game.story(r): _mission(str(q.name).to_upper(), "story_mission", q.id, "BOSS" if Takeoff.boss_time(q) > 0.0 else "")
 	list.heading("JOBS: %s" % str(DB.item("regions", DB.item("stations", Game.p.station).region).name).to_upper(), Ui.GOLD, "Where the pilot is. The same job until you roll another.")
 	for k in Jobs.KINDS:
 		if k == "ambush": continue

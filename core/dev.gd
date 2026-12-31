@@ -3,7 +3,6 @@ class_name Dev
 ## Opened with F12 or from the title: ui/lab.gd. In flight: play/dev_flight.gd, and ui/dev_sheet.gd in the pause menu.
 const SLOT := 90
 const RICH := 5000000
-const REGIONS := ["earth", "moon", "mars", "ledger"]
 const STARTS := ["Day one", "Earth, half way", "The Moon", "Mars", "The Ledger", "After the last war"]
 ## The story mission each of them stands before: they come with what it takes.
 const FIRST := ["earth_1", "earth_3", "moon_1", "mars_1", "ledger_1", ""]
@@ -131,21 +130,6 @@ static func part(id: String) -> Dictionary:
 	if DB.part(id).get("legend", false): q.merge({"found": true, "rare": 4, "clause": ""})
 	return q
 
-## The first region of the story where every port sells things as good as this: 0 = Earth.
-static func stage(w: Dictionary) -> int:
-	for i in REGIONS.size():
-		if DB.all("stations").all(func(l): return l.region != REGIONS[i] or l.has("system") or float(l.tech) >= float(w.get("tier", 1))): return i
-	return REGIONS.size() - 1
-
-const RANKS := ["", "ODD", "FOUND", "LEGEND"]
-static func rank(w: Dictionary) -> int: return 3 if w.get("legend", false) else (2 if w.get("unique", false) or w.has("only_at") else (1 if w.has("odd") else 0))
-
-## Everything there is of one kind of part, the plain and cheap ones first.
-static func parts(kind: String) -> Array:
-	var all := (DB.all("weapons") + DB.all("gear")).filter(func(w): return w.slot == kind)
-	all.sort_custom(func(a, b): return [rank(a), int(a.get("tier", 1)), int(a.get("price", 0))] < [rank(b), int(b.get("tier", 1)), int(b.get("price", 0))])
-	return all
-
 # ---------- the mission ----------
 static func sign_up(kind: String, id: String) -> void:
 	setup.mission.kind = kind
@@ -159,7 +143,7 @@ static func mission() -> Dictionary:
 	var here: String = DB.item("stations", Game.p.station).region
 	match q.kind:
 		"story_mission": return DB.item("missions", q.id) if DB.has("missions", q.id) else {}
-		"job": return Jobs.make(q.id, here, int(q.sd), Pilot.power(), 3) if Jobs.KINDS.has(q.id) else {}
+		"job": return Jobs.make(q.id, Systems.of(), int(q.sd), Pilot.power(), 3) if Jobs.KINDS.has(q.id) else {}
 		"shift": return Jobs.endless()
 		"hole": return Rifts.build(q.id, here) if DB.has("missions", q.id) else {}
 		"recipe":
@@ -176,12 +160,12 @@ static func career(i: int, difficulty := "normal") -> Dictionary:
 	Game.p = Game.new_profile(difficulty)
 	Loadout.from_kit(KITS[i])
 	var far := clampi(i - 1, 0, 3)
-	Game.p.regions = REGIONS.slice(0, far + 1)
-	for r in 4: if r < far or i == 5: Game.p.done.append_array(Game.story(REGIONS[r]).map(func(m): return m.id))
+	Game.p.regions = Region.ORDER.slice(0, far + 1)
+	for r in 4: if r < far or i == 5: Game.p.done.append_array(Game.story(Region.ORDER[r]).map(func(m): return m.id))
 	if i == 1: Game.p.done.append_array(["earth_1", "earth_2"])
 	Game.p.stats.missions = [0, 3, 8, 14, 20, 30][i]
 	Game.p.credits = [1000, 3000, 12000, 40000, 120000, RICH][i]
-	for l in DB.all("stations"): if l.region == REGIONS[far] and not l.has("system"):
+	for l in DB.all("stations"): if l.region == Region.ORDER[far] and not l.has("system"):
 		Game.p.station = l.id
 		break
 	var out: Dictionary = Game.p
@@ -195,7 +179,7 @@ static func pilot(m: Dictionary) -> void:
 
 static func typical(m: Dictionary) -> Dictionary:
 	var was: Dictionary = Game.p
-	var r := maxi(0, REGIONS.find(str(m.region)))
+	var r := maxi(0, Region.ORDER.find(str(m.region)))
 	var nr := int(m.get("order", 1))
 	Game.p = career(0 if r == 0 and nr == 1 else r + 1)
 	var kit: Dictionary = KITS[0 if r == 0 and nr == 1 else r + 1].duplicate()
@@ -228,7 +212,7 @@ static func walk(m: Dictionary) -> void:
 	walking = true
 	rules.honest()
 	pilot(m)
-	m = m.duplicate()
+	m = m.duplicate()          # as written, not through Takeoff: buffs and small print would spoil the measurement
 	m.walk = true
 	m.lab = true
 	Game.goto("mission", {"mission": m})
@@ -253,26 +237,11 @@ static func fit(id: String) -> bool:
 	return true
 
 static func open_all() -> void:
-	Game.p.regions = REGIONS.duplicate()
+	Game.p.regions = Region.ORDER.duplicate()
 	Game.p.stats.missions = maxi(30, int(Game.p.stats.missions))
 	for s in DB.all("ships"): if not s.id in Game.p.ships: Game.p.ships.append(s.id)
 	for q in DB.all("paints"): Paint.own(q.id)
 	Game.changed.emit()
-
-static func boss_time(def: Dictionary) -> float:
-	var t: Array = def.get("events", []).filter(func(e): return e.has("boss")).map(func(e): return float(e.t))
-	return maxf(0.0, t.min() - 6.0) if not t.is_empty() else 0.0
-
-## The same mission without everything before its first boss.
-static func cut(def: Dictionary) -> Dictionary:
-	var from := boss_time(def)
-	if from <= 0.0: return def
-	var whole := def
-	def = def.duplicate(true)
-	def.whole = whole
-	def.events = def.events.filter(func(e): return float(e.t) >= from)
-	for e in def.events: e.t = float(e.t) - from
-	return def
 
 ## The chosen test. It leads back to the lab (ui/results.gd), and nothing of it is kept.
 static func fly() -> void:
@@ -280,4 +249,4 @@ static func fly() -> void:
 	trial = true
 	var def := mission().duplicate()
 	def.lab = true
-	Game.goto("mission", {"mission": Encounters.prepare(cut(def) if rules.now.late else def)})
+	Game.goto("mission", {"mission": Takeoff.of(def, rules.now.late)})

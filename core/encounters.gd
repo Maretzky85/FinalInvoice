@@ -180,7 +180,7 @@ static func apply(fx: Dictionary, chips: Array) -> Dictionary:
 			"lose_illegal":
 				for g in Cargo.illegal(): chips.append(["-%d %s" % [Cargo.remove(g, Cargo.have(g)), DB.item("goods", g).name], -1])
 			"part":
-				var tier: float = clampf(1.0 + ["earth", "moon", "mars", "ledger"].find(DB.item("stations", Game.p.station).region) + float(v), 1.0, 4.0)
+				var tier: float = clampf(1.0 + Region.ORDER.find(DB.item("stations", Game.p.station).region) + float(v), 1.0, 4.0)
 				var q := Arms.roll(tier)
 				Loadout.give_part(q)
 				chips.append([Arms.title(q), 1])
