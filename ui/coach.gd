@@ -63,7 +63,7 @@ static func for_page(page: UiPage) -> Array:
 			o.append(["rear", "This one shoots backwards. Remember it when somebody comes from behind.", page.slots.get("rear")])
 		"hangar": o.append(["ships", "Ships. Too dear for now, dear. Each one has a trick of its own, so have a look and save up.", null])
 		"market": o.append(["market", "Optional. Buy what is cheap here and sell it where it is dear. You can win this war without a single noodle.", null])
-		"news": o.append(["companies", "This company owns the port and pays for some of the jobs. Work for it and it likes you: cheaper parts, better tips. You can ignore it for now.", page.corp])
+		"news": o.append(["companies", "This company owns the port and pays for some of the jobs. Work for it and it likes you: cheaper parts, better tips. You can ignore it for now.", page.company])
 		"bar": o.append(["bar", "Optional too. Everybody here talks to you once a day. Some know secrets, some have work, one is a goose.", null])
 	for q in o: if not seen(q[0]): return q
 	return []

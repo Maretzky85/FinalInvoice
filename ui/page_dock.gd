@@ -18,7 +18,7 @@ var dark := []                   ## buildings that are still closed for a new pi
 
 func open() -> void:
 	var h := size.y
-	S = StationArt.style(base.loc.get("look", "port"))
+	S = StationArt.style(base.station.get("look", "port"))
 	ground = h - 356.0
 	UiPanel.make(self, Rect2(Vector2.ZERO, size), Ui.CYAN, _plaza, {"frame": false})
 	for k in ["jobs", "hangar", "market", "bar", "outfit"]:
@@ -26,7 +26,7 @@ func open() -> void:
 		var b := Building.new()
 		b.role = k
 		b.S = S
-		b.sign = str(base.loc.bar.name) if k == "bar" else str(S.signs[k])
+		b.sign = str(base.station.bar.name) if k == "bar" else str(S.signs[k])
 		b.note = _note(k)
 		var bh := minf((ground - 215.0) * float(a[2]), 330.0)
 		var mx := 10.0 if k == "bar" else 56.0          # a layer left of the window edge would not be drawn at all
@@ -67,7 +67,7 @@ func open() -> void:
 	_nb(plate, pad, pad, spots.outfit, spots.outfit)
 	base.prompts([["move", "Choose"], ["ui_accept", "OK"], ["tabs", "Switch page"], ["ui_cancel", "Menu: what now?"]])
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(base.loc.id)
+	rng.seed = hash(base.station.id)
 	for i in 9: folk.append([rng.randf_range(0, size.x), ground + rng.randf_range(30, 48) + (i % 2) * 14.0, rng.randf_range(38, 80) * (1.0 if i % 2 else -1.0), i + rng.randi() % 40, rng.randf() * 9.0, rng.randf() * 20.0])
 	folk.sort_custom(func(a, b): return a[1] < b[1])
 
@@ -86,7 +86,7 @@ func _note(k: String) -> String:
 			var n := People.guests().filter(func(g): return not g.used).size()
 			return "%d stranger%s talking" % [n, "" if n == 1 else "s"] if n > 0 else "Everybody is talked out"
 		"jobs":
-			var n := Game.contracts().size()
+			var n := Game.jobs().size()
 			return "%d contract%s" % [n, "" if n == 1 else "s"]
 		"outfit":
 			var n: int = base.tempt.can
@@ -106,7 +106,7 @@ func _plaza(c: Control) -> void:
 	for i in range(-11, 12): c.draw_line(Vector2(m + i * 92.0, g), Vector2(m + i * 250.0, size.y + 90), Color(S.trim, 0.13), 2.0, true)
 	for y in [40.0, 100.0, 190.0, 310.0]: c.draw_line(Vector2(-700, g + y), Vector2(w + 700, g + y), Color(S.trim, 0.13), 2.0, true)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(str(base.loc.id) + "props")
+	rng.seed = hash(str(base.station.id) + "props")
 	for x in [346, 684, 1150, 1492]: StationArt.prop(c, S.prop, Vector2(x + rng.randf_range(-6, 6), g + rng.randf_range(16, 26)), rng.randf_range(0.9, 1.15), rng.randi() % 60)
 	var p := Vector2(m, size.y - 66)                                    # the landing pad
 	for r in [[320.0, 100.0, 0.5], [296.0, 90.0, 0.0]]: c.draw_colored_polygon(StationArt.fan(p, r[0], r[1], 0, TAU, 44), Ui.INK if r[2] > 0.0 else S.wall.darkened(0.35))
@@ -159,7 +159,7 @@ func _pad(h: float) -> void:
 		Ui.text(c, Vector2(250, 10), "%s, hold %d / %d" % [str(s.name).capitalize(), Game.cargo_used(), Game.cargo_max()], 24, ink, {"w": 260.0, "al": 2})
 
 func _keeper(h: float) -> void:
-	var face := UiPortrait.make(self, Rect2(4, h - 220, 200, 220), base.loc.keeper.id)
+	var face := UiPortrait.make(self, Rect2(4, h - 220, 200, 220), base.station.keeper.id)
 	face.talk(base.line.length() * 0.05)
 	UiPanel.make(self, Rect2(196, h - 236, 410, 236), face.col, func(c):
 		var fs := 27
@@ -167,7 +167,7 @@ func _keeper(h: float) -> void:
 		Ui.balloon(c, Rect2(26, 6, 376, 182), Vector2(2, 112))
 		Ui.para(c, Vector2(54, 97 - Ui.para_h(base.line, 320.0, fs) * 0.5), base.line, 320.0, fs, Ui.INK, {"al": 1, "chars": int(c.t * 50.0)})
 		if c.t * 50.0 > base.line.length() + 30.0: c.live = false
-		Ui.caption(c, Vector2(20, 192), base.loc.keeper.name, 26, face.col), {"frame": false, "live": true})
+		Ui.caption(c, Vector2(20, 192), base.station.keeper.name, 26, face.col), {"frame": false, "live": true})
 
 func _story(h: float) -> void:
 	var r := Rect2(size.x - 616, h - 176, 612, 140)
@@ -177,16 +177,16 @@ func _story(h: float) -> void:
 		o.erase("badge")
 		o.sub = "You have shot everything with a budget. Contracts still pay."
 		plate = UiBtn.at(self, r, "NO MORE WARS", func(): base.show_tab("jobs"), o)
-	elif stop == Game.p.loc:
-		var m := Game.next_story(base.loc.region)
-		o.sub = "Fly it now. Pays %s." % Ui.cr(Contracts.quote(m))
+	elif stop == Game.p.station:
+		var m := Game.next_story(base.station.region)
+		o.sub = "Fly it now. Pays %s." % Ui.cr(Jobs.quote(m))
 		plate = UiBtn.at(self, r, str(m.name).to_upper(), func():
 			base.sign_on(m), o)
 	else:
-		var m := Game.next_story(DB.item("locations", stop).region)
-		var d := Systems.days_total(Game.p.loc, stop)
+		var m := Game.next_story(DB.item("stations", stop).region)
+		var d := Systems.days_total(Game.p.station, stop)
 		o.icon = "arrow"
-		o.sub = "Fly there: %s, %s" % [str(DB.item("locations", stop).name).capitalize(), "no time at all" if d == 0 else "%d day%s" % [d, "" if d == 1 else "s"]]
+		o.sub = "Fly there: %s, %s" % [str(DB.item("stations", stop).name).capitalize(), "no time at all" if d == 0 else "%d day%s" % [d, "" if d == 1 else "s"]]
 		plate = UiBtn.at(self, r, str(m.name).to_upper(), func(): base.leave("map", {"fly": stop}), o)
 
 ## What waits for the next mission, and who is aboard.

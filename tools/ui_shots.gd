@@ -51,7 +51,7 @@ func sample() -> void:
 	if late:
 		Game.p.credits = 86400
 		Game.p.regions = ["earth", "moon", "mars"]
-		Game.p.loc = "mars_bazaar"
+		Game.p.station = "mars_bazaar"
 		Game.p.flags.landed = "mars_bazaar"
 		Game.p.ships.append("mule")
 		Game.p.ship = "mule"
@@ -236,7 +236,7 @@ func run() -> void:
 		await press("ui_accept")
 		await shot("mods_pick", 0.8)
 	if want("dock"):                                      # every station; names like dock_mars_dig
-		for l in DB.all("locations"):
+		for l in DB.all("stations"):
 			if not want("dock_" + l.id): continue
 			travelled(l.id)
 			Game.goto("base")
@@ -254,7 +254,7 @@ func run() -> void:
 			await shot("bar_" + q[0] + "_2", 0.4)
 	if want("bar_tender"):                                # charts for sale, a drink, a result
 		sample()
-		Game.p.loc = "earth_port"
+		Game.p.station = "earth_port"
 		Game.goto("base", {"tab": "bar"})
 		await get_tree().create_timer(0.8).timeout
 		await press("ui_left")
@@ -267,7 +267,7 @@ func run() -> void:
 		Game.screen = null
 		var ids := {}
 		for q in DB.all("people"): if q.has("who"): ids[q.who] = true
-		for l in DB.all("locations"): ids[l.keeper.id] = true
+		for l in DB.all("stations"): ids[l.keeper.id] = true
 		ids["gerald"] = true
 		var c := Control.new()
 		add_child(c)
@@ -298,7 +298,7 @@ func run() -> void:
 				Game.screen.look(false, s.id)
 				await shot("map_all_" + s.id, 0.3)
 		for r in Systems.rifts():
-			Game.p.loc = Systems.stations(r.system)[0].id
+			Game.p.station = Systems.stations(r.system)[0].id
 			Game.goto("map")
 			await get_tree().create_timer(0.8).timeout
 			Ui.grab(Game.screen.nodes["rift:" + str(r.id)])
@@ -333,8 +333,8 @@ func run() -> void:
 			sample()
 			worldly()
 			var rs: Array = DB.item("encounters", id).get("if", {}).get("regions", [])
-			if not rs.is_empty(): Game.p.loc = DB.all("locations").filter(func(l): return l.region == rs[0])[0].id
-			Game.goto("encounter", {"id": id, "to": Game.p.loc})
+			if not rs.is_empty(): Game.p.station = DB.all("stations").filter(func(l): return l.region == rs[0])[0].id
+			Game.goto("encounter", {"id": id, "to": Game.p.station})
 			await shot("enc_" + id, 3.2)
 			if id in ["toll", "ghost", "goose"]:
 				Game.screen._pick({"toll": 1, "ghost": 0, "goose": 1}[id])
@@ -343,9 +343,9 @@ func run() -> void:
 		sample()
 		Game.goto("map")
 		await get_tree().create_timer(0.6).timeout
-		Game.screen._ambush(Contracts.make("ambush", "earth", 5, 0.2))
+		Game.screen._ambush(Jobs.make("ambush", "earth", 5, 0.2))
 		await shot("ambush", 0.9)
-	if want("contract"): await contracts()
+	if want("job"): await jobs()
 	if want("brief"):
 		sample()
 		Game.goto("brief", {"mission": demo_mission()})
@@ -409,9 +409,9 @@ func run() -> void:
 		await shot("ending_2", 2.5)
 	if want("pause"):
 		if Game.screen: Game.screen.queue_free()
-		var war := Mission.new()                          # only for its name
-		war.def = DB.item("missions", "earth_5")
-		Game.screen = war
+		var story_mission := Mission.new()                          # only for its name
+		story_mission.def = DB.item("missions", "earth_5")
+		Game.screen = story_mission
 		var p: Control = load("res://ui/pause.gd").new()
 		add_child(p)
 		await shot("pause", 0.8)
@@ -423,17 +423,17 @@ func run() -> void:
 		await shot("options_sound", 0.4)
 		p.queue_free()
 		Game.screen = null
-		war.free()
+		story_mission.free()
 
 ## A late profile with every region and lane open, standing at a station.
-func travelled(loc: String) -> void:
+func travelled(station: String) -> void:
 	sample()
 	worldly()
 	Game.p.regions = ["earth", "moon", "mars", "ledger"]
 	for r in ["earth", "moon"]: for m in Game.story(r): if not m.id in Game.p.done: Game.p.done.append(m.id)
 	for l in Systems.lanes(): Systems.reveal(l.id)
-	Game.p.loc = loc
-	Game.p.flags.landed = loc
+	Game.p.station = station
+	Game.p.flags.landed = station
 
 func demo_mission() -> Dictionary:
 	return {"id": "shot_demo", "region": "earth", "order": 9, "name": "HOSTILE MERGER", "story": true, "reward": 2600, "unlocks": "moon", "events": [],
@@ -444,35 +444,35 @@ func demo_mission() -> Dictionary:
 		"outro": "General Overhead has been restructured across four counties. Accounts sends its regards, and a map of the Moon."}
 
 ## The job board at the casino with riders, a part as payment, the gold envelope, Overtime; and the time sheet.
-func contracts() -> void:
+func jobs() -> void:
 	sample()
 	for m in Game.story("earth"): if not m.id in Game.p.done: Game.p.done.append(m.id)
 	Game.p.regions = ["earth", "moon"]
-	Game.p.loc = "moon_casino"
+	Game.p.station = "moon_casino"
 	Game.p.flags.landed = "moon_casino"
-	Game.p.stats.contracts = 3
+	Game.p.stats.jobs = 3
 	Game.p.stats.best_combo = 64
 	for d in 40:                    # a day with two riders and a part on the board
 		Game.p.day = 10 + d
-		var b := Game.contracts()
+		var b := Game.jobs()
 		if b.any(func(m): return m.riders.size() == 2) and b.any(func(m): return m.has("part")): break
 	Game.goto("base", {"tab": "jobs"})
-	await shot("contract_1", 1.4)
+	await shot("job_1", 1.4)
 	for i in 7:
 		await press("ui_down", 0.4)
-		await shot("contract_%d" % (i + 2), 0.2)
-	Game.p.stats.contracts = 5
+		await shot("job_%d" % (i + 2), 0.2)
+	Game.p.stats.jobs = 5
 	Game.p.stats.best_combo = 120
 	Game.goto("base", {"tab": "jobs"})
 	await get_tree().create_timer(1.0).timeout
 	await press("ui_down")
-	await shot("contract_founder", 0.5)
+	await shot("job_founder", 0.5)
 	for t in [312.0, 545.0, 198.0, 401.0]:
-		var o := Contracts.overtime()
+		var o := Jobs.endless()
 		var r := Game.finish_mission(o, {"win": false, "money": int(t * 21), "kills": int(t * 1.3), "total": 900, "best_combo": 88, "time": t, "shift": 1 + int(t / 120), "job": ["Shifts started", str(1 + int(t / 120))], "loot": [{"id": "rear_flak", "lvl": 2, "clause": "viral", "found": true}]})
 		if t == 401.0:
 			Game.goto("results", {"mission": o, "result": r})
-			await shot("contract_overtime", 6.0)
-	var e := Contracts.make("escort", "moon", 7, 0.4, 4, ["deposit", "blackout"])
+			await shot("job_endless", 6.0)
+	var e := Jobs.make("escort", "moon", 7, 0.4, 4, ["deposit", "blackout"])
 	Game.goto("results", {"mission": e, "result": Game.finish_mission(e, {"win": true, "money": 900, "kills": 80, "total": 120, "best_combo": 31, "time": 130.0, "hits": 4, "fee": 0.0, "cuts": [["Deposit withheld (4 hits)", -0.32]], "job": ["Convoy ship delivered", "0% of it"], "loot": [], "crates": {}})})
-	await shot("contract_disputed", 6.0)
+	await shot("job_disputed", 6.0)

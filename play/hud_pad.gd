@@ -16,6 +16,6 @@ static func state(a: String, p: Player) -> int:
 		"swap": return PadMap.READY if not p.guns.at("front").is_empty() and not p.guns.at("front2").is_empty() else PadMap.NONE
 		"missile": return PadMap.NONE if p.rack == null else (PadMap.READY if p.rack.tubes > 0 else PadMap.WAIT)
 		"special": return PadMap.NONE if p.special.w.is_empty() else (PadMap.READY if p.special.cd <= 0.0 and p.special.ammo > 0 else PadMap.WAIT)
-		"fury": return PadMap.READY if p.fury_t > 0.0 else (PadMap.NOW if p.fury >= 100.0 else PadMap.WAIT)
+		"overtime": return PadMap.READY if p.overtime_t > 0.0 else (PadMap.NOW if p.overtime >= 100.0 else PadMap.WAIT)
 		"mode": return PadMap.READY if p.guns.stance.offered() else PadMap.NONE
 	return PadMap.READY

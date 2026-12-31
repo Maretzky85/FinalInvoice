@@ -73,7 +73,7 @@ func step(dt: float) -> void:
 		over = true
 		b.tempo = 1.45
 		m.comic("OVERTIME!", b.pos + Vector2(0, 2.5), 1.6, Color("ffd23a"))
-		Sfx.play("fury_on")
+		Sfx.play("overtime_on")
 		for k in 3: m.fx.p(Fx.RING, b.position, Vector3.ZERO, 0.5, 10.0 + k * 6.0, 0.7, Color("ff9a3a"), k * 0.08)
 		line("low")
 

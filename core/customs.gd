@@ -20,7 +20,7 @@ static func value() -> int:
 static func settle(r: Dictionary) -> void:
 	var how: String = r.customs
 	if how == "" or Cargo.illegal().is_empty(): return
-	if how == "shot": Corps.add("legal", -GRUDGE)
+	if how == "shot": Companies.add("legal", -GRUDGE)
 	if how in ["dumped", "seized"]:
 		if how == "seized": r.lines.append(["Customs fine", -mini(int(value() * FINE), int(Game.p.credits) / 4 + 100)])
 		r.lines.append(["Goods %s: %d units" % [how, units()], 0])

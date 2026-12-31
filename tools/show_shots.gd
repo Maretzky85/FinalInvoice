@@ -43,7 +43,7 @@ func _edges(_a) -> void:
 	print("later: shield %.0f of %.0f" % [p.shield, float(p.sh.cap)])
 	await snap("edges_later")
 
-## card=RIDER,RIDER: the fine print at the start, with a hint and the picture of the pad.
+## card=RIDER,RIDER: the small print at the start, with a hint and the picture of the pad.
 func _card(_a) -> void:
 	run(4.5)
 	m.hud.hints = ["WAIT UNTIL THE RED BRACKETS CLOSE, THEN PRESS R"]

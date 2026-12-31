@@ -2,7 +2,7 @@ class_name Wreckage
 extends RefCounted
 ## What flies out of an enemy when it dies: a fuel truck burns, a letter turns into scraps, a file loses its bits.
 ## Played on top of the ordinary explosion. Only for eye and ear: own dice (Fx.dice), so tools/same.sh must not notice this file.
-## "wreck": "<kind>" in data/enemies chooses; without it the world decides (HOME), and plain metal is the rest.
+## "wreck": "<kind>" in data/enemies chooses; without it the region decides (HOME), and plain metal is the rest.
 const KINDS := ["metal", "fuel", "lava", "ammo", "paper", "cloth", "bit", "gas", "glass", "spark", "feather", "coin", "void"]
 const HOME := {"ledger": "bit", "beta": "bit", "rift": "void"}
 ## [size of the ordinary explosion, its colour ("" = as always), share of fire in it].

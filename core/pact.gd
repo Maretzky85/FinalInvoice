@@ -7,7 +7,7 @@ const STEPS := [0.0, 0.6, 1.1]      ## trouble needed for a green, blue, purple 
 const ORANGE := 1.8                 ## from here on it is orange every third time
 
 static func offered(job: Dictionary) -> bool:
-	return int(Game.p.stats.missions) >= FROM and not job.get("kind", "") in ["overtime", "founder", "sealed", "bounty", "newyear"]
+	return int(Game.p.stats.missions) >= FROM and not job.get("kind", "") in ["endless", "founder", "sealed", "bounty", "newyear"]
 
 static func mine(job: Dictionary) -> Array:
 	var f: Dictionary = Game.p.flags.get("pact", {})

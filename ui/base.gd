@@ -3,7 +3,7 @@ extends UiScreen
 ## args: {"tab": page id}
 const MID := 990.0            ## middle of the header tabs
 var came := ""               ## the page before this one
-var loc := {}
+var station := {}
 var tab := "dock"
 var page: UiPage
 var header: UiPanel
@@ -24,24 +24,24 @@ var coach: UiCoach
 
 func _init() -> void:
 	music = "base"
-	loc = DB.item("locations", Game.p.loc)
+	station = DB.item("stations", Game.p.station)
 	tab = str(Game.args.get("tab", "dock"))
 	shown_credits = float(Game.p.credits)
-	line = loc.keeper.lines.pick_random()
+	line = station.keeper.lines.pick_random()
 	fresh = Systems.update()
-	arriving = Game.p.flags.get("landed", "") != Game.p.loc
-	Game.p.flags.landed = Game.p.loc
-	Trade.note(Game.p.loc)
+	arriving = Game.p.flags.get("landed", "") != Game.p.station
+	Game.p.flags.landed = Game.p.station
+	Trade.note(Game.p.station)
 	Bounties.board()                              # saved now, so that the rewards on show stay the same
 	Game.save()
 
 func _ready() -> void:
 	super()
 	Game.changed.connect(_changed)
-	if arriving: UiArrival.show_in(self, loc)
+	if arriving: UiArrival.show_in(self, station)
 	if not fresh.is_empty(): toast("NEW LANE: %s TO %s" % [Systems.info(fresh[0].a).name, Systems.info(fresh[0].b).name], Ui.GREEN)
 
-func backdrop() -> void: scene = UiBackdrop.make(self, loc.get("look", "port"), 0.0)
+func backdrop() -> void: scene = UiBackdrop.make(self, station.get("look", "port"), 0.0)
 
 func build() -> void:
 	tempt = UiEcon.temptation()
@@ -57,8 +57,8 @@ func build() -> void:
 		c.pick.connect(func(): if not UiPort.open_in(i).is_empty(): show_tab(UiPort.open_in(i)[0]))
 		stage.add_child(c)
 		sec_btns.append(c)
-	strip = UiPanel.make(stage, Rect2(40, H - 60 - 146, W - 80, 134), Ui.color_loc(loc), _draw_strip, {"skew": 8.0})
-	face = UiPortrait.make(strip, Rect2(18, 8, 118, 118), loc.keeper.id)
+	strip = UiPanel.make(stage, Rect2(40, H - 60 - 146, W - 80, 134), Ui.color_station(station), _draw_strip, {"skew": 8.0})
+	face = UiPortrait.make(strip, Rect2(18, 8, 118, 118), station.keeper.id)
 	face.talk(line.length() * 0.05)
 	coach = UiCoach.new()
 	coach.size = Vector2(W, H)
@@ -187,8 +187,8 @@ func _changed() -> void:
 
 func _draw_header(c: Control) -> void:
 	c.draw_rect(Rect2(-600, 0, W + 1200, 98), Color(Ui.INK, 0.88))
-	Ui.neon(c, PackedVector2Array([Vector2(-600, 98), Vector2(W + 600, 98)]), Ui.color_loc(loc), 3.0, 0.8)
-	Ui.text(c, Vector2(44, 6), loc.name, 48, Ui.TEXT, {"title": true, "w": 450.0})
+	Ui.neon(c, PackedVector2Array([Vector2(-600, 98), Vector2(W + 600, 98)]), Ui.color_station(station), 3.0, 0.8)
+	Ui.text(c, Vector2(44, 6), station.name, 48, Ui.TEXT, {"title": true, "w": 450.0})
 	Ui.text(c, Vector2(46, 62), "%s%s, day %d" % ["TEST LAB, not your career: " if Dev.on() else "", str(Systems.info(Systems.of()).name).capitalize(), int(Game.p.day)], 24, Ui.GREEN if Dev.on() else Ui.DIM, {"w": 480.0})
 	Ui.icon(c, "coin", Vector2(W - 60, 50), 24, Ui.GOLD)
 	var diff := float(Game.p.credits) - shown_credits
@@ -200,7 +200,7 @@ func _draw_header(c: Control) -> void:
 	Ui.key(c, Vector2(tab_btns[-1].position.x + tab_btns[-1].size.x + 12, 52), Pad.glyph("tab_next"))
 
 func _draw_strip(c: Control) -> void:
-	Ui.text(c, Vector2(156, 10), loc.keeper.name, 26, Ui.color_loc(loc), {"title": true})
+	Ui.text(c, Vector2(156, 10), station.keeper.name, 26, Ui.color_station(station), {"title": true})
 	Ui.para(c, Vector2(156, 44), line, 860.0 if UiPort.section(tab) == 2 else 1600.0, 28, Ui.TEXT, {"chars": int(line_t * 55.0)})
 	if UiPort.section(tab) == 2: draw_temptation(c, Vector2(1080, 12), 720.0)
 
@@ -236,7 +236,7 @@ func on_cancel() -> void:
 func sign_on(plain: Dictionary) -> void:
 	var m := Pact.sign_job(plain)
 	var s := "" if not m.has("goal") else "Goal: %s\n" % m.goal
-	s += "You keep what you find." if m.get("kind", "") == "overtime" else "Pays %s." % Ui.cr(Contracts.quote(m))
+	s += "You keep what you find." if m.get("kind", "") == "endless" else "Pays %s." % Ui.cr(Jobs.quote(m))
 	var print_ := Array(m.get("riders", [])).map(func(id): return DB.item("riders", id))
 	if not print_.is_empty(): s += "\n\nSMALL PRINT"
 	for r in print_: s += "\n%s: %s" % [str(r.name).to_upper(), r.desc]

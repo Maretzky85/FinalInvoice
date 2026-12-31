@@ -1,7 +1,7 @@
 class_name Job
 extends RefCounted
-## The goal of one kind of contract, as seen by Duty. The kinds differ only in what they override; one without a goal of its own is a plain Job.
-## A new kind: a class here, a line in make(), and its events in core/contracts.gd.
+## The goal of one kind of job, as seen by Duty. The kinds differ only in what they override; one without a goal of its own is a plain Job.
+## A new kind: a class here, a line in make(), and its events in core/jobs.gd.
 const GREEN := Color("7dffb0")
 const AMBER := Color("ffb35a")
 const GOLD := Color("ffd23a")
@@ -18,7 +18,7 @@ static func make(of: Duty) -> Job:
 		"salvage": j = SalvageJob.new()
 		"raze": j = RazeJob.new()
 		"chase": j = ChaseJob.new()
-		"overtime": j = OvertimeJob.new()
+		"endless": j = EndlessJob.new()
 		"duel": j = DuelJob.new()
 		"hunt", "founder": j = BossJob.new()
 		_: j = Job.new()
@@ -43,7 +43,7 @@ func take(_c: Dictionary) -> bool: return false
 func hold() -> bool: return false
 ## Where enemies that hunt the client aim.
 func bait() -> Vector2: return m.player.pos
-## Adds to the result: fee = share of the contract fee, job = [what, how much], cuts = extra invoice lines as fractions of the fee.
+## Adds to the result: fee = share of the job fee, job = [what, how much], cuts = extra invoice lines as fractions of the fee.
 func close(_r: Dictionary) -> void: pass
 ## [title, big text, colour, bar 0..1 or -1], or []
 func goal() -> Array: return []

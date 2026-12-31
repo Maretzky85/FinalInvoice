@@ -1,13 +1,13 @@
 extends UiPage
-## Two pages with the same rows and the same sheet on the right. "story": the next war, how far you are, wars to fly again.
-## "jobs": contracts of the day with their riders, bounties and the special jobs (the Endless Shift, the gold envelope).
+## Two pages with the same rows and the same sheet on the right. "story": the next story mission, how far you are, story missions to fly again.
+## "jobs": jobs of the day with their riders, bounties and the special jobs (the Endless Shift, the gold envelope).
 var list: UiList
 var info: UiPanel
 var jobs := []
 var sel := {}
 const KIND := {"patrol": ["ship", "PATROL"], "hunt": ["skull", "REPO JOB"], "bounty": ["star", "BOUNTY"], "newyear": ["star", "NEW GAME +"], "raze": ["special", "DEMOLITION"], "courier": ["crate", "DELIVERY"], "story": ["star", "STORY"],
-	"escort": ["shield", "ESCORT"], "salvage": ["crate", "SALVAGE"], "duel": ["front", "DUEL"], "chase": ["arrow", "TRAIN ROBBERY"], "overtime": ["energy", "ENDLESS"], "founder": ["coin", "INVITATION"], "sealed": ["lock", "SEALED ENVELOPE"]}
-const WHO := {"patrol": "handler", "hunt": "accounts", "raze": "accounts", "courier": "handler", "escort": "skipper", "salvage": "handler", "chase": "accounts", "overtime": "accounts", "founder": "founder", "sealed": "variance"}
+	"escort": ["shield", "ESCORT"], "salvage": ["crate", "SALVAGE"], "duel": ["front", "DUEL"], "chase": ["arrow", "TRAIN ROBBERY"], "endless": ["energy", "ENDLESS"], "founder": ["coin", "INVITATION"], "sealed": ["lock", "SEALED ENVELOPE"]}
+const WHO := {"patrol": "handler", "hunt": "accounts", "raze": "accounts", "courier": "handler", "escort": "skipper", "salvage": "handler", "chase": "accounts", "endless": "accounts", "founder": "founder", "sealed": "variance"}
 
 func open() -> void:
 	list = UiList.make(self, Rect2(0, 0, 860, size.y))
@@ -18,7 +18,7 @@ func open() -> void:
 	_prompts("")
 
 func _story() -> void:
-	var next := Game.next_story(base.loc.region)
+	var next := Game.next_story(base.station.region)
 	list.heading("THE MAIN BILL" + ("" if Game.year() == 0 else ", YEAR %d" % (Game.year() + 1)), Ui.GOLD, "This one moves the story. Try to look surprised.")
 	if not next.is_empty(): _row(next, true)
 	else:
@@ -28,20 +28,20 @@ func _story() -> void:
 			b.focus_entered.connect(func(): _select(far))
 			list.row("far", b)
 		else: list.row("side", UiBtn.make("NO MORE WARS", func(): base.show_tab("jobs"), {"h": 104.0, "sub": "Side jobs still pay.", "icon": "star", "accent": Ui.GOLD, "font_size": 38}))
-	for m in Contracts.specials(base.loc): if m.kind == "newyear": _row(m, false)
+	for m in Jobs.specials(base.station): if m.kind == "newyear": _row(m, false)
 	list.heading("HOW FAR YOU ARE", Ui.CYAN, "   ".join(DB.all("regions").map(func(r): return "%s %d/%d" % [str(r.name).capitalize(), Game.story(r.id).filter(func(m): return m.id in Game.p.done).size(), Game.story(r.id).size()])))
-	var again := Game.story(base.loc.region).filter(func(m): return m.id in Game.p.done)
+	var again := Game.story(base.station.region).filter(func(m): return m.id in Game.p.done)
 	if not again.is_empty(): list.heading("ALREADY PAID", Ui.DIM, "Do it again for 40% of the fee.")
 	for m in again: _row(m, false)
 
 func _side() -> void:
-	var envelope := Contracts.founder_state() if base.loc.id == Contracts.FOUNDER_AT else ""
-	var extra := Contracts.specials(base.loc).filter(func(m): return m.kind != "newyear")
+	var envelope := Jobs.founder_state() if base.station.id == Jobs.FOUNDER_AT else ""
+	var extra := Jobs.specials(base.station).filter(func(m): return m.kind != "newyear")
 	if not extra.is_empty() and extra[0].kind == "founder":
 		list.heading("BY INVITATION ONLY", Ui.GOLD, "Dress code: armour.")
 		_row(extra.pop_front(), false)
 	list.heading("TODAY'S CONTRACTS", Ui.PINK, "New ones after every flight or job.")
-	for m in (Game.contracts() if DB.has("pools", base.loc.region) else []): _row(m, false)
+	for m in (Game.jobs() if DB.has("pools", base.station.region) else []): _row(m, false)
 	list.heading("BOUNTY BOARD", Ui.GOLD, "Nothing to do here: fly, they count by themselves.")
 	for b in Bounties.board(): _row(Bounties.as_job(b), false)
 	if not extra.is_empty():
@@ -67,14 +67,14 @@ func _harder(m: Dictionary, key: String) -> void:
 		base.show_tab(base.tab, true)
 		base.page.list.grab(key))
 
-static func special(m: Dictionary) -> bool: return m.get("kind", "") in ["overtime", "founder", "sealed", "bounty", "newyear"]
+static func special(m: Dictionary) -> bool: return m.get("kind", "") in ["endless", "founder", "sealed", "bounty", "newyear"]
 
 func _row(plain: Dictionary, story: bool, key := "") -> void:
 	if key == "": key = str(plain.id)
 	var m := Pact.sign_job(plain)
 	var kind: String = "story" if m.get("story", false) else str(m.get("kind", "patrol"))
 	var look: Array = KIND.get(kind, ["ship", kind.to_upper()])
-	var acc := Ui.GOLD if story or kind in ["founder", "bounty", "newyear"] else (Ui.CYAN if kind == "overtime" else (Ui.DIM if m.id in Game.p.done or kind == "sealed" else Ui.PINK))
+	var acc := Ui.GOLD if story or kind in ["founder", "bounty", "newyear"] else (Ui.CYAN if kind == "endless" else (Ui.DIM if m.id in Game.p.done or kind == "sealed" else Ui.PINK))
 	var b := UiBtn.make("", func(): _go(plain), {"on_alt": _harder.bind(plain, key), "h": 118.0 if story else 98.0, "accent": acc, "dull": kind == "sealed"})
 	var riders: Array = m.get("riders", []).map(func(id): return DB.item("riders", id))
 	b.painter = func(c: UiBtn, heat: float, ink: Color):
@@ -87,15 +87,15 @@ func _row(plain: Dictionary, story: bool, key := "") -> void:
 			if i < danger(m): Ui.icon(c, "skull", Vector2(x + 12 + i * 28, mid + 18), 11, Ui.RED if not hot else Ui.TEXT)
 			else: c.draw_circle(Vector2(x + 12 + i * 28, mid + 18), 4, Color(ink, 0.35))
 		var small := not riders.is_empty() or m.has("part")
-		if kind == "overtime":
+		if kind == "endless":
 			var t := int(m.records.get("time", 0))
 			Ui.text(c, Vector2(c.size.x - 270, mid - 27), "BEST %d:%02d" % [t / 60, t % 60] if t > 0 else "NO RECORD", 32, ink if hot else Ui.CYAN, {"title": true, "w": 235.0, "al": 2})
 		elif kind == "bounty":
 			var n := int(DB.item("bounties", m.bounty.id).n)
 			Ui.text(c, Vector2(c.size.x - 270, mid - 42), "%d / %d" % [mini(int(m.bounty.have), n), n], 36, ink if hot else Ui.GOLD, {"title": true, "w": 235.0, "al": 2})
-		elif not kind in ["sealed", "newyear"]: Ui.text(c, Vector2(c.size.x - 270, mid - (42 if small else 27)), Ui.cr(Contracts.quote(m)), 38, ink if hot else Ui.GREEN, {"title": true, "w": 235.0, "al": 2})
+		elif not kind in ["sealed", "newyear"]: Ui.text(c, Vector2(c.size.x - 270, mid - (42 if small else 27)), Ui.cr(Jobs.quote(m)), 38, ink if hot else Ui.GREEN, {"title": true, "w": 235.0, "al": 2})
 		if m.get("story", false): _pips(c, m, Vector2(c.size.x - 52.0, mid + 24.0), ink if hot else Ui.GOLD, not small)
-		if small:       # fine print: one tag per rider, one for a part
+		if small:       # small print: one tag per rider, one for a part
 			var y := mid + 10.0
 			var rx := c.size.x - 36.0
 			if m.has("part"):
@@ -127,7 +127,7 @@ static func danger(m: Dictionary) -> int:
 func _select(m: Dictionary) -> void:
 	sel = Pact.sign_job(m)
 	var kind: String = m.get("kind", "")
-	info.edge = Ui.GOLD if m.get("story", false) or kind in ["founder", "bounty", "newyear"] else (Ui.CYAN if kind in ["overtime", "sealed"] else Ui.PINK)
+	info.edge = Ui.GOLD if m.get("story", false) or kind in ["founder", "bounty", "newyear"] else (Ui.CYAN if kind in ["endless", "sealed"] else Ui.PINK)
 	info.queue_redraw()
 	_prompts(kind, m)
 	var who: String = WHO.get(kind, "accounts")
@@ -157,14 +157,14 @@ func _facts() -> Array:
 	var rows := []
 	if story or kind == "": rows = [["CLIENT", "Accounts" if story else "Someone with a grudge", Ui.TEXT], ["WHERE", str(DB.item("regions", sel.region).name).capitalize(), Ui.TEXT]]
 	elif not special(sel):
-		var st := Corps.stakes(sel)
+		var st := Companies.stakes(sel)
 		if st.is_empty(): rows.append(["CLIENT", "Someone with a grudge", Ui.TEXT])
-		else: rows.append(["CLIENT", "%s  (+%d, %s -%d)" % [str(DB.item("corps", st.client).name).capitalize(), st.gain, str(DB.item("corps", st.rival).short).capitalize(), st.loss], Color(DB.item("corps", st.client).color)])
+		else: rows.append(["CLIENT", "%s  (+%d, %s -%d)" % [str(DB.item("companies", st.client).name).capitalize(), st.gain, str(DB.item("companies", st.rival).short).capitalize(), st.loss], Color(DB.item("companies", st.client).color)])
 	if sel.has("goal"): rows.append(["GOAL", sel.goal, Ui.TEXT])
-	if sel.has("deliver"): rows.append(["YOU END UP AT", str(DB.item("locations", sel.deliver).name).capitalize(), Ui.TEXT])
+	if sel.has("deliver"): rows.append(["YOU END UP AT", str(DB.item("stations", sel.deliver).name).capitalize(), Ui.TEXT])
 	if danger(sel) > 0: rows.append(["DANGER", ["", "A formality", "Some shouting", "Bring a will", "Closed casket", "Accounts apologises in advance"][clampi(danger(sel), 1, 5)], Ui.TEXT])
 	match kind:
-		"overtime":
+		"endless":
 			var q: Dictionary = sel.records
 			var t := int(q.get("time", 0))
 			rows.append(["LONGEST SHIFT", "%d:%02d" % [t / 60, t % 60] if t > 0 else "Not yet recorded", Ui.CYAN])
@@ -186,8 +186,8 @@ func _facts() -> Array:
 			rows.append(["LOOT", "Rare finds are likelier every year", Ui.GOLD])
 		"sealed":
 			var names := ["SIGNATURES", "ONE BREATH"]
-			for n in Contracts.founder_needs(): rows.append([names.pop_front(), "%d of %d" % [mini(n[1], n[2]), n[2]], Ui.GREEN if n[1] >= n[2] else Ui.GOLD])
-		_: rows.append(["FEE", Ui.cr(Contracts.quote(sel)) + (", wreckage, and a part:" if sel.has("part") else ", plus wreckage"), Ui.GREEN])
+			for n in Jobs.founder_needs(): rows.append([names.pop_front(), "%d of %d" % [mini(n[1], n[2]), n[2]], Ui.GREEN if n[1] >= n[2] else Ui.GOLD])
+		_: rows.append(["FEE", Ui.cr(Jobs.quote(sel)) + (", wreckage, and a part:" if sel.has("part") else ", plus wreckage"), Ui.GREEN])
 	if story and sel.id in Game.p.done: rows.append(["NOTE", "Done before. Pays 40%.", Ui.TEXT])
 	return rows
 

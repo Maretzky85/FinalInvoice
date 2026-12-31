@@ -24,7 +24,7 @@ const PAGES := [
 		["side", "7dffb0", "TURN YOUR GUNS", "{mode} turns the rear gun to the front (weaker, and nobody watches your back), then the sidekicks to the back, then all as before."],
 		["missile", "ff7a3c", "MISSILES", "{missile} fires. The tubes fill up again for free. If yours shows red brackets, wait for them: a full lock hits harder."],
 		["special", "ff5fa8", "SPECIAL", "{special} fires. Few shots, big effect. Some also wipe away enemy bullets. The WORKSHOP sells them."],
-		["star", "ffd23a", "OVERTIME", "Wrecks fill the yellow bar. When full, press {fury}: all bullets vanish, and for 6 seconds you fire faster and harder, for free, and take half damage."]]],
+		["star", "ffd23a", "OVERTIME", "Wrecks fill the yellow bar. When full, press {overtime}: all bullets vanish, and for 6 seconds you fire faster and harder, for free, and take half damage."]]],
 	["THEIR SHOTS", "The picture tells you what it does.", [
 		[20, "ff4f7b", "SHELL, SKULL, DART", "A third of the damage goes through your shield."],
 		[21, "ff7a4a", "MOON, SWIRL", "Flies in a curve. Do not stand where it is going."],
@@ -155,7 +155,7 @@ func _paint(c: Control) -> void:
 		Ui.para(c, r.position + Vector2(124, 48), words(q[3]), r.size.x - 140.0, 28, Ui.TEXT)
 
 static func words(s: String) -> String:
-	for a in ["fire", "swap", "missile", "special", "fury", "mode", "alt", "sell"]: s = s.replace("{%s}" % a, Pad.glyph(a))
+	for a in ["fire", "swap", "missile", "special", "overtime", "mode", "alt", "sell"]: s = s.replace("{%s}" % a, Pad.glyph(a))
 	return s
 
 ## An enemy shot flying down the screen, at three times its size.

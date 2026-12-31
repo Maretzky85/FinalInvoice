@@ -1,7 +1,7 @@
 extends Node
 ## Plays the whole campaign with a real purse: fly, get paid, shop, repeat. Shows whether the economy and the difficulty fit together.
-## Arguments: lag=0.35 (reaction time)  diff=normal  contracts=0 (extra contracts flown per region)  seed=1  tries=4  story=HP,DMG,TOUGH | off (Challenge)
-var a := {"lag": "0.35", "diff": "normal", "contracts": "0", "seed": "1", "tries": "4", "skill": "0.8"}
+## Arguments: lag=0.35 (reaction time)  diff=normal  jobs=0 (extra jobs flown per region)  seed=1  tries=4  story=HP,DMG,TOUGH | off (Challenge)
+var a := {"lag": "0.35", "diff": "normal", "jobs": "0", "seed": "1", "tries": "4", "skill": "0.8"}
 func _ready() -> void:
 	for s in OS.get_cmdline_user_args():
 		var kv := s.split("=", true, 1)
@@ -13,14 +13,14 @@ func _ready() -> void:
 	var fails := 0
 	var clock := 0.0
 	for reg in DB.all("regions"):
-		var extra := int(a.contracts)
+		var extra := int(a.jobs)
 		while not Game.next_story(reg.id).is_empty():
 			shop(reg.id)
 			var def := Game.next_story(reg.id)
 			var c := extra > 0 and fails == 0 and randf() < 0.5
 			if c:
 				extra -= 1
-				def = Contracts.make(["patrol", "hunt", "raze"].pick_random(), reg.id, randi() % 999, Game.power(), 2)
+				def = Jobs.make(["patrol", "hunt", "raze"].pick_random(), reg.id, randi() % 999, Game.power(), 2)
 			var r := fly(def)
 			clock += r.time
 			var before := int(Game.p.credits)
@@ -78,10 +78,10 @@ func worth() -> float: return log(maxf(1.0, dps())) + 0.45 * log(float(DB.item("
 
 ## Greedy shopper: best gain per credit among upgrades and new parts, at the best shop of the region.
 func shop(region: String) -> void:
-	var best_loc := ""
-	for l in DB.all("locations"):
-		if l.region == region and (best_loc == "" or float(l.tech) > float(DB.item("locations", best_loc).tech)): best_loc = l.id
-	Game.p.loc = best_loc
+	var best_station := ""
+	for l in DB.all("stations"):
+		if l.region == region and (best_station == "" or float(l.tech) > float(DB.item("stations", best_station).tech)): best_station = l.id
+	Game.p.station = best_station
 	for s in Game.ship_stock():
 		if not s.id in Game.p.ships and float(s.price) < int(Game.p.credits) * 0.7 and float(s.price) > float(DB.item("ships", Game.p.ship).price): Game.buy_ship(s.id)
 	for guard in 60:

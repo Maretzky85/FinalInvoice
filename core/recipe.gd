@@ -1,6 +1,6 @@
 class_name Recipe
-## A mission as a short recipe: a world, a cast, twists and a list of beats. People and language models can write one (docs/RECIPES.md, Muse.kit()).
-## check() says in plain words what is wrong; build() turns it into a mission, scaled to the pilot, so any enemy of any world fits.
+## A mission as a short recipe: a system ("world" in the file: players write these), a cast, twists and a list of beats. People and language models can write one (docs/RECIPES.md, Muse.kit()).
+## check() says in plain words what is wrong; build() turns it into a mission, scaled to the pilot, so any enemy of any region fits.
 ## Files: user://missions/*.json
 const DIR := "user://missions"
 const SCENES := {"hello": "two V waves of small A, a gentle start", "stairs": "three columns walk across the screen", "pincer": "small B closes in from both sides, a medium in the middle", "curtain": "a full-width wall of small A",
@@ -10,7 +10,7 @@ const MOVES := {"straight": {"type": "straight", "speed": 7}, "weave": {"type": 
 const FIRE := {"none": {}, "aimed": {"type": "aimed", "every": 2.4, "speed": 9}, "fan": {"type": "fan", "every": 2.8, "count": 5, "spread": 50, "speed": 8}, "ring": {"type": "ring", "every": 3.4, "count": 12, "speed": 7},
 	"spiral": {"type": "spiral", "every": 0.3, "count": 2, "speed": 7, "spin": 70}, "rain": {"type": "rain", "every": 1.6, "count": 2, "speed": 8}, "homing": {"type": "homing", "every": 4.0, "speed": 7}, "laser": {"type": "laser", "every": 5.0, "warn": 1.1, "dur": 0.9, "width": 0.8}}
 const FORMS := ["line", "v", "col", "arc", "rand", "pair", "wall", "sides"]
-const GIFTS := ["repair", "shield", "energy", "fury"]
+const GIFTS := ["repair", "shield", "energy", "overtime"]
 const KEYS := ["name", "pitch", "world", "scene", "danger", "speed", "cast", "twists", "beats"]
 ## Beats that are written as {"key": value}: what the value is.
 const BEATS := ["say", "warn", "drop", "wait", "speed", "scene", "gravity", "hole", "rapture", "stop", "ghost", "swarm", "boss"]
@@ -19,8 +19,8 @@ const MOST_BEATS := 40
 const MOST := 16                 ## in one swarm
 const SHOT := 0.04               ## what a bullet takes from a pilot of the right strength
 
-static func worlds() -> Array: return DB.all("pools").map(func(p): return p.id)
-static func scenes(world: String) -> Array: return DB.item("pools", world).get("scenes", [])
+static func systems() -> Array: return DB.all("pools").map(func(p): return p.id)
+static func scenes(system: String) -> Array: return DB.item("pools", system).get("scenes", [])
 
 ## Everything wrong with it, as sentences. Empty = it flies.
 static func check(r) -> Array:
@@ -29,11 +29,11 @@ static func check(r) -> Array:
 	for k in r: if not k in KEYS: bad.append("Unknown field \"%s\". Known: %s." % [k, ", ".join(KEYS)])
 	if not r.get("name") is String or r.name.strip_edges() == "": bad.append("\"name\" is missing.")
 	if not r.get("pitch", "") is String: bad.append("\"pitch\" has to be text.")
-	var world = r.get("world")
-	if not world in worlds():
-		bad.append(_unknown("world", world, worlds()))
-		world = "earth"
-	if r.has("scene") and not r.scene in scenes(world): bad.append(_unknown("scene of %s" % world, r.scene, scenes(world)))
+	var system = r.get("world")
+	if not system in systems():
+		bad.append(_unknown("world", system, systems()))
+		system = "earth"
+	if r.has("scene") and not r.scene in scenes(system): bad.append(_unknown("scene of %s" % system, r.scene, scenes(system)))
 	for k in ["danger", "speed"]: if r.has(k) and not _number(r[k]): bad.append("\"%s\" has to be a number." % k)
 	_check_cast(r.get("cast", {}), bad)
 	var tw = r.get("twists", [])
@@ -46,7 +46,7 @@ static func check(r) -> Array:
 	var b = r.get("beats")
 	if not b is Array or b.is_empty(): return bad + ["\"beats\" has to be a list with at least one beat."]
 	if b.size() > MOST_BEATS: bad.append("%d beats are too many, %d is the limit." % [b.size(), MOST_BEATS])
-	for i in b.size(): _check_beat(b[i], i + 1, world, bad)
+	for i in b.size(): _check_beat(b[i], i + 1, system, bad)
 	if not b.any(func(q): return q is String and q != "breather" or q is Dictionary and (q.has("swarm") or q.has("boss"))): bad.append("Nobody to shoot at: add scenes, swarms or a boss.")
 	return bad
 
@@ -62,7 +62,7 @@ static func _check_cast(c, bad: Array) -> void:
 				if not DB.has("enemies", id): bad.append(_unknown("enemy", id, enemies()))
 				elif bool(DB.item("enemies", id).get("ground", false)) != (k == "ground"): bad.append("\"%s\" %s." % [id, "flies, it cannot be in cast.ground" if k == "ground" else "stays on the ground, it belongs in cast.ground"])
 
-static func _check_beat(q, n: int, world: String, bad: Array) -> void:
+static func _check_beat(q, n: int, system: String, bad: Array) -> void:
 	var at := "Beat %d: " % n
 	if q is String:
 		if not SCENES.has(q): bad.append(at + _unknown("scene", q, SCENES.keys()))
@@ -84,7 +84,7 @@ static func _check_beat(q, n: int, world: String, bad: Array) -> void:
 			if q.has("who") and not DB.has("characters", q.who): bad.append(at + _unknown("speaker", q.who, DB.all("characters").map(func(c): return c.id)))
 		"drop": if not v in GIFTS: bad.append(at + _unknown("gift", v, GIFTS))
 		"wait", "speed", "rapture", "stop": if not _number(v): bad.append(at + "\"%s\" has to be a number." % main)
-		"scene": if not v in scenes(world): bad.append(at + _unknown("scene of %s" % world, v, scenes(world)))
+		"scene": if not v in scenes(system): bad.append(at + _unknown("scene of %s" % system, v, scenes(system)))
 		"gravity": if not v is Array or v.size() != 2 or not v.all(_number): bad.append(at + "\"gravity\" is [x, y], each -5 to 5.")
 		"hole": if not v in ["black", "white"]: bad.append(at + _unknown("hole", v, ["black", "white"]))
 		"ghost": if not v in ["friend", "foe", ""]: bad.append(at + _unknown("ghost", v, ["friend", "foe", ""]))
@@ -106,18 +106,18 @@ static func _unknown(what: String, v, known: Array) -> String:
 
 # ---------- recipe to mission ----------
 ## The region whose numbers an enemy or boss was written with.
-static func home(id: String, world: String) -> String:
+static func home(id: String, system: String) -> String:
 	var who := id.get_slice("_", 0)
 	if who in ["rift", "founder"]: return "moon"
 	if who == "rival": return {"rival_vivian": "moon", "rival_gus": "mars", "rival_copy": "ledger"}.get(id, "earth")
-	if who in ["x", "secret"] or not DB.has("systems", who): who = world
+	if who in ["x", "secret"] or not DB.has("systems", who): who = system
 	return DB.item("systems", who).region
 
 static func build(r: Dictionary) -> Dictionary:
-	var world: String = r.world
-	var region := home(world, world)
+	var system: String = r.world
+	var region := home(system, system)
 	var danger := clampi(int(r.get("danger", 2)), 1, 5)
-	var pool: Dictionary = DB.item("pools", world).duplicate()
+	var pool: Dictionary = DB.item("pools", system).duplicate()
 	pool.merge(r.get("cast", {}), true)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(JSON.stringify(r))
@@ -128,10 +128,10 @@ static func build(r: Dictionary) -> Dictionary:
 		else: _beat(s, q)
 	s.ev.sort_custom(func(a, b): return float(a.t) < float(b.t))
 	var m := {"id": "my_" + slug(r.name), "kind": "patrol", "region": region, "story": false, "danger": danger, "name": r.name, "text": r.get("pitch", ""), "goal": "Survive it.", "client": "",
-		"scene": r.get("scene", scenes(world)[0] if not scenes(world).is_empty() else "default"), "speed": clampf(float(r.get("speed", 7)), 4.0, 22.0), "riders": r.get("twists", []).duplicate(), "events": s.ev,
+		"scene": r.get("scene", scenes(system)[0] if not scenes(system).is_empty() else "default"), "speed": clampf(float(r.get("speed", 7)), 4.0, 22.0), "riders": r.get("twists", []).duplicate(), "events": s.ev,
 		"reward": int(Region.of(region).pay * (0.7 + 0.22 * danger) / 10.0) * 10}
-	if world != region: m.terrain = world
-	_tune(m, world, 0.76 + 0.14 * danger)
+	if system != region: m.terrain = system
+	_tune(m, system, 0.76 + 0.14 * danger)
 	return m
 
 static func _beat(s: Score, q: Dictionary) -> void:
@@ -163,18 +163,18 @@ static func _beat(s: Score, q: Dictionary) -> void:
 		s.ev.append({"t": s.t, "boss": q.boss, "mini": q.get("mini", true) == true, "hp": 1.0})
 		s.t += 4.0
 
-## Health and bullets as strong as this pilot needs them. Bullets of the main world (or its boss) through "foe", all others relative to it.
-static func _tune(m: Dictionary, world: String, k: float) -> void:
-	var s := Contracts.strength()
+## Health and bullets as strong as this pilot needs them. Bullets of the main region (or its boss) through "foe", all others relative to it.
+static func _tune(m: Dictionary, system: String, k: float) -> void:
+	var s := Jobs.strength()
 	var hp := func(reg: String) -> float: return clampf(s.dps / Region.of(reg).dps, 0.28, 11.0) * k
 	var dmg := func(reg: String) -> float: return clampf(s.tough / Region.of(reg).tough, 0.62, 3.2)
 	var lead: String = m.region
-	for e in m.events: if e.has("boss"): lead = home(e.boss, world)
+	for e in m.events: if e.has("boss"): lead = home(e.boss, system)
 	m.foe = {"dmg": dmg.call(lead)}
 	for e in m.events:
 		var id: String = e.get("spawn", e.get("boss", ""))
 		if id == "": continue
-		var from := home(id, world)
+		var from := home(id, system)
 		e.hp = float(e.get("hp", 1.0)) * float(hp.call(from))
 		if e.has("boss"): continue
 		if e.has("fire"):
@@ -193,10 +193,10 @@ static func _tune(m: Dictionary, world: String, k: float) -> void:
 ## A random recipe: a cast from anywhere, an idea or two, a shape with a rise, a rest and an end.
 static func surprise(rng: RandomNumberGenerator) -> Dictionary:
 	var any := func(a: Array): return a[rng.randi() % a.size()]
-	var world: String = any.call(worlds())
-	var of := func(size: String) -> Array: return DB.item("pools", any.call(worlds())).get(size, [])
+	var system: String = any.call(systems())
+	var of := func(size: String) -> Array: return DB.item("pools", any.call(systems())).get(size, [])
 	var r := {"name": "%s %s" % [any.call(["Unscheduled", "Hostile", "Emotional", "Compulsory", "Refundable", "Lukewarm", "Unlicensed", "Festive"]), any.call(["Picnic", "Audit", "Rehearsal", "Garage Sale", "Reunion", "Fire Drill", "Buffet", "Parade"])],
-		"pitch": "Nobody planned this. It shows.", "world": world, "danger": rng.randi_range(2, 4), "speed": rng.randi_range(6, 13), "cast": {"small": [any.call(of.call("small")), any.call(of.call("small"))], "medium": [any.call(of.call("medium"))], "large": [any.call(of.call("large"))]}, "twists": [], "beats": []}
+		"pitch": "Nobody planned this. It shows.", "world": system, "danger": rng.randi_range(2, 4), "speed": rng.randi_range(6, 13), "cast": {"small": [any.call(of.call("small")), any.call(of.call("small"))], "medium": [any.call(of.call("medium"))], "large": [any.call(of.call("large"))]}, "twists": [], "beats": []}
 	if rng.randf() < 0.6: r.twists.append(any.call(DB.all("riders")).id)
 	var swarm := func() -> Dictionary: return {"swarm": any.call(r.cast.small), "n": rng.randi_range(5, 12), "form": any.call(FORMS), "move": any.call(MOVES.keys()), "fire": any.call(["none", "none", "aimed", "ring", "fan"])}
 	var odd := func() -> Dictionary: return any.call([{"gravity": [any.call([-4, 4]), 0]}, {"hole": any.call(["black", "white"]), "x": rng.randi_range(-7, 7)}, {"rapture": 10}, {"stop": 4}, {"ghost": "friend"}, {"speed": 18}])
@@ -205,7 +205,7 @@ static func surprise(rng: RandomNumberGenerator) -> Dictionary:
 	r.beats.append_array([odd.call(), swarm.call(), "breather", odd.call()])
 	for i in 3: r.beats.append_array([any.call(["guard", "rush", "curtain", "mixed", "pincer"]), swarm.call()])
 	r.beats.append_array([{"gravity": [0, 0]}, "crescendo"])
-	if rng.randf() < 0.6: r.beats.append_array([{"warn": "SOMEBODY IS IN CHARGE AFTER ALL"}, {"boss": any.call(DB.item("pools", world).mini)}])
+	if rng.randf() < 0.6: r.beats.append_array([{"warn": "SOMEBODY IS IN CHARGE AFTER ALL"}, {"boss": any.call(DB.item("pools", system).mini)}])
 	return r
 
 # ---------- files ----------
@@ -220,7 +220,7 @@ static func mine() -> Array:
 	if not DirAccess.dir_exists_absolute(DIR): return out
 	for f in DirAccess.get_files_at(DIR):
 		if not f.ends_with(".json"): continue
-		var r = JSON.parse_string(FileAccess.get_file_as_string(DIR + "/" + f))
+		var r = Migrate.recipe(JSON.parse_string(FileAccess.get_file_as_string(DIR + "/" + f)))
 		out.append({"file": f, "recipe": r, "bad": check(r) if r != null else ["This is not valid JSON."]})
 	return out
 
@@ -240,4 +240,4 @@ static func read(text: String):
 	if end >= 0: text = text.substr(end + 8)
 	var a := text.find("{")
 	var b := text.rfind("}")
-	return JSON.parse_string(text.substr(a, b - a + 1)) if a >= 0 and b > a else null
+	return Migrate.recipe(JSON.parse_string(text.substr(a, b - a + 1))) if a >= 0 and b > a else null

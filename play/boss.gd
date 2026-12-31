@@ -58,7 +58,7 @@ func shielded() -> bool:
 
 func hurt(d: float, p := Vector2.ZERO, knock := 0.0, cls := "") -> void:
 	if entering or dying > 0.0: return
-	if m.player.fury_t > 0.0: d *= BRACED
+	if m.player.overtime_t > 0.0: d *= BRACED
 	if pilot: d = pilot.absorb(d, cls)
 	if d <= 0.0: return
 	if shielded():

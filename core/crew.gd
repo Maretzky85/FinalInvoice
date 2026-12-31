@@ -1,6 +1,6 @@
 class_name Crew
 ## The co-pilot's seat: one person, hired and sent home for free, paid with a cut of what a flight earns. In flight: play/copilot.gd.
-## Opens after two wars on the Moon. State: Game.p.flags.crew = id (data/crew).
+## Opens after two story missions on the Moon. State: Game.p.flags.crew = id (data/crew).
 static func is_open() -> bool: return "moon_2" in Game.p.get("done", []) or "mars" in Game.p.get("regions", []) or Game.year() > 0
 static func aboard() -> String: return str(Game.p.get("flags", {}).get("crew", "")) if not Game.p.is_empty() else ""
 

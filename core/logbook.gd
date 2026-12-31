@@ -17,8 +17,8 @@ static func line(def: Dictionary, r: Dictionary) -> PackedStringArray:
 		var q: Dictionary = Game.p.loadout[sl]
 		return "%s=%s:%d%s" % [sl, q.id, int(q.lvl), "".join(q.get("mods", {}).values().map(func(x): return "+" + str(x)))])
 	var a := [ProjectSettings.get_setting("application/config/version", "?"), Time.get_datetime_string_from_system(), "lab" if Dev.on() else "", Game.slot, Game.p.difficulty, def.get("id", ""), def.get("kind", "story"),
-		def.get("region", ""), def.get("danger", ""), 1 if r.win else 0, int(r.get("time", 0)), r.kills, r.total, r.get("hits", 0), "%.2f" % float(r.get("low", 1.0)), r.get("fury", 0), r.get("specials", 0), r.money,
-		Game.p.flags.get("tries", {}).get(def.get("id", ""), 0), int(Contracts.strength().dps), Game.p.ship, " ".join(gear), "", "", "", ""]
+		def.get("region", ""), def.get("danger", ""), 1 if r.win else 0, int(r.get("time", 0)), r.kills, r.total, r.get("hits", 0), "%.2f" % float(r.get("low", 1.0)), r.get("overtime", 0), r.get("specials", 0), r.money,
+		Game.p.flags.get("tries", {}).get(def.get("id", ""), 0), int(Jobs.strength().dps), Game.p.ship, " ".join(gear), "", "", "", ""]
 	return PackedStringArray(a.map(func(x): return str(x)))
 
 ## What the pilot thought of the last flight: fun 1 to 5, hard and boss -2 (far too easy) to 2 (far too hard), and a note in their own words.

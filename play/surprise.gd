@@ -2,7 +2,7 @@ class_name Surprise
 extends RefCounted
 ## At most one thing per mission that nobody ordered: an audit from all sides, a payroll convoy to rob, or a looter who takes what you dropped.
 const KINDS := ["audit", "convoy", "looter"]
-const QUIET := ["overtime", "ambush", "founder", "escort", "race", "rift"]       ## kinds of jobs with enough trouble of their own
+const QUIET := ["endless", "ambush", "founder", "escort", "race", "rift"]       ## kinds of jobs with enough trouble of their own
 const CROOKS := ["HARRY & MARV, LLC", "THE WET BANDIT", "HANS SOLO TRADER", "BIFF'S RECOVERY", "THE BURDEN BROTHERS", "CASTOR TROI-OUNCE"]
 var m: Mission
 var kind := ""
@@ -18,7 +18,7 @@ var crook := ""
 func plan(mission: Mission, shift := false) -> void:
 	m = mission
 	var ev: Array = m.def.get("events", [])
-	if ev.size() < 8 or m.def.get("id", "") == "earth_1" or m.def.get("kind", "patrol") in QUIET and not (shift and m.def.kind == "overtime"): return
+	if ev.size() < 8 or m.def.get("id", "") == "earth_1" or m.def.get("kind", "patrol") in QUIET and not (shift and m.def.kind == "endless"): return
 	if randf() < 0.3 and not m.def.has("surprise"): return
 	kind = m.def.get("surprise", KINDS.pick_random())
 	at = _moment(ev)
@@ -77,7 +77,7 @@ func killed(e: Enemy) -> void:
 var got := 0
 var want := 0
 
-## Contracts and the endless shift make their enemies tougher with this number.
+## Jobs and the endless shift make their enemies tougher with this number.
 func strength() -> float:
 	for v in m.def.events: if v.has("spawn"): return float(v.get("hp", 1.0))
 	return 1.0

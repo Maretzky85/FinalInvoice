@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://boyplayflxvbo"
-path="res://.godot/imported/fury_off.wav-d34f2579f5131035ef8168900cd7363a.sample"
+path="res://.godot/imported/overtime_off.wav-b2930f0b19ccfd3829b6011e29a1a001.sample"
 
 [deps]
 
-source_file="res://audio/fury_off.wav"
-dest_files=["res://.godot/imported/fury_off.wav-d34f2579f5131035ef8168900cd7363a.sample"]
+source_file="res://audio/overtime_off.wav"
+dest_files=["res://.godot/imported/overtime_off.wav-b2930f0b19ccfd3829b6011e29a1a001.sample"]
 
 [params]
 

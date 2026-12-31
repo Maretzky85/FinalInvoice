@@ -10,8 +10,8 @@ const FACTS := ["news", "price", "lane", "rift", "shop"]
 
 # ---------- today's guests ----------
 ## [{p: person, used: bool, i: index}]
-static func guests(loc := "") -> Array:
-	var l: String = loc if loc != "" else str(Game.p.loc)
+static func guests(station := "") -> Array:
+	var l: String = station if station != "" else str(Game.p.station)
 	var f: Dictionary = Game.p.flags
 	var day := int(Game.p.day)
 	if not f.has("bar"): f.bar = {}
@@ -24,20 +24,20 @@ static func guests(loc := "") -> Array:
 		if DB.has("people", g[0]): out.append({"p": DB.item("people", g[0]), "used": bool(g[1]), "i": i})
 	return out
 
-static func _rng(what: String, loc: String, day: int) -> RandomNumberGenerator:
+static func _rng(what: String, station: String, day: int) -> RandomNumberGenerator:
 	var r := RandomNumberGenerator.new()
-	r.seed = hash("%s|%s|%d|%d" % [what, loc, day, int(Game.p.seed)])
+	r.seed = hash("%s|%s|%d|%d" % [what, station, day, int(Game.p.seed)])
 	return r
 
-static func _draw(loc: String, day: int) -> Array:
-	var rng := _rng("bar", loc, day)
+static func _draw(station: String, day: int) -> Array:
+	var rng := _rng("bar", station, day)
 	var kinds := ["rumour"]
 	if rng.randf() < 0.75: kinds.append(["fixer", "fixer", "dealer", "story", "story", "chat"][rng.randi() % 6])
 	if rng.randf() < 0.5: kinds.append(["story", "chat", "chat", "fixer"][rng.randi() % 4])
 	var out := []
-	var faces := [DB.item("locations", loc).keeper.id]
+	var faces := [DB.item("stations", station).keeper.id]
 	for k in kinds:
-		var pool := DB.all("people").filter(func(p): return p.kind == k and not p.who in faces and comes(p, loc, day))
+		var pool := DB.all("people").filter(func(p): return p.kind == k and not p.who in faces and comes(p, station, day))
 		if pool.is_empty(): continue
 		var sum := 0.0
 		for p in pool: sum += float(p.get("weight", 1.0))
@@ -52,10 +52,10 @@ static func _draw(loc: String, day: int) -> Array:
 	return out
 
 ## May this person be here today?
-static func comes(p: Dictionary, loc: String, day: int) -> bool:
-	if p.has("stations") and not loc in p.stations: return false
+static func comes(p: Dictionary, station: String, day: int) -> bool:
+	if p.has("stations") and not station in p.stations: return false
 	for l in Game.p.flags.get("bar", {}):                                   # nobody drinks in two places at once
-		if l != loc and Game.p.flags.bar[l].g.any(func(g): return g[0] == p.id): return false
+		if l != station and Game.p.flags.bar[l].g.any(func(g): return g[0] == p.id): return false
 	var m: Array = Game.p.flags.get("met", {}).get(p.id, [])
 	if not m.is_empty() and day - int(m[0]) < int(p.get("wait", 5)): return false
 	if p.kind == "story" and chapter(p) >= p.chapters.size(): return false
@@ -73,24 +73,24 @@ static func say(p: Dictionary) -> String:
 
 # ---------- what they offer ----------
 ## Buttons for a guest, in the shape of an encounter choice; plus "job": mission, "part": {id...}, "price": credits.
-static func acts(g: Dictionary, loc := "") -> Array:
+static func acts(g: Dictionary, station := "") -> Array:
 	var p: Dictionary = g.p
 	match str(p.kind):
 		"rumour": return [{"t": p.ask, "hint": p.hint, "cost": p.get("cost", {}), "out": [{"text": p.tell, "fx": {"tell": p.rumour}}]}]
 		"fixer":
-			var m := job(p, loc)
+			var m := job(p, station)
 			return [{"t": "TAKE THE JOB", "hint": "You fly at once", "job": m}]
 		"dealer":
-			var q := part(p, loc)
+			var q := part(p, station)
 			return [{"t": p.ask, "hint": "Found parts cannot be bought twice", "part": q, "price": part_cost(p, q), "out": [{"text": p.tell}]}]
 		"story": return p.chapters[mini(chapter(p), p.chapters.size() - 1)].acts
 	return p.acts
 
-## The fixer's contract: a normal one of this region with a better fee, or a part on top.
-static func job(p: Dictionary, loc := "") -> Dictionary:
-	var l: String = loc if loc != "" else str(Game.p.loc)
+## The fixer's job: a normal one of this region with a better fee, or a part on top.
+static func job(p: Dictionary, station := "") -> Dictionary:
+	var l: String = station if station != "" else str(Game.p.station)
 	var j: Dictionary = p.job
-	var m := Contracts.make(j.kind, DB.item("locations", l).get("system", DB.item("locations", l).region), _rng("job" + str(p.id), l, int(Game.p.day)).randi() % 90000, Game.power(), int(j.danger), int(j.get("riders", 0)), j.get("part", false))
+	var m := Jobs.make(j.kind, DB.item("stations", l).get("system", DB.item("stations", l).region), _rng("job" + str(p.id), l, int(Game.p.day)).randi() % 90000, Game.power(), int(j.danger), int(j.get("riders", 0)), j.get("part", false))
 	m.id = "bar_" + str(m.id)
 	m.name = j.name
 	m.text = j.text
@@ -98,12 +98,12 @@ static func job(p: Dictionary, loc := "") -> Dictionary:
 	if j.kind == "courier":
 		var n := Game.neighbours(l)
 		m.deliver = n[_rng("to", l, int(Game.p.day)).randi() % n.size()]
-	m.client = Corps.client_for(m)
+	m.client = Companies.client_for(m)
 	return m
 
-static func part(p: Dictionary, loc := "") -> Dictionary:
-	var l: String = loc if loc != "" else str(Game.p.loc)
-	return Contracts.roll_part(_rng("part" + str(p.id), l, int(Game.p.day)), DB.item("locations", l).region, int(p.get("danger", 2)))
+static func part(p: Dictionary, station := "") -> Dictionary:
+	var l: String = station if station != "" else str(Game.p.station)
+	return Jobs.roll_part(_rng("part" + str(p.id), l, int(Game.p.day)), DB.item("stations", l).region, int(p.get("danger", 2)))
 
 ## A share of what the shop would want for it; always more than its scrap value.
 static func part_cost(p: Dictionary, q: Dictionary) -> int:
@@ -151,7 +151,7 @@ static func _done(g: Dictionary) -> void:
 	if not f.has("met"): f.met = {}
 	f.met[g.p.id] = [int(Game.p.day), chapter(g.p) + 1]
 	g.used = true
-	var b: Dictionary = f.get("bar", {}).get(Game.p.loc, {})
+	var b: Dictionary = f.get("bar", {}).get(Game.p.station, {})
 	if not b.is_empty() and int(g.i) < b.g.size(): b.g[g.i][1] = true
 
 # ---------- rumours: always true ----------
@@ -191,14 +191,14 @@ static func _news(_sd: int, chips: Array) -> String:
 	Game.p.flags.news_next = [n.id, n.day]
 	var left: int = n.day - int(Game.p.day)
 	var up: bool = float(n.e.mul) > 1.0
-	chips.append(["%s: %s in %d day%s" % [UiCorp.goods_of({"goods": n.e.goods}), "dearer" if up else "cheaper", left, "" if left == 1 else "s"], 0])
-	return "\"%s\" In print %s. %s will cost %s%s." % [str(n.e.head).capitalize() + ".", "tomorrow" if left == 1 else "in %d days" % left, UiCorp.goods_of(n.e), "more" if up else "less", ", by about %d%%" % absi(int(round((float(n.e.mul) - 1.0) * 100.0)))]
+	chips.append(["%s: %s in %d day%s" % [UiCompany.goods_of({"goods": n.e.goods}), "dearer" if up else "cheaper", left, "" if left == 1 else "s"], 0])
+	return "\"%s\" In print %s. %s will cost %s%s." % [str(n.e.head).capitalize() + ".", "tomorrow" if left == 1 else "in %d days" % left, UiCompany.goods_of(n.e), "more" if up else "less", ", by about %d%%" % absi(int(round((float(n.e.mul) - 1.0) * 100.0)))]
 
 static func _price(sd: int, chips: Array) -> String:
-	var here: String = Game.p.loc
+	var here: String = Game.p.station
 	var all := []
-	for l in DB.all("locations"):
-		if l.id == here or not Systems.loc_open(l.id): continue
+	for l in DB.all("stations"):
+		if l.id == here or not Systems.station_open(l.id): continue
 		var d := maxi(1, Systems.days_total(here, l.id))
 		if d > 2: continue
 		for g in Game.goods_here(here):
@@ -210,8 +210,8 @@ static func _price(sd: int, chips: Array) -> String:
 	all.sort_custom(func(a, b): return a[0] > b[0])
 	var x: Array = all[sd % mini(3, all.size())]
 	Trade.note(x[2])
-	chips.append(["Prices of %s noted" % str(DB.item("locations", x[2]).name).capitalize(), 1])
-	return "%s costs %d here and about %d at %s when you get there." % [x[1].name, x[3], x[4], str(DB.item("locations", x[2]).name).capitalize()]
+	chips.append(["Prices of %s noted" % str(DB.item("stations", x[2]).name).capitalize(), 1])
+	return "%s costs %d here and about %d at %s when you get there." % [x[1].name, x[3], x[4], str(DB.item("stations", x[2]).name).capitalize()]
 
 static func _lane(sd: int, chips: Array) -> String:
 	var a := Systems.hidden(Systems.of(), "rumour")
@@ -230,21 +230,21 @@ static func _rift(sd: int, chips: Array) -> String:
 	return "There is a black hole called %s near %s. It closes in %d day%s." % [str(r.name).capitalize(), str(Systems.info(r.system).name).capitalize(), int(r.days_left), "" if int(r.days_left) == 1 else "s"]
 
 static func _shop(sd: int, chips: Array) -> String:
-	var a := (DB.all("weapons") + DB.all("gear")).filter(func(w): return w.has("only_at") and w.only_at[0] != Game.p.loc and Systems.loc_open(w.only_at[0]))
+	var a := (DB.all("weapons") + DB.all("gear")).filter(func(w): return w.has("only_at") and w.only_at[0] != Game.p.station and Systems.station_open(w.only_at[0]))
 	if a.is_empty(): return ""
 	var w: Dictionary = a[sd % a.size()]
 	chips.append(["%s: %s" % [w.name, Ui.cr(int(w.price))], 0])
-	return "There is one place that sells the %s: %s, for about %s." % [w.name, str(DB.item("locations", w.only_at[0]).name).capitalize(), Ui.cr(int(w.price))]
+	return "There is one place that sells the %s: %s, for about %s." % [w.name, str(DB.item("stations", w.only_at[0]).name).capitalize(), Ui.cr(int(w.price))]
 
 # ---------- the bartender ----------
-static func tender(loc := "") -> String:
-	return DB.item("locations", loc if loc != "" else Game.p.loc).get("bar", {}).get("tender", "gerald")
+static func tender(station := "") -> String:
+	return DB.item("stations", station if station != "" else Game.p.station).get("bar", {}).get("tender", "gerald")
 
 ## His comment on your last job; the most exact entry wins, the same one all day.
-static func comment(loc := "") -> String:
+static func comment(station := "") -> String:
 	var j: Dictionary = Game.p.flags.get("last_job", {})
 	if not j.is_empty() and int(Game.p.day) - int(j.day) > 3: j = {}
-	var who := tender(loc)
+	var who := tender(station)
 	var top := -1
 	var pool := []
 	for p in DB.all("people"):
@@ -262,11 +262,11 @@ static func comment(loc := "") -> String:
 	if lines.is_empty(): return "What will it be?"
 	return str(lines[rngless(who + str(j.get("name", "")), int(Game.p.day)) % lines.size()]).replace("{name}", str(j.get("name", "")).capitalize())
 
-static func drink(loc := "") -> Dictionary: return DB.item("locations", loc if loc != "" else Game.p.loc).bar.drink
+static func drink(station := "") -> Dictionary: return DB.item("stations", station if station != "" else Game.p.station).bar.drink
 
 ## "" when you may have one. Only one drink that does anything per job: house rule in every bar.
-static func drink_blocked(loc := "") -> String:
-	var d := drink(loc)
+static func drink_blocked(station := "") -> String:
+	var d := drink(station)
 	if int(Game.p.credits) < Encounters.money(d.cr): return "Not enough credits"
 	if d.has("buff") and (d.buff in Encounters.buffs() or int(Game.p.flags.get("drink_at", -1)) == int(Game.p.stats.missions)): return "One per job. House rule."
 	return ""

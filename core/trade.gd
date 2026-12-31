@@ -1,6 +1,6 @@
 class_name Trade
 ## Market depth: news events that move prices for some days, prices that react to big orders, and the station's cut of every sale.
-## State lives in Game.p.flags: news [{id, until}], news_day, depth {"loc|good": [units, day]}, prices (below). Missing keys mean a quiet market.
+## State lives in Game.p.flags: news [{id, until}], news_day, depth {"station|good": [units, day]}, prices (below). Missing keys mean a quiet market.
 const STEP := 0.005      ## one unit bought or sold moves the price by this share
 const HEAL := 0.78       ## share of that push left after each day
 const MAX_NEWS := 2
@@ -49,40 +49,40 @@ static func start(id: String, day := -1) -> void:
 	f.news = f.get("news", []).filter(func(n): return n.id != id)
 	f.news.append({"id": id, "until": day + int(DB.item("news", id).days)})
 
-static func hits(e: Dictionary, good: String, loc: String) -> bool:
-	return good in e.goods and (not e.has("region") or Systems.of(loc) == e.region)
+static func hits(e: Dictionary, good: String, station: String) -> bool:
+	return good in e.goods and (not e.has("region") or Systems.of(station) == e.region)
 
 ## The event that moves this price today, or {}.
-static func event(good: String, loc: String) -> Dictionary:
+static func event(good: String, station: String) -> Dictionary:
 	for n in _live():
-		if hits(DB.item("news", n.id), good, loc): return DB.item("news", n.id)
+		if hits(DB.item("news", n.id), good, station): return DB.item("news", n.id)
 	return {}
 
 ## Every event felt at a station.
-static func events_at(loc: String) -> Array:
-	return news().filter(func(e): return Game.goods_here(loc).any(func(g): return hits(e, g.id, loc)))
+static func events_at(station: String) -> Array:
+	return news().filter(func(e): return Game.goods_here(station).any(func(g): return hits(e, g.id, station)))
 
 # ---------- depth ----------
-static func _push(good: String, loc: String) -> float:
-	var d = Game.p.get("flags", {}).get("depth", {}).get(loc + "|" + good)
+static func _push(good: String, station: String) -> float:
+	var d = Game.p.get("flags", {}).get("depth", {}).get(station + "|" + good)
 	return 0.0 if d == null else float(d[0]) * pow(HEAL, maxi(0, int(Game.p.day) - int(d[1])))
 
-static func _set_push(good: String, loc: String, v: float) -> void:
+static func _set_push(good: String, station: String, v: float) -> void:
 	if not Game.p.flags.has("depth"): Game.p.flags.depth = {}
-	if absf(v) < 0.0001: Game.p.flags.depth.erase(loc + "|" + good)
-	else: Game.p.flags.depth[loc + "|" + good] = [v, int(Game.p.day)]
+	if absf(v) < 0.0001: Game.p.flags.depth.erase(station + "|" + good)
+	else: Game.p.flags.depth[station + "|" + good] = [v, int(Game.p.day)]
 
 ## Called by Game.price: base price with the news, then the pressure of your own orders (extra = units on top of them).
-static func adjust(v: float, good: String, loc: String, extra := 0.0) -> int:
-	var e := event(good, loc)
+static func adjust(v: float, good: String, station: String, extra := 0.0) -> int:
+	var e := event(good, station)
 	if not e.is_empty(): v *= float(e.mul)
-	return maxi(1, int(v * exp(STEP * (_push(good, loc) + extra)) + 0.0001))
+	return maxi(1, int(v * exp(STEP * (_push(good, station) + extra)) + 0.0001))
 
 ## The station's share of a sale: 0 for friends, 12% for enemies.
-static func cut(loc := "") -> float:
-	return minf(cut_for(Corps.owner(loc if loc != "" else Game.p.loc)), float(Systems.perk("cut", 1.0, loc)))
+static func cut(station := "") -> float:
+	return minf(cut_for(Companies.owner(station if station != "" else Game.p.station)), float(Systems.perk("cut", 1.0, station)))
 
-static func cut_for(corp: String) -> float: return clampf(0.04 - 0.0008 * Corps.rep(corp), 0.0, 0.12)
+static func cut_for(company: String) -> float: return clampf(0.04 - 0.0008 * Companies.rep(company), 0.0, 0.12)
 
 ## Total price of buying n units here, one after another.
 static func buy_cost(good: String, n: int) -> int:
@@ -91,10 +91,10 @@ static func buy_cost(good: String, n: int) -> int:
 	return s
 
 ## What n units bring here after the cut.
-static func sell_value(good: String, n: int, loc := "") -> int:
+static func sell_value(good: String, n: int, station := "") -> int:
 	var s := 0
-	for i in range(1, n + 1): s += Game.price(good, loc, -1, -i)
-	return int(s * (1.0 - cut(loc)))
+	for i in range(1, n + 1): s += Game.price(good, station, -1, -i)
+	return int(s * (1.0 - cut(station)))
 
 ## Units you can pay for.
 static func affordable(good: String, n: int) -> int:
@@ -106,26 +106,26 @@ static func affordable(good: String, n: int) -> int:
 
 ## Keeps the books after a trade: n > 0 bought, n < 0 sold.
 static func moved(good: String, n: int) -> void:
-	_set_push(good, Game.p.loc, _push(good, Game.p.loc) + n)
-	if n < 0 and DB.item("goods", good).get("illegal", false): Corps.smuggled()
+	_set_push(good, Game.p.station, _push(good, Game.p.station) + n)
+	if n < 0 and DB.item("goods", good).get("illegal", false): Companies.smuggled()
 
-# ---------- what the pilot remembers: Game.p.flags.prices[loc][good] = [price, day] ----------
+# ---------- what the pilot remembers: Game.p.flags.prices[station][good] = [price, day] ----------
 static func memory() -> Dictionary:
 	if not Game.p.flags.has("prices"): Game.p.flags.prices = {}
 	return Game.p.flags.prices
 
 ## Writes down today's prices of a station.
-static func note(loc: String) -> void:
+static func note(station: String) -> void:
 	var m := {}
-	for g in Game.goods_here(loc): m[g.id] = [Game.price(g.id, loc), int(Game.p.day)]
-	memory()[loc] = m
+	for g in Game.goods_here(station): m[g.id] = [Game.price(g.id, station), int(Game.p.day)]
+	memory()[station] = m
 
-## Known prices of a good at other stations: [[loc id, price, day], ...], best first.
+## Known prices of a good at other stations: [[station id, price, day], ...], best first.
 static func known(good: String) -> Array:
 	var out := []
 	var mem := memory()
 	for l in mem:
-		if l != Game.p.loc and mem[l].has(good) and DB.has("locations", l): out.append([l, int(mem[l][good][0]), int(mem[l][good][1])])
+		if l != Game.p.station and mem[l].has(good) and DB.has("stations", l): out.append([l, int(mem[l][good][0]), int(mem[l][good][1])])
 	out.sort_custom(func(a, b): return a[1] > b[1])
 	return out
 

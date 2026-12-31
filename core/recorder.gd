@@ -7,7 +7,7 @@ const DIR := "user://recordings"
 const PART := 60.0
 const FULL := 2500               ## events in a part
 const KEEP := 240                ## parts that wait for the internet; the oldest go first
-const USED := ["swap", "missile", "special", "fury", "mode"]
+const USED := ["swap", "missile", "special", "overtime", "mode"]
 static var me: Recorder
 var session := Notebook.new_id()
 var started := Time.get_datetime_string_from_system()
@@ -115,7 +115,7 @@ func _process(dt: float) -> void:
 			var r: Dictionary = Game.args.result
 			d.merge({"won": bool(r.win), "secs": int(r.get("time", 0)), "wrecks": int(r.kills), "of": int(r.total), "hits": int(r.get("hits", 0)), "low": snappedf(float(r.get("low", 1.0)), 0.01), "pay": int(r.money)})
 		elif place == "flight":
-			d.merge({"mission": _own(str(m.get("id", ""))), "kind": str(m.get("kind", "story")), "danger": int(m.get("danger", 0)), "ship": str(Game.p.ship), "dps": int(Contracts.strength().dps), "difficulty": str(Game.p.difficulty), "tries": int(Game.p.flags.get("tries", {}).get(m.get("id", ""), 0))})
+			d.merge({"mission": _own(str(m.get("id", ""))), "kind": str(m.get("kind", "story")), "danger": int(m.get("danger", 0)), "ship": str(Game.p.ship), "dps": int(Jobs.strength().dps), "difficulty": str(Game.p.difficulty), "tries": int(Game.p.flags.get("tries", {}).get(m.get("id", ""), 0))})
 			state = ""
 		note("screen", d)
 

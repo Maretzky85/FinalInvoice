@@ -86,7 +86,7 @@ static func kit() -> String:
 		'- {"boss": boss id}  (usually last; the mission waits until it is dead)', '- {"say": "one short radio line", "who": speaker id}', '- {"warn": "BIG BANNER"}', '- {"drop": "%s", "x": -12..12}' % "|".join(Recipe.GIFTS), '- {"wait": seconds}', '- {"speed": 4-22}  (scrolling)', '- {"scene": other scene of the same world}',
 		'- {"gravity": [x, y]}  (-5 to 5, bends all shots and pulls the ship; [0, 0] ends it)', '- {"hole": "black|white", "x": -12..12, "size": 4-10}', '- {"rapture": seconds}  (coins fall from the sky)', '- {"stop": seconds}  (time stands still for enemies)', '- {"ghost": "friend|foe", "lag": seconds}  (your own flight, repeated; "" ends it)',
 		"", "WORLDS and their scenes:"])
-	for w in Recipe.worlds(): a.append("- %s: %s" % [w, ", ".join(Recipe.scenes(w))])
+	for w in Recipe.systems(): a.append("- %s: %s" % [w, ", ".join(Recipe.scenes(w))])
 	a.append_array(["", "TWISTS (rules for the whole mission):"])
 	for q in DB.all("riders"): a.append("- %s: %s%s" % [q.id, q.desc, " Not with %s." % ", ".join(q.not) if q.has("not") else ""])
 	a.append_array(["", "FLYING ENEMIES by size (s small, m medium, l large):"])

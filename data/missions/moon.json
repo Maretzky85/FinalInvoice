@@ -214,7 +214,7 @@
   {"t": 28, "spawn": "moon_hopper", "n": 5, "form": "sides"},
   {"t": 30.5, "spawn": "moon_dome", "n": 2, "form": "pair", "x": 6},
   {"t": 33, "spawn": "moon_crab", "n": 2, "form": "pair", "x": 7},
-  {"t": 35, "drop": "fury", "x": 0},
+  {"t": 35, "drop": "overtime", "x": 0},
   {"t": 36, "spawn": "moon_ghost", "n": 2, "form": "pair", "x": 6},
   {"t": 37, "spawn": "moon_sat", "n": 3, "form": "line", "x": -8, "y": -8, "gap": 0.8},
   {"t": 39.4, "spawn": "moon_o2", "n": 3, "form": "line", "x": -5},

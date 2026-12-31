@@ -7,13 +7,13 @@ class_name Settlement
 ## Order: fee and story, or the repair bill; then companies and customs; only then a crash empties the hold, or there would be nothing left for customs to find.
 ## The co-pilot's cut is last.
 const REPORT := {"win": false, "money": 0, "kills": 0, "total": 0, "best_combo": 0, "time": 0.0, "loot": [], "crates": {}, "bosses": 0, "met": 0, "hits": 1, "razed": 0,
-	"fury": 0, "specials": 0, "close": 0, "low": 0.0, "customs": "", "feats": {}, "dry": 0}
+	"overtime": 0, "specials": 0, "close": 0, "low": 0.0, "customs": "", "feats": {}, "dry": 0}
 
 static func book(def: Dictionary, r: Dictionary) -> void:
 	r.merge(REPORT.duplicate(true))               # rules may rely on every field
 	var p := Game.p
 	var had: int = p.stash.size()
-	var overtime: bool = def.get("kind", "") == "overtime"
+	var endless: bool = def.get("kind", "") == "endless"
 	_statistics(r)
 	p.day = int(p.day) + 1
 	Logbook.write(def, r)
@@ -21,25 +21,25 @@ static func book(def: Dictionary, r: Dictionary) -> void:
 	r.unlocked = ""
 	var wrecks := int(r.money * Game.diff().pay)
 	r.lines = [["Wrecks, itemised", wrecks]]
-	var insured := Corps.perk("parcel")           # as it was up there: this flight may cost the friendship
+	var insured := Companies.perk("parcel")           # as it was up there: this flight may cost the friendship
 	if r.win: _won(def, r)
-	elif overtime:      # ends in death by design: everything earned and found is kept
+	elif endless:      # ends in death by design: everything earned and found is kept
 		r.grade = "O"
 		_stow(r)
-		Contracts.clock_out(r)
+		Jobs.clock_out(r)
 	else: _lost(def, r)
 	for e in def.get("events", []): if e.has("boss") and e.get("mini", false): p.flags.last_mini = e.boss
 	p.flags.last_job = {"win": r.win, "grade": r.grade, "kind": def.get("kind", "story"), "name": def.get("name", ""), "day": int(p.day), "hits": int(r.hits)}      # the bartender reads this
-	Corps.on_mission(def, r)
+	Companies.on_mission(def, r)
 	if "bonus" in def.get("buffs", []): r.lines.append(["Hazard pay, 25%", int(wrecks * 0.25)])
 	Encounters.settle(def, r)
-	Customs.settle(r)                             # after Corps: Grave & Sons do not pay fines
+	Customs.settle(r)                             # after Companies: Grave & Sons do not pay fines
 	if r.grade == "F" and not insured: _spill(r)
 	Rifts.settle(def, r)
 	r.bounties = Bounties.settle(def, r)
 	var paint := Paint.find(r)
 	if paint != "": r.paint = paint
-	_luck(r, r.win or overtime)
+	_luck(r, r.win or endless)
 	Crew.settle(r)
 	r.got = p.stash.slice(had)                    # the very parts that came aboard, for the loot screen
 	r.total_pay = 0
@@ -62,7 +62,7 @@ static func _statistics(r: Dictionary) -> void:
 ## Fee, grade and bonus; the story moves on; loot comes aboard.
 static func _won(def: Dictionary, r: Dictionary) -> void:
 	var p := Game.p
-	var base := Contracts.base_fee(def)
+	var base := Jobs.base_fee(def)
 	var frac := float(r.kills) / maxf(1.0, r.total)
 	var part := 1.0 if def.get("kind", "") == "courier" else minf(1.0, 0.3 + frac * 1.3)   # full fee from 54% of the wrecks
 	if r.has("fee"): part = float(r.fee)                                  # jobs with their own goal (play/duty.gd)
@@ -72,7 +72,7 @@ static func _won(def: Dictionary, r: Dictionary) -> void:
 	var bonus: int = {"S": 60, "A": 35, "B": 15, "C": 0}[r.grade] * base / 100
 	if bonus > 0: r.lines.append(["Thoroughness bonus (%s)" % r.grade, bonus])
 	if part < 0.5 and def.has("kind"): r.grade = "D"
-	r.lines.append_array(Contracts.settle(def, r, base))
+	r.lines.append_array(Jobs.settle(def, r, base))
 	p.flags.get("tries", {}).erase(def.id)
 	if def.get("story", false) and not def.id in p.done:
 		p.done.append(def.id)
@@ -80,7 +80,7 @@ static func _won(def: Dictionary, r: Dictionary) -> void:
 		if def.has("unlocks") and not def.unlocks in p.regions:
 			p.regions.append(def.unlocks)
 			r.unlocked = def.unlocks
-	if def.has("deliver"): p.loc = def.deliver
+	if def.has("deliver"): p.station = def.deliver
 	Goals.settle(def, r)
 	Pact.settle(def, r)
 	_stow(r)

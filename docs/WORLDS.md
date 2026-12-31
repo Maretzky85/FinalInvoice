@@ -1,4 +1,4 @@
-# Making a region (world authors)
+# Making a region (region authors)
 You own, for region R: `models/R.gd`, `terrain/R.gd`, `data/enemies/R.json`, `data/bosses/R.json`, `data/missions/R.json`, `data/pools/R.json`. Prefix enemy/boss/mission ids with R (e.g. `moon_hopper`, `moon_3`). Nothing else; report engine wishes at the end (the lead owns play/, core/, models/kit.gd).
 Read first: docs/CONTRACT.md, models/kit.gd, play/terrain.gd, play/enemy.gd (moves and guns, exact fields), play/boss.gd, play/mission.gd (events, spawn forms), data/regions, data/characters (radio voices), models/ships.gd (quality bar).
 ## Deliver

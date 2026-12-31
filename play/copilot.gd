@@ -24,7 +24,7 @@ static func of(mission: Mission) -> Copilot:
 	c.d = DB.item("crew", Crew.aboard())
 	if c.d.id == "gran":
 		c.gun = Arms.of({"id": "pulse", "lvl": 1})
-		c.hit = float(Contracts.strength().dps) * SHARE * GUN
+		c.hit = float(Jobs.strength().dps) * SHARE * GUN
 	return c
 
 func step(dt: float) -> void:

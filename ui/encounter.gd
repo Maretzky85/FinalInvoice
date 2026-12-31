@@ -13,9 +13,9 @@ var region := "earth"
 
 func _init() -> void:
 	e = DB.item("encounters", Game.args.id)
-	to = Game.args.get("to", Game.p.loc)
+	to = Game.args.get("to", Game.p.station)
 	rift = Game.args.get("rift", "")
-	region = DB.item("locations", Game.p.loc).region
+	region = DB.item("stations", Game.p.station).region
 	music = "map"
 
 func backdrop() -> void: UiBackdrop.make(self, "paper", 0.5)
@@ -24,10 +24,10 @@ func _who() -> String: return res.get("who", e.get("who", "")) if not res.is_emp
 
 func build() -> void:
 	btns.clear()
-	col = Color(DB.item("characters", e.who).color) if e.has("who") else Ui.color_loc(DB.item("locations", Game.p.loc))
+	col = Color(DB.item("characters", e.who).color) if e.has("who") else Ui.color_station(DB.item("stations", Game.p.station))
 	UiPanel.make(stage, Rect2(0, 0, W, 120), Ui.GOLD, func(c):
 		var w := Ui.caption(c, Vector2(60, 26), e.name, 58)
-		Ui.text(c, Vector2(90 + w, 50), "Day %d, on the way to %s." % [int(Game.p.day), str(DB.item("locations", Game.p.loc).name).capitalize()], 30, Ui.DIM)
+		Ui.text(c, Vector2(90 + w, 50), "Day %d, on the way to %s." % [int(Game.p.day), str(DB.item("stations", Game.p.station).name).capitalize()], 30, Ui.DIM)
 		Ui.icon(c, "coin", Vector2(W - 60, 56), 24, Ui.GOLD)
 		Ui.text(c, Vector2(W - 400, 24), Ui.num(int(Game.p.credits)), 56, Ui.GOLD, {"title": true, "w": 300.0, "al": 2}), {"frame": false})
 	var ph := H - 126.0 - 60.0 - 3 * 112.0 - 44.0
@@ -183,7 +183,7 @@ func _build_result(y: float) -> void:
 			Ui.caption(c, Vector2(x, yy - 10.0 * (1.0 - a)), k[0], 30, Color(kc, a), Color(Ui.INK, a))
 			x += cw + 16.0, {"live": true, "skew": 8.0})
 	var fight: bool = not res.fight.is_empty()
-	var b := UiBtn.at(stage, Rect2(60 + w + 20, y, 400, h), "FIGHT" if fight else ("CONTINUE" if res.chips.size() > 0 else "FLY ON"), _go_on, {"center": true, "font_size": 64, "accent": Ui.RED if fight else Ui.CYAN, "snd": "go" if fight else "ui_ok", "sub": ("Pays %s plus wrecks" % Ui.cr(Contracts.quote(res.fight))) if fight else ""})
+	var b := UiBtn.at(stage, Rect2(60 + w + 20, y, 400, h), "FIGHT" if fight else ("CONTINUE" if res.chips.size() > 0 else "FLY ON"), _go_on, {"center": true, "font_size": 64, "accent": Ui.RED if fight else Ui.CYAN, "snd": "go" if fight else "ui_ok", "sub": ("Pays %s plus wrecks" % Ui.cr(Jobs.quote(res.fight))) if fight else ""})
 	btns.append(b)
 	Ui.chain(btns)
 	Ui.grab.call_deferred(b)
@@ -200,7 +200,7 @@ func _pick(i: int) -> void:
 
 func _go_on() -> void:
 	if not res.fight.is_empty(): leave_by(func(): Game.start_mission(res.fight))
-	elif to != Game.p.loc and DB.has("locations", to): leave("map", {"fly": to, "rift": rift})
+	elif to != Game.p.station and DB.has("stations", to): leave("map", {"fly": to, "rift": rift})
 	else: leave("base")
 
 func _process(dt: float) -> void:

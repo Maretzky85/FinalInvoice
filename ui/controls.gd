@@ -1,7 +1,7 @@
 class_name UiControls
 extends UiSheet
 ## Every flight action with its key and its gamepad button; accept on a cell, then press the new one. Opened from the title and the options.
-const NAMES := {"fire": "FIRE", "swap": "SWAP MAIN GUN", "missile": "MISSILE", "special": "SPECIAL", "fury": "OVERTIME", "mode": "TURN SIDE GUNS", "up": "UP", "down": "DOWN", "left": "LEFT", "right": "RIGHT"}
+const NAMES := {"fire": "FIRE", "swap": "SWAP MAIN GUN", "missile": "MISSILE", "special": "SPECIAL", "overtime": "OVERTIME", "mode": "TURN SIDE GUNS", "up": "UP", "down": "DOWN", "left": "LEFT", "right": "RIGHT"}
 const PADS := ["auto", "xbox", "deck", "8bitdo"]
 const PAD_NAMES := {"auto": "AUTOMATIC", "xbox": "XBOX", "deck": "STEAM DECK", "8bitdo": "8BITDO / SWITCH"}
 const TIPS := {

@@ -33,7 +33,7 @@ static func foe(g: Dictionary, who: String) -> int:
 		"ring", "spiral": return ID[h[1]]
 	return ID[h[0]]
 
-## What the gun of an enemy sounds like: its world's own (audio/eshot_<world>_small and _big), else the plain one.
+## What the gun of an enemy sounds like: its region's own (audio/eshot_<region>_small and _big), else the plain one.
 static func voice(who: String, big: bool) -> String:
 	var w := who.get_slice("_", 0)
 	return "eshot_%s%s" % [w + "_" if w in VOICES else "", "big" if big else "small"]

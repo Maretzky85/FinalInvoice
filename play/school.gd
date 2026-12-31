@@ -15,10 +15,10 @@ const LESSONS := [
 		"foes": [{"spawn": "earth_bomber", "hp": 0.5, "move": {"speed": 8, "y": -7.0, "stay": 60, "drift": 1}, "guns": []}]},
 	{"id": "ward", "say": "A blue bubble is a shield. Now it is the other way round. Nobody said this would be fair.", "hint": "PRESS {swap} AGAIN: ENERGY EATS BLUE SHIELDS",
 		"foes": [{"spawn": "earth_heli", "move": {"speed": 8, "y": -6.5, "stay": 60, "drift": 1}, "guns": []}]},
-	{"id": "fury", "say": "Wrecks fill the yellow bar. When it is full, you may work overtime. All their bullets vanish. So does your weekend.", "hint": "PRESS {fury} FOR OVERTIME",
+	{"id": "overtime", "say": "Wrecks fill the yellow bar. When it is full, you may work overtime. All their bullets vanish. So does your weekend.", "hint": "PRESS {overtime} FOR OVERTIME",
 		"foes": [{"spawn": "earth_wasp", "n": 5, "form": "arc"}, {"spawn": "earth_drone", "n": 7, "form": "wall"}]}]
 const PRAISE := ["ACCEPTABLE!", "NOTED!", "BILLABLE!", "ADEQUATE!", "FILED!", "ALMOST PAID!"]
-const TAUGHT := ["start", "swap", "fury", "shield", "plate", "ward"]        ## what Dolores need not explain again (play/lessons.gd)
+const TAUGHT := ["start", "swap", "overtime", "shield", "plate", "ward"]        ## what Dolores need not explain again (play/lessons.gd)
 const KIT := {"front": ["pulse", 3], "front2": ["vulcan", 3], "missile": ["ms_dumb", 2], "shield": ["shield_1", 2], "generator": ["gen_1", 3]}
 var m: Mission
 var home := {}             ## the real pilot
@@ -27,7 +27,7 @@ var i := -1
 var t := 0.0               ## seconds in this lesson
 var rest := 1.0            ## a breath between two lessons
 var kills := 0             ## counters when the lesson began
-var furies := 0
+var overtimes := 0
 var walked := 0.0
 var last := Vector2.ZERO
 var fired := false
@@ -65,7 +65,7 @@ func step(dt: float) -> void:
 		elif not e.has_meta("ward"):
 			e.set_meta("ward", true)
 			e.armour.strengthen(e.hp_max * 1.6)
-	if lesson() == "fury" and m.tally.fury == furies: p.fury = 100.0
+	if lesson() == "overtime" and m.tally.overtime == overtimes: p.overtime = 100.0
 	if m.hud:
 		m.hud.hints = [words(LESSONS[i].hint)]
 		m.hud.hint_t = 1.0          # it neither fades nor ends
@@ -84,7 +84,7 @@ func _next() -> void:
 		m.wrap_up("ORIENTATION PASSED")
 		return
 	kills = m.tally.kills
-	furies = m.tally.fury
+	overtimes = m.tally.overtime
 	walked = 0.0
 	last = m.player.pos
 	fired = false
@@ -101,7 +101,7 @@ func _done() -> bool:
 		"missile": return fired and hit > 0
 		"plate": return hit > 0 and m.player.guns.active == "front2"
 		"ward": return hit > 0 and m.player.guns.active == "front"
-		"fury": return m.tally.fury > furies and m.player.fury_t < 2.0
+		"overtime": return m.tally.overtime > overtimes and m.player.overtime_t < 2.0
 	return hit >= int(LESSONS[i].get("need", 1))
 
 static func words(s: String) -> String: return UiHandbook.words(s.replace("{move}", "THE LEFT STICK" if Pad.using_pad else "THE ARROW KEYS"))

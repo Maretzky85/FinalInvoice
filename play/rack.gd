@@ -21,7 +21,7 @@ func fill() -> void: tubes = int(w.rack)
 func step(dt: float) -> void:
 	cd -= dt
 	if tubes < int(w.rack):
-		refill += dt * (2.0 if pl.fury_t > 0.0 else 1.0)
+		refill += dt * (2.0 if pl.overtime_t > 0.0 else 1.0)
 		if refill >= float(w.reload):
 			refill = 0.0
 			tubes += 1

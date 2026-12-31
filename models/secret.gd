@@ -1,4 +1,4 @@
-## Things that only turn up in contracts: salvage, the convoy barge, the bullion train, rival pilots, and the Founder's golden yacht.
+## Things that only turn up in jobs: salvage, the convoy barge, the bullion train, rival pilots, and the Founder's golden yacht.
 ## Enemies' noses to +z; the barge and the train travel up the screen, so theirs point to -z.
 const E := preload("res://models/earth.gd")
 const NO := Color("d04408")

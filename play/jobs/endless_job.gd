@@ -1,18 +1,18 @@
-class_name OvertimeJob
+class_name EndlessJob
 extends Job
-## The endless shift: harder every time, now and then in another world, until you drop.
+## The endless shift: harder every time, now and then in another region, until you drop.
 var n := 0
 var best := 0
-var worlds := {}                ## region -> [terrain, scene]
+var lands := {}                ## region -> [terrain, scene]
 var base := {}                  ## difficulty before the shifts change it
 var power := {}
 var wait := 0.0                 ## when the last shift ran out of enemies to send; 0 = still running
 
 func start() -> void:
 	base = m.diff.duplicate()
-	power = Contracts.strength()
-	best = int(Game.p.flags.get("overtime_best", {}).get("time", 0))
-	_take_shift(Contracts.shift(0, duty.rng, power))
+	power = Jobs.strength()
+	best = int(Game.p.flags.get("endless_best", {}).get("time", 0))
+	_take_shift(Jobs.shift(0, duty.rng, power))
 	duty.region = m.def.region
 
 func begin() -> void: _build_worlds()
@@ -33,20 +33,20 @@ func close(r: Dictionary) -> void:
 func clock() -> Array: return ["%d:%02d" % [int(m.clock) / 60, int(m.clock) % 60], false, "SHIFT %d%s" % [n + 1, "" if best <= 0 else ("   NEW RECORD" if m.clock > best else "   BEST %d:%02d" % [best / 60, best % 60])]]
 
 func _build_worlds() -> void:
-	worlds[duty.region] = [m.terrain, m.def.scene]
+	lands[duty.region] = [m.terrain, m.def.scene]
 	for reg in Game.p.regions:
 		var pool: Dictionary = DB.item("pools", reg)
 		Warmup.pool(pool)
-		if worlds.has(reg): continue
+		if lands.has(reg): continue
 		var sc: String = pool.scenes[duty.rng.randi() % pool.scenes.size()]
 		var tr: Terrain = load("res://terrain/%s.gd" % DB.item("regions", reg).get("terrain", reg)).new()
 		m.add_child(tr)
 		tr.setup(sc, duty.rng.randi())
 		tr.visible = false
-		worlds[reg] = [tr, sc]
+		lands[reg] = [tr, sc]
 
 func _take_shift(s: Dictionary) -> void:
-	if worlds.is_empty(): m.def.scene = s.scene
+	if lands.is_empty(): m.def.scene = s.scene
 	m.def.region = s.region
 	m.def.events = s.events
 	m.diff = base.duplicate()
@@ -60,16 +60,16 @@ func _next_shift() -> void:
 	wait = 0.0
 	n += 1
 	for e in m.enemies: if not e.dead: e.leave()
-	_take_shift(Contracts.shift(n, duty.rng, power))
+	_take_shift(Jobs.shift(n, duty.rng, power))
 	for e in m.def.events: if e.has("spawn"): m.tally.total += int(e.get("n", 1))
 	m.t = 0.0
 	m.idx = 0
 	m.spawner.elites = 0
 	m.surprise = Surprise.new()
 	m.surprise.plan(m, true)
-	if m.def.region != duty.region or worlds.size() == 1:
+	if m.def.region != duty.region or lands.size() == 1:
 		duty.region = m.def.region
-		var w: Array = worlds[duty.region]
+		var w: Array = lands[duty.region]
 		if m.terrain != w[0]:
 			var sp := m.terrain.speed
 			m.terrain.visible = false

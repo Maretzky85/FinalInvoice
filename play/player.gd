@@ -1,6 +1,6 @@
 class_name Player
 extends Node3D
-## The ship: movement, energy, shield, hull and combo-fed fury. What it shoots with: Guns, Rack, Special.
+## The ship: movement, energy, shield, hull and combo-fed overtime. What it shoots with: Guns, Rack, Special.
 var m: Mission
 var ship := {}
 var loadout := {}
@@ -22,10 +22,10 @@ var rack: Rack              ## null without missiles
 var special := Special.new()
 var trail: ShipTrail
 var burn_t := -1.0
-var fury := 0.0              ## 0..100
-var fury_t := 0.0
+var overtime := 0.0              ## 0..100
+var overtime_t := 0.0
 var worn: ShaderMaterial          ## soot and cracks, see Mounts
-var fury_max := 6.0
+var overtime_max := 6.0
 var dead := false
 var wind := true
 var iframe := 0.0
@@ -35,7 +35,7 @@ var body: Node3D
 var pods := {}
 var bank := 0.0
 var flash := 0.0
-var input := {"move": Vector2.ZERO, "fire": false, "special": false, "fury": false, "swap": false, "missile": false, "mode": false, "dump": false}
+var input := {"move": Vector2.ZERO, "fire": false, "special": false, "overtime": false, "swap": false, "missile": false, "mode": false, "dump": false}
 var slow_t := 0.0           ## glued by sticky shots
 var low_t := 0.0
 var gear_t := {"nova": 0.0, "surge": 0.0}      ## legendary gear: seconds until it works again
@@ -56,7 +56,7 @@ func setup(mission: Mission, ship_id: String, lo: Dictionary) -> void:
 	Mounts.dress(body, lo)
 	worn = Mounts.wear(body)
 	add_child(body)
-	fury_max = 9.0 if can("fury_plus") else 6.0
+	overtime_max = 9.0 if can("overtime_plus") else 6.0
 	if lo.get("generator") != null:
 		var g := Arms.of(lo.generator)
 		power = float(g.power) * float(ship.get("energy", 1.0))
@@ -119,13 +119,13 @@ func step(dt: float) -> void:
 		Kit.animate(q, dt)
 	iframe -= dt
 	safe -= dt
-	if fury_t > 0.0:
-		fury_t -= dt
+	if overtime_t > 0.0:
+		overtime_t -= dt
 		m.fx.p(Fx.SPARK, m.v3(pos + Vector2(randf_range(-1.3, 1.3), 1.0)), Vector3(randf_range(-2, 2), 0, 14), 0.1, 0.04, 0.3, Color("ffd23a"))
-		if fury_t <= 0.0: Sfx.play("fury_off")
+		if overtime_t <= 0.0: Sfx.play("overtime_off")
 	_regen(dt)
 	if control:
-		if input.fury: use_fury()
+		if input.overtime: use_overtime()
 		if input.special: special.use()
 	special.cd -= dt
 	if control and input.swap: guns.swap()
@@ -149,7 +149,7 @@ func step(dt: float) -> void:
 			low_t = 1.1
 			Sfx.alert("low_hull", -3.0, false)
 		if randf() < dt * 14.0: m.fx.p(Fx.SMOKE, m.v3(pos), Vector3(randf_range(-1, 1), 1, 6), 0.2, 0.8, 0.8, Color(0.1, 0.08, 0.12, 0.7))
-	trail.step(dt, pos, Color("ffd23a") if fury_t > 0.0 else trail_col)
+	trail.step(dt, pos, Color("ffd23a") if overtime_t > 0.0 else trail_col)
 
 func _regen(dt: float) -> void:
 	for k in gear_t: gear_t[k] -= dt
@@ -162,30 +162,30 @@ func _regen(dt: float) -> void:
 		shield += add
 		energy -= add * 0.5
 	if ship.has("mend") and sh_wait <= 0.0 and hull < hull_max * 0.8: hull += float(ship.mend) * dt       # ships without a shield patch their hull, up to 80%
-	energy = minf(store, energy + power * dt * (3.0 if fury_t > 0.0 else 1.0) * (1.0 + m.streak.v("energy")))
+	energy = minf(store, energy + power * dt * (3.0 if overtime_t > 0.0 else 1.0) * (1.0 + m.streak.v("energy")))
 	starved += dt
 
-# ---------- fury ----------
-func use_fury() -> void:
-	if fury < 100.0 or fury_t > 0.0: return
-	fury = 0.0
-	fury_t = fury_max * (1.0 + m.streak.v("fury_time"))
-	m.tally.fury += 1
-	if not m.preview: Game.p.flags["used_fury"] = true
+# ---------- overtime ----------
+func use_overtime() -> void:
+	if overtime < 100.0 or overtime_t > 0.0: return
+	overtime = 0.0
+	overtime_t = overtime_max * (1.0 + m.streak.v("overtime_time"))
+	m.tally.overtime += 1
+	if not m.preview: Game.p.flags["used_overtime"] = true
 	m.bullets.clear_foe(true)
 	m.white(0.4, Color("ffd23a"))
 	m.shake(0.5)
 	m.slow(0.3, 0.35)
 	m.comic("OVERTIME!", pos + Vector2(0, -3), 1.7, Color("ffd23a"))
-	Sfx.play("fury_on", 2.0)
+	Sfx.play("overtime_on", 2.0)
 	for k in 3: m.fx.p(Fx.RING, m.v3(pos), Vector3.ZERO, 0.5, 12.0 + k * 8.0, 0.7, Color("ffd23a"), k * 0.08)
 
-func add_fury(n: float) -> void:
-	if fury_t > 0.0: return
-	var was := fury
-	fury = minf(100.0, fury + n * (1.0 + m.streak.v("fury")))
-	if fury >= 100.0 and was < 100.0:
-		Sfx.play("fury_ready")
+func add_overtime(n: float) -> void:
+	if overtime_t > 0.0: return
+	var was := overtime
+	overtime = minf(100.0, overtime + n * (1.0 + m.streak.v("overtime")))
+	if overtime >= 100.0 and was < 100.0:
+		Sfx.play("overtime_ready")
 
 # ---------- damage ----------
 ## leak: share of the damage that goes through the shield. by: whose shot it was; "ram:", "laser:" and "rule:" before it say what else.
@@ -193,7 +193,7 @@ func hurt(d: float, from: Vector2, steady := false, leak := 0.0, by := "") -> vo
 	if dead or not control or m.god or safe > 0.0 or m.state == "outro" or (iframe > 0.0 and not steady): return
 	m.tally.hits += 0 if steady else 1
 	if m.duty and not steady: m.duty.hit()
-	if fury_t > 0.0: d *= 0.5
+	if overtime_t > 0.0: d *= 0.5
 	d *= 1.0 - m.streak.v("armor")
 	if not steady and d > shield and m.streak.block():
 		iframe = 0.5

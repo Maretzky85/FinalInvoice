@@ -1,25 +1,25 @@
 class_name Systems
-## The galaxy: jump systems (data/systems) with stations (data/locations, field "system", default = its region) joined by lanes.
+## The galaxy: jump systems (data/systems) with stations (data/stations, field "system", default = its region) joined by lanes.
 ## A main system is a region of the story. An independent one borrows the enemies and scenes of its field "region" and opens with it.
 ## system: id, name, region, main, order, color, pos[0..1] on the galaxy map, star (drawing), tagline, desc, only (what you get nowhere else), lanes[{to, open{}, hint}]
 ## A lane without "open" is on every map. A hidden one opens for good by any ONE of: rumour (bar talk), chart (price in a bar next to it),
-## rep{corp: min} or done (region whose story is finished). Found lanes: Game.p.flags.lanes = [lane id].
+## rep{company: min} or done (region whose story is finished). Found lanes: Game.p.flags.lanes = [lane id].
 ## Days: a jump takes one. Inside a system an empty hold flies free, cargo goes through customs and costs the day: so nothing can be sold on the day it was bought.
 const NONE := {}
 static var _lanes := []
 
-static func of(loc := "") -> String:
-	var l := DB.item("locations", loc if loc != "" else Game.p.loc)
+static func of(station := "") -> String:
+	var l := DB.item("stations", station if station != "" else Game.p.station)
 	return l.get("system", l.get("region", "earth"))
 
 static func info(sys: String) -> Dictionary: return DB.item("systems", sys)
 
 static func stations(sys: String) -> Array:
-	return DB.all("locations").filter(func(l): return l.get("system", l.region) == sys)
+	return DB.all("stations").filter(func(l): return l.get("system", l.region) == sys)
 
 ## Something special about a station: perks {repair, cut, no_police, fee{kind: factor}} or the default.
-static func perk(key: String, def, loc := ""):
-	return DB.item("locations", loc if loc != "" else Game.p.loc).get("perks", NONE).get(key, def)
+static func perk(key: String, def, station := ""):
+	return DB.item("stations", station if station != "" else Game.p.station).get("perks", NONE).get(key, def)
 
 # ---------- lanes ----------
 ## Every lane once: {id: "a>b", a, b, open{}, hint}.
@@ -53,7 +53,7 @@ static func update() -> Array:
 	for l in lanes():
 		if found(l) or not (region_open(l.a) and region_open(l.b)): continue
 		var ok := false
-		for c in l.open.get("rep", {}): ok = ok or Corps.rep(c) >= int(l.open.rep[c])
+		for c in l.open.get("rep", {}): ok = ok or Companies.rep(c) >= int(l.open.rep[c])
 		if l.open.has("done"): ok = ok or Game.next_story(l.open.done).is_empty()
 		if ok:
 			reveal(l.id)
@@ -78,11 +78,11 @@ static func reach() -> Dictionary:
 				q.append(n)
 	return out
 
-static func loc_open(id: String) -> bool: return reach().has(of(id))
+static func station_open(id: String) -> bool: return reach().has(of(id))
 
 ## One flight away: the other stations here and those behind each gate.
-static func neighbours(loc := "") -> Array:
-	var here := loc if loc != "" else str(Game.p.loc)
+static func neighbours(station := "") -> Array:
+	var here := station if station != "" else str(Game.p.station)
 	var out := stations(of(here)).filter(func(l): return l.id != here).map(func(l): return l.id)
 	for s in next_to(of(here)): out.append_array(stations(s).map(func(l): return l.id))
 	return out
@@ -125,7 +125,7 @@ static func days_total(from: String, to: String) -> int:
 static func story_stop() -> String:
 	for r in DB.all("regions"):
 		if r.id in Game.p.regions and not Game.next_story(r.id).is_empty():
-			return str(Game.p.loc) if DB.item("locations", Game.p.loc).region == r.id else str(stations(r.id)[0].id)
+			return str(Game.p.station) if DB.item("stations", Game.p.station).region == r.id else str(stations(r.id)[0].id)
 	return ""
 
 # ---------- black holes (core/rifts.gd, by another hand) ----------

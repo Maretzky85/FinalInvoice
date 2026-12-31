@@ -43,7 +43,7 @@ var ill: Plague.Ill = null      ## fire, poison, viruses: play/plague.gd
 var mute := 0.0             ## seconds without shooting
 var hired := false          ## works for the player now
 var spared := false         ## homing shots leave it alone: hitting it is up to the pilot
-var gilded := false         ## golden aura only (contract riders)
+var gilded := false         ## golden aura only (job riders)
 var tempo := 1.0            ## own speed of time
 var prey := false           ## goes for the convoy ship instead of the player
 static var white: StandardMaterial3D

@@ -3,7 +3,7 @@ class_name Keeper
 ## Says everything once before anything comes again, and never the same line twice in a row.
 static var _said := []
 static func says(about: String) -> String:
-	var lines: Array = DB.item("keepers", DB.item("locations", Game.p.loc).keeper.id)[about]
+	var lines: Array = DB.item("keepers", DB.item("stations", Game.p.station).keeper.id)[about]
 	var fresh := lines.filter(func(s): return not s in _said)
 	if fresh.is_empty():
 		var last: String = _said[-1]

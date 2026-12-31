@@ -75,7 +75,7 @@
   "name": "OVERACHIEVER",
   "desc": "Overtime charges 60% faster.",
   "fx": {
-   "fury": 0.6
+   "overtime": 0.6
   }
  },
  {
@@ -180,7 +180,7 @@
   "name": "DOUBLE SHIFT",
   "desc": "Overtime lasts twice as long.",
   "fx": {
-   "fury_time": 1.0
+   "overtime_time": 1.0
   }
  },
  {

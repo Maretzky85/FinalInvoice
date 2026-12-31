@@ -1,6 +1,6 @@
 class_name Pickups
 extends Node3D
-## Coins, repair, shield, energy, fury, cargo crates. Small objects, so plain nodes with shared meshes.
+## Coins, repair, shield, energy, overtime, cargo crates. Small objects, so plain nodes with shared meshes.
 var m: Mission
 var list := []      # {kind, pos, vel, val, node, t}
 
@@ -111,8 +111,8 @@ func take(c: Dictionary) -> void:
 			if pl.rack: pl.rack.fill()
 			pl.special.ammo += 1 if not pl.special.w.is_empty() and randf() < 0.5 else 0
 			m.comic("+ENERGY", c.pos, 0.8, Color("ffd23a"))
-		"fury":
-			pl.add_fury(35.0)
+		"overtime":
+			pl.add_overtime(35.0)
 			m.comic("+OVERTIME", c.pos, 0.8, Color("ffd23a"))
 		"case":
 			var part: Dictionary = c.get("part", {})
@@ -122,7 +122,7 @@ func take(c: Dictionary) -> void:
 			m.tally.feat("cases")
 			if m.hud: m.hud.banner(Arms.title(part).to_upper(), 2.6, col)
 			m.fx.p(Fx.RING, p, Vector3.ZERO, 0.5, 5.0, 0.6, col)
-			Sfx.play("loot_good" if Rarity.of(part) >= 2 else "fury_ready", 2.0)
+			Sfx.play("loot_good" if Rarity.of(part) >= 2 else "overtime_ready", 2.0)
 			m.teach("loot")
 			return
 		"crate":

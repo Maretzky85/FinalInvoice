@@ -5,7 +5,7 @@ extends HudPart
 func paint(p: Player, W: float, H: float, blink: bool) -> void:
 	var x := W - EDGE - 282.0
 	var y := H - 270.0
-	panel(Rect2(x, y, 272, 250), Color("ffd23a") if p.fury_t > 0.0 else CY)
+	panel(Rect2(x, y, 272, 250), Color("ffd23a") if p.overtime_t > 0.0 else CY)
 	var bx := x + 26.0
 	var bw := 218.0
 	_draw_arms(p, x, y - 122.0)
@@ -18,9 +18,9 @@ func paint(p: Player, W: float, H: float, blink: bool) -> void:
 		var mw := bw / mags.size()
 		var re: bool = q.rl > 0.0
 		bar(Rect2(bx + mw * i, y + 74, mw - (5.0 if i < mags.size() - 1 else 0.0), 9), 1.0 - q.rl / float(q.w.reload) if re else float(q.mag) / float(q.w.mag), Color(1, 1, 1, 0.5 if blink else 0.25) if re else Color("ffcf70"))
-	var full := p.fury >= 100.0
-	txt(Vector2(bx, y + 118), ("OVERTIME! %.0f" % ceil(p.fury_t)) if p.fury_t > 0.0 else ("OVERTIME: " + Pad.glyph("fury") if full else "OVERTIME"), 28, Color.WHITE if full and blink else Color("ffd23a"))
-	bar(Rect2(bx, y + 128, bw, 22), p.fury_t / p.fury_max if p.fury_t > 0.0 else p.fury / 100.0, Color.WHITE if full and blink else Color("ffd23a"))
+	var full := p.overtime >= 100.0
+	txt(Vector2(bx, y + 118), ("OVERTIME! %.0f" % ceil(p.overtime_t)) if p.overtime_t > 0.0 else ("OVERTIME: " + Pad.glyph("overtime") if full else "OVERTIME"), 28, Color.WHITE if full and blink else Color("ffd23a"))
+	bar(Rect2(bx, y + 128, bw, 22), p.overtime_t / p.overtime_max if p.overtime_t > 0.0 else p.overtime / 100.0, Color.WHITE if full and blink else Color("ffd23a"))
 	if p.special.w.is_empty(): return
 	var rdy := p.special.cd <= 0.0 and p.special.ammo > 0
 	txt(Vector2(bx, y + 190), str(p.special.w.name).to_upper(), 28, Color.WHITE if rdy else Color(1, 1, 1, 0.45), F, HORIZONTAL_ALIGNMENT_LEFT, bw)

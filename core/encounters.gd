@@ -1,15 +1,15 @@
 class_name Encounters
 ## Things that happen between stations. Data: data/encounters (situations), data/passengers, data/buffs.
 ## {id, name, art{model, sign, bg}, text(what you see), who + say(speaker), once, weight, rest(hops before it may repeat), if{}, choices[]}
-## if: regions[], credits_min(units), cargo_min, illegal(bool), good, room, rep{corp: min}, rep_max{corp: max}, flag, no_flag, passenger, pass_hops, missions_min, deaths_min, done, not_done
+## if: regions[], credits_min(units), cargo_min, illegal(bool), good, room, rep{company: min}, rep_max{company: max}, flag, no_flag, passenger, pass_hops, missions_min, deaths_min, done, not_done
 ## choice: {t(label), hint, cost{cr(units), any(units of cargo), goods{id: n}}, if{}, out[{w, text, who, fx{}}]}
-## fx: cr(units), goods{id: n}, lose(share of the cargo), lose_illegal, part(tier above the region's), rep{corp: n}, buff[ids], news(id), flag[names], unflag[names],
+## fx: cr(units), goods{id: n}, lose(share of the cargo), lose_illegal, part(tier above the region's), rep{company: n}, buff[ids], news(id), flag[names], unflag[names],
 ##     passenger(id or ""), days, intel(prices of the neighbours), fight{pay(units), hp, name, text, win{fx}}
 ## A money unit (cr) is worth unit(region): the same joke costs more on Mars.
 const CHANCE := 0.6          ## per hop, never twice in a row: about 4 hops in 10
 
 static func unit(region := "") -> int:
-	return Region.of(region if region != "" else DB.item("locations", Game.p.loc).region).unit
+	return Region.of(region if region != "" else DB.item("stations", Game.p.station).region).unit
 
 static func money(units: float) -> int:
 	return int(round(units * unit() / 10.0)) * 10
@@ -54,7 +54,7 @@ static func missing(c: Dictionary) -> String:
 		var v = c[k]
 		match k:
 			"regions":
-				if not DB.item("locations", Game.p.loc).region in v: return "Not here"
+				if not DB.item("stations", Game.p.station).region in v: return "Not here"
 			"credits_min":
 				if int(Game.p.credits) < money(v): return "Not enough credits"
 			"cargo_min":
@@ -67,10 +67,10 @@ static func missing(c: Dictionary) -> String:
 				if not Game.p.cargo.has(v): return "Needs %s" % DB.item("goods", v).name
 			"rep":
 				for q in v:
-					if Corps.rep(q) < int(v[q]): return "%s does not trust you" % str(DB.item("corps", q).short).capitalize()
+					if Companies.rep(q) < int(v[q]): return "%s does not trust you" % str(DB.item("companies", q).short).capitalize()
 			"rep_max":
 				for q in v:
-					if Corps.rep(q) > int(v[q]): return "%s likes you too much" % str(DB.item("corps", q).short).capitalize()
+					if Companies.rep(q) > int(v[q]): return "%s likes you too much" % str(DB.item("companies", q).short).capitalize()
 			"flag":
 				if not flag(v): return "Not yet"
 			"done":                    # a story mission is behind you
@@ -181,14 +181,14 @@ static func apply(fx: Dictionary, chips: Array) -> Dictionary:
 			"lose_illegal":
 				for g in Cargo.illegal(): chips.append(["-%d %s" % [Cargo.remove(g, Cargo.have(g)), DB.item("goods", g).name], -1])
 			"part":
-				var tier: float = clampf(1.0 + ["earth", "moon", "mars", "ledger"].find(DB.item("locations", Game.p.loc).region) + float(v), 1.0, 4.0)
+				var tier: float = clampf(1.0 + ["earth", "moon", "mars", "ledger"].find(DB.item("stations", Game.p.station).region) + float(v), 1.0, 4.0)
 				var q := Arms.roll(tier)
 				Game.give_part(q)
 				chips.append([Arms.title(q), 1])
 			"rep":
 				for q in v:
-					var n := Corps.add(q, int(v[q]))
-					if n != 0: chips.append(["%s %s%d" % [DB.item("corps", q).short, "+" if n > 0 else "", n], signi(n)])
+					var n := Companies.add(q, int(v[q]))
+					if n != 0: chips.append(["%s %s%d" % [DB.item("companies", q).short, "+" if n > 0 else "", n], signi(n)])
 			"buff":
 				if not f.has("buffs"): f.buffs = []
 				for b in v:
@@ -213,7 +213,7 @@ static func apply(fx: Dictionary, chips: Array) -> Dictionary:
 				for l in Game.neighbours(): Trade.note(l)
 				chips.append(["Fresh prices from next door", 1])
 			"fight":
-				fight = Contracts.make("ambush", DB.item("locations", Game.p.loc).get("system", DB.item("locations", Game.p.loc).region), int(Game.p.day) + int(f.get("hops", 0)) * 7, Game.power())
+				fight = Jobs.make("ambush", DB.item("stations", Game.p.station).get("system", DB.item("stations", Game.p.station).region), int(Game.p.day) + int(f.get("hops", 0)) * 7, Game.power())
 				for q in ["name", "text"]:
 					if v.has(q): fight[q] = v[q]
 				fight.reward = money(v.get("pay", 0))
@@ -252,8 +252,8 @@ static func prepare(def: Dictionary) -> Dictionary:
 static func boost(pl: Player) -> void:
 	if Game.p.is_empty(): return
 	var b: Array = pl.m.def.get("buffs", [])
-	if Corps.perk("wellness"): pl.fury = 50.0
-	if "tonic" in b: pl.fury = maxf(pl.fury, 60.0)
+	if Companies.perk("wellness"): pl.overtime = 50.0
+	if "tonic" in b: pl.overtime = maxf(pl.overtime, 60.0)
 	if "plating" in b: pl.hull_max *= 1.35
 	if "dented" in b: pl.hull_max *= 0.8
 	pl.hull = pl.hull_max

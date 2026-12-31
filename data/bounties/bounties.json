@@ -11,7 +11,7 @@
 {"id": "roadhouse", "name": "ROAD HOUSE PAYMENT", "text": "Be nice. Until it is time to not be nice. It is that time.", "goal": "Destroy 200 ground targets", "feat": "ground", "n": 200},
 {"id": "recall", "name": "TOTAL RECALL NOTICE", "text": "Two large products are being recalled. In pieces.", "goal": "Beat 2 bosses", "feat": "bosses", "n": 2},
 {"id": "escape", "name": "ESCAPE FROM NEW WORK", "text": "Get in, get everything, get out. The President's expenses must not fall into the wrong hands.", "goal": "Win a job with grade A or better", "feat": "grade_a", "n": 1},
-{"id": "lethal", "name": "LETHAL WRITE-OFF", "text": "Too old for this shift? Good. Then do six in a row.", "goal": "Use OVERTIME 6 times in one job", "feat": "fury", "n": 6, "once": true},
+{"id": "lethal", "name": "LETHAL WRITE-OFF", "text": "Too old for this shift? Good. Then do six in a row.", "goal": "Use OVERTIME 6 times in one job", "feat": "overtime", "n": 6, "once": true},
 {"id": "cliff", "name": "CLIFFHANGER CLAUSE", "text": "Three suitcases, one mountain of paperwork. Bring them down safely.", "goal": "Bring home 3 briefcases", "feat": "cases", "n": 3},
 {"id": "trouble", "name": "BIG TROUBLE IN LITTLE PAYROLL", "text": "It is all in the reflexes. And in the size of the target.", "goal": "Destroy 8 large enemies", "feat": "large", "n": 8},
 {"id": "speed", "name": "SPEED BONUS", "text": "If you drop below 200 wrecks, the bus invoices itself.", "goal": "Leave 200 wrecks in one job", "feat": "kills", "n": 200, "once": true}

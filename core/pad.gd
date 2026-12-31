@@ -4,13 +4,13 @@ signal device_changed
 var using_pad := false
 const KEYS := {
 	"left": [KEY_LEFT, KEY_A], "right": [KEY_RIGHT, KEY_D], "up": [KEY_UP, KEY_W], "down": [KEY_DOWN, KEY_S],
-	"fire": [KEY_SPACE, KEY_J], "special": [KEY_X, KEY_K, KEY_SHIFT], "fury": [KEY_C, KEY_L, KEY_CTRL], "swap": [KEY_Z, KEY_U], "missile": [KEY_V, KEY_I], "mode": [KEY_B, KEY_O],
+	"fire": [KEY_SPACE, KEY_J], "special": [KEY_X, KEY_K, KEY_SHIFT], "overtime": [KEY_C, KEY_L, KEY_CTRL], "swap": [KEY_Z, KEY_U], "missile": [KEY_V, KEY_I], "mode": [KEY_B, KEY_O],
 	"pause": [KEY_ESCAPE, KEY_P], "tab_prev": [KEY_Q], "tab_next": [KEY_E], "alt": [KEY_F], "sell": [KEY_R], "feedback": [KEY_F1],
 	"ui_accept": [KEY_ENTER, KEY_SPACE, KEY_KP_ENTER], "ui_cancel": [KEY_ESCAPE, KEY_BACKSPACE],
 	"ui_left": [KEY_LEFT, KEY_A], "ui_right": [KEY_RIGHT, KEY_D], "ui_up": [KEY_UP, KEY_W], "ui_down": [KEY_DOWN, KEY_S]}
 const BUTTONS := {
 	"left": [JOY_BUTTON_DPAD_LEFT], "right": [JOY_BUTTON_DPAD_RIGHT], "up": [JOY_BUTTON_DPAD_UP], "down": [JOY_BUTTON_DPAD_DOWN],
-	"fire": [JOY_BUTTON_A], "special": [JOY_BUTTON_X], "fury": [JOY_BUTTON_Y], "swap": [JOY_BUTTON_LEFT_SHOULDER], "missile": [JOY_BUTTON_B], "mode": [JOY_BUTTON_RIGHT_SHOULDER],          # shoulders change guns, the others do something
+	"fire": [JOY_BUTTON_A], "special": [JOY_BUTTON_X], "overtime": [JOY_BUTTON_Y], "swap": [JOY_BUTTON_LEFT_SHOULDER], "missile": [JOY_BUTTON_B], "mode": [JOY_BUTTON_RIGHT_SHOULDER],          # shoulders change guns, the others do something
 	"pause": [JOY_BUTTON_START], "tab_prev": [JOY_BUTTON_LEFT_SHOULDER], "tab_next": [JOY_BUTTON_RIGHT_SHOULDER], "alt": [JOY_BUTTON_X], "sell": [JOY_BUTTON_Y], "feedback": [JOY_BUTTON_BACK],
 	"ui_accept": [JOY_BUTTON_A], "ui_cancel": [JOY_BUTTON_B],
 	"ui_left": [JOY_BUTTON_DPAD_LEFT], "ui_right": [JOY_BUTTON_DPAD_RIGHT], "ui_up": [JOY_BUTTON_DPAD_UP], "ui_down": [JOY_BUTTON_DPAD_DOWN]}
@@ -22,7 +22,7 @@ const AXES := {
 const MENU := ["ui_cancel", "tab_prev", "tab_next", "alt", "sell", "pause", "ui_accept"]
 ## Actions the player may change (ui/controls.gd). Changes live in Game.settings: "keys" {action: [physical keycodes]}, the buttons of each pad in PadBook. "swap_ab": the lower and the right button change places, in menus too.
 ## Menus, sticks, d-pad, Esc and Start always keep working, so nobody can lock themselves out.
-const FLIGHT := ["fire", "swap", "missile", "special", "fury", "mode", "up", "down", "left", "right"]
+const FLIGHT := ["fire", "swap", "missile", "special", "overtime", "mode", "up", "down", "left", "right"]
 ## What is printed on the pad. Godot numbers buttons by POSITION: button 0 is the lower one, whatever letter it carries.
 const LABELS := {
 	"xbox": {"b0": "A", "b1": "B", "b2": "X", "b3": "Y", "b9": "LB", "b10": "RB", "a4": "LT", "a5": "RT", "b4": "VIEW", "b6": "START"},

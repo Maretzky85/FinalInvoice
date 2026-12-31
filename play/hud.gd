@@ -11,7 +11,7 @@ var scan := HudScan.new()
 var keys := HudPad.new()
 var hints := []         ## what to press, at the bottom
 var hint_t := 0.0
-var fury_hint := false
+var overtime_hint := false
 var mode_hint := false
 var lock_hint := false
 var words := []         # {text, p, size, col, t, rot}
@@ -106,10 +106,10 @@ func step(dt: float) -> void:
 		if hint_t > 8.0:
 			hint_t = 0.0
 			hints.pop_front()
-	if m.school: fury_hint = true          # it says itself what to press
-	if m.player.fury >= 100.0 and not fury_hint and not m.manual and not Game.p.flags.get("used_fury", false):
-		fury_hint = true
-		hints = ["OVERTIME IS FULL: PRESS %s" % Pad.glyph("fury")]
+	if m.school: overtime_hint = true          # it says itself what to press
+	if m.player.overtime >= 100.0 and not overtime_hint and not m.manual and not Game.p.flags.get("used_overtime", false):
+		overtime_hint = true
+		hints = ["OVERTIME IS FULL: PRESS %s" % Pad.glyph("overtime")]
 		hint_t = 0.0
 	if m.school == null and not mode_hint and m.clock > 12.0 and hints.is_empty() and not m.manual and m.bosses.is_empty() and m.player.guns.stance.offered() and not Game.p.flags.get("used_mode", false):
 		mode_hint = true
@@ -119,7 +119,7 @@ func step(dt: float) -> void:
 		lock_hint = true
 		hints = ["WAIT UNTIL THE RED BRACKETS CLOSE, THEN PRESS %s" % Pad.glyph("missile")]
 		hint_t = 0.0
-	if m.player.fury_t > 0.0 and fury_hint and not hints.is_empty(): hints = []
+	if m.player.overtime_t > 0.0 and overtime_hint and not hints.is_empty(): hints = []
 	for w in words: w.t += dt
 	words = words.filter(func(w): return w.t < 0.85)
 	fl = maxf(0.0, fl - dt * 2.8)
@@ -217,7 +217,7 @@ func _streak() -> void:
 	for i in 5:
 		var pc := PackedVector2Array([Vector2(100 + i * 36, 256), Vector2(130 + i * 36, 256), Vector2(124 + i * 36, 272), Vector2(94 + i * 36, 272)])
 		draw_colored_polygon(pc, Streak.color(i + 1) if i < lv else Color(INK, 0.7))
-	var gap := 32.0 if m.duty else 44.0          # a contract needs the room below
+	var gap := 32.0 if m.duty else 44.0          # a job needs the room below
 	for i in lv:
 		var o: Dictionary = m.streak.picks[i]
 		var nm: String = o.name

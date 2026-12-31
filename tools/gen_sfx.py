@@ -446,7 +446,7 @@ def mag_ready():
                (.075, .8, fade(ping(760, .1, 48, (1, .6, .3), (1, 1.6, 2.6)) + .5 * noise(.1, 900, 5000) * np.exp(-T(.1) * 120), .0008, .02), .15))
 
 
-# ---------------------------------------------------------------- specials, fury, player state
+# ---------------------------------------------------------------- specials, overtime, player state
 @sfx(-10)
 def special_bomb():
     t = T(.28)
@@ -479,7 +479,7 @@ def special_emp():
 
 
 @sfx(-19)
-def fury_ready():
+def overtime_ready():
     l = [(i * .07, .5, fade(osc(hz(m), T(.32), "saw", 4500 * np.exp(-T(.32) * 7) + 500) * np.exp(-T(.32) * 9), .003, .05), (-1) ** i * .4) for i, m in enumerate((62, 69, 74, 77, 81))]
     return verb(mix(.75, *l, (.28, .5, bell(hz(86), .45, 7))), .8, .3, tail=.3)
 
@@ -504,7 +504,7 @@ def loot_top():
 
 
 @sfx(-13)
-def fury_on():
+def overtime_on():
     t = T(1.3)
     ch = sum(st(osc(hz(m) * .995, t, "saw", 500 + 4500 * np.exp(-((t - .12) / .3) ** 2)), osc(hz(m) * 1.005, t, "saw", 500 + 4500 * np.exp(-((t - .12) / .3) ** 2), .3)) for m in (38, 50, 57, 62, 69))
     k = np.tanh(3 * sine(42 + 200 * np.exp(-t * 20), t) * np.exp(-t * 5))
@@ -513,7 +513,7 @@ def fury_on():
 
 
 @sfx(-20)
-def fury_off():
+def overtime_off():
     t = T(.6)
     f = 65 + 380 * np.exp(-t * 5)
     return fade(verb(st(osc(f, t, "saw", 1800 * np.exp(-t * 5) + 150), osc(f * 1.01, t, "saw", 1800 * np.exp(-t * 5) + 150)) * np.exp(-t * 4), .6, .25, tail=.1), .004, .25)

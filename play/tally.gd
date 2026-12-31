@@ -14,7 +14,7 @@ var combo_t := 0.0
 var best_combo := 0
 var hits := 0
 var razed := 0              ## buildings, see Props
-var fury := 0               ## times overtime was used
+var overtime := 0               ## times overtime was used
 var specials := 0           ## and the special
 var close := 0              ## bullets that just missed, see Graze
 var low := 1.0              ## the least hull there was, 0..1
@@ -65,4 +65,4 @@ func trophy(id: String) -> String:
 
 func result(win: bool) -> Dictionary:
 	return {"win": win, "money": int(money), "kills": kills, "total": maxi(total, kills), "best_combo": best_combo, "time": m.clock,
-		"loot": loot, "crates": crates, "bosses": bosses, "met": met, "hits": hits, "razed": razed, "fury": fury, "specials": specials, "close": close, "low": low, "customs": customs, "feats": feats, "dry": dry}
+		"loot": loot, "crates": crates, "bosses": bosses, "met": met, "hits": hits, "razed": razed, "overtime": overtime, "specials": specials, "close": close, "low": low, "customs": customs, "feats": feats, "dry": dry}

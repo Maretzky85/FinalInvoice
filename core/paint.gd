@@ -7,7 +7,7 @@ static func current() -> String: return str(Game.p.get("flags", {}).get("paint",
 
 static func owned(id: String) -> bool:
 	if id == "factory": return true
-	if DB.item("paints", id).get("how", "") == "finale" and Contracts.finished() or id == "gold" and Game.year() > 0: return true
+	if DB.item("paints", id).get("how", "") == "finale" and Jobs.finished() or id == "gold" and Game.year() > 0: return true
 	return id in Game.p.flags.get("paints", [])
 
 static func own(id: String) -> void:

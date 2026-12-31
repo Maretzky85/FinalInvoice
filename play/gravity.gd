@@ -49,7 +49,7 @@ func event(d: Dictionary) -> void:
 		rapture = float(d.rapture)
 		rate = float(d.get("rate", 8.0))
 		m.white(0.5, GOLD)
-		Sfx.play("fury_ready", 0.0, 0.7)
+		Sfx.play("overtime_ready", 0.0, 0.7)
 	if d.has("clear"): for w in wells: w.life = minf(w.life, w.t + 0.7)
 
 func add_well(d: Dictionary, boss: Boss = null) -> void:
@@ -325,7 +325,7 @@ func _frozen(dt: float) -> void:
 		pocketed += 1
 		m.fx.p(Fx.VOXEL, m.v3(b.pos), Vector3.ZERO, 0.4, 0.05, 0.4, GOLD, 0.0, 1.0, 0.0, 6.0)
 		m.tally.earn(3.0 * m.tally.wage)
-		m.player.add_fury(0.8)
+		m.player.add_overtime(0.8)
 		Sfx.play("coin", -8.0, 1.0 + minf(0.8, pocketed * 0.02))
 		if pocketed % 10 == 0: m.comic("%d POCKETED" % pocketed, b.pos, 0.9, Color("ffd23a"))
 	m.bullets.remove(got)

@@ -1,6 +1,6 @@
 extends Node
 ## Bot plays missions. Arguments after --:
-##  mission=ID | contract=KIND:REGION:DANGER[:RIDER+RIDER] (n=how many) | contract=founder[::again] | contract=overtime:LAST_REGION | all=REGION     kit=0..5 (loadout strength)  speed=N (steps per frame; headless)  skill=0.8
+##  mission=ID | job=KIND:REGION:DANGER[:RIDER+RIDER] (n=how many) | job=founder[::again] | job=endless:LAST_REGION | all=REGION     kit=0..5 (loadout strength)  speed=N (steps per frame; headless)  skill=0.8
 ##  shots=DIR every=SECS (needs a display, e.g. xvfb-run)  god=1  diff=easy|normal|hard  from=SECS (skip the timeline ahead)  max=SECS  ship=ID
 ##  seed=N  flies the same mission every time and prints a fingerprint of the flight (tools/same.sh compares two versions of the code with it)
 ##  walk=1  a typical pilot for each story mission (Dev.pilot), as in the balance walk
@@ -48,15 +48,15 @@ func _ready() -> void:
 	if a.has("story"): Challenge.tune(a.story)
 	Challenge.on = a.get("match", "1") == "1"
 	if a.has("contraband"): Game.p.cargo = {"fun": int(a.contraband)}          # customs will want a look
-	if a.has("contract"):
-		var c: PackedStringArray = a.contract.split(":")
+	if a.has("job"):
+		var c: PackedStringArray = a.job.split(":")
 		match c[0]:
-			"overtime":      # contract=overtime:<last unlocked region>
+			"endless":      # job=endless:<last unlocked region>
 				Game.p.regions = ["earth", "moon", "mars", "ledger"].slice(0, 1 + ["earth", "moon", "mars", "ledger"].find(c[1]))
-				queue.append(Contracts.overtime())
-			"founder": queue.append(Contracts.founder(c.size() > 2 and c[2] == "again"))
+				queue.append(Jobs.endless())
+			"founder": queue.append(Jobs.founder(c.size() > 2 and c[2] == "again"))
 			_:
-				for i in int(a.get("n", 1)): queue.append(Contracts.make(c[0], c[1], randi() % 9999, Game.power(), int(c[2]) if c.size() > 2 else 2, Array(c[3].split("+")) if c.size() > 3 else []))
+				for i in int(a.get("n", 1)): queue.append(Jobs.make(c[0], c[1], randi() % 9999, Game.power(), int(c[2]) if c.size() > 2 else 2, Array(c[3].split("+")) if c.size() > 3 else []))
 	elif a.has("rift"):      # rift=1..5[:times cleared before]  (n=how many)
 		var c: PackedStringArray = a.rift.split(":")
 		Game.p.regions = ["earth", "moon", "mars", "ledger"].slice(0, clampi(int(a.kit), 1, 4))
@@ -125,7 +125,7 @@ func _process(_dt: float) -> void:
 		var r: Dictionary = m.get_meta("result", {"win": "TIMEOUT", "money": m.tally.money, "kills": m.tally.kills, "total": m.tally.total})
 		var pay := int(r.money) + (int(m.def.get("reward", 0)) if r.win is bool and r.win else 0)
 		if r.has("job"): print("  job: %s fee=%s cuts=%s" % [r.job, r.get("fee"), r.get("cuts")])
-		print("MISSION %s win=%s t=%.0f kills=%s/%s money=%d (with fee %d) combo=%d elites=%d loot=%d hits=%d close=%d razed=%d low=%d%% cases=%d fury=%d boss=%.0fs hull=%d%% customs=%s dps=%.0f bullets_peak=%d step_peak=%.1fms wall=%.1fs" % [m.def.id, r.win, m.clock, r.kills, r.total, r.money, pay, m.tally.best_combo, m.spawner.elites, m.tally.loot.size(), m.tally.hits, m.tally.close, m.tally.razed, int(100 * m.tally.low), int(m.tally.feats.get("cases", 0)), m.tally.fury, duel, int(100 * m.player.hull / m.player.hull_max), m.tally.customs, m.tally.dealt / maxf(1.0, m.clock), n, peak, (Time.get_ticks_msec() - wall) / 1000.0])
+		print("MISSION %s win=%s t=%.0f kills=%s/%s money=%d (with fee %d) combo=%d elites=%d loot=%d hits=%d close=%d razed=%d low=%d%% cases=%d overtime=%d boss=%.0fs hull=%d%% customs=%s dps=%.0f bullets_peak=%d step_peak=%.1fms wall=%.1fs" % [m.def.id, r.win, m.clock, r.kills, r.total, r.money, pay, m.tally.best_combo, m.spawner.elites, m.tally.loot.size(), m.tally.hits, m.tally.close, m.tally.razed, int(100 * m.tally.low), int(m.tally.feats.get("cases", 0)), m.tally.overtime, duel, int(100 * m.player.hull / m.player.hull_max), m.tally.customs, m.tally.dealt / maxf(1.0, m.clock), n, peak, (Time.get_ticks_msec() - wall) / 1000.0])
 		_crowd()
 		if a.has("seed"): print("TRACE %s seed=%s %d" % [m.def.id, a.seed, trace])
 		next()

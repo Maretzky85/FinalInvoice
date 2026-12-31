@@ -169,7 +169,7 @@ func killed(e: Enemy) -> void:
 func surge() -> void:
 	pl.energy = pl.store
 	m.comic("1.21 GIGABUCKS!", pl.pos + Vector2(0, -3), 1.0, Color("6fe8ff"))
-	Sfx.play("fury_ready", 0.0, 1.3)
+	Sfx.play("overtime_ready", 0.0, 1.3)
 	for i in 5: m.arc(pl.pos, pl.pos + Vector2.from_angle(randf() * TAU) * 4.0, Color("6fe8ff"))
 
 func nova() -> void:

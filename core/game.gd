@@ -15,7 +15,7 @@ const SCREENS := {
 }
 const SLOTS := ["front", "front2", "rear", "left", "right", "missile", "special", "shield", "generator"]
 const MAX_LEVEL := 7
-## push: how much of Tuning.PUSH the story wars get.
+## push: how much of Tuning.PUSH the story missions get.
 ## hp, dmg, pay; fire: how often enemies shoot; shot: how hard each shot hits on top of dmg (collisions do not); push: see Tuning.
 const DIFF := {
 	"easy": {"name": "UNPAID INTERN", "hp": 0.88, "dmg": 0.65, "pay": 0.9, "fire": 0.8, "shot": 1.0, "push": 0.0},
@@ -31,11 +31,11 @@ var photo: Texture2D         ## the best wreck of the last flight, for the invoi
 var args := {}              ## arguments given to the current screen
 var p := {}                 ## the profile, see new_profile()
 var slot := 0
-var settings := {"music": 0.7, "sfx": 0.8, "voice": 0.0, "voice_style": "calm", "shake": 1.0, "autofire": false, "rumble": true, "fullscreen": true, "quality": "auto", "fps": false, "band": "mixed", "hud": "large", "dolores": "explains", "pad_map": true, "hell": false}
+var settings := {"version": Migrate.VERSION, "music": 0.7, "sfx": 0.8, "voice": 0.0, "voice_style": "calm", "shake": 1.0, "autofire": false, "rumble": true, "fullscreen": true, "quality": "auto", "fps": false, "band": "mixed", "hud": "large", "dolores": "explains", "pad_map": true, "hell": false}
 
 func _enter_tree() -> void:
 	var s = _read("user://settings.json")
-	if s is Dictionary: settings.merge(s, true)
+	if s is Dictionary: settings.merge(Migrate.settings(s), true)
 
 # ---------- screens ----------
 func goto(name: String, a := {}) -> void:
@@ -51,8 +51,8 @@ func goto(name: String, a := {}) -> void:
 # ---------- profile ----------
 func new_profile(difficulty := "normal") -> Dictionary:
 	return {
-		"version": 1, "difficulty": difficulty, "credits": 1000, "day": 1, "seed": randi() % 1000000,
-		"loc": "earth_port", "ship": "sparrow", "ships": ["sparrow"],
+		"version": Migrate.VERSION, "difficulty": difficulty, "credits": 1000, "day": 1, "seed": randi() % 1000000,
+		"station": "earth_port", "ship": "sparrow", "ships": ["sparrow"],
 		"loadout": {"front": {"id": "pulse", "lvl": 1}, "front2": null, "rear": null, "left": null, "right": null, "missile": {"id": "ms_dumb", "lvl": 1}, "special": null,
 			"shield": {"id": "shield_1", "lvl": 1}, "generator": {"id": "gen_1", "lvl": 1}},
 		"stash": [],         # spare parts: [{id, lvl}]
@@ -72,7 +72,7 @@ func new_year() -> void:
 	p.flags.year = year() + 1
 	p.done = []
 	p.regions = ["earth"]
-	p.loc = "earth_port"
+	p.station = "earth_port"
 	p.flags.tries = {}
 	changed.emit()
 	save()
@@ -87,6 +87,8 @@ func start_new(i: int, difficulty: String) -> void:
 func load_slot(i: int) -> bool:
 	var d = _read(save_path(i))
 	if not d is Dictionary: return false
+	if Migrate.is_old(d): DirAccess.copy_absolute(save_path(i), save_path(i).replace(".json", ".v%d.json" % int(d.get("version", 1))))      # for the way back to an older game
+	Migrate.profile(d)
 	slot = i
 	p = new_profile()
 	for k in p: if p[k] is Dictionary and d.get(k) is Dictionary: d[k].merge(p[k])
@@ -95,7 +97,7 @@ func load_slot(i: int) -> bool:
 
 func peek_slot(i: int) -> Dictionary:
 	var d = _read(save_path(i))
-	return d if d is Dictionary else {}
+	return Migrate.profile(d) if d is Dictionary else {}
 
 func save() -> void:
 	if Dev.trying(): return
@@ -119,11 +121,11 @@ func _exit_tree() -> void: Caches.clear()          # the game is closing
 
 func diff() -> Dictionary: return DIFF[p.get("difficulty", "normal")]
 
-## The chosen difficulty in words, with the war one is in; "" without a game.
+## The chosen difficulty in words, with the story mission one is in; "" without a game.
 func level_name() -> String:
 	if p.is_empty(): return ""
-	var war := str(screen.def.get("name", "")).to_upper() if screen is Mission else ""
-	return ("%s, " % war if war != "" else "") + "DIFFICULTY: %s" % str(diff().name).to_upper() + (" + BULLET HELL" if settings.hell and not Dev.on() else "")          # the lab has a switch of its own
+	var story_mission := str(screen.def.get("name", "")).to_upper() if screen is Mission else ""
+	return ("%s, " % story_mission if story_mission != "" else "") + "DIFFICULTY: %s" % str(diff().name).to_upper() + (" + BULLET HELL" if settings.hell and not Dev.on() else "")          # the lab has a switch of its own
 
 ## Moves money: negative = the player pays. "what" is told to the player.
 func pay(n: int, what := "") -> void:
@@ -158,7 +160,7 @@ func value(part) -> int: return Refund.value(part)
 
 ## Price of a new part here: friends of the station's owner pay less, enemies more.
 func part_price(id: String) -> int:
-	return int(round(float(DB.part(id).price) * Corps.part_factor() / 10.0)) * 10
+	return int(round(float(DB.part(id).price) * Companies.part_factor() / 10.0)) * 10
 
 func buy_part(id: String, sl: String) -> bool:
 	var price := part_price(id)
@@ -257,9 +259,9 @@ func give_part(part: Dictionary) -> void:
 	p.stash.append(q)
 	changed.emit()
 
-## Parts on sale here: tier within the location's tech level, not "unique".
-func stock(sl: String, loc := "") -> Array:
-	var l: Dictionary = DB.item("locations", loc if loc != "" else p.loc)
+## Parts on sale here: tier within the station's tech level, not "unique".
+func stock(sl: String, station := "") -> Array:
+	var l: Dictionary = DB.item("stations", station if station != "" else p.station)
 	var kind := "side" if sl in ["left", "right"] else ("front" if sl == "front2" else sl)
 	return Shelf.today((DB.all("weapons") + DB.all("gear")).filter(func(w): return w.slot == kind and _sold_at(w, l)), l.id)
 
@@ -268,8 +270,8 @@ func _sold_at(w: Dictionary, l: Dictionary) -> bool:
 	return not w.has("only_at") or l.id in w.only_at
 
 # ---------- ships ----------
-func ship_stock(loc := "") -> Array:
-	var l: Dictionary = DB.item("locations", loc if loc != "" else p.loc)
+func ship_stock(station := "") -> Array:
+	var l: Dictionary = DB.item("stations", station if station != "" else p.station)
 	return DB.all("ships").filter(func(s): return float(s.get("tier", 1)) <= float(l.tech) or s.id in p.ships)
 
 ## Ships are kept once bought; switching is free in any hangar. Parts that do not fit move to the stash.
@@ -306,13 +308,13 @@ func cargo_used() -> int:
 
 func cargo_max() -> int: return int(DB.item("ships", p.ship).cargo)
 
-func goods_here(loc := "") -> Array:
-	var l: String = loc if loc != "" else p.loc
+func goods_here(station := "") -> Array:
+	var l: String = station if station != "" else p.station
 	return DB.all("goods").filter(func(g): return g.prices.has(l))
 
-## Unit price: base for that location, moved up to +-25% by day, then by news and your own orders (core/trade.gd).
-func price(good: String, loc := "", day := -1, extra := 0.0) -> int:
-	var l: String = loc if loc != "" else p.loc
+## Unit price: base for that station, moved up to +-25% by day, then by news and your own orders (core/trade.gd).
+func price(good: String, station := "", day := -1, extra := 0.0) -> int:
+	var l: String = station if station != "" else p.station
 	var g: Dictionary = DB.item("goods", good)
 	if not g.prices.has(l): return 0
 	var d: int = day if day >= 0 else int(p.day)
@@ -343,17 +345,17 @@ func cargo_value() -> int:
 	return v
 
 # ---------- travel ----------
-func loc_open(id: String) -> bool:
-	return Systems.loc_open(id)
+func station_open(id: String) -> bool:
+	return Systems.station_open(id)
 
 func neighbours(id := "") -> Array:
 	return Systems.neighbours(id)
 
 ## Moves one hop (inside a system or through one gate, core/systems.gd). Returns an ambush mission definition if pirates smelled the cargo, else {}.
 func travel(to: String) -> Dictionary:
-	var took := Systems.days(p.loc, to)
+	var took := Systems.days(p.station, to)
 	Refund.takeoff(p)
-	p.loc = to
+	p.station = to
 	if took == 0:                      # a local flight with an empty hold: no day, no trouble
 		changed.emit()
 		save()
@@ -362,11 +364,11 @@ func travel(to: String) -> Dictionary:
 	var risk := clampf(0.08 + cargo_value() / 25000.0, 0.0, 0.55)
 	for g in p.cargo:
 		if DB.item("goods", g).get("illegal", false) and not Systems.perk("no_police", false, to): risk = minf(0.7, risk + 0.15)
-	risk = Corps.ambush_risk(risk, to)
+	risk = Companies.ambush_risk(risk, to)
 	changed.emit()
 	save()
 	if int(p.stats.missions) > 0 and randf() < risk:
-		return Contracts.make("ambush", DB.item("locations", to).get("system", DB.item("locations", to).region), int(p.day), power())
+		return Jobs.make("ambush", DB.item("stations", to).get("system", DB.item("stations", to).region), int(p.day), power())
 	return {}
 
 # ---------- missions ----------
@@ -379,14 +381,14 @@ func next_story(region: String) -> Dictionary:
 		if not m.id in p.done: return m
 	return {}
 
-## Three or four contracts at each location, new ones each day.
-func contracts(loc := "") -> Array:
-	var l: Dictionary = DB.item("locations", loc if loc != "" else p.loc)
-	var b := Contracts.board(l, int(p.day), int(p.seed), power())
-	for m in b: m.client = Corps.client_for(m)
+## Three or four jobs at each station, new ones each day.
+func jobs(station := "") -> Array:
+	var l: Dictionary = DB.item("stations", station if station != "" else p.station)
+	var b := Jobs.board(l, int(p.day), int(p.seed), power())
+	for m in b: m.client = Companies.client_for(m)
 	return b
 
-## Rough strength of the pilot: 0 at the start to about 1 with top gear. Scales contracts and ambushes.
+## Rough strength of the pilot: 0 at the start to about 1 with top gear. Scales jobs and ambushes.
 func power() -> float:
 	var v := float(DB.item("ships", p.ship).price)
 	for sl in SLOTS: v += 0 if sl in ["front", "front2"] else value(p.loadout[sl])

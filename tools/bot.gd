@@ -1,6 +1,6 @@
 class_name Bot
 extends RefCounted
-## Plays a mission: dodges, lines up with targets, uses special and fury. skill 0..1
+## Plays a mission: dodges, lines up with targets, uses special and overtime. skill 0..1
 var skill := 0.8
 var lag := 0.0           ## seconds between decisions; 0.3 is roughly a person
 var wait := 0.0
@@ -8,12 +8,12 @@ func think(m: Mission) -> void:
 	var p := m.player
 	var i := p.input
 	i.fire = true
-	i.fury = false
+	i.overtime = false
 	i.special = false
 	wait -= 1.0 / 60.0
 	if wait > 0.0: return
 	wait = lag * randf_range(0.6, 1.4)
-	i.fury = p.fury >= 100.0 and m.enemies.size() > 4 or not m.bosses.is_empty()
+	i.overtime = p.overtime >= 100.0 and m.enemies.size() > 4 or not m.bosses.is_empty()
 	i.special = (p.hull < p.hull_max * 0.5 and m.bullets.foe.size() > 12) or (not m.bosses.is_empty() and m.bosses[0] != null and p.hull < p.hull_max * 0.8)
 	i.swap = false
 	i.missile = p.rack != null and p.rack.tubes > 0 and (p.rack.lock_t >= 1.0 or (not p.rack.w.has("lock") and p.rack.cd < -1.0 and m.enemies.size() > 2))

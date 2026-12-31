@@ -252,9 +252,9 @@ func _page_mission() -> void:
 	_rule("late")
 	for r in Dev.REGIONS:
 		list.heading("WARS: %s" % str(DB.item("regions", r).name).to_upper(), Ui.col_of(DB.item("regions", r)))
-		for q in Game.story(r): _mission(str(q.name).to_upper(), "war", q.id, "BOSS" if Dev.boss_time(q) > 0.0 else "")
-	list.heading("JOBS: %s" % str(DB.item("regions", DB.item("locations", Game.p.loc).region).name).to_upper(), Ui.GOLD, "Where the pilot is. The same job until you roll another.")
-	for k in Contracts.KINDS:
+		for q in Game.story(r): _mission(str(q.name).to_upper(), "story_mission", q.id, "BOSS" if Dev.boss_time(q) > 0.0 else "")
+	list.heading("JOBS: %s" % str(DB.item("regions", DB.item("stations", Game.p.station).region).name).to_upper(), Ui.GOLD, "Where the pilot is. The same job until you roll another.")
+	for k in Jobs.KINDS:
 		if k == "ambush": continue
 		_mission(k.to_upper(), "job", k)
 		if now.kind == "job" and now.id == k: _row("ANOTHER %s" % k.to_upper(), func():
@@ -279,7 +279,7 @@ func _page_rules() -> void:
 
 func _page_port() -> void:
 	list.heading("THE PORT", Ui.GREEN, "What you buy there stays on the ship of the lab.")
-	_row("GO THERE", _port, {"sub": "%s, day %d. Shops, workshop and jobs. Its menu leads back here." % [DB.item("locations", Game.p.loc).name, int(Game.p.day)], "accent": Ui.GREEN})
+	_row("GO THERE", _port, {"sub": "%s, day %d. Shops, workshop and jobs. Its menu leads back here." % [DB.item("stations", Game.p.station).name, int(Game.p.day)], "accent": Ui.GREEN})
 	_do("MORE MONEY", func(): Game.pay(100000), "Printed. Do not hold it against the light.", {"right": "+100 000", "sub": "Now: %s" % Ui.cr(int(Game.p.credits))})
 	_do("NEXT DAY", func(): Game.p.day = int(Game.p.day) + 1, "It is tomorrow. New jobs, new prices.", {"right": "Day %d" % int(Game.p.day)})
 	_do("ALL SHIPS, PLACES AND PAINT JOBS", Dev.open_all, "Everything is open. The paint is under SHIP in the port.")
@@ -305,13 +305,13 @@ func _page_walk() -> void:
 	list.heading("BALANCE WALK", Ui.GOLD, "Your answers count in your own files too.")
 	var nx := Tuning.next()
 	if not nx.is_empty(): _row("FLY THE NEXT ONE: %s" % str(nx.name).to_upper(), _walk.bind(nx), {"sub": "With a typical ship for that point of the story. Too easy or too hard changes it by a step.", "accent": Ui.GREEN})
-	for q in Tuning.wars(): _row(str(q.name).to_upper(), _walk.bind(q), {"right": Tuning.state(q.id), "accent": Ui.col_of(DB.item("regions", q.region))})
+	for q in Tuning.story_missions(): _row(str(q.name).to_upper(), _walk.bind(q), {"right": Tuning.state(q.id), "accent": Ui.col_of(DB.item("regions", q.region))})
 
 func _walk(q: Dictionary) -> void: leave_by(Dev.walk.bind(q))
 
 ## Without the banner of a landing: nobody has come from anywhere.
 func _port() -> void:
-	Game.p.flags.landed = Game.p.loc
+	Game.p.flags.landed = Game.p.station
 	leave("base")
 
 # ---------- missions from outside ----------

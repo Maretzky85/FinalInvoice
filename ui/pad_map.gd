@@ -1,9 +1,9 @@
 class_name PadMap
 ## A small picture of the pad: every flight action sits where its button is, so one learns the place and not the letter. On a keyboard: the keys in a row.
 ## Used in flight (play/hud_pad.gd) and in the pause menu. Reads the buttons that are really set.
-const ACTIONS := ["fire", "swap", "missile", "special", "fury", "mode"]
-const ICONS := {"fire": "front", "swap": "swap", "missile": "missile", "special": "special", "fury": "star", "mode": "side"}
-const COLORS := {"fire": Color("28e6ff"), "swap": Color("28e6ff"), "missile": Color("ff8a2e"), "special": Color("c45cff"), "fury": Color("ffd23a"), "mode": Color("7dffb0")}
+const ACTIONS := ["fire", "swap", "missile", "special", "overtime", "mode"]
+const ICONS := {"fire": "front", "swap": "swap", "missile": "missile", "special": "special", "overtime": "star", "mode": "side"}
+const COLORS := {"fire": Color("28e6ff"), "swap": Color("28e6ff"), "missile": Color("ff8a2e"), "special": Color("c45cff"), "overtime": Color("ffd23a"), "mode": Color("7dffb0")}
 ## In units of the radius of one button, from the middle of the four.
 const SPOTS := {"b0": Vector2(0, 1.45), "b1": Vector2(1.45, 0), "b2": Vector2(-1.45, 0), "b3": Vector2(0, -1.45), "b9": Vector2(-1.9, -3.1), "b10": Vector2(1.9, -3.1), "a4": Vector2(-1.9, -5.5), "a5": Vector2(1.9, -5.5)}
 enum {NONE, WAIT, READY, NOW}          ## not on this ship, not yet, can be used, use it!

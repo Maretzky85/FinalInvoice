@@ -2,7 +2,7 @@ class_name Graze
 extends RefCounted
 ## Close calls: an enemy bullet that passes the ship by a hair fills overtime a little and keeps the combo alive.
 const MARGIN := 0.75        ## how near, measured between the edges
-const FURY := 0.7
+const OVERTIME := 0.7
 const COMBO := 0.5          ## seconds the combo gets back, up to the usual time
 const CARD := 5             ## the card that explains it comes with this one
 var m: Mission
@@ -19,7 +19,7 @@ func watch(b: Bullets.B) -> void:
 	if to.length_squared() > reach * reach or b.vel.dot(to) >= 0.0 or b.vel.length_squared() < 4.0: return
 	b.grazed = true
 	m.tally.close += 1
-	pl.add_fury(FURY)
+	pl.add_overtime(OVERTIME)
 	if m.tally.combo > 0: m.tally.combo_t = minf(Tally.KEEP, m.tally.combo_t + COMBO)
 	m.fx.sparks(m.v3(b.pos, 0.4), 3, 7.0, Color("fff0a0"))
 	if _voice <= 0.0:

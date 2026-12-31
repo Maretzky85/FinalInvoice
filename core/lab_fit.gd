@@ -6,12 +6,12 @@ const THIN := 0.5            ## the same for hull and shield
 
 ## {} = nothing to compare with: jobs like the endless shift take their strength from the ship itself.
 static func of(def: Dictionary) -> Dictionary:
-	var war := _war(def)
-	if war.is_empty(): return {}
-	var mine := Contracts.strength()
-	var want := expected(war)
+	var story_mission := _story_mission(def)
+	if story_mission.is_empty(): return {}
+	var mine := Jobs.strength()
+	var want := expected(story_mission)
 	var c := Challenge.of(def)
-	var out := {"war": war, "guns": float(mine.dps) / float(want.dps), "body": float(mine.tough) / float(want.tough), "foe": c}
+	var out := {"story_mission": story_mission, "guns": float(mine.dps) / float(want.dps), "body": float(mine.tough) / float(want.tough), "foe": c}
 	out.thin = out.body < THIN
 	out.weak = out.guns < WEAK
 	out.strong = out.guns > STRONG
@@ -19,29 +19,29 @@ static func of(def: Dictionary) -> Dictionary:
 	out.fair = not (out.thin or out.thick or out.weak or out.strong)
 	return out
 
-## The war whose typical pilot is the measure: itself, or for a side job the middle one of its region.
-static func _war(def: Dictionary) -> Dictionary:
+## The story mission whose typical pilot is the measure: itself, or for a side job the middle one of its region.
+static func _story_mission(def: Dictionary) -> Dictionary:
 	if Challenge.typical(def) > 0.0: return def
-	if not def.has("danger") or not Contracts.KINDS.has(def.get("kind", "")): return {}
+	if not def.has("danger") or not Jobs.KINDS.has(def.get("kind", "")): return {}
 	return Game.story(def.region)[2]
 
-## Strength of the typical pilot of a war. It never changes while the game runs.
+## Strength of the typical pilot of a story mission. It never changes while the game runs.
 static var _known := {}
-static func expected(war: Dictionary) -> Dictionary:
-	if not _known.has(war.id):
+static func expected(story_mission: Dictionary) -> Dictionary:
+	if not _known.has(story_mission.id):
 		var was: Dictionary = Game.p
-		Game.p = Dev.typical(war)
-		_known[war.id] = Contracts.strength()
+		Game.p = Dev.typical(story_mission)
+		_known[story_mission.id] = Jobs.strength()
 		Game.p = was
-	return _known[war.id]
+	return _known[story_mission.id]
 
 ## The ship and the parts of the typical pilot; money, place and career stay.
 static func make_fair(def: Dictionary) -> void:
-	Dev.dress(Dev.typical(_war(def)))
+	Dev.dress(Dev.typical(_story_mission(def)))
 	Dev.call_it_fair()
 
 ## Another mission was chosen. A ship that was made fair for the last one is made fair for this one, unless somebody changed it by hand.
-static func follow(def: Dictionary) -> void: if Dev.fair() and not def.is_empty() and not _war(def).is_empty(): make_fair(def)
+static func follow(def: Dictionary) -> void: if Dev.fair() and not def.is_empty() and not _story_mission(def).is_empty(): make_fair(def)
 
 ## [[text, colour]]: guns first, then hull and shield.
 static func words(f: Dictionary) -> Array:

@@ -72,7 +72,7 @@ func wreck(e) -> void:
 	if fx.has("guard") and not guard:
 		since += 1
 		if since >= int(v("guard")): guard = true
-	if fx.has("gift") and m.tally.combo % int(v("gift")) == 0: m.pickups.add(["shield", "energy", "fury"].pick_random(), e.pos)
+	if fx.has("gift") and m.tally.combo % int(v("gift")) == 0: m.pickups.add(["shield", "energy", "overtime"].pick_random(), e.pos)
 	if fx.has("shred") and m.tally.combo % int(v("shred")) == 0:
 		m.bullets.clear_foe(true)
 		m.fx.p(Fx.RING, m.v3(pl.pos), Vector3.ZERO, 1.0, 26.0, 0.5, Color("e8f0ff"))

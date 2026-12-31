@@ -145,11 +145,11 @@ func _card(b: UiBtn, _heat: float, ink: Color, i: int, d: Dictionary) -> void:
 		Ui.text(b, Vector2(0, 172), "No experience. No survivors. No problem.", 25, ink if hot else Ui.DIM, {"w": b.size.x - 10, "al": 1})
 		return
 	var st: Dictionary = d.get("stats", {})
-	var loc: Dictionary = DB.item("locations", d.loc) if DB.has("locations", d.loc) else {"name": "?"}
+	var station: Dictionary = DB.item("stations", d.station) if DB.has("stations", d.station) else {"name": "?"}
 	var sh: Dictionary = DB.item("ships", d.ship) if DB.has("ships", d.ship) else {"name": "?"}
 	Ui.text(b, Vector2(b.size.x - 316, 20), Game.DIFF.get(d.get("difficulty", "normal"), Game.DIFF.normal).name, 24, ink if hot else Ui.DIM, {"w": 270.0, "al": 2})
 	Ui.text(b, Vector2(32, 54), Ui.cr(int(d.credits)), 66, ink if hot else Ui.GOLD, {"title": true})
-	Ui.text(b, Vector2(32, 138), "%s, day %d" % [loc.name, int(d.day)], 28, ink, {"title": true, "w": 510.0})
+	Ui.text(b, Vector2(32, 138), "%s, day %d" % [station.name, int(d.day)], 28, ink, {"title": true, "w": 510.0})
 	Ui.text(b, Vector2(32, 176), "Flying: %s" % sh.name, 25, ink if hot else Ui.DIM)
 	Ui.text(b, Vector2(32, 208), "%s wrecks, %d deaths" % [Ui.num(int(st.get("kills", 0))), int(st.get("deaths", 0))], 25, ink if hot else Ui.DIM)
 	for r in 4:

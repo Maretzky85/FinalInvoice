@@ -1,5 +1,5 @@
 class_name Refund
-## What the shop pays for a part. Everything you paid while the part has not flown, LATE of it afterwards: trying is free, changing your mind after a war is not.
+## What the shop pays for a part. Everything you paid while the part has not flown, LATE of it afterwards: trying is free, changing your mind after a story mission is not.
 ## A part remembers the level it took off with (flown). Finds bring scrap value at any time, only the levels bought for them count as paid.
 const LATE := 0.7
 

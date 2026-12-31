@@ -34,7 +34,7 @@ func keeper() -> void:
 		Game.start_new(9, "normal")
 		Game.p.stats.missions = flown
 		Game.p.credits = 50000
-		Game.p.flags.landed = Game.p.loc
+		Game.p.flags.landed = Game.p.station
 		load("res://ui/page_workshop.gd").slot = "front"
 		Game.goto("base")
 		await wait(0.8)
@@ -121,17 +121,17 @@ func laboratory() -> void:
 	check(s.match_.fair and s.fair.dull, "lab: made fair")
 	var signed: Dictionary = Dev.setup.mission.duplicate()
 	var fair_ship: Dictionary = Game.p.loadout.duplicate(true)
-	s._sign_up("war", "ledger_3")
+	s._sign_up("story_mission", "ledger_3")
 	s._fill()
 	check(s.match_.fair and Game.p.loadout.hash() != fair_ship.hash(), "lab: another war, its own fair ship")
 	Dev.remember()
 	Dev._recall()
-	s._sign_up("war", "mars_2")
+	s._sign_up("story_mission", "mars_2")
 	s._fill()
 	check(s.match_.fair and Dev.fair(), "lab: and back to an earlier one")
 	Dev.set_level("front", 1)
 	var own: Dictionary = Game.p.loadout.duplicate(true)
-	s._sign_up("war", "moon_1")
+	s._sign_up("story_mission", "moon_1")
 	check(Game.p.loadout.hash() == own.hash(), "lab: a ship changed by hand stays")
 	s._sign_up(signed.kind, signed.id)
 	Ui.grab(s.fair)
@@ -220,7 +220,7 @@ func trip() -> void:
 		Game.p.regions = ["earth", "moon", "mars", "ledger"]
 		Game.p.stats.missions = 0                  # nobody bothers a beginner on the way
 		var dest := ""
-		for l in DB.all("locations"): if dest == "" and Systems.path("earth", Systems.of(l.id)).size() == far + 1: dest = l.id
+		for l in DB.all("stations"): if dest == "" and Systems.path("earth", Systems.of(l.id)).size() == far + 1: dest = l.id
 		check(dest != "", "trip: there is something %d systems away" % far)
 		if dest == "": continue
 		Game.goto("map")
@@ -237,7 +237,7 @@ func trip() -> void:
 		print("nav trip, %d systems: %.1f s" % [far, secs])
 		check(full.size() == 1 and brief.size() == far - 1, "trip of %d: %d full jumps and %d brief ones" % [far, full.size(), brief.size()])
 		check(secs < 6.0 + 2.2 * (far - 1), "trip of %d takes %.1f s" % [far, secs])
-		check(Game.p.loc == dest and int(Game.p.day) == 1 + far, "trip of %d: at %s on day %d" % [far, Game.p.loc, int(Game.p.day)])
+		check(Game.p.station == dest and int(Game.p.day) == 1 + far, "trip of %d: at %s on day %d" % [far, Game.p.station, int(Game.p.day)])
 		await wait(1.0)
 
 func wipe_slot(i: int) -> void:
@@ -455,7 +455,7 @@ func controls() -> void:
 	await hits("d d ok")                                  # missile, gamepad: Y belongs to overtime
 	await wait(0.3)
 	await press_pad(JOY_BUTTON_Y)
-	check(Pad.pads_of("missile") == ["b3"] and Pad.pads_of("fury") == ["b1"], "controls: Y and B change places")
+	check(Pad.pads_of("missile") == ["b3"] and Pad.pads_of("overtime") == ["b1"], "controls: Y and B change places")
 	await wait(0.4)
 	await hits("ok")
 	await wait(0.3)
@@ -714,9 +714,9 @@ func reshape() -> void:
 	var home := spot()
 	var long := "word ".repeat(900)
 	for x in [["options", func(on): UiOptions.open(on), "> d d"], ["handbook", func(on): UiHandbook.open(on), "> >"], ["scheme", func(on): UiScheme.open(on), "d d"],
-			["small print", func(on): UiPactSheet.open(on, Contracts.make("patrol", "earth", 3, 0.2)), "d d ok"], ["notes", func(on): UiNotes.open(on), "d"], ["controls", func(on): UiControls.open(on), "d d d"],
+			["small print", func(on): UiPactSheet.open(on, Jobs.make("patrol", "earth", 3, 0.2)), "d d ok"], ["notes", func(on): UiNotes.open(on), "d"], ["controls", func(on): UiControls.open(on), "d d d"],
 			["question", func(on): UiModal.ask(on, "A", "b", [["ONE", Callable()], ["TWO", Callable()], ["THREE", Callable()]]), "d d"], ["long question", func(on): UiModal.ask(on, "A", long, [["ONE", Callable()], ["TWO", Callable()]]), "d r r"],
-			["credits", func(on): UiCredits.open(on), "r"], ["companies", func(on): UiCorp.open(Game.screen), "d d"]]:
+			["credits", func(on): UiCredits.open(on), "r"], ["companies", func(on): UiCompany.open(Game.screen), "d d"]]:
 		x[1].call(Game.screen.stage)
 		await wait(0.2)
 		await hits(x[2])
@@ -964,23 +964,23 @@ func tour() -> void:
 		await wait(0.8)
 		check(at() == "starmap", n + ": star map opens, is " + at())
 		await hits("r")
-		check(Game.screen.sel in ["loc:earth_yard", "gate:lost"], n + ": map selects a neighbour, is " + str(Game.screen.sel))
+		check(Game.screen.sel in ["station:earth_yard", "gate:lost"], n + ": map selects a neighbour, is " + str(Game.screen.sel))
 		await hits("no")
 		check(Game.screen.galaxy and focus() == Game.screen.nodes["sys:earth"], n + ": cancel goes up to the galaxy")
 		await hits("ok")
-		check(not Game.screen.galaxy and focus() == Game.screen.nodes["loc:earth_port"], n + ": accept goes back into the system")
+		check(not Game.screen.galaxy and focus() == Game.screen.nodes["station:earth_port"], n + ": accept goes back into the system")
 		Game.p.cargo = {}
-		Ui.grab(Game.screen.nodes["loc:earth_yard"])
+		Ui.grab(Game.screen.nodes["station:earth_yard"])
 		await hits("ok")
 		await wait(3.2)
-		check(Game.p.loc == "earth_yard" and at() == "base", n + ": a local flight ends in a station, is " + at())
+		check(Game.p.station == "earth_yard" and at() == "base", n + ": a local flight ends in a station, is " + at())
 		Game.goto("map")
 		await wait(0.6)
 		Ui.grab(Game.screen.nodes["gate:lost"])
 		await hits("ok")
 		await wait(0.3)
 		check(at() == "starmap" and Game.screen.sys == "lost" and Systems.of() == "earth" and not Game.screen.flying, n + ": a gate shows the system, nobody has jumped")
-		check(focus() == Game.screen.nodes["loc:" + str(Systems.stations("lost")[0].id)], n + ": and the cursor is on a station")
+		check(focus() == Game.screen.nodes["station:" + str(Systems.stations("lost")[0].id)], n + ": and the cursor is on a station")
 		await hits("ok")
 		await wait(0.2)
 		await hits("ok")                                              # the second half of a double press
@@ -989,7 +989,7 @@ func tour() -> void:
 		await hits("ok")
 		check(Game.screen.hurry > 1.0, n + ": a later press hurries it")
 		await wait(3.6)
-		check(Systems.of() == "lost" and at() in ["base", "mission", "encounter", "starmap"], n + ": a jump arrives, is %s at %s" % [at(), Game.p.loc])
+		check(Systems.of() == "lost" and at() in ["base", "mission", "encounter", "starmap"], n + ": a jump arrives, is %s at %s" % [at(), Game.p.station])
 		await wait(2.4)
 		Game.goto("base")
 		await wait(0.6)
@@ -1002,7 +1002,7 @@ func tour() -> void:
 		check(not Systems.rifts().is_empty(), n + ": a black hole opens")
 		if not Systems.rifts().is_empty():
 			var h: Dictionary = Systems.rifts()[0]
-			Game.p.loc = Systems.stations(h.system)[0].id
+			Game.p.station = Systems.stations(h.system)[0].id
 			Game.goto("map")
 			await wait(0.6)
 			Ui.grab(Game.screen.nodes["rift:" + str(h.id)])
@@ -1020,11 +1020,11 @@ func tour() -> void:
 		await wait(0.6)
 		await hits("ok")
 		await wait(7.0)
-		check(Systems.of() == "moon" or at() in ["mission", "encounter"], n + ": one press flies to the story, is at " + str(Game.p.loc))
+		check(Systems.of() == "moon" or at() in ["mission", "encounter"], n + ": one press flies to the story, is at " + str(Game.p.station))
 		await wait(1.0)
 		Game.p.done = done
 		Game.p.regions = ["earth"]
-		Game.p.loc = "earth_port"
+		Game.p.station = "earth_port"
 		Game.goto("base")
 		await wait(0.6)
 		await hits("ok")
@@ -1050,14 +1050,14 @@ func tour() -> void:
 		check(at() == "base", n + ": results lead to base, is " + at())
 		Game.screen.show_tab("news")
 		await hits("ok")                                              # the client list: opens, sends a gift, closes
-		check(Game.screen.find_children("*", "UiCorpList", true, false).size() == 1, n + ": client list opens")
-		var rep := Corps.rep("parcel")
+		check(Game.screen.find_children("*", "UiCompanyList", true, false).size() == 1, n + ": client list opens")
+		var rep := Companies.rep("parcel")
 		Game.p.credits = int(Game.p.credits) + 5000
 		var purse := int(Game.p.credits)
 		await hits("ok ok")                                           # the first yes only explains, closing it costs nothing
-		check(Corps.rep("parcel") == rep and int(Game.p.credits) == purse, n + ": looking at a company is free")
+		check(Companies.rep("parcel") == rep and int(Game.p.credits) == purse, n + ": looking at a company is free")
 		await hits("ok d ok no")
-		check(Corps.rep("parcel") == mini(100, rep + 8) and at() == "base" and focus() != null, n + ": gift and back")
+		check(Companies.rep("parcel") == mini(100, rep + 8) and at() == "base" and focus() != null, n + ": gift and back")
 		Game.goto("encounter", {"id": "snax", "to": "moon_base"})
 		await wait(0.7)
 		await hits("d ok")
@@ -1065,7 +1065,7 @@ func tour() -> void:
 		await hits("ok")
 		await wait(0.8)
 		check(at() in ["starmap", "base"], n + ": the flight goes on, is " + at())
-		Game.goto("encounter", {"id": "toll", "to": str(Game.p.loc)})
+		Game.goto("encounter", {"id": "toll", "to": str(Game.p.station)})
 		await wait(0.7)
 		Game.screen.res = Encounters.choose(Game.screen.e, 1, 1)
 		Game.screen._rebuild()

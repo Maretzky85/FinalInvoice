@@ -1,5 +1,5 @@
 [
- {"id":"earth_port","corp":"parcel","order":1,"name":"PORT OVERDRAFT","region":"earth","tech":1,"pos":[0.32, 0.64],"bar":{"name": "THE MINIMUM BALANCE", "drink": {"name": "Port, Overdrawn", "cr": 1.0, "line": "It tastes like a letter from the bank. You would now like to hit something.", "buff": "tonic"}},"look":"port",
+ {"id":"earth_port","company":"parcel","order":1,"name":"PORT OVERDRAFT","region":"earth","tech":1,"pos":[0.32, 0.64],"bar":{"name": "THE MINIMUM BALANCE", "drink": {"name": "Port, Overdrawn", "cr": 1.0, "line": "It tastes like a letter from the bank. You would now like to hit something.", "buff": "tonic"}},"look":"port",
   "desc":"A spaceport built on credit. The runway is decorative until the final payment.",
   "keeper":{"id":"mags","name":"MAGS OVERDUE","lines":[
    "Welcome back. We already sold your parking spot. And your car.",
@@ -7,7 +7,7 @@
    "I don't do discounts. I do smaller guns.",
    "You break it, you bought it. You buy it, you break it elsewhere.",
    "Your ship passed inspection. The inspector didn't."]}},
- {"id":"earth_yard","corp":"grave","order":2,"name":"WRITE-OFF YARD","region":"earth","tech":2,"pos":[0.68, 0.34],"bar":{"name": "THE LAST GASKET", "drink": {"name": "Engine Coolant, Neat", "cr": 1.2, "line": "Nothing can get through you now. Including the drink.", "buff": "plating"}},"look":"yard",
+ {"id":"earth_yard","company":"grave","order":2,"name":"WRITE-OFF YARD","region":"earth","tech":2,"pos":[0.68, 0.34],"bar":{"name": "THE LAST GASKET", "drink": {"name": "Engine Coolant, Neat", "cr": 1.2, "line": "Nothing can get through you now. Including the drink.", "buff": "plating"}},"look":"yard",
   "desc":"Where ships go to die and get a new serial number.",
   "keeper":{"id":"salvage","name":"UNCLE SALVAGE","lines":[
    "That dent? Factory option. Costs extra.",
@@ -15,7 +15,7 @@
    "Found a pilot in one of these once. Good condition. Barely used.",
    "Nothing here is stolen. It is pre-returned.",
    "If it ticks, don't shake it. If it stops ticking, run."]}},
- {"id":"moon_base","corp":"legal","order":3,"name":"TRANQUILITY STORAGE","region":"moon","tech":2,"pos":[0.32, 0.62],"bar":{"name": "LOCKER 12", "drink": {"name": "Water, Stored", "cr": 0.1, "line": "Bottled in 1987 and forgotten. It has developed opinions."}},"look":"dome",
+ {"id":"moon_base","company":"legal","order":3,"name":"TRANQUILITY STORAGE","region":"moon","tech":2,"pos":[0.32, 0.62],"bar":{"name": "LOCKER 12", "drink": {"name": "Water, Stored", "cr": 0.1, "line": "Bottled in 1987 and forgotten. It has developed opinions."}},"look":"dome",
   "desc":"Humanity's first self-storage on another world. First month free, then forever.",
   "keeper":{"id":"unit7","name":"UNIT 7B","lines":[
    "Greetings, valued customer number: ERROR.",
@@ -23,7 +23,7 @@
    "Please rate your survival from one to five.",
    "I am not programmed to laugh. That was a cooling fault.",
    "Items left unattended will be promoted to management."]}},
- {"id":"moon_casino","corp":"wellness","order":4,"name":"THE LOW-GRAVITY CASINO","region":"moon","tech":3,"pos":[0.68, 0.32],"bar":{"name": "THE COAT RACK", "drink": {"name": "Double or Nothing", "cr": 1.2, "line": "The glass spins for a while and comes up double. Your shield feels lucky.", "buff": "overcharge"}},"look":"casino",
+ {"id":"moon_casino","company":"wellness","order":4,"name":"THE LOW-GRAVITY CASINO","region":"moon","tech":3,"pos":[0.68, 0.32],"bar":{"name": "THE COAT RACK", "drink": {"name": "Double or Nothing", "cr": 1.2, "line": "The glass spins for a while and comes up double. Your shield feels lucky.", "buff": "overcharge"}},"look":"casino",
   "desc":"The dice never land. The house considers this a win.",
   "keeper":{"id":"variance","name":"LADY VARIANCE","lines":[
    "Darling, you look like a statistical anomaly. Buy something before you regress.",
@@ -31,7 +31,7 @@
    "The house always wins. The house also sells missiles.",
    "I once bet a man his own ship. He's the coat rack now.",
    "Luck is just armour you can't see. I also sell the other kind."]}},
- {"id":"mars_dig","corp":"legal","order":5,"name":"RED TAPE COLONY","region":"mars","tech":3,"pos":[0.32, 0.66],"bar":{"name": "THE COLLAPSED SHAFT", "drink": {"name": "Form 40, on Ice", "cr": 0.1, "line": "You are asked to sign the glass before and after. You feel processed."}},"look":"mine",
+ {"id":"mars_dig","company":"legal","order":5,"name":"RED TAPE COLONY","region":"mars","tech":3,"pos":[0.32, 0.66],"bar":{"name": "THE COLLAPSED SHAFT", "drink": {"name": "Form 40, on Ice", "cr": 0.1, "line": "You are asked to sign the glass before and after. You feel processed."}},"look":"mine",
   "desc":"They dug for water and found regulations.",
   "keeper":{"id":"olm","name":"CLERK OLM","lines":[
    "Form 12-B permits the gun. Form 12-C permits the noise.",
@@ -39,7 +39,7 @@
    "The mine collapsed on Tuesday. The paperwork survived. A good Tuesday.",
    "Please take a number. The number is seven thousand.",
    "Your death has been pre-approved. Congratulations."]}},
- {"id":"mars_bazaar","corp":"grave","order":6,"name":"RUST BAZAAR","region":"mars","tech":4,"pos":[0.68, 0.34],"bar":{"name": "VOW OF THIRST", "drink": {"name": "Blessed Espresso", "cr": 1.0, "line": "The monks sing over the machine until it gives up. Your hands are praying very fast.", "buff": "coffee"}},"look":"bazaar",
+ {"id":"mars_bazaar","company":"grave","order":6,"name":"RUST BAZAAR","region":"mars","tech":4,"pos":[0.68, 0.34],"bar":{"name": "VOW OF THIRST", "drink": {"name": "Blessed Espresso", "cr": 1.0, "line": "The monks sing over the machine until it gives up. Your hands are praying very fast.", "buff": "coffee"}},"look":"bazaar",
   "desc":"A market, a religion and a fire hazard. Mostly the last one.",
   "keeper":{"id":"discount","name":"BROTHER DISCOUNT","lines":[
    "Blessed are the bulk buyers, for they shall inherit the shipping costs.",
@@ -47,7 +47,7 @@
    "I took a vow of poverty. You will be helping me break it.",
    "Do not remove my mask. The warranty is inside.",
    "Go in peace. Return in pieces. We buy those too."]}},
- {"id":"ledger_gate","corp":"parcel","order":7,"name":"PORT 8080","region":"ledger","tech":4,"pos":[0.34, 0.64],"bar":{"name": "THE COOKIE BAR", "drink": {"name": "One Cookie", "cr": 0.1, "line": "By chewing, you have agreed to all of them."}},"look":"gate",
+ {"id":"ledger_gate","company":"parcel","order":7,"name":"PORT 8080","region":"ledger","tech":4,"pos":[0.34, 0.64],"bar":{"name": "THE COOKIE BAR", "drink": {"name": "One Cookie", "cr": 0.1, "line": "By chewing, you have agreed to all of them."}},"look":"gate",
   "desc":"The machine's front door. Open, unencrypted, and very sorry about that.",
   "keeper":{"id":"captcha","name":"CAPTCHA","lines":[
    "Select all squares containing regret.",
@@ -55,7 +55,7 @@
    "Please describe a traffic light in your own words. Take your time.",
    "Your session has expired. You are next.",
    "I accept all cookies. I am so full."]}},
- {"id":"ledger_core","corp":"wellness","order":8,"name":"THE ROUNDING ERROR","region":"ledger","tech":4,"pos":[0.68, 0.32],"bar":{"name": "THE ROUNDING ERROR", "drink": {"name": "0.5 Pints", "cr": 1.2, "line": "Rounded up in your favour, just this once. Something very large just looked in this direction.", "buff": "overcharge"}, "tender": "halfcent"},"look":"core",
+ {"id":"ledger_core","company":"wellness","order":8,"name":"THE ROUNDING ERROR","region":"ledger","tech":4,"pos":[0.68, 0.32],"bar":{"name": "THE ROUNDING ERROR", "drink": {"name": "0.5 Pints", "cr": 1.2, "line": "Rounded up in your favour, just this once. Something very large just looked in this direction.", "buff": "overcharge"}, "tender": "halfcent"},"look":"core",
   "desc":"A bar in the space between two decimals. The machine cannot see it. It only suspects.",
   "keeper":{"id":"halfcent","name":"HALF-CENT","lines":[
    "I was rounded down in the last fiscal year. Still half here, though.",

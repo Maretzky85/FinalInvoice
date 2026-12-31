@@ -195,7 +195,7 @@ func _fill_shelf(it) -> void:
 	if shelf.is_empty():
 		list.heading("This port sells nothing for this slot.", Ui.DIM)
 		return
-	var note := Corps.discount_note()
+	var note := Companies.discount_note()
 	if note == "": note = "Different ones tomorrow." if Shelf.short() else "Try before you pay."
 	list.heading("IN THE SHOP", Ui.GOLD, note)
 	for w in shelf:

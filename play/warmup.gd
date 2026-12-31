@@ -14,7 +14,7 @@ static func mission(m: Mission) -> void:
 			Shatter.cut(b.model)
 			for ph in b.phases: if ph.has("adds"): foes[ph.adds.enemy] = true
 	for id in foes: enemy(id)
-	for k in ["coin", "repair", "shield", "energy", "fury", "crate", "case"]: _model("pickups/" + k)
+	for k in ["coin", "repair", "shield", "energy", "overtime", "crate", "case"]: _model("pickups/" + k)
 
 ## Everybody a region can send, for the endless shift.
 static func pool(p: Dictionary) -> void:

@@ -1,4 +1,4 @@
-class_name UiCorpList
+class_name UiCompanyList
 extends UiSheet
 ## Overlay with the four companies. Accept = what this one is and what a gift does (asks before it takes money), cancel = close. Traps the focus and gives it back.
 var btns := []
@@ -17,7 +17,7 @@ func build() -> void:
 		Ui.text(c, Vector2(470, 18), "They own the ports and hand out the extra jobs. Do a job for one: it likes you more,", 26, Ui.TEXT, {"w": w - 500.0})
 		Ui.text(c, Vector2(470, 52), "its rival a little less. Friends get cheaper parts. Nothing here is needed for the story.", 26, Ui.TEXT, {"w": w - 500.0}), {"skew": 8.0})
 	var y := 104.0
-	for e in DB.all("corps"):
+	for e in DB.all("companies"):
 		var b := UiBtn.at(box, Rect2(30, y, w - 64, 158), "", _ask.bind(e), {"snd": "ui_ok", "accent": Color(e.color)})
 		b.painter = _row.bind(e)
 		btns.append(b)
@@ -28,43 +28,43 @@ func build() -> void:
 	Ui.pop(box)
 	Ui.grab.call_deferred(btns[0])
 
-func _can(id: String) -> bool: return Corps.rep(id) < 40 and int(Game.p.credits) >= Corps.gift_cost(id)
+func _can(id: String) -> bool: return Companies.rep(id) < 40 and int(Game.p.credits) >= Companies.gift_cost(id)
 
 func _row(c: UiBtn, heat: float, ink: Color, e: Dictionary) -> void:
 	var hot := heat > 0.5
 	var dim := ink if hot else Ui.DIM
-	var v := Corps.rep(e.id)
-	UiCorp.logo(c, e.id, Vector2(76, 76), 38, Ui.TEXT if hot else Color.TRANSPARENT)
+	var v := Companies.rep(e.id)
+	UiCompany.logo(c, e.id, Vector2(76, 76), 38, Ui.TEXT if hot else Color.TRANSPARENT)
 	Ui.text(c, Vector2(146, 14), e.name, 40, ink if hot else Color(e.color), {"title": true})
 	Ui.text(c, Vector2(146, 62), e.desc, 25, dim, {"w": 420.0})
-	Ui.text(c, Vector2(146, 98), "Rival: %s" % str(DB.item("corps", e.rival).name).capitalize(), 25, dim, {"w": 420.0})
-	Ui.text(c, Vector2(590, 12), "%s  %s" % [Corps.standing(e.id), UiCorp.signed(v)], 32, ink if hot else UiCorp.tone(v), {"title": true, "w": 330.0})
-	UiCorp.bar(c, Rect2(592, 62, 330, 18), e.id)
-	Ui.text(c, Vector2(590, 98), "Its stations: %s" % ", ".join(PackedStringArray(DB.all("locations").filter(func(l): return l.get("corp", "") == e.id and Game.loc_open(l.id)).map(func(l): return str(l.name).capitalize()))) if DB.all("locations").any(func(l): return l.get("corp", "") == e.id and Game.loc_open(l.id)) else "No stations you may visit yet", 24, dim, {"w": 350.0})
-	var on := Corps.perk(e.id)
+	Ui.text(c, Vector2(146, 98), "Rival: %s" % str(DB.item("companies", e.rival).name).capitalize(), 25, dim, {"w": 420.0})
+	Ui.text(c, Vector2(590, 12), "%s  %s" % [Companies.standing(e.id), UiCompany.signed(v)], 32, ink if hot else UiCompany.tone(v), {"title": true, "w": 330.0})
+	UiCompany.bar(c, Rect2(592, 62, 330, 18), e.id)
+	Ui.text(c, Vector2(590, 98), "Its stations: %s" % ", ".join(PackedStringArray(DB.all("stations").filter(func(l): return l.get("company", "") == e.id and Game.station_open(l.id)).map(func(l): return str(l.name).capitalize()))) if DB.all("stations").any(func(l): return l.get("company", "") == e.id and Game.station_open(l.id)) else "No stations you may visit yet", 24, dim, {"w": 350.0})
+	var on := Companies.perk(e.id)
 	Ui.icon(c, "star" if on else "lock", Vector2(976, 32), 14, Ui.GOLD if on and not hot else (ink if hot else Ui.DIM))
 	Ui.text(c, Vector2(1002, 14), e.perk, 28, ink if hot else (Ui.GOLD if on else Ui.DIM), {"title": true, "w": 390.0})
 	Ui.para(c, Vector2(964, 50), e.perk_desc, 440.0, 24, ink if hot or on else Ui.DIM)
-	Ui.text(c, Vector2(964, 111), "You have it now" if on else ("%d more and it is yours" % (Corps.PERK_AT - v)), 27, ink if hot else (Ui.GOLD if on else Ui.CYAN), {"title": true, "w": 440.0})
+	Ui.text(c, Vector2(964, 111), "You have it now" if on else ("%d more and it is yours" % (Companies.PERK_AT - v)), 27, ink if hot else (Ui.GOLD if on else Ui.CYAN), {"title": true, "w": 440.0})
 
 ## Explains the company; money only moves after a second, deliberate yes.
 func _ask(e: Dictionary) -> void:
-	var v := Corps.rep(e.id)
-	var price := Corps.gift_cost(e.id)
-	var why := "Send flowers, cash or both. Its opinion of you goes from %s to %s. That is all it does." % [UiCorp.signed(v), UiCorp.signed(mini(100, v + Corps.GIFT))]
+	var v := Companies.rep(e.id)
+	var price := Companies.gift_cost(e.id)
+	var why := "Send flowers, cash or both. Its opinion of you goes from %s to %s. That is all it does." % [UiCompany.signed(v), UiCompany.signed(mini(100, v + Companies.GIFT))]
 	if v >= 40: why = "It likes you too much for gifts. From here on only jobs help."
 	elif int(Game.p.credits) < price: why = "You cannot afford a gift."
 	var o := [["CLOSE", Callable(), {"sub": "Costs nothing"}]]
 	if _can(e.id): o.append(["SEND A GIFT", _gift.bind(str(e.id)), {"price": -price, "sub": why, "accent": Ui.GOLD, "h": 96.0, "snd": ""}])
-	UiModal.ask(self, str(e.name), "%s Its opinion of you: %s, %s. At %s and above you have %s: %s%s" % [e.desc, UiCorp.signed(v), Corps.standing(e.id).to_lower(), UiCorp.signed(Corps.PERK_AT), str(e.perk).capitalize(), e.perk_desc,
+	UiModal.ask(self, str(e.name), "%s Its opinion of you: %s, %s. At %s and above you have %s: %s%s" % [e.desc, UiCompany.signed(v), Companies.standing(e.id).to_lower(), UiCompany.signed(Companies.PERK_AT), str(e.perk).capitalize(), e.perk_desc,
 		"" if _can(e.id) else "\n" + why], o, Color(e.color), 0, 1100.0)
 
 func _gift(id: String) -> void:
-	if Corps.gift(id) == 0: return
+	if Companies.gift(id) == 0: return
 	Sfx.play("ui_buy")
 	Game.save()
-	says = DB.item("corps", id).gift.pick_random()
-	face.set_who(DB.item("corps", id).who)
+	says = DB.item("companies", id).gift.pick_random()
+	face.set_who(DB.item("companies", id).who)
 	face.talk(says.length() * 0.05)
 	note.queue_redraw()
 	for b in btns: b.queue_redraw()

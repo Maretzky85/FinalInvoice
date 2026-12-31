@@ -1,6 +1,6 @@
 class_name Flanks
 ## Enemies from every side, like in Tyrian. A share of the small flying waves of a mission enters from the left, the right, both sides or from behind.
-## One place for story and contracts: Mission calls mix() on its timeline. Same mission, same result.
+## One place for story and jobs: Mission calls mix() on its timeline. Same mission, same result.
 ## Event keys: "side": left | right | cross | back, "flank": true (warning arrows first, see Mission.spawn). Hand-written events may use them too.
 const WARN := 1.3
 static func mix(events: Array, id: String, sides: float, back: float) -> Array:

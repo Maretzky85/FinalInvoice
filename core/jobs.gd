@@ -1,7 +1,7 @@
-class_name Contracts
+class_name Jobs
 ## Makes repeatable jobs from a region's enemy pool (data/pools/<region>.json: small, medium, large, ground, mini = enemy/boss ids).
 ## A job = kind (KINDS) + danger 1-5 + riders (data/riders) + sometimes a part as payment. Waves are composed from beats (core/score.gd).
-## What happens in flight belongs to play/duty.gd. Special jobs: THE ENDLESS SHIFT (kind "overtime") and the Founder.
+## What happens in flight belongs to play/duty.gd. Special jobs: THE ENDLESS SHIFT (kind "endless") and the Founder.
 const KINDS := {
 	"patrol": {"len": 100, "fee": 1.0, "names": ["Routine Patrol", "Airspace Hygiene", "Assertive Sightseeing", "Noise Complaint"],
 		"texts": ["Fly around. Shoot whatever objects. Then shoot whatever objects to that.", "The sky is full of people who are not paying us. Correct this.", "A quiet shift. That is what the last pilot's file says, too."],
@@ -43,15 +43,15 @@ const LOVES := {"earth_port": ["courier", "escort"], "earth_yard": ["salvage", "
 const FOUNDER_AT := "moon_casino"
 
 # ---------- the board ----------
-static func board(loc: Dictionary, day: int, sd: int, power: float) -> Array:
+static func board(station: Dictionary, day: int, sd: int, power: float) -> Array:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%s|%d|%d" % [loc.id, day, sd])
+	rng.seed = hash("%s|%d|%d" % [station.id, day, sd])
 	var kinds := ["patrol", "hunt", "raze", "courier", "escort", "salvage", "duel", "chase"]
-	var open: Array = Game.neighbours(loc.id)
+	var open: Array = Game.neighbours(station.id)
 	if open.is_empty(): kinds.erase("courier")
 	var bag := kinds.duplicate()
-	for k in loc.get("loves", LOVES.get(loc.id, [])): if k in kinds: bag.append_array([k, k])
-	var green := int(Game.p.get("stats", {}).get("missions", 9)) < 2      # the first two flights: no fine print
+	for k in station.get("loves", LOVES.get(station.id, [])): if k in kinds: bag.append_array([k, k])
+	var green := int(Game.p.get("stats", {}).get("missions", 9)) < 2      # the first two flights: no small print
 	var out := []
 	for i in 4:
 		var k: String = bag[rng.randi() % bag.size()]
@@ -60,11 +60,11 @@ static func board(loc: Dictionary, day: int, sd: int, power: float) -> Array:
 		if green: d = mini(d, 1 + i)
 		var roll := rng.randf()
 		var n := 0 if green or roll < [0.65, 0.4, 0.3, 0.25][i] else (1 if roll < 0.84 else 2)
-		var m := make(k, loc.get("system", loc.region), rng.randi() % 100000, power, d, n, not green and rng.randf() < 0.22)
+		var m := make(k, station.get("system", station.region), rng.randi() % 100000, power, d, n, not green and rng.randf() < 0.22)
 		if k == "courier":
 			m.deliver = open[rng.randi() % open.size()]
-			m.text += " Destination: %s." % str(DB.item("locations", m.deliver).name).capitalize()
-		m.reward = int(m.reward * float(Systems.perk("fee", {}, loc.id).get(k, 1.0)) / 10.0) * 10      # house speciality
+			m.text += " Destination: %s." % str(DB.item("stations", m.deliver).name).capitalize()
+		m.reward = int(m.reward * float(Systems.perk("fee", {}, station.id).get(k, 1.0)) / 10.0) * 10      # house speciality
 		out.append(m)
 	return out
 
@@ -153,16 +153,16 @@ static func settle(def: Dictionary, r: Dictionary, base: int) -> Array:
 	if def.has("part") and float(r.get("fee", 1.0)) >= 0.5:
 		r.loot.append(def.part)
 	var st: Dictionary = Game.p.stats
-	if def.has("kind") and not def.kind in ["ambush", "overtime"]:
+	if def.has("kind") and not def.kind in ["ambush", "endless"]:
 		var was := founder_state()
-		st.contracts = int(st.get("contracts", 0)) + 1
+		st.jobs = int(st.get("jobs", 0)) + 1
 		if def.kind == "founder": Game.p.flags.founder = int(Game.p.flags.get("founder", 0)) + 1
 		elif was == "hint" and founder_state() == "open": r.note = "A gold envelope has been opened for you. Lady Variance is holding it."
 	return out
 
-## The endless job never costs anything: whatever was earned is kept. Fills in the record table (Game.p.flags.overtime, best first).
+## The Endless Shift never costs anything: whatever was earned is kept. Fills in the record table (Game.p.flags.endless, best first).
 static func clock_out(r: Dictionary) -> void:
-	var tab: Array = Game.p.flags.get("overtime", [])
+	var tab: Array = Game.p.flags.get("endless", [])
 	var e := {"time": int(r.time), "kills": int(r.kills), "money": int(r.money), "shift": int(r.get("shift", 1)), "day": int(Game.p.day)}
 	var best := {}
 	for k in ["time", "kills", "money"]:
@@ -173,17 +173,17 @@ static func clock_out(r: Dictionary) -> void:
 	tab.sort_custom(func(a, b): return int(a.time) > int(b.time))
 	r.rank = tab.find(e)
 	r.best = best
-	Game.p.flags.overtime = tab.slice(0, 5)
-	var rec: Dictionary = Game.p.flags.get("overtime_best", {"time": 0, "kills": 0, "money": 0, "runs": 0})
+	Game.p.flags.endless = tab.slice(0, 5)
+	var rec: Dictionary = Game.p.flags.get("endless_best", {"time": 0, "kills": 0, "money": 0, "runs": 0})
 	for k in best: rec[k] = maxi(int(rec[k]), int(e[k]))
 	rec.runs = int(rec.runs) + 1
-	Game.p.flags.overtime_best = rec
+	Game.p.flags.endless_best = rec
 
 # ---------- special jobs ----------
-static func specials(loc: Dictionary) -> Array:
+static func specials(station: Dictionary) -> Array:
 	var out := []
-	if loc.id == FOUNDER_AT and founder_state() in ["open", "again"]: out.append(founder(founder_state() == "again"))
-	if overtime_open(): out.append(overtime())
+	if station.id == FOUNDER_AT and founder_state() in ["open", "again"]: out.append(founder(founder_state() == "again"))
+	if endless_open(): out.append(endless())
 	if finished(): out.append({"id": "c_year", "kind": "newyear", "region": "earth", "story": false, "danger": 0, "reward": 0, "name": "Another Year", "goal": "The whole story again, with everything you own.",
 		"text": "Personnel has reviewed your file and found you alive. You may sign for another year. The people you fired have been rehired, trained, and told where you live."})
 	return out
@@ -192,13 +192,13 @@ static func finished() -> bool: return DB.all("missions").any(func(m): return m.
 
 ## New Game+: what a region pays then. Its strength: Challenge.
 static func year_pay(def: Dictionary) -> float:
-	return 1.0 if Game.year() == 0 or def.get("kind", "") in ["overtime", "founder", "rift"] else pow(Region.of("ledger").wage / Region.of(def.get("region", "earth")).wage, 0.8)
+	return 1.0 if Game.year() == 0 or def.get("kind", "") in ["endless", "founder", "rift"] else pow(Region.of("ledger").wage / Region.of(def.get("region", "earth")).wage, 0.8)
 
-static func overtime_open() -> bool: return Game.next_story("earth").is_empty()
+static func endless_open() -> bool: return Game.next_story("earth").is_empty()
 
-static func overtime() -> Dictionary:
-	var best: Dictionary = Game.p.flags.get("overtime_best", {})
-	return {"id": "c_overtime", "kind": "overtime", "client": "", "region": "earth", "story": false, "danger": 5, "name": "The Endless Shift", "reward": 0, "events": [], "speed": 8.0,
+static func endless() -> Dictionary:
+	var best: Dictionary = Game.p.flags.get("endless_best", {})
+	return {"id": "c_endless", "kind": "endless", "client": "", "region": "earth", "story": false, "danger": 5, "name": "The Endless Shift", "reward": 0, "events": [], "speed": 8.0,
 		"scene": "farms", "goal": "Survive as long as you can. It always ends the same way, and you keep every credit.", "records": best,
 		"text": "No end time, no fee, no repair bill. The waves get worse, the scenery changes, and somebody large drops in every two minutes. When you die, we call it a shift."}
 
@@ -210,7 +210,7 @@ static func founder_state() -> String:
 	return "open" if founder_needs().all(func(n): return n[1] >= n[2]) else "hint"
 
 static func founder_needs() -> Array:
-	return [["signed contracts", int(Game.p.stats.get("contracts", 0)), 5], ["wrecks without a pause", int(Game.p.stats.get("best_combo", 0)), 100]]
+	return [["signed contracts", int(Game.p.stats.get("jobs", 0)), 5], ["wrecks without a pause", int(Game.p.stats.get("best_combo", 0)), 100]]
 
 ## Scaled to the pilot, so that it is a fight whenever it is found.
 static func founder(again := false) -> Dictionary:
@@ -265,7 +265,7 @@ static func tough(ship: Dictionary, sh) -> float:
 	var q := Arms.of(sh)
 	return float(ship.hull) + float(q.cap) * 1.5 + float(q.regen) * 6.0
 
-# ---------- the endless job ----------
+# ---------- The Endless Shift ----------
 ## One shift of about two minutes, ending with a mini-boss. n counts from 0. Returns {region, scene, events, dmg, fire, pay}.
 static func shift(n: int, rng: RandomNumberGenerator, st: Dictionary) -> Dictionary:
 	var regs: Array = DB.all("regions").filter(func(r): return r.id in Game.p.regions).map(func(r): return r.id)
@@ -274,8 +274,8 @@ static func shift(n: int, rng: RandomNumberGenerator, st: Dictionary) -> Diction
 	var hp: float = clampf(st.dps / Region.of(reg).dps, 0.5, 11.0) * 0.85 * pow(1.36, n)
 	var s := Score.new(rng, pool, clampi(1 + n, 1, 5), hp)
 	s.t = 2.0
-	s.radio = OVERTIME_RADIO.duplicate()
-	s.write("overtime", 82.0, {})
+	s.radio = ENDLESS_RADIO.duplicate()
+	s.write("endless", 82.0, {})
 	var mini: String = pool.mini[(n / regs.size() + n) % pool.mini.size()]
 	s.ev.append({"t": s.t + 1.0, "warn": "UNSCHEDULED MEETING"})
 	s.ev.append({"t": s.t + 3.0, "boss": mini, "mini": true, "hp": hp * 0.8})
@@ -283,5 +283,5 @@ static func shift(n: int, rng: RandomNumberGenerator, st: Dictionary) -> Diction
 	var top: float = Region.of(regs[-1]).wage
 	return {"region": reg, "scene": pool.scenes[rng.randi() % pool.scenes.size()], "events": s.ev, "fire": pow(1.07, n), "pay": pow(top / Region.of(reg).wage, 0.8) * 0.6,
 		"dmg": clampf(st.tough / Region.of(reg).tough, 0.6, 4.0) * 0.95 * pow(1.27, n)}
-const OVERTIME_RADIO := [["handler", "You can go home any time. That is a joke. You cannot."], ["accounts", "Your shift has been extended. Your life expectancy has not."], ["handler", "Coffee is on the left. The left is on fire."],
+const ENDLESS_RADIO := [["handler", "You can go home any time. That is a joke. You cannot."], ["accounts", "Your shift has been extended. Your life expectancy has not."], ["handler", "Coffee is on the left. The left is on fire."],
 	["accounts", "Statistically you should be dead. Statistics is looking into it."], ["handler", "I have started taking bets. I have bet against you, for morale."], ["accounts", "Breaks are permitted after death."]]

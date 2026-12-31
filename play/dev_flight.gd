@@ -35,7 +35,7 @@ func refill() -> void:
 	p.energy = p.store
 	p.special.ammo = maxi(p.special.ammo, 1)
 	if p.rack: p.rack.tubes = int(p.rack.w.rack)
-	if p.fury_t <= 0.0: p.fury = 100.0
+	if p.overtime_t <= 0.0: p.overtime = 100.0
 
 func clear() -> void:
 	for e in m.enemies.duplicate(): if not e.dead and not e.off: e.hurt(1e9, e.pos)

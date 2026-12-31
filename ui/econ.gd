@@ -124,12 +124,12 @@ static func outro(m: Dictionary) -> Array:
 	return [] if str(o) == "" else [{"who": "accounts", "text": str(o)}]
 
 ## Gossip about a place not visited yet; the same all day.
-static func rumour(loc: String) -> String:
-	var gs := Game.goods_here(loc)
+static func rumour(station: String) -> String:
+	var gs := Game.goods_here(station)
 	if gs.is_empty(): return ""
-	var h := hash("%s%d%d" % [loc, int(Game.p.day) / 3, int(Game.p.seed)])
+	var h := hash("%s%d%d" % [station, int(Game.p.day) / 3, int(Game.p.seed)])
 	var g: Dictionary = gs[h % gs.size()]
-	return "Rumour has it %s goes for about %d here." % [g.name, int(round(float(g.prices[loc]) / 10.0)) * 10]
+	return "Rumour has it %s goes for about %d here." % [g.name, int(round(float(g.prices[station]) / 10.0)) * 10]
 
 ## What a station does better than others, in one line; "" for ordinary ones.
 static func specialty(l: Dictionary) -> String:

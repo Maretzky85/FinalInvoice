@@ -25,4 +25,4 @@ func step(dt: float) -> void:
 	if boss or m.state in ["outro", "dead"]: goal = 1.0
 	melody = maxf(goal, melody - dt * 0.05)
 	var last := m.bosses.any(func(b): return b != null and not b.entering and b.def.phases.size() > 1 and b.phase == b.def.phases.size() - 1)
-	Sfx.drive(melody, 1.0 if m.player.fury_t > 0.0 else (0.6 if last or m.tally.combo >= 100 else 0.0))
+	Sfx.drive(melody, 1.0 if m.player.overtime_t > 0.0 else (0.6 if last or m.tally.combo >= 100 else 0.0))

@@ -12,7 +12,7 @@ var t := 0.0
 var talk := 0.0
 
 func open() -> void:
-	S = StationArt.style(base.loc.get("look", "port"))
+	S = StationArt.style(base.station.get("look", "port"))
 	var w := size.x - PANEL - 24.0
 	UiPanel.make(self, Rect2(0, 0, w, size.y), S.trim, _room, {"fill": S.wall.darkened(0.72)})
 	UiPanel.make(self, Rect2(0, 0, w, size.y), S.trim, _room_live, {"frame": false, "live": true})
@@ -76,7 +76,7 @@ func _fill() -> void:
 	acts.clear()
 	var rows := []                                                       # [title, options, callback]
 	if not out.is_empty() and not out.get("fight", {}).is_empty():
-		rows.append(["STEP OUTSIDE", {"sub": "Pays %s plus wrecks" % Ui.cr(Contracts.quote(out.fight)), "accent": Ui.RED, "snd": "go"}, _start.bind(out.fight)])
+		rows.append(["STEP OUTSIDE", {"sub": "Pays %s plus wrecks" % Ui.cr(Jobs.quote(out.fight)), "accent": Ui.RED, "snd": "go"}, _start.bind(out.fight)])
 	elif who == 0:
 		var d := People.drink()
 		var why := People.drink_blocked()
@@ -166,7 +166,7 @@ func _room(c: Control) -> void:
 		var sy := 210.0 + y * 104.0
 		StationArt.box(c, 40, sy, w * 0.52, 13, Color("6a4a30"), 4.0)
 		var rng := RandomNumberGenerator.new()
-		rng.seed = hash(str(base.loc.id) + str(y))
+		rng.seed = hash(str(base.station.id) + str(y))
 		var x := 54.0
 		while x < w * 0.52:
 			var bw := rng.randf_range(15, 27)
@@ -175,7 +175,7 @@ func _room(c: Control) -> void:
 			Ui.ink_poly(c, StationArt.pv(Vector2(x, sy), [[0, 0], [0, -bh * 0.62], [bw * 0.3, -bh * 0.78], [bw * 0.3, -bh], [bw * 0.7, -bh], [bw * 0.7, -bh * 0.78], [bw, -bh * 0.62], [bw, 0]]), col, 2.5)
 			c.draw_rect(Rect2(x + 2, sy - bh * 0.42, bw - 4, bh * 0.22), Color(Ui.PAPER, 0.8))
 			x += bw + rng.randf_range(5, 15)
-	for i in 3: StationArt.prop(c, S.prop, Vector2(w * (0.60 + 0.15 * i), desk() + 6), 1.1, i * 7 + hash(base.loc.id) % 9)
+	for i in 3: StationArt.prop(c, S.prop, Vector2(w * (0.60 + 0.15 * i), desk() + 6), 1.1, i * 7 + hash(base.station.id) % 9)
 
 func _room_live(c: UiPanel) -> void:
 	var w := c.size.x
@@ -192,7 +192,7 @@ func _room_live(c: UiPanel) -> void:
 	c.draw_line(win.position + Vector2(win.size.x * 0.5, 0), win.position + Vector2(win.size.x * 0.5, win.size.y), Ui.INK, 11.0)
 	Ui.neon(c, Ui.closed(Ui.quad(win, 0, 0)), Color(S.trim, 0.8), 3.0, 0.6)
 	var on := 0.35 if fmod(t, 4.7) < 0.1 else 0.85 + 0.15 * sin(t * 6.0)       # the name in neon
-	Ui.text(c, Vector2(44, 28), base.loc.bar.name, 62, Color(Ui.PINK.lerp(Color.WHITE, 0.35), on), {"title": true, "w": w * 0.72, "ink": 18, "ink_col": Color(Ui.PINK.darkened(0.55), on)})
+	Ui.text(c, Vector2(44, 28), base.station.bar.name, 62, Color(Ui.PINK.lerp(Color.WHITE, 0.35), on), {"title": true, "w": w * 0.72, "ink": 18, "ink_col": Color(Ui.PINK.darkened(0.55), on)})
 	for i in 3:                                                              # lamps on a wire
 		var x := w * (0.2 + 0.3 * i)
 		var a := sin(t * 0.8 + i) * 0.05
@@ -245,10 +245,10 @@ func _draw_panel(c: UiPanel) -> void:
 		for i in 5:
 			if i < int(job.get("danger", 1)): Ui.icon(c, "skull", Vector2(50 + i * 36, y + 66), 13, Ui.RED)
 			else: c.draw_circle(Vector2(50 + i * 36, y + 66), 4, Color(Ui.DIM, 0.6))
-		Ui.text(c, Vector2(240, y + 48), "Pays %s" % Ui.cr(Contracts.quote(job)), 30, Ui.GREEN, {"title": true})
+		Ui.text(c, Vector2(240, y + 48), "Pays %s" % Ui.cr(Jobs.quote(job)), 30, Ui.GREEN, {"title": true})
 		var more := ""
 		if job.has("part"): more = "And a part: %s" % Arms.title(job.part)
-		elif job.has("deliver"): more = "To: %s" % str(DB.item("locations", job.deliver).name).capitalize()
+		elif job.has("deliver"): more = "To: %s" % str(DB.item("stations", job.deliver).name).capitalize()
 		if more != "": Ui.text(c, Vector2(34, y + 92), more, 25, Ui.GREEN, {"w": w - 80.0})
 	if not out.is_empty():
 		var x := 34.0

@@ -34,20 +34,20 @@ func step(dt: float) -> void:
 		else: _gun(g, dt)
 
 func _rate(g: Dictionary) -> float:
-	var k := float(pl.ship.get("fire", 1.0)) * (1.8 if pl.fury_t > 0.0 else 1.0) * (1.0 + m.streak.v("rate"))
+	var k := float(pl.ship.get("fire", 1.0)) * (1.8 if pl.overtime_t > 0.0 else 1.0) * (1.0 + m.streak.v("rate"))
 	if pl.can("drone_boost") and g.sl in ["left", "right"]: k *= 1.4
 	k *= 1.0 + float(g.w.get("rampup", 0.0)) * g.heat
 	return k
 
-func dmg_mul() -> float: return (1.35 if pl.fury_t > 0.0 else 1.0) * (1.0 + m.streak.v("dmg"))
+func dmg_mul() -> float: return (1.35 if pl.overtime_t > 0.0 else 1.0) * (1.0 + m.streak.v("dmg"))
 
 func _gun(g: Dictionary, dt: float) -> void:
 	var w: Dictionary = g.w
 	var k := _rate(g)
 	if w.kind == "orbit":
 		var need := float(w.energy) * float(w.rate) * dt
-		var fed := pl.fury_t > 0.0 or pl.energy > need
-		if pl.fury_t <= 0.0 and fed: pl.energy -= need
+		var fed := pl.overtime_t > 0.0 or pl.energy > need
+		if pl.overtime_t <= 0.0 and fed: pl.energy -= need
 		orbit(w, g.sl, dt * k if fed else 0.0)
 		return
 	g.cd -= dt * k
@@ -56,7 +56,7 @@ func _gun(g: Dictionary, dt: float) -> void:
 	if w.kind == "beam":
 		if firing:   # without power the beam stays lit but flickers and does damage only for the ticks it can pay for
 			var n := tick(g.sl, w, dt * k)
-			if pl.fury_t <= 0.0:
+			if pl.overtime_t <= 0.0:
 				var can := mini(n, int(pl.energy / float(w.energy)))
 				pl.energy -= can * float(w.energy)
 				if can < n: pl.starved = 0.0
@@ -65,7 +65,7 @@ func _gun(g: Dictionary, dt: float) -> void:
 		return
 	if w.has("mag"):
 		if g.rl > 0.0:
-			g.rl -= dt * (3.0 if pl.fury_t > 0.0 else 1.0)
+			g.rl -= dt * (3.0 if pl.overtime_t > 0.0 else 1.0)
 			if g.rl > 0.0: return
 			g.mag = int(w.mag)
 			g.cd = 0.0
@@ -78,7 +78,7 @@ func _gun(g: Dictionary, dt: float) -> void:
 			return
 	if not firing or g.cd > 0.0: return
 	var e := float(w.energy)
-	if pl.fury_t <= 0.0:
+	if pl.overtime_t <= 0.0:
 		if pl.energy < e:
 			pl.starved = 0.0
 			if g.sl == active and at("front2" if active == "front" else "front").get("w", {}).has("mag"): m.teach("power")

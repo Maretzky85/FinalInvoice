@@ -1,12 +1,12 @@
-class_name UiCorp
+class_name UiCompany
 extends RefCounted
-## Drawing helpers for corporations and news: logo, reputation bar, client list with gifts, news ticker.
+## Drawing helpers for companies and news: logo, reputation bar, client list with gifts, news ticker.
 
-static func col(id: String) -> Color: return Color(DB.item("corps", id).color) if DB.has("corps", id) else Ui.DIM
+static func col(id: String) -> Color: return Color(DB.item("companies", id).color) if DB.has("companies", id) else Ui.DIM
 
 static func logo(ci: CanvasItem, id: String, c: Vector2, r: float, tint := Color.TRANSPARENT) -> void:
 	var k := col(id) if tint.a == 0.0 else tint
-	match str(DB.item("corps", id).get("logo", "star")):
+	match str(DB.item("companies", id).get("logo", "star")):
 		"heart":
 			var p := PackedVector2Array()
 			for i in 24:
@@ -28,15 +28,15 @@ static func logo(ci: CanvasItem, id: String, c: Vector2, r: float, tint := Color
 
 ## Bar from -100 to 100 with the zero in the middle and a notch at the perk.
 static func bar(ci: CanvasItem, r: Rect2, id: String) -> void:
-	var v := Corps.rep(id)
+	var v := Companies.rep(id)
 	var mid := r.get_center().x
 	ci.draw_rect(r.grow(3), Ui.INK)
 	ci.draw_rect(r, Color("2d2850"))
 	var x := r.size.x * 0.5 * v / 100.0
 	if v != 0: ci.draw_rect(Rect2(minf(mid, mid + x), r.position.y, absf(x), r.size.y), Ui.GREEN if v > 0 else Ui.RED)
 	ci.draw_rect(Rect2(mid - 1.5, r.position.y - 3, 3, r.size.y + 6), Ui.TEXT)
-	var px := mid + r.size.x * 0.5 * Corps.PERK_AT / 100.0
-	ci.draw_rect(Rect2(px - 1.5, r.position.y - 3, 3, r.size.y + 6), Ui.GOLD if v < Corps.PERK_AT else Ui.INK)
+	var px := mid + r.size.x * 0.5 * Companies.PERK_AT / 100.0
+	ci.draw_rect(Rect2(px - 1.5, r.position.y - 3, 3, r.size.y + 6), Ui.GOLD if v < Companies.PERK_AT else Ui.INK)
 
 static func signed(v: int) -> String: return "%s%d" % ["+" if v > 0 else "", v]
 static func tone(v: int) -> Color: return Ui.GREEN if v >= 10 else (Ui.RED if v < -9 else Ui.DIM)
@@ -44,10 +44,10 @@ static func tone(v: int) -> Color: return Ui.GREEN if v >= 10 else (Ui.RED if v 
 ## What a station owner's opinion does here, in one line.
 static func terms(id: String) -> String:
 	var a := PackedStringArray(["takes %d%% of sales" % int(round(Trade.cut_for(id) * 100.0))])
-	var k := int(round(clampf(Corps.rep(id) / 80.0, -1.0, 1.0) * 10.0))
+	var k := int(round(clampf(Companies.rep(id) / 80.0, -1.0, 1.0) * 10.0))
 	if k > 0: a.append("parts %d%% off" % k)
 	elif k < 0: a.append("parts +%d%%" % -k)
-	if Corps.rep(id) <= Corps.ANGRY: a.append("sends ambushes")
+	if Companies.rep(id) <= Companies.ANGRY: a.append("sends ambushes")
 	return ", ".join(a)
 
 ## One headline with its effect. Returns its width.
@@ -75,6 +75,6 @@ static func goods_of(e: Dictionary) -> String:
 
 ## The client list: reputation, perks and a gift button each.
 static func open(screen: UiScreen, done := Callable()) -> void:
-	var m := UiCorpList.new()
+	var m := UiCompanyList.new()
 	if done.is_valid(): m.closed.connect(done)
 	m.lay(screen.stage)

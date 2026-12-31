@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://chicneu1w0jci"
-path="res://.godot/imported/fury_ready.wav-9a525d979557ed3ad68c4b775867546a.sample"
+path="res://.godot/imported/overtime_ready.wav-febe7c5a0569a0717c38732002ba20ce.sample"
 
 [deps]
 
-source_file="res://audio/fury_ready.wav"
-dest_files=["res://.godot/imported/fury_ready.wav-9a525d979557ed3ad68c4b775867546a.sample"]
+source_file="res://audio/overtime_ready.wav"
+dest_files=["res://.godot/imported/overtime_ready.wav-febe7c5a0569a0717c38732002ba20ce.sample"]
 
 [params]
 

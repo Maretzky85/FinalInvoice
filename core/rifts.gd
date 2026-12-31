@@ -59,7 +59,7 @@ static func enter(id: String) -> Dictionary:
 static func build(mission: String, system: String, lv := 0, sd := 0) -> Dictionary:
 	var m: Dictionary = DB.item("missions", mission).duplicate(true)
 	if m.is_empty(): return m
-	var s := Contracts.strength()
+	var s := Jobs.strength()
 	var hp := clampf(s.dps / Region.of("moon").dps, 0.28, 8.0) * 1.15 * (1.0 + 0.18 * mini(lv, 4))
 	var top := system
 	for r in DB.all("regions"): if r.id in Game.p.regions: top = r.id
@@ -77,7 +77,7 @@ static func build(mission: String, system: String, lv := 0, sd := 0) -> Dictiona
 		m.erase("brief")
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash("%s|%d|%d" % [mission, lv, sd])
-		m.riders = Contracts.pick_riders(rng, "rift", mini(lv, 2) + 1).filter(func(r): return r != "blackout").slice(0, mini(lv, 2))      # the torch would hide the holes
+		m.riders = Jobs.pick_riders(rng, "rift", mini(lv, 2) + 1).filter(func(r): return r != "blackout").slice(0, mini(lv, 2))      # the torch would hide the holes
 	return m
 
 ## Called by Settlement. Dying leaves the rift open; the days still pass.

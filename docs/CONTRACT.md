@@ -26,9 +26,9 @@ All fields not marked * are optional.
 **ships**: id*, name*, desc*, price*, tier*(1-4), hull*, speed*(13-22), cargo*, model*, no_slots[], energy (generator multiplier, 1), fire (fire-rate multiplier), trait (text), perk (id, see player.gd)
 **weapons**: id*, name*, desc*, slot*(front|rear|side|special), price*, tier*, color*, kind*(bullet|homing|beam|lightning|wave|mine|orbit|bomb), dmg*, rate*(shots/s), energy*(per shot), speed, size, life, pierce(extra targets), splash(radius), knock, sfx,
  levels*: array of up to 7, each a dictionary of overrides, normally {"shots": [[x offset, angle deg, damage mult], ...]} (angle 0 = up, 180 = backwards), plus any of dmg/rate/...; levels accumulate (level 3 = base + L1 + L2 + L3).
- specials: also ammo (per mission) and cooldown (s). unique:true = boss loot only. only_at:[location ids]
+ specials: also ammo (per mission) and cooldown (s). unique:true = boss loot only. only_at:[station ids]
 **gear**: id*, name*, desc*, slot*(shield|generator), price*, tier*, levels*; shield: cap, regen (/s), delay (s after a hit); generator: power (/s), store
-**enemies**: id*, name*, model*, hp*, r*(hit radius), pay*, move*{}, guns[], ground(bool), blast{r,dmg}(explodes and hurts neighbours: chain reactions!), drop{"kind":chance}(coin|repair|shield|energy|fury|crate), armor(flat damage reduction, at most 60% of a hit; keep it below 3), size("s"|"m"|"l": explosion), turret(model id of a part that turns to the player), collide(damage when rammed)
+**enemies**: id*, name*, model*, hp*, r*(hit radius), pay*, move*{}, guns[], ground(bool), blast{r,dmg}(explodes and hurts neighbours: chain reactions!), drop{"kind":chance}(coin|repair|shield|energy|overtime|crate), armor(flat damage reduction, at most 60% of a hit; keep it below 3), size("s"|"m"|"l": explosion), turret(model id of a part that turns to the player), collide(damage when rammed)
  move: {"type": ...}: straight{speed} | sine{speed,amp,freq} | dive{speed,turn} | swoop{speed,side} | hover{y,speed,drift,stay} | chase{speed,turn} | strafe{y,speed} | orbit{y,rad,speed,stay} | kamikaze{speed,turn} | path{points[[x,y]..],dur} | ground{} (scrolls with the terrain) | ground_drive{vx,vy}
  gun: {"type": "aimed|fan|ring|spiral|rain|homing|laser|mine|wall", every*, delay, count, spread(deg), speed(7-14), dmg(6-20), size(0.3-0.8), burst, gap(s between burst shots), at[x,y], color, spin(deg/s), accel}
   laser{every, warn, dur, width, angle, sweep(deg/s), dmg per second}
@@ -36,12 +36,12 @@ All fields not marked * are optional.
  parts[]: {id*, name, model*, at*[x,y], hp*, r*, guns[], pay, turret(bool: turns to the player), height},
  shielded_by[part ids] (the core takes no damage while any of them lives),
  phases*[]: {until(core hp fraction where the phase ends, last = 0), move{type: sway{amp,speed} | figure8{ax,ay,speed} | charge{every} | hold}, guns[], say(text), adds{enemy,n,every}}
-**regions**: id*, name*, order*, color*, terrain*, music*, boss_music, pool{small[],medium[],large[],ground[],mini[]} (used by contracts), scenes[] (terrain variants)
-**locations**: id*, name*, region* (whose pools, music and story it uses), tech*(1-4), pos*[x,y] (0-1, inside the system view), system* (data/systems), corp, desc*, keeper{name,lines[]} (shopkeeper), look (data/looks + ui/backdrop.gd or ui/skyline.gd), bar*{name, drink{name, cr, line, buff}, tender}, perks{repair, cut (share), no_police, fee{kind: factor}}, loves[goods]. Neighbours come from the jump lanes: Game.neighbours(), core/systems.gd
-**systems** (core/systems.gd): id*, name*, music (missions flown there; default: the region's), main (one of the four story regions), region, pos*[x,y] (galaxy), star (ui/celestial.gd), color, tagline, desc, only (what it alone has), lanes[{to, hint, open{rumour, chart: credits, rep{corp: n}, done: region}}]; a lane without `open` is always there. A jump costs a day; inside a system an empty hold flies free, cargo costs a day (customs). Encounters and ambushes happen only on flights that cost a day. The story never needs a hidden lane.
+**regions**: id*, name*, order*, color*, terrain*, music*, boss_music, pool{small[],medium[],large[],ground[],mini[]} (used by jobs), scenes[] (terrain variants)
+**stations**: id*, name*, region* (whose pools, music and story it uses), tech*(1-4), pos*[x,y] (0-1, inside the system view), system* (data/systems), company, desc*, keeper{name,lines[]} (shopkeeper), look (data/looks + ui/backdrop.gd or ui/skyline.gd), bar*{name, drink{name, cr, line, buff}, tender}, perks{repair, cut (share), no_police, fee{kind: factor}}, loves[goods]. Neighbours come from the jump lanes: Game.neighbours(), core/systems.gd
+**systems** (core/systems.gd): id*, name*, music (missions flown there; default: the region's), main (one of the four story regions), region, pos*[x,y] (galaxy), star (ui/celestial.gd), color, tagline, desc, only (what it alone has), lanes[{to, hint, open{rumour, chart: credits, rep{company: n}, done: region}}]; a lane without `open` is always there. A jump costs a day; inside a system an empty hold flies free, cargo costs a day (customs). Encounters and ambushes happen only on flights that cost a day. The story never needs a hidden lane.
 **looks**: id*, wall, trim, glow (colours), roof, folk, prop, signs{jobs, outfit, hangar, market}: how ui/station_art.gd draws a station.
 **people** (core/people.gd, format in its header): who sits in the bar; kinds rumour, fixer, dealer, story, chat, tender. Rumours are always true. Weapons, gear and goods with `only_at`[station ids] are sold only there.
-**goods**: id*, name*, desc*, base*, prices*{location: price} (sold only where listed), swing, illegal, color
+**goods**: id*, name*, desc*, base*, prices*{station: price} (sold only where listed), swing, illegal, color
 **missions**: id*, region*, order*, name*, story(true), scene(terrain variant), music, reward*, brief*[{who, text}...] (2-4 comic panels), outro, unlocks(region id), speed(scroll, default 7), events*[]
  event: {"t": seconds*, one of:
   "spawn": enemy id, n, form(line|v|col|arc|rand|pair|wall|sides), x, gap(s, for col), y, side("top"|"left"|"right"), move{override}, hp(mult), guns[override], elite(true: golden, 3x hp, drops a briefcase; use once or twice per mission)
@@ -55,11 +55,11 @@ All fields not marked * are optional.
 `func look(scene: String) -> Dictionary` (colours for sky, fog, sun, ambient) and `func build_chunk(scene: String, rng: RandomNumberGenerator, index: int) -> Node3D`; chunks are Terrain.LEN long and WIDTH wide; use MultiMesh through `scatter()`.
 
 ## API you may call
-`DB.item(cat, id)`, `DB.all(cat)`; `Game.*` (core/game.gd: profile `Game.p`, shop, market, travel, contracts, finish_mission); `Sfx.play(name, db, pitch)`, `Sfx.play_music(name)`; `Pad.glyph(action)`; `Kit.model(id)`.
+`DB.item(cat, id)`, `DB.all(cat)`; `Game.*` (core/game.gd: profile `Game.p`, shop, market, travel, jobs, finish_mission); `Sfx.play(name, db, pitch)`, `Sfx.play_music(name)`; `Pad.glyph(action)`; `Kit.model(id)`.
 
 ## Sound names (audio/<name>.wav)
 UI: ui_move ui_ok ui_back ui_buy ui_sell ui_deny ui_equip ui_page ui_travel ui_stamp
-Player: shot_pulse shot_vulcan shot_spread shot_laser shot_plasma shot_missile shot_wave shot_rail shot_lightning shot_mine shot_flame shot_scatter shot_ion shot_twinwire shot_autocannon shot_stapler ms_rocket ms_seeker ms_swarm ms_emp ms_torp lock_tick lock_on gun_swap mag_empty mag_ready special_bomb special_beam special_emp fury_ready fury_on fury_off hit_shield hit_hull shield_down low_hull player_die engine
+Player: shot_pulse shot_vulcan shot_spread shot_laser shot_plasma shot_missile shot_wave shot_rail shot_lightning shot_mine shot_flame shot_scatter shot_ion shot_twinwire shot_autocannon shot_stapler ms_rocket ms_seeker ms_swarm ms_emp ms_torp lock_tick lock_on gun_swap mag_empty mag_ready special_bomb special_beam special_emp overtime_ready overtime_on overtime_off hit_shield hit_hull shield_down low_hull player_die engine
 Enemy: eshot_small eshot_big eshot_laser_warn eshot_laser flank_warn hit_metal hit_armor boom_small boom_mid boom_big boom_huge boom_ground part_break boss_warn boss_enter boss_phase
 Game: coin crate powerup combo_up combo_lost warn go win lose text_blip glitch
 Story: phone typewriter stamp_big rain(4 s loop) power_down tape
@@ -74,7 +74,7 @@ title base map earth moon mars ledger boss_mini boss_earth boss_moon boss_mars b
 - `player.guns` (Guns), `player.rack` (Rack, null without missiles), `player.special` (Special), `player.trail`
 - `m.cues` timeline events (one method per key), `m.spoils` what wrecks leave, `m.surprise`, `m.scan` customs patrol, `m.graze` close calls
 - Enemy: `e.moves`, `e.battery`, `e.armour`, `e.elite`. Numbers per region: core/region.gd
-- `m.duty` (Duty, null in story missions without small print of the pilot's own): small print of a job. `m.duty.job` (play/jobs/*.gd): what has to be done. A new kind of job is a class there, a line in `Job.make()` and its events in core/contracts.gd
+- `m.duty` (Duty, null in story missions without small print of the pilot's own): small print of a job. `m.duty.job` (play/jobs/*.gd): what has to be done. A new kind of job is a class there, a line in `Job.make()` and its events in core/jobs.gd
 - Things drawn over the flight extend `HudPart` and implement `paint()`
 
 - A weapon hurts an enemy: always through `player.guns.deal(w, enemy, damage, place)`, never `e.hurt` plus effects by hand. Whom weapons touch at all: `Enemy.solid()`. Test: `hits`
@@ -87,5 +87,6 @@ Whatever lies on top of a page (questions, options, handbook) extends `UiSheet` 
 
 Money: always through `Game.pay(n, what)`, so that the receipt says what it was for.
 After a flight: `core/settlement.gd` lists the fields of the report and says in which order the rules book it. A new rule is a line in `Settlement.book`; it may rely on every field.
-What a job pays: `Contracts.quote(job)` on every screen; the invoice starts from the same `Contracts.base_fee`. Goals: `Goals.pay`. Test: `quote`
+What a job pays: `Jobs.quote(job)` on every screen; the invoice starts from the same `Jobs.base_fee`. Goals: `Goals.pay`. Test: `quote`
+Words: GLOSSARY.md. A saved name that changes needs a step in `core/migrate.gd` (saves, settings, recipes). Test: `migrate`
 Seeded flights: `tools/same.sh OTHER_CHECKOUT` proves that a clean-up changed nothing.

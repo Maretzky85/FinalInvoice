@@ -1,6 +1,6 @@
 class_name Duty
 extends HudPart
-## The fine print of a contract: riders (data/riders) and their display. What has to be done is a Job (play/jobs).
+## The small print of a job: riders (data/riders) and their display. What has to be done is a Job (play/jobs).
 ## The mission calls the hooks below; anything a story mission needs does not depend on this. New rider effect: add a key to "fx" and use fx() here.
 var kind := ""
 var job: Job
@@ -102,8 +102,8 @@ func step(dt: float) -> void:
 	if has("fuel") and playing:
 		fuel = maxf(0.0, fuel - dt * (0.45 if not m.bosses.is_empty() else 1.0))
 		if fuel <= 0.0: p.hurt(p.hull_max * 0.05 * dt + p.shield * dt, p.pos, true, 0.0, "rule:fuel")
-	if has("ammo") and playing and p.input.fire and p.fury_t <= 0.0: ammo_cost = minf(1.0, ammo_cost + dt * float(fx("ammo")))
-	if has("fury") and playing and p.fury >= 100.0: p.use_fury()
+	if has("ammo") and playing and p.input.fire and p.overtime_t <= 0.0: ammo_cost = minf(1.0, ammo_cost + dt * float(fx("ammo")))
+	if has("overtime") and playing and p.overtime >= 100.0: p.use_overtime()
 	home_t -= dt
 	if dark: _light()
 	job.step(dt, playing)
@@ -156,7 +156,7 @@ func spawned(e: Enemy, ev: Dictionary) -> void:
 func killed(e: Enemy) -> void:
 	var part := not e.lone()
 	if has("fuel"): fuel = minf(tank, fuel + (4.0 if part else [0.9, 2.4, 5.0][clampi(int(e.size_n()) - 1, 0, 2)]))
-	if has("fury"): m.player.add_fury((1.2 + e.size_n() * 1.1) * float(fx("fury")))
+	if has("overtime"): m.player.add_overtime((1.2 + e.size_n() * 1.1) * float(fx("overtime")))
 	if part: return
 	if e.gilded: m.pickups.add("coin", e.pos, int(float(e.def.get("pay", 10)) * m.tally.wage * 0.8))
 	if has("boom") and not e.def.has("blast"):
@@ -241,7 +241,7 @@ func _clock(W: float, blink: bool) -> void:
 	txt(Vector2(0, y), q[0], 68, Color("ff4a4a") if q[1] and blink else Color("ffd23a"), F, HORIZONTAL_ALIGNMENT_CENTER, W, 16)
 	if q[2] != "": txt(Vector2(0, y + 32), q[2], 26, Color.WHITE, F, HORIZONTAL_ALIGNMENT_CENTER, W)
 
-## The fine print, one card each, in the left column: the middle belongs to the ship, the first enemies are already there. Afterwards the names stay (_riders).
+## The small print, one card each, in the left column: the middle belongs to the ship, the first enemies are already there. Afterwards the names stay (_riders).
 const CARD_T := 1.7              ## s after the start
 const CARD_W := 440.0
 func _reading() -> float: return 3.0 + 1.6 * riders.size()

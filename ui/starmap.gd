@@ -1,6 +1,6 @@
 extends UiScreen
 ## Star map on two levels: the galaxy (systems joined by jump lanes) and one system (its stations, gates and black holes). Rules: core/systems.gd.
-## args: {"fly": station to go on to, "rift": rift id to enter there}. A node is a key: "loc:id", "gate:system", "sys:system", "rift:id".
+## args: {"fly": station to go on to, "rift": rift id to enter there}. A node is a key: "station:id", "gate:system", "sys:system", "rift:id".
 const PW := 520.0
 var zone := Rect2()
 var nodes := {}
@@ -29,13 +29,13 @@ var fresh := []            ## lanes that opened just now
 func _init() -> void:
 	music = "map"
 	sys = Systems.of()
-	sel = "loc:" + str(Game.p.loc)
+	sel = "station:" + str(Game.p.station)
 	fresh = Systems.update()
 	news = Trade.news()
 	rifts = Systems.rifts()
 	story = Systems.story_stop()
-	for l in DB.all("locations"):
-		var ev := Trade.events_at(l.id) if Game.loc_open(l.id) else []
+	for l in DB.all("stations"):
+		var ev := Trade.events_at(l.id) if Game.station_open(l.id) else []
 		if not ev.is_empty(): marks[l.id] = 1 if float(ev[0].mul) > 1.0 else -1
 
 func backdrop() -> void: UiBackdrop.make(self, "map")
@@ -59,7 +59,7 @@ func build() -> void:
 	var hole: String = Game.args.get("rift", "")
 	Game.args.erase("fly")
 	Game.args.erase("rift")
-	if on != "" and on != Game.p.loc and Game.loc_open(on): fly.call_deferred(on, hole)
+	if on != "" and on != Game.p.station and Game.station_open(on): fly.call_deferred(on, hole)
 	elif not fresh.is_empty():
 		var l: Dictionary = fresh.pop_front()
 		toast.call_deferred("NEW LANE: %s TO %s" % [Systems.info(l.a).name, Systems.info(l.b).name], Ui.GREEN)
@@ -71,9 +71,9 @@ func _draw_top(c: Control) -> void:
 	Ui.text(c, Vector2(320, 16), "Day %d" % int(Game.p.day), 32, Ui.TEXT, {"title": true})
 	Ui.text(c, Vector2(320, 56), "A jump takes a day. So does customs, if you carry cargo.", 24, Ui.DIM, {"w": 520.0})
 	var x := 890.0
-	for q in DB.all("corps"):
-		UiCorp.logo(c, q.id, Vector2(x, 49), 20)
-		Ui.text(c, Vector2(x + 32, 30), UiCorp.signed(Corps.rep(q.id)), 34, UiCorp.tone(Corps.rep(q.id)), {"title": true})
+	for q in DB.all("companies"):
+		UiCompany.logo(c, q.id, Vector2(x, 49), 20)
+		Ui.text(c, Vector2(x + 32, 30), UiCompany.signed(Companies.rep(q.id)), 34, UiCompany.tone(Companies.rep(q.id)), {"title": true})
 		x += 142.0
 	Ui.icon(c, "coin", Vector2(W - 60, 50), 24, Ui.GOLD)
 	Ui.text(c, Vector2(W - 400, 18), Ui.num(int(Game.p.credits)), 56, Ui.GOLD, {"title": true, "w": 300.0, "al": 2})
@@ -84,7 +84,7 @@ func _draw_news(c: Control) -> void:
 		Ui.text(c, Vector2(34, 12), "NEWS", 30, Ui.GOLD, {"title": true})
 		Ui.text(c, Vector2(34, 50), _quiet(), 25, Ui.DIM, {"w": w - 80.0})
 		return
-	UiCorp.news_box(c, w - 74.0, news)
+	UiCompany.news_box(c, w - 74.0, news)
 
 func _quiet() -> String:
 	var a := ["No news today. Prices are only normally unfair.", "Nothing happened. Three agencies are investigating.", "Quiet day. The newsreader has been let go."]
@@ -105,7 +105,7 @@ func _fill() -> void:
 			else: _node("sys:" + s.id, "UNCHARTED", Ui.DIM)
 		for h in rifts: if r.has(h.system): _node("rift:" + str(h.id), "", Ui.PURPLE)
 	else:
-		for l in Systems.stations(sys): _node("loc:" + l.id, l.name, Ui.color_loc(l))
+		for l in Systems.stations(sys): _node("station:" + l.id, l.name, Ui.color_station(l))
 		for s in Systems.next_to(sys): _node("gate:" + s, "GATE TO " + str(Systems.info(s).name), Ui.col_of(Systems.info(s)))
 		for h in rifts: if h.system == sys: _node("rift:" + str(h.id), str(h.name).to_upper(), Ui.PURPLE)
 	for a in nodes:
@@ -122,8 +122,8 @@ func _fill() -> void:
 					bs = sc
 					best = b
 			nodes[a].set("focus_neighbor_" + d[1], nodes[a].get_path_to(nodes[best]))
-	ship_pos = at("sys:" + Systems.of()) if galaxy else at("loc:" + str(Game.p.loc))
-	if not nodes.has(sel): sel = ("sys:" + sys) if galaxy else ("loc:" + (str(Game.p.loc) if Systems.of() == sys else str(Systems.stations(sys)[0].id)))
+	ship_pos = at("sys:" + Systems.of()) if galaxy else at("station:" + str(Game.p.station))
+	if not nodes.has(sel): sel = ("sys:" + sys) if galaxy else ("station:" + (str(Game.p.station) if Systems.of() == sys else str(Systems.stations(sys)[0].id)))
 	if not flying: Ui.grab.call_deferred(nodes.get(sel))
 
 func _node(key: String, label: String, col: Color) -> void:
@@ -144,7 +144,7 @@ func spot(p: Array) -> Vector2: return zone.position + Vector2(70, 100) + (zone.
 func at(key: String) -> Vector2:
 	var id := key.get_slice(":", 1)
 	match key.get_slice(":", 0):
-		"loc": return spot(DB.item("locations", id).pos)
+		"station": return spot(DB.item("stations", id).pos)
 		"sys": return spot(Systems.info(id).pos)
 		"gate": return gate_at(sys, id)
 		"rift":
@@ -153,7 +153,7 @@ func at(key: String) -> Vector2:
 				if galaxy: return at("sys:" + str(h.system)) + Vector2(112, -62)
 				var p := spot(h.pos)
 				for i in 12:                                             # keep clear of the stations and gates
-					for k in Systems.stations(sys).map(func(l): return "loc:" + l.id) + Systems.next_to(sys).map(func(s): return "gate:" + s):
+					for k in Systems.stations(sys).map(func(l): return "station:" + l.id) + Systems.next_to(sys).map(func(s): return "gate:" + s):
 						var d: Vector2 = p - at(k)
 						if absf(d.x) < 250.0 and absf(d.y) < 140.0: p += Vector2(40.0 * (1.0 if d.x >= 0.0 else -1.0), 24.0 * (1.0 if d.y >= 0.0 else -1.0))
 					p = p.clamp(zone.position + Vector2(170, 150), zone.end - Vector2(170, 180))
@@ -186,16 +186,16 @@ func _select(key: String) -> void:
 	info.queue_redraw()
 	var act := "Fly there"
 	match key.get_slice(":", 0):
-		"loc":
-			var d := Systems.days_total(Game.p.loc, id)
-			act = "Land" if id == Game.p.loc else ("Fly there, %s" % ("no time at all" if d == 0 else "%d day%s" % [d, "" if d == 1 else "s"]))
+		"station":
+			var d := Systems.days_total(Game.p.station, id)
+			act = "Land" if id == Game.p.station else ("Fly there, %s" % ("no time at all" if d == 0 else "%d day%s" % [d, "" if d == 1 else "s"]))
 		"gate":
 			var n := Systems.path(Systems.of(), id).size() - 1
 			act = "Look through, %d day%s away" % [n, "" if n == 1 else "s"] if n > 0 else "Back to where you are"
 		"sys": act = "Look closer"
 		"rift": act = "Look into it"
 	var a := [["move", "Choose"], ["ui_accept", act]]
-	if story != "": a.append(["alt", "Next story job: %s" % ("right here" if story == Game.p.loc else str(Systems.info(Systems.of(story)).name).capitalize())])
+	if story != "": a.append(["alt", "Next story job: %s" % ("right here" if story == Game.p.station else str(Systems.info(Systems.of(story)).name).capitalize())])
 	a.append(["ui_cancel", "Back to the station" if galaxy else "Galaxy"])
 	prompts(a)
 
@@ -207,16 +207,16 @@ func _go(key: String) -> void:
 			if Systems.reach().has(id): look(false, id)
 			else: Sfx.play("ui_deny")
 		"gate": look(false, id)      # shows the system behind it; choosing a station there is the jump
-		"loc":
-			if id == Game.p.loc: leave("base")
+		"station":
+			if id == Game.p.station: leave("base")
 			else: fly(id)
 		"rift": _ask_rift(id)
 
 ## Switches the level.
 func look(all: bool, s: String) -> void:
 	if all: sel = "sys:" + sys
-	elif Systems.of() == s: sel = "loc:" + str(Game.p.loc)
-	else: sel = "loc:" + str(Systems.stations(s)[0].id)
+	elif Systems.of() == s: sel = "station:" + str(Game.p.station)
+	else: sel = "station:" + str(Systems.stations(s)[0].id)
 	galaxy = all
 	sys = s
 	Sfx.play("ui_page")
@@ -266,7 +266,7 @@ func _rebuild() -> void:
 ## Only the last jump is shown in full. A system on the way is passed from gate to gate; its day, ambush and encounter are as real as ever.
 func fly(dest: String, hole := "") -> void:
 	if flying or leaving: return
-	var stops := Systems.route(Game.p.loc, dest)
+	var stops := Systems.route(Game.p.station, dest)
 	if stops.is_empty(): return
 	var way := Systems.path(Systems.of(), Systems.of(dest))
 	flying = true
@@ -276,10 +276,10 @@ func fly(dest: String, hole := "") -> void:
 		galaxy = false
 		sys = Systems.of()
 		_fill()
-	sel = "loc:" + dest
+	sel = "station:" + dest
 	info.queue_redraw()
 	prompts([["ui_accept", "Hurry"]])
-	ship_pos = at("loc:" + str(Game.p.loc))
+	ship_pos = at("station:" + str(Game.p.station))
 	await _glide(TAKEOFF, func(_u): pass)
 	var amb := {}
 	var met := ""
@@ -288,7 +288,7 @@ func fly(dest: String, hole := "") -> void:
 		var next := Systems.of(s)
 		var day := int(Game.p.day)
 		Sfx.play("ui_travel")
-		if next == sys: await _leg(ship_pos, at("loc:" + s))
+		if next == sys: await _leg(ship_pos, at("station:" + s))
 		else:
 			var from := sys
 			await _leg(ship_pos, at("gate:" + next))
@@ -303,7 +303,7 @@ func fly(dest: String, hole := "") -> void:
 				trail.clear())
 			await jump.done
 			jump = null
-			if not passing: await _leg(ship_pos, at("loc:" + s))
+			if not passing: await _leg(ship_pos, at("station:" + s))
 		amb = Game.travel(s)
 		if not amb.is_empty(): break
 		if int(Game.p.day) > day: met = Encounters.pick()
@@ -364,7 +364,7 @@ func on_action(a: String) -> void:
 	if flying: _hurry()
 	elif a in ["tab_prev", "tab_next"]: look(not galaxy, sys)
 	elif a == "alt" and story != "":
-		if story == Game.p.loc: leave("base")
+		if story == Game.p.station: leave("base")
 		else: fly(story)
 
 func on_cancel() -> void:
@@ -450,13 +450,13 @@ func _draw_system(c: UiPanel) -> void:
 	Celestial.body(c, s.star, mid, minf(zone.size.y * 0.17, 140.0), col, c.t)
 	for l in Systems.stations(sys):                                             # small ships on errands
 		for g in Systems.next_to(sys):
-			var a := at("loc:" + l.id)
+			var a := at("station:" + l.id)
 			var b := at("gate:" + g)
 			for i in 2:
 				var u := fposmod(c.t * 0.055 + float(absi(hash(l.id + g)) % 100) / 100.0 + i * 0.5, 1.0)
 				if i == 1: u = 1.0 - u
 				c.draw_circle(a.lerp(b, u) + (b - a).orthogonal().normalized() * sin(u * PI) * 46.0, 2.6, Color(Ui.ORANGE if i else Ui.CYAN, 0.9 * sin(u * PI)))
-	var here := "loc:" + str(Game.p.loc)
+	var here := "station:" + str(Game.p.station)
 	if not flying and nodes.has(sel) and sel != here and Systems.of() == sys and not sel.begins_with("rift:"):
 		var a := at(here)
 		var b := at(sel)
@@ -491,7 +491,7 @@ static func _ring(m: Vector2, r: Vector2) -> PackedVector2Array:
 func _draw_info(c: UiPanel) -> void:
 	var id := sel.get_slice(":", 1)
 	match sel.get_slice(":", 0):
-		"loc": _info_station(c, DB.item("locations", id))
+		"station": _info_station(c, DB.item("stations", id))
 		"rift": _info_rift(c, Systems.rift(id))
 		_:
 			if Systems.reach().has(id): _info_system(c, Systems.info(id), sel.begins_with("gate:"))
@@ -553,12 +553,12 @@ func _info_system(c: UiPanel, s: Dictionary, gate: bool) -> void:
 	y += 12.0
 	var st := Systems.stations(s.id)
 	for l in st:
-		UiCorp.logo(c, Corps.owner(l.id), Vector2(54, y + 20), 14)
+		UiCompany.logo(c, Companies.owner(l.id), Vector2(54, y + 20), 14)
 		Ui.text(c, Vector2(84, y), l.name, 30, Ui.TEXT, {"title": true, "w": w - 260.0})
 		for i in 4: Ui.icon(c, "special", Vector2(w - 158 + i * 32, y + 19), 11, Ui.CYAN if i < int(l.tech) else Color("3a3464"))
 		y += 38.0
-		var note: String = "You are here" if l.id == Game.p.loc else UiCorp.terms(Corps.owner(l.id))
-		Ui.text(c, Vector2(84, y), note, 24, Ui.CYAN if l.id == Game.p.loc else Ui.DIM, {"w": w - 130.0})
+		var note: String = "You are here" if l.id == Game.p.station else UiCompany.terms(Companies.owner(l.id))
+		Ui.text(c, Vector2(84, y), note, 24, Ui.CYAN if l.id == Game.p.station else Ui.DIM, {"w": w - 130.0})
 		y += 42.0
 	for h in rifts:
 		if h.system != s.id: continue
@@ -568,7 +568,7 @@ func _info_system(c: UiPanel, s: Dictionary, gate: bool) -> void:
 
 func _info_station(c: UiPanel, l: Dictionary) -> void:
 	var w := c.size.x
-	var here: bool = l.id == Game.p.loc
+	var here: bool = l.id == Game.p.station
 	Ui.text(c, Vector2(34, 20), l.name, 46, c.edge, {"title": true, "w": w - 76.0})
 	var y := 84.0
 	y += Ui.para(c, Vector2(36, y), l.desc, w - 80.0, 26) + 12.0
@@ -576,13 +576,13 @@ func _info_station(c: UiPanel, l: Dictionary) -> void:
 	Ui.text(c, Vector2(36, y), "TECH", 25, Ui.DIM, {"title": true})
 	for i in 4: Ui.icon(c, "special", Vector2(182 + i * 34, y + 16), 12, Ui.CYAN if i < int(l.tech) else Color("3a3464"))
 	y += 38.0
-	var own := Corps.owner(l.id)
+	var own := Companies.owner(l.id)
 	Ui.text(c, Vector2(36, y), "OWNER", 25, Ui.DIM, {"title": true})
-	UiCorp.logo(c, own, Vector2(182, y + 16), 14)
-	Ui.text(c, Vector2(206, y), str(DB.item("corps", own).name).capitalize(), 26, Ui.TEXT, {"w": w - 330.0})
-	Ui.text(c, Vector2(w - 124, y - 2), UiCorp.signed(Corps.rep(own)), 30, UiCorp.tone(Corps.rep(own)), {"title": true, "w": 80.0, "al": 2})
+	UiCompany.logo(c, own, Vector2(182, y + 16), 14)
+	Ui.text(c, Vector2(206, y), str(DB.item("companies", own).name).capitalize(), 26, Ui.TEXT, {"w": w - 330.0})
+	Ui.text(c, Vector2(w - 124, y - 2), UiCompany.signed(Companies.rep(own)), 30, UiCompany.tone(Companies.rep(own)), {"title": true, "w": 80.0, "al": 2})
 	y += 34.0
-	y += Ui.para(c, Vector2(170, y), UiCorp.terms(own), w - 214.0, 24, Ui.RED if Corps.rep(own) <= Corps.ANGRY else Ui.DIM) + 8.0
+	y += Ui.para(c, Vector2(170, y), UiCompany.terms(own), w - 214.0, 24, Ui.RED if Companies.rep(own) <= Companies.ANGRY else Ui.DIM) + 8.0
 	var s := UiEcon.specialty(l)
 	if s != "":
 		Ui.icon(c, "star", Vector2(50, y + 16), 12, Ui.GOLD)
@@ -611,20 +611,20 @@ func _info_station(c: UiPanel, l: Dictionary) -> void:
 			var ev := Trade.event(g.id, l.id)
 			if not ev.is_empty(): Ui.icon(c, "up" if float(ev.mul) > 1.0 else "down", Vector2(54 + gw, y + 15), 10, Ui.ORANGE if float(ev.mul) > 1.0 else Ui.GREEN)
 			Ui.text(c, Vector2(w - 206, y - 3), str(pr), 28, Ui.TEXT, {"title": true, "w": 80.0, "al": 2})
-			if not here and g.prices.has(Game.p.loc):
+			if not here and g.prices.has(Game.p.station):
 				var d := 100.0 * (float(pr) / Game.price(g.id) - 1.0)
 				Ui.text(c, Vector2(w - 124, y), "%s%d%%" % ["+" if d >= 0.0 else "", int(d)], 24, Ui.GREEN if d >= 0.0 else Ui.RED, {"w": 80.0, "al": 2})
 			y += 34.0
 	_foot(c, Systems.path(Systems.of(), Systems.of(l.id)).size() - 1, l.id)
 
 ## Bottom lines: who is aboard, what the flight risks and costs.
-func _foot(c: Control, jumps: int, loc := "") -> void:
+func _foot(c: Control, jumps: int, station := "") -> void:
 	var w := c.size.x
 	var yy := c.size.y - 92.0
 	var bad := Encounters.illegal()
 	var pas := Encounters.passenger()
 	if pas != "": Ui.text(c, Vector2(36, yy - 36), "Aboard: %s" % str(DB.item("passengers", pas).name).capitalize(), 25, Ui.GOLD, {"w": w - 80.0})
-	if loc == Game.p.loc or (loc == "" and jumps == 0):
+	if station == Game.p.station or (station == "" and jumps == 0):
 		Ui.icon(c, "check", Vector2(54, yy + 18), 13, Ui.CYAN)
 		Ui.text(c, Vector2(80, yy + 1), "You are parked here.", 25, Ui.DIM)
 		return
@@ -648,7 +648,7 @@ class MapNode extends UiBtn:
 		var c := Vector2(size.x * 0.5, 46)
 		var id := key.get_slice(":", 1)
 		var kind := key.get_slice(":", 0)
-		var here: bool = Game.p.loc == id if kind == "loc" else (kind == "sys" and Systems.of() == id)
+		var here: bool = Game.p.station == id if kind == "station" else (kind == "sys" and Systems.of() == id)
 		var big: bool = kind == "sys" and Systems.info(id).get("main", false)
 		var r := 19.0 + 9.0 * heat
 		match kind:
@@ -660,14 +660,14 @@ class MapNode extends UiBtn:
 			else: draw_arc(c, r + 10 + 3 * sin(t * 6.0), 0, TAU, 40, Color(Ui.CYAN, 0.3 * heat), 12.0, true)
 			draw_arc(c, r + 12, t * 2.0, t * 2.0 + 4.6, 30, Color(Color.WHITE, heat), 4.0, true)
 		match kind:
-			"loc":
+			"station":
 				draw_circle(c, r + 5, Ui.INK, true, -1.0, true)
 				draw_circle(c, r, Color.WHITE.lerp(Ui.CYAN, heat) if here else col.lerp(Color.WHITE, heat * 0.4), true, -1.0, true)
 				if here: Ui.icon(self, "ship", c, r * 0.62, Ui.INK)
 				else: draw_circle(c, r * 0.45, Ui.INK, true, -1.0, true)
 				var mark: int = map.marks.get(id, 0)
 				if mark != 0: Ui.icon(self, "up" if mark > 0 else "down", c + Vector2(r + 18, -r - 2), 13, Ui.ORANGE if mark > 0 else Ui.GREEN)
-				if Corps.rep(Corps.owner(id)) <= Corps.ANGRY and not here: Ui.icon(self, "skull", c + Vector2(-r - 18, -r - 2), 13, Ui.RED)
+				if Companies.rep(Companies.owner(id)) <= Companies.ANGRY and not here: Ui.icon(self, "skull", c + Vector2(-r - 18, -r - 2), 13, Ui.RED)
 			"gate":                                                          # a hexagonal ring with a shimmering skin
 				var q := PackedVector2Array()
 				for i in 6: q.append(c + Vector2.from_angle(TAU * i / 6.0 + 0.2 * sin(t * 0.7)) * r)
@@ -697,7 +697,7 @@ class MapNode extends UiBtn:
 		Ui.text(self, Vector2(size.x * 0.5 - tw * 0.5, y + 4), label, fs, Ui.TEXT.lerp(Ui.INK, 1.0 if heat > 0.5 else 0.0), {"title": true, "w": tw + 2.0})
 	## Is this the way to the next story job?
 	func _leads(id: String, kind: String) -> bool:
-		if kind == "loc": return map.story == id
+		if kind == "station": return map.story == id
 		var goal := Systems.of(map.story)
 		if kind == "sys": return goal == id
 		var p := Systems.path(map.sys, goal)

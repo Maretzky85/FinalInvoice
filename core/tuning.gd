@@ -1,12 +1,12 @@
 class_name Tuning
-## The balance walk: how strong each story war is, found by flying it and saying "too easy", "too hard" or "just right".
-## Every answer moves that war one step ("far too..." two); its boss has a strength of its own. A change of direction halves the step, so it settles. Data: data/tuning (built in) and user://tuning.json (since then).
+## The balance walk: how strong each story mission is, found by flying it and saying "too easy", "too hard" or "just right".
+## Every answer moves that story mission one step ("far too..." two); its boss has a strength of its own. A change of direction halves the step, so it settles. Data: data/tuning (built in) and user://tuning.json (since then).
 ## tools/tune.sh has bots check the result and moves it into data/tuning.
 const PATH := "user://tuning.json"
 const STEP := 0.2
 const FINE := 0.05               ## a smaller step than this is settled
 const RANGE := [0.4, 3.0]
-## Health and damage in the story wars of a region, found by flying (docs/BALANCE.md). New Game+ measures the pilot itself. The Ledger only by bots: Maro wants to play it, not to test it.
+## Health and damage in the story missions of a region, found by flying (docs/BALANCE.md). New Game+ measures the pilot itself. The Ledger only by bots: Maro wants to play it, not to test it.
 const PUSH := {"earth": 1.15, "moon": 1.35, "mars": 1.5, "ledger": 1.2}
 ## Those that are at their edge already, and the very first one.
 const GENTLE := ["earth_1", "earth_2", "earth_5"]
@@ -49,7 +49,7 @@ static func _move(e: Dictionary, k: String, step: String, last: String, hard: in
 	e[k] = clampf(float(e[k]) * f if d < 0 else float(e[k]) / f, RANGE[0], RANGE[1])
 	return float(e[step]) < FINE
 
-## Health of the bosses of this war.
+## Health of the bosses of this story mission.
 static func boss(def: Dictionary) -> float: return float(of(str(def.get("id", ""))).boss) if def.get("story", false) else 1.0
 
 static func forget(id: String) -> void:
@@ -74,16 +74,16 @@ static func apply(diff: Dictionary, def: Dictionary) -> void:
 
 static func push(def: Dictionary) -> float: return 1.0 if Game.year() > 0 or def.get("id", "") in GENTLE else float(PUSH.get(def.get("region", ""), 1.0))
 
-static func wars() -> Array:
+static func story_missions() -> Array:
 	var a := []
 	for r in Dev.REGIONS: a.append_array(Game.story(r))
 	return a
 
-static func settled() -> int: return wars().filter(func(m): return of(m.id).ok).size()
+static func settled() -> int: return story_missions().filter(func(m): return of(m.id).ok).size()
 
-## The first war that is not settled, {} when all are.
+## The first story mission that is not settled, {} when all are.
 static func next(after := "") -> Dictionary:
-	var a := wars()
+	var a := story_missions()
 	var i := 0
 	for j in a.size(): if a[j].id == after: i = j + 1
 	for j in a.size():

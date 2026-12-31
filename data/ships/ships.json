@@ -48,7 +48,7 @@
   "speed": 21.5,
   "cargo": 8,
   "model": "ships/stiletto",
-  "perk": "fury_plus",
+  "perk": "overtime_plus",
   "fire": 1.35,
   "energy": 1.25,
   "trait": "LONG HOURS: overtime lasts 50% longer. All guns fire 35% faster. The hull is decorative."

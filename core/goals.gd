@@ -32,7 +32,7 @@ static func reached(g: Array, r: Dictionary) -> bool:
 		"razed": return int(r.razed) >= n
 		"hull": return 100.0 * float(r.low) >= n
 		"hits": return int(r.hits) <= n
-		"calm": return int(r.fury) == 0
+		"calm": return int(r.overtime) == 0
 		"thrift": return int(r.specials) == 0
 		"cases": return int(r.feats.get("cases", 0)) >= n
 	return false
@@ -48,7 +48,7 @@ static func most() -> int:
 	return n
 
 ## What n goals pay. A mission flown before pays as much as a new one.
-static func pay(def: Dictionary, n := 1) -> int: return int(n * PAY * float(def.get("reward", 0)) * float(Game.diff().pay) * Contracts.year_pay(def))
+static func pay(def: Dictionary, n := 1) -> int: return int(n * PAY * float(def.get("reward", 0)) * float(Game.diff().pay) * Jobs.year_pay(def))
 
 ## After a story mission that was won. Adds to the bill and to the loot; r.goals = what was reached for the first time.
 static func settle(def: Dictionary, r: Dictionary) -> void:

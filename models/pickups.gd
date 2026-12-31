@@ -24,7 +24,7 @@ static func build(name: String) -> Node3D:
 			k.glow = true
 			k.box(Vector3(0, 0.43, 0), Vector3(0.4, 0.05, 0.12), Color("ffb35a"))
 		_:
-			var c: Color = {"repair": Color("40ff7a"), "shield": Color("28e6ff"), "energy": Color("ffe23a"), "fury": Color("ff9a1a")}.get(name, Color.WHITE)
+			var c: Color = {"repair": Color("40ff7a"), "shield": Color("28e6ff"), "energy": Color("ffe23a"), "overtime": Color("ff9a1a")}.get(name, Color.WHITE)
 			k.tube(Vector3.ZERO, 0.6, 0.6, 0.35, Color("1c2433"), "y", 6)
 			k.glow = true
 			for i in 6:

@@ -1,5 +1,5 @@
 class_name Rogues
-## Portraits for contract work: the Founder, the convoy skipper and the rival pilots. Same local space and pens as ui/portraits.gd.
+## Portraits for job work: the Founder, the convoy skipper and the rival pilots. Same local space and pens as ui/portraits.gd.
 const Q := preload("res://ui/portraits.gd")
 const K := Color("07060d")
 

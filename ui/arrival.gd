@@ -5,17 +5,17 @@ const LETTERS := 14.0          ## read per second
 var left := 0.0
 var band: UiPanel
 
-static func show_in(screen: UiScreen, loc: Dictionary) -> UiArrival:
+static func show_in(screen: UiScreen, station: Dictionary) -> UiArrival:
 	var a := UiArrival.new()
-	a.left = 1.8 + str(loc.desc).length() / LETTERS
+	a.left = 1.8 + str(station.desc).length() / LETTERS
 	var w := screen.W
-	var col := Ui.color_loc(loc)
+	var col := Ui.color_station(station)
 	a.band = UiPanel.make(screen.stage, Rect2(0, screen.H * 0.5 - 130, w, 250), col, func(c):
 		c.draw_colored_polygon(PackedVector2Array([Vector2(-700, 20), Vector2(w + 700, 0), Vector2(w + 700, 220), Vector2(-700, 250)]), Color(Ui.INK, 0.94))
 		Ui.neon(c, PackedVector2Array([Vector2(-700, 20), Vector2(w + 700, 0)]), col, 5.0)
 		Ui.neon(c, PackedVector2Array([Vector2(-700, 250), Vector2(w + 700, 220)]), col, 5.0)
-		Ui.text(c, Vector2(0, 32), loc.name, 120, col, {"title": true, "w": w, "al": 1, "ink": 16})
-		Ui.text(c, Vector2(0, 178), loc.desc, 34, Ui.TEXT, {"w": w, "al": 1})
+		Ui.text(c, Vector2(0, 32), station.name, 120, col, {"title": true, "w": w, "al": 1, "ink": 16})
+		Ui.text(c, Vector2(0, 178), station.desc, 34, Ui.TEXT, {"w": w, "al": 1})
 		Ui.key(c, Vector2(w - 110, 180), Pad.glyph("ui_accept")), {"frame": false})
 	a.band.z_index = 30
 	a.band.position.x = -w * 1.2

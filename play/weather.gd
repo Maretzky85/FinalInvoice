@@ -1,7 +1,7 @@
 class_name Weather
 extends Node3D
 ## Weather and the time of day: the light moves on during a flight, and it can rain, storm, snow or blow sand. For the eye and ear only.
-## Which one a mission gets depends on its id, so a story mission always looks the same and contracts vary.
+## Which one a mission gets depends on its id, so a story mission always looks the same and jobs vary.
 ## late = the light at the end of the flight (keys as in Terrain.look, plus turn = degrees the sun wanders). fall: [kind, colour, alpha]. bolt = lightning.
 const DAYS := {
 	"earth/coast": [{"late": {"sun": "ffb070", "sun_energy": 1.05, "ambient": "b088a0", "turn": 40}}, {"late": {"sun": "c8d8e8", "sun_energy": 0.7}, "fall": ["rain", "d8ecf4", 0.30]}],

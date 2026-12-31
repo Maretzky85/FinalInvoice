@@ -83,7 +83,7 @@ func ground_run(mark := false) -> void:
 	sp(1.8, a, 3 + d / 2, "col", 6); go(5.2)
 	grd.push_back(grd.pop_front())
 func breather() -> void:         # a gift, a joke, three sitting ducks
-	ev.append({"t": t + 0.4, "drop": ["energy", "repair", "shield", "fury"][rng.randi() % 4], "x": rng.randf_range(-7, 7)})
+	ev.append({"t": t + 0.4, "drop": ["energy", "repair", "shield", "overtime"][rng.randi() % 4], "x": rng.randf_range(-7, 7)})
 	talk(0.2)
 	sp(0.8, a, 3, "line", 4); go(4.6)
 func crescendo() -> void:
@@ -131,7 +131,7 @@ func write(kind: String, len: float, m: Dictionary) -> void:
 		"ambush":
 			rush(); hello()
 			play(shuffled(["pincer", "duo", "rush", "mixed"]), end)
-		"overtime":
+		"endless":
 			hello(); stairs()
 			play(shuffled(["duo", "pincer", "ground_run", "rush", "mixed"]), t + 26.0)
 			breather()

@@ -1,6 +1,6 @@
 class_name UiBackdrop
 extends Control
-## Animated scene behind the menus: Tron grid + a skyline chosen by the location's "look".
+## Animated scene behind the menus: Tron grid + a skyline chosen by the station's "look".
 const LOOKS := {
 	"title": {"line": "28e6ff", "top": "05030d", "low": "43104f", "sun": 0.25, "sun_col": "ff2e88", "sp": 0.7},
 	"map": {"line": "3a5cff", "top": "04030b", "low": "0d1030", "sun": 0.0, "sp": 0.15, "hor": 0.86},

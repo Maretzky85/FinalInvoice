@@ -1,7 +1,7 @@
 class_name Mission
 extends Node3D
 ## One flight. Everything runs in step(dt), so tools can run it faster than real time.
-## Game.args.mission = definition (docs/CONTRACT.md). The parts: Cues (timeline), Spawner, Tally (bill), Spoils (what wrecks leave), Surprise, Scan (customs), Graze (close calls), Plague (fire, frost, viruses), Duty (contracts), Warmup (loading).
+## Game.args.mission = definition (docs/CONTRACT.md). The parts: Cues (timeline), Spawner, Tally (bill), Spoils (what wrecks leave), Surprise, Scan (customs), Graze (close calls), Plague (fire, frost, viruses), Duty (jobs), Warmup (loading).
 const CAM_H := 30.0
 const CAM_Z := 11.5
 var wrecks: Array[Shatter] = []      ## bosses falling to bits
@@ -44,7 +44,7 @@ var surprise := Surprise.new()
 var scan := Scan.new()        ## the customs patrol, if there is something to find
 var plague := Plague.new()    ## fire, frost, viruses on enemies
 var graze := Graze.new()      ## close calls
-var duty: Duty              ## contract kinds and riders; null in story missions
+var duty: Duty              ## job kinds and riders; null in story missions
 var blades := []            ## drawn this frame: [pos, size, colour, age, upgrades]
 var slow_t := 0.0
 var slow_k := 1.0
@@ -185,10 +185,10 @@ func _read_input() -> void:
 	i.move = Input.get_vector("left", "right", "up", "down")
 	i.fire = Input.is_action_pressed("fire") != bool(Game.settings.get("autofire", false))
 	if Engine.get_process_frames() <= resumed + 1:          # the button that closed the pause menu is not meant for the ship
-		for k in ["special", "fury", "swap", "missile", "mode"]: i[k] = false
+		for k in ["special", "overtime", "swap", "missile", "mode"]: i[k] = false
 		return
 	i.special = Input.is_action_just_pressed("special")
-	i.fury = Input.is_action_just_pressed("fury")
+	i.overtime = Input.is_action_just_pressed("overtime")
 	i.swap = Input.is_action_just_pressed("swap")
 	i.dump = Input.is_action_pressed("swap")
 	i.missile = Input.is_action_just_pressed("missile")

@@ -45,7 +45,7 @@ func _init() -> void:
 	for l in r.lines: lines.append([l[0], int(l[1]), "m"])
 	if r.has("mercy"): lines.append(["Sympathy discount, next try", "-%d%% DAMAGE" % (12 * int(r.mercy)), "s"])
 	for c in r.get("rep", {}):
-		if int(r.rep[c]) != 0: lines.append(["Opinion of you at %s" % str(DB.item("corps", c).get("name", c)).capitalize(), "%+d" % int(r.rep[c]), "s"])
+		if int(r.rep[c]) != 0: lines.append(["Opinion of you at %s" % str(DB.item("companies", c).get("name", c)).capitalize(), "%+d" % int(r.rep[c]), "s"])
 	total_chars = 0
 	for l in lines: total_chars += str(l[0]).length() + 6
 
@@ -183,9 +183,9 @@ func _photo(on: Control, q: Rect2) -> void:
 		tw.tween_interval(0.25)
 		tw.tween_callback(Sfx.play.bind("shutter"))
 
-## Time sheet of the endless job: the five best shifts, this one marked.
+## Time sheet of The Endless Shift: the five best shifts, this one marked.
 func _records(y: float) -> void:
-	var tab: Array = Game.p.flags.get("overtime", [])
+	var tab: Array = Game.p.flags.get("endless", [])
 	var rank := int(r.get("rank", -1))
 	var won := PackedStringArray()
 	for k in [["time", "TIME"], ["kills", "WRECKS"], ["money", "MONEY"]]:
@@ -346,7 +346,7 @@ func _note(boss: int, fun: int, hard: int) -> void:
 		else: _dock()
 	(func(): UiAsk.open(stage, "ANYTHING TO ADD?", "What was good, what was annoying, what is missing. Enter goes on, also with nothing.", "", done, true)).call_deferred()
 
-## The balance walk goes on: the same war once more, or the next one.
+## The balance walk goes on: the same story mission once more, or the next one.
 func _walk_on() -> void: _offer.call_deferred()          # the question is still closing
 
 func _offer() -> void:
