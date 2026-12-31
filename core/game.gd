@@ -368,7 +368,7 @@ func travel(to: String) -> Dictionary:
 	changed.emit()
 	save()
 	if int(p.stats.missions) > 0 and randf() < risk:
-		return Jobs.make("ambush", DB.item("stations", to).get("system", DB.item("stations", to).region), int(p.day), power())
+		return Jobs.make("ambush", DB.item("stations", to).get("system", DB.item("stations", to).region), int(p.day), Pilot.power())
 	return {}
 
 # ---------- missions ----------
@@ -384,16 +384,9 @@ func next_story(region: String) -> Dictionary:
 ## Three or four jobs at each station, new ones each day.
 func jobs(station := "") -> Array:
 	var l: Dictionary = DB.item("stations", station if station != "" else p.station)
-	var b := Jobs.board(l, int(p.day), int(p.seed), power())
+	var b := Jobs.board(l, int(p.day), int(p.seed), Pilot.power())
 	for m in b: m.client = Companies.client_for(m)
 	return b
-
-## Rough strength of the pilot: 0 at the start to about 1 with top gear. Scales jobs and ambushes.
-func power() -> float:
-	var v := float(DB.item("ships", p.ship).price)
-	for sl in SLOTS: v += 0 if sl in ["front", "front2"] else value(p.loadout[sl])
-	v += maxi(value(p.loadout.front), value(p.loadout.front2))      # only one main gun fires at a time
-	return clampf(log(1.0 + v / 4000.0) / log(1.0 + 600000.0 / 4000.0), 0.0, 1.0)
 
 func start_mission(def: Dictionary) -> void:
 	Refund.takeoff(p)

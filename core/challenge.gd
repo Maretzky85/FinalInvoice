@@ -48,7 +48,7 @@ static func flown(story_mission: Dictionary) -> Dictionary:
 
 static func body(story_mission: Dictionary) -> float:
 	var q := flown(story_mission)
-	return Jobs.tough(DB.item("ships", q.ship), {"id": q.shield[0], "lvl": q.shield[1]})
+	return Pilot.tough(DB.item("ships", q.ship), {"id": q.shield[0], "lvl": q.shield[1]})
 
 ## The first story mission is everybody's first: it stays as it is.
 static func _story(def: Dictionary) -> Dictionary:
@@ -57,7 +57,7 @@ static func _story(def: Dictionary) -> Dictionary:
 	var left := maxf(0.0, 1.0 - float(Game.mercy(def)) / GIVES_UP)
 	var share := {}
 	for k in story: share[k] = story[k] * left
-	var s := Jobs.strength()
+	var s := Pilot.strength()
 	var guns := clampf(s.dps / want, 1.0, MOST)
 	var frame := float(s.tough) / body(def)
 	var press := maxf(1.0, guns * minf(1.0, frame))          # a thin shield is not asked to carry what the guns have earned: a better gun must never make a story mission harder
@@ -71,7 +71,7 @@ static func _job(def: Dictionary) -> Dictionary:
 	return _grow(reg.dps * maxf(1.0, float(def.get("hp", 1.0))), reg.tough, share)
 
 static func _grow(dps: float, tough: float, share: Dictionary) -> Dictionary:
-	var s := Jobs.strength()
+	var s := Pilot.strength()
 	var guns := clampf(s.dps / dps, 1.0, MOST)          # how many times stronger than expected
 	var body := clampf(s.tough / tough, 1.0, minf(guns, 4.0))
 	return _answer(pow(guns, share.hp), pow(guns, share.dmg) * pow(body, share.tough))
@@ -82,6 +82,6 @@ static func _answer(hp: float, dmg: float) -> Dictionary: return {"hp": hp, "dmg
 static func _year(def: Dictionary) -> Dictionary:
 	if Flight.of(def).sets_own_strength: return {}
 	var reg := Region.of(def.get("region", "earth"))
-	var s := Jobs.strength()
+	var s := Pilot.strength()
 	var more := Game.year() - 1
 	return {"hp": clampf(s.dps / reg.dps * 0.7 / maxf(1.0, float(def.get("hp", 1.0))), 1.0, 20.0) * pow(1.2, more), "dmg": clampf(s.tough / reg.tough * 0.7, 1.0, 4.0) * pow(1.1, more), "pay": Jobs.year_pay(def)}

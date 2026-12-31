@@ -165,7 +165,7 @@ static func _beat(s: Score, q: Dictionary) -> void:
 
 ## Health and bullets as strong as this pilot needs them. Bullets of the main region (or its boss) through "foe", all others relative to it.
 static func _tune(m: Dictionary, system: String, k: float) -> void:
-	var s := Jobs.strength()
+	var s := Pilot.strength()
 	var hp := func(reg: String) -> float: return clampf(s.dps / Region.of(reg).dps, 0.28, 11.0) * k
 	var dmg := func(reg: String) -> float: return clampf(s.tough / Region.of(reg).tough, 0.62, 3.2)
 	var lead: String = m.region

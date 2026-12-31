@@ -8,7 +8,7 @@ const THIN := 0.5            ## the same for hull and shield
 static func of(def: Dictionary) -> Dictionary:
 	var story_mission := _story_mission(def)
 	if story_mission.is_empty(): return {}
-	var mine := Jobs.strength()
+	var mine := Pilot.strength()
 	var want := expected(story_mission)
 	var c := Challenge.of(def)
 	var out := {"story_mission": story_mission, "guns": float(mine.dps) / float(want.dps), "body": float(mine.tough) / float(want.tough), "foe": c}
@@ -31,7 +31,7 @@ static func expected(story_mission: Dictionary) -> Dictionary:
 	if not _known.has(story_mission.id):
 		var was: Dictionary = Game.p
 		Game.p = Dev.typical(story_mission)
-		_known[story_mission.id] = Jobs.strength()
+		_known[story_mission.id] = Pilot.strength()
 		Game.p = was
 	return _known[story_mission.id]
 

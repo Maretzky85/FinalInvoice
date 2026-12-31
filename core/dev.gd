@@ -159,7 +159,7 @@ static func mission() -> Dictionary:
 	var here: String = DB.item("stations", Game.p.station).region
 	match q.kind:
 		"story_mission": return DB.item("missions", q.id) if DB.has("missions", q.id) else {}
-		"job": return Jobs.make(q.id, here, int(q.sd), Game.power(), 3) if Jobs.KINDS.has(q.id) else {}
+		"job": return Jobs.make(q.id, here, int(q.sd), Pilot.power(), 3) if Jobs.KINDS.has(q.id) else {}
 		"shift": return Jobs.endless()
 		"hole": return Rifts.build(q.id, here) if DB.has("missions", q.id) else {}
 		"recipe":
@@ -212,7 +212,7 @@ static func typical(m: Dictionary) -> Dictionary:
 		var off := INF
 		for d in range(-4, 7):
 			for sl in plain: if plain[sl] != null and sl != "shield": Game.p.loadout[sl] = {"id": plain[sl].id, "lvl": clampi(int(plain[sl].lvl) + d, 1, Game.max_level(plain[sl].id))}
-			var miss := absf(log(float(Jobs.strength().dps) / want))
+			var miss := absf(log(float(Pilot.strength().dps) / want))
 			if miss < off:
 				off = miss
 				best = Game.p.loadout.duplicate(true)

@@ -214,7 +214,7 @@ static func founder_needs() -> Array:
 
 ## Scaled to the pilot, so that it is a fight whenever it is found.
 static func founder(again := false) -> Dictionary:
-	var s := strength()
+	var s := Pilot.strength()
 	var hp := clampf(s.dps / Region.of("moon").dps, 0.75, 7.0) * (1.25 if again else 1.0)
 	var top := 0
 	for r in Game.p.regions: top = maxi(top, int(Region.of(r).pay))
@@ -246,24 +246,6 @@ static func founder(again := false) -> Dictionary:
 	e.append({"t": 39.0, "warn": "PRIVATE PROPERTY\nTrespassers will be acquired"})
 	e.append({"t": 42.0, "boss": "founder", "hp": hp})
 	return m
-
-## Real strength of the pilot: damage per second and staying power. Used where the enemy has to match the pilot.
-static func strength() -> Dictionary:
-	var ship: Dictionary = DB.item("ships", Game.p.ship)
-	var dps := 0.0
-	var f2 = Game.p.loadout.front2
-	var better: bool = f2 != null and (Game.p.loadout.front == null or Arms.dps_of(f2) > Arms.dps_of(Game.p.loadout.front))
-	for sl in ["front2" if better else "front", "rear", "left", "right"]:
-		var it = Game.p.loadout[sl]
-		if it != null: dps += Arms.dps_of(it) * float(ship.get("fire", 1.0)) * (0.4 if sl == "rear" else 1.0)
-	var sh = Game.p.loadout.shield
-	return {"dps": maxf(20.0, dps), "tough": tough(ship, sh)}
-
-## How much a ship with this shield (or null) can take.
-static func tough(ship: Dictionary, sh) -> float:
-	if sh == null: return float(ship.hull)
-	var q := Arms.of(sh)
-	return float(ship.hull) + float(q.cap) * 1.5 + float(q.regen) * 6.0
 
 # ---------- The Endless Shift ----------
 ## One shift of about two minutes, ending with a mini-boss. n counts from 0. Returns {region, scene, events, dmg, fire, pay}.

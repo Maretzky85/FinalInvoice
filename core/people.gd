@@ -90,7 +90,7 @@ static func acts(g: Dictionary, station := "") -> Array:
 static func job(p: Dictionary, station := "") -> Dictionary:
 	var l: String = station if station != "" else str(Game.p.station)
 	var j: Dictionary = p.job
-	var m := Jobs.make(j.kind, DB.item("stations", l).get("system", DB.item("stations", l).region), _rng("job" + str(p.id), l, int(Game.p.day)).randi() % 90000, Game.power(), int(j.danger), int(j.get("riders", 0)), j.get("part", false))
+	var m := Jobs.make(j.kind, DB.item("stations", l).get("system", DB.item("stations", l).region), _rng("job" + str(p.id), l, int(Game.p.day)).randi() % 90000, Pilot.power(), int(j.danger), int(j.get("riders", 0)), j.get("part", false))
 	m.id = "bar_" + str(m.id)
 	m.name = j.name
 	m.text = j.text

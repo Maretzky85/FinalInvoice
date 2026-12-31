@@ -213,7 +213,7 @@ static func apply(fx: Dictionary, chips: Array) -> Dictionary:
 				for l in Game.neighbours(): Trade.note(l)
 				chips.append(["Fresh prices from next door", 1])
 			"fight":
-				fight = Jobs.make("ambush", DB.item("stations", Game.p.station).get("system", DB.item("stations", Game.p.station).region), int(Game.p.day) + int(f.get("hops", 0)) * 7, Game.power())
+				fight = Jobs.make("ambush", DB.item("stations", Game.p.station).get("system", DB.item("stations", Game.p.station).region), int(Game.p.day) + int(f.get("hops", 0)) * 7, Pilot.power())
 				for q in ["name", "text"]:
 					if v.has(q): fight[q] = v[q]
 				fight.reward = money(v.get("pay", 0))

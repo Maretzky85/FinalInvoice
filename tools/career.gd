@@ -20,7 +20,7 @@ func _ready() -> void:
 			var c := extra > 0 and fails == 0 and randf() < 0.5
 			if c:
 				extra -= 1
-				def = Jobs.make(["patrol", "hunt", "raze"].pick_random(), reg.id, randi() % 999, Game.power(), 2)
+				def = Jobs.make(["patrol", "hunt", "raze"].pick_random(), reg.id, randi() % 999, Pilot.power(), 2)
 			var r := fly(def)
 			clock += r.time
 			var before := int(Game.p.credits)

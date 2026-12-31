@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "migrate", "flights", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "push", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "hired", "shots", "lab", "keepers", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks", "voices"]
+const GROUPS := ["scripts", "migrate", "flights", "pilot", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "push", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "hired", "shots", "lab", "keepers", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks", "voices"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -50,6 +50,22 @@ func flights() -> void:
 	var ev := range(9).map(func(i): return {"t": 100.0 + i, "say": "x"})
 	ok(Surprise.moment({"id": "t", "kind": "patrol", "events": ev}) > 0.0, "a patrol can be interrupted")
 	ok(Surprise.moment({"id": "t", "kind": "chase", "events": ev}) < 0.0, "a train robbery is not")
+
+## The two measures of a pilot.
+func pilot() -> void:
+	Game.p = Game.new_profile()
+	var bare := Pilot.strength()
+	ok(Pilot.power() >= 0.0 and Pilot.power() < 0.2 and bare.dps >= 20.0, "a beginner")
+	var gun = Game.p.loadout.front
+	Game.p.loadout.front2 = gun.duplicate()
+	ok(is_equal_approx(Pilot.strength().dps, bare.dps), "a second main gun of the same kind adds nothing")
+	Game.p.loadout.front = null
+	ok(is_equal_approx(Pilot.strength().dps, bare.dps), "whichever slot it is in")
+	Game.p.loadout.shield = null
+	ok(is_equal_approx(Pilot.strength().tough, float(DB.item("ships", Game.p.ship).hull)), "without a shield only the hull counts")
+	Game.p = Dev.career(3)
+	var rich := Pilot.strength()
+	ok(rich.dps > bare.dps and rich.tough > bare.tough and Pilot.power() > 0.2 and Pilot.power() <= 1.0, "a later pilot is more of everything")
 
 ## Files as version 0.59 wrote them, read by this one: nothing of the player's is lost, and it happens once.
 func migrate() -> void:
@@ -884,7 +900,7 @@ func lab() -> void:
 	ok(LabFit.of(train).thick and not LabFit.of(train).fair, "far too good a shield is told as well")
 	for m in Tuning.story_missions():
 		Dev.pilot(m)
-		ok(is_equal_approx(Jobs.strength().tough, Challenge.body(m)) and Game.p.ship == Challenge.flown(m).ship, "%s: the typical pilot flies what pilots fly" % m.id)
+		ok(is_equal_approx(Pilot.strength().tough, Challenge.body(m)) and Game.p.ship == Challenge.flown(m).ship, "%s: the typical pilot flies what pilots fly" % m.id)
 	ok(LabFit.of(Jobs.endless()).is_empty(), "the endless shift fits everybody")
 	for l in 4:
 		Dev.start(l + 1)
@@ -1010,7 +1026,7 @@ func walk() -> void:
 	var told := ""
 	for m in Tuning.story_missions():
 		Dev.pilot(m)
-		var dps: float = Jobs.strength().dps
+		var dps: float = Pilot.strength().dps
 		told += "%s %d, " % [m.id, int(dps)]
 		ok(dps >= last * 0.95 and Game.next_story(m.region).id == m.id, "%s: a pilot for it, %d dps" % [m.id, int(dps)])
 		last = dps
@@ -1865,7 +1881,7 @@ func jobs() -> void:
 	Game.p.regions = ["earth", "moon", "mars", "ledger"]
 	var rng := RandomNumberGenerator.new()
 	for n in 8:
-		var s := Jobs.shift(n, rng, Jobs.strength())
+		var s := Jobs.shift(n, rng, Pilot.strength())
 		ok(s.events.size() > 15 and s.events.any(func(e): return e.has("boss")) and float(s.dmg) > 0.0, "shift %d" % n)
 	# the Founder
 	ok(Jobs.founder_state() == "hint", "founder is hinted at")

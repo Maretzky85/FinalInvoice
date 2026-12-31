@@ -35,7 +35,7 @@ static func _weak() -> bool:
 	var m := Game.next_story(DB.item("stations", stop).region)
 	var i := Dev.REGIONS.find(str(m.region))
 	var from: float = START_DPS if i < 1 else float(Region.of(Dev.REGIONS[i - 1]).dps)
-	return float(Jobs.strength().dps) < 0.7 * lerpf(from, float(Region.of(m.region).dps), clampf((float(m.get("order", 1)) - 1.0) / 4.0, 0.0, 1.0))
+	return float(Pilot.strength().dps) < 0.7 * lerpf(from, float(Region.of(m.region).dps), clampf((float(m.get("order", 1)) - 1.0) / 4.0, 0.0, 1.0))
 
 static func _mods() -> String:
 	for sl in Game.SLOTS:

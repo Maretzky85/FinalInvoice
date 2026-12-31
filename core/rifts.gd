@@ -59,7 +59,7 @@ static func enter(id: String) -> Dictionary:
 static func build(mission: String, system: String, lv := 0, sd := 0) -> Dictionary:
 	var m: Dictionary = DB.item("missions", mission).duplicate(true)
 	if m.is_empty(): return m
-	var s := Jobs.strength()
+	var s := Pilot.strength()
 	var hp := clampf(s.dps / Region.of("moon").dps, 0.28, 8.0) * 1.15 * (1.0 + 0.18 * mini(lv, 4))
 	var top := system
 	for r in DB.all("regions"): if r.id in Game.p.regions: top = r.id
@@ -70,9 +70,9 @@ static func build(mission: String, system: String, lv := 0, sd := 0) -> Dictiona
 	m.level = lv
 	m.name = title(m, lv)
 	m.danger = _danger(m, lv)
-	m.tune = {"dmg": clampf(s.tough / Region.of("moon").tough, 0.62, 3.2) * (1.2 + 0.4 * Game.power()) * float(m.get("ease", 1.0)) * (1.0 + 0.08 * mini(lv, 4)), "pay": float(Region.of(top).wage) / Region.of("moon").wage}
+	m.tune = {"dmg": clampf(s.tough / Region.of("moon").tough, 0.62, 3.2) * (1.2 + 0.4 * Pilot.power()) * float(m.get("ease", 1.0)) * (1.0 + 0.08 * mini(lv, 4)), "pay": float(Region.of(top).wage) / Region.of("moon").wage}
 	m.reward = int(Region.of(top).pay * Region.of(top).rift * (0.7 + 0.22 * m.danger) / 10.0) * 10
-	if lv == 0: m.part = {"id": m.gift, "lvl": clampi(1 + int(Game.power() * 4.0), 1, 4), "clause": "", "found": true}
+	if lv == 0: m.part = {"id": m.gift, "lvl": clampi(1 + int(Pilot.power() * 4.0), 1, 4), "clause": "", "found": true}
 	else:
 		m.erase("brief")
 		var rng := RandomNumberGenerator.new()
