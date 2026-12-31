@@ -42,9 +42,15 @@ An area with a script error or a run that hangs is not saved.
 ## The page
 https://claude.ai/artifact/EbMet3Eanjr1hUuiLJhgK7 (slug `6e12d195-7584-4b25-973d-3b7b03618906`, private to Maro, declares `db`).
 
-Answers are documents in its database, collection `answers`: `{item, answer: right | work | again, note, at, version, by}`; `item` is `<area>-<item>` as in `areas.json`. Read them with the artifact tools (`db_list`, slug and collection). After a change, write one of your own with `by: "claude"`, `answer: "again"` and a note that says what changed: the item is Maro's turn again. After new measurements build the page and publish it to the same address; the answers stay.
+Answers are documents in its database, collection `answers`: `{item, answer: right | work | again | note, note, at, version, by}`; `item` is `<area>-<item>` as in `areas.json`. Read them with the artifact tools (`db_list`, slug and collection). After a change, write one of your own with `by: "claude"`, `answer: "again"` and a note that says what changed: the item is Maro's turn again. After new measurements build the page and publish it to the same address; the answers stay.
 
 In Tududi (project "Final Invoice (game)") the flights to do next are the tasks "Balance 1", "Balance 2", ... in the sections. Keep them few.
 
 ## Decided
-Nothing yet.
+Maro's answers in the report, 2026-12-31. Nothing of it is built yet.
+- **Keep:** streak bonuses, extra goals, small print (retune), rifts (fix the fourth), encounters and passengers, odd guns and modifications (all of them), The Endless Shift, crazy missions (lab only).
+- **Merge:** contraband and patrols into jobs, companies and reputation (keep the clients and the jokes), bounties with extra goals.
+- **Cut:** company gifts.
+- **Fly first:** module bay, co-pilot.
+- **Trade: open.** "Keep" in the table, but Maro also said: trading probably came from Privateer, "but in Privateer I liked freedom, evolving main character and missions, not trading. I always ignored trading". Ask before touching it.
+- **Open:** the direction (ticked, but not which one), the three pillars, the budget for the extras.

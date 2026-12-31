@@ -166,7 +166,7 @@
        "unit": "%"
       }
      ],
-     "fly": "Scatter against Vulcan on Earth 3, both at level 5. Then Pulse Popper at level 7.",
+     "fly": "Loose Change against Petty Cash on Earth 3, both at level 5. Then Pulse Popper at level 7.",
      "ask": "Is there a gun you would never buy, or one you would always buy?",
      "knobs": [
       "data/weapons: dmg, rate, levels",
@@ -220,7 +220,7 @@
        "high": 2
       }
      ],
-     "fly": "Moon 2 with Wave at level 6, then with Scatter at level 6.",
+     "fly": "Moon 2 with Ripple Effect at level 6, then with Loose Change at level 6.",
      "ask": "Were you shooting at something, or just holding the button?",
      "knobs": [
       "data/weapons: shots, size, speed, pierce",
