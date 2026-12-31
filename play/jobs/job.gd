@@ -1,7 +1,7 @@
 class_name Job
 extends RefCounted
 ## The goal of one kind of job, as seen by Duty. The kinds differ only in what they override; one without a goal of its own is a plain Job.
-## A new kind: a class here, a line in make(), and its events in core/jobs.gd.
+## A new kind: a class here, a line in make(), its rules in core/flight.gd, and its events in core/jobs.gd.
 const GREEN := Color("7dffb0")
 const AMBER := Color("ffb35a")
 const GOLD := Color("ffd23a")

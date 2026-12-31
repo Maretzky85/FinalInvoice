@@ -12,7 +12,6 @@ const FLOWN := [["sparrow", "shield_1", 1], ["sparrow", "shield_1", 1], ["sparro
 	["mule", "shield_3", 5], ["mule", "shield_3", 5], ["mule", "shield_3", 5], ["mule", "shield_5", 5], ["mule", "shield_5", 5]]
 const HUMAN := 0.7                      ## people do not shop like calculators
 const MOST := 8.0                       ## a ship counts as at most this many times too strong
-const OWN_RULES := ["endless", "founder", "rift"]          ## jobs that scale by themselves
 
 ## Share of the difference that the enemies get, as exponents. Strong guns meet tougher targets that hit harder; only who can take more is hit harder.
 ## Otherwise good guns behind a thin shield would be a death sentence. tough: from the pilot's hull and shield; the others from the guns.
@@ -81,7 +80,7 @@ static func _answer(hp: float, dmg: float) -> Dictionary: return {"hp": hp, "dmg
 
 ## New Game+: a region meets the pilot at the strength they really have.
 static func _year(def: Dictionary) -> Dictionary:
-	if def.get("kind", "") in OWN_RULES: return {}
+	if Flight.of(def).sets_own_strength: return {}
 	var reg := Region.of(def.get("region", "earth"))
 	var s := Jobs.strength()
 	var more := Game.year() - 1

@@ -229,7 +229,7 @@ static func buffs() -> Array: return Game.p.get("flags", {}).get("buffs", [])
 
 ## Called by Game.start_mission: uses up the waiting buffs and lets the passenger talk. Ambushes do not use buffs.
 static func prepare(def: Dictionary) -> Dictionary:
-	var fight: bool = def.get("kind", "") == "ambush"
+	var fight: bool = Flight.of(def).type == Flight.Type.AMBUSH
 	if passenger() == "" and (buffs().is_empty() or fight): return def
 	def = def.duplicate()
 	var ev: Array = def.get("events", []).duplicate()

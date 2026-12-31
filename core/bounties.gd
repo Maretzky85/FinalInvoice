@@ -41,7 +41,7 @@ static func _replace(id: String) -> void:
 ## After a flight. Only those who come home are paid. Returns [name, part] of every bounty that is complete; the parts are in the stash.
 static func settle(def: Dictionary, r: Dictionary) -> Array:
 	var out := []
-	if not r.win and def.get("kind", "") != "endless": return out
+	if not r.win and not Flight.of(def).keeps_all_on_death: return out
 	var feats: Dictionary = r.get("feats", {}).duplicate()
 	feats.merge({"kills": r.kills, "razed": r.get("razed", 0), "bosses": r.get("bosses", 0), "best_combo": r.best_combo, "win": 1 if r.win else 0,
 		"overtime": r.get("overtime", 0), "grade_a": 1 if r.get("grade", "") in ["A", "S"] else 0}, true)

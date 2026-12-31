@@ -29,10 +29,10 @@ static func rival(id: String) -> String: return DB.item("companies", id).get("ri
 static func perk(id: String) -> bool: return rep(id) >= PERK_AT
 
 # ---------- jobs ----------
-## Who pays for this job: "" for story missions and ambushes. Half of the work comes from the owner of the station.
+## Who pays for this job: "" where no company is behind it (core/flight.gd). Half of the work comes from the owner of the station.
 static func client_for(c: Dictionary) -> String:
 	if c.has("client"): return c.client
-	if c.get("story", false) or c.get("kind", "") == "ambush" or not c.has("kind"): return ""
+	if not Flight.of(c).for_a_company: return ""
 	var h := absi(hash("client" + str(c.id)))
 	if h % 2 == 0 and not Game.p.is_empty(): return owner()
 	var all := DB.all("companies")

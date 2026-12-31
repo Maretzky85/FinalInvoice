@@ -2,7 +2,6 @@ class_name Surprise
 extends RefCounted
 ## At most one thing per mission that nobody ordered: an audit from all sides, a payroll convoy to rob, or a looter who takes what you dropped.
 const KINDS := ["audit", "convoy", "looter"]
-const QUIET := ["endless", "ambush", "founder", "escort", "race", "rift"]       ## kinds of jobs with enough trouble of their own
 const CROOKS := ["HARRY & MARV, LLC", "THE WET BANDIT", "HANS SOLO TRADER", "BIFF'S RECOVERY", "THE BURDEN BROTHERS", "CASTOR TROI-OUNCE"]
 var m: Mission
 var kind := ""
@@ -18,7 +17,7 @@ var crook := ""
 func plan(mission: Mission, shift := false) -> void:
 	m = mission
 	var ev: Array = m.def.get("events", [])
-	if ev.size() < 8 or m.def.get("id", "") == "earth_1" or m.def.get("kind", "patrol") in QUIET and not (shift and m.def.kind == "endless"): return
+	if ev.size() < 8 or m.def.get("id", "") == "earth_1" or not (shift or Flight.of(m.def).allows_surprises): return
 	if randf() < 0.3 and not m.def.has("surprise"): return
 	kind = m.def.get("surprise", KINDS.pick_random())
 	at = _moment(ev)
@@ -31,7 +30,7 @@ static func _moment(ev: Array) -> float:
 	return start if start > 25.0 else -1.0
 
 static func moment(def: Dictionary) -> float:
-	return -1.0 if def.get("events", []).size() < 8 or def.get("id", "") == "earth_1" or def.get("kind", "patrol") in QUIET else _moment(def.events)
+	return -1.0 if def.get("events", []).size() < 8 or def.get("id", "") == "earth_1" or not Flight.of(def).allows_surprises else _moment(def.events)
 
 func step(dt: float) -> void:
 	if at < 0.0: return

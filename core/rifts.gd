@@ -83,10 +83,11 @@ static func build(mission: String, system: String, lv := 0, sd := 0) -> Dictiona
 ## Called by Settlement. Dying leaves the rift open; the days still pass.
 static func settle(def: Dictionary, r: Dictionary) -> void:
 	var s := _state()
-	if s.is_empty() and def.get("kind", "") == "rift":
+	if Flight.of(def).type != Flight.Type.RIFT: return
+	if s.is_empty():
 		s = {"from": int(Game.p.day), "done": {}, "shut": ""}
 		Game.p.flags.rifts = s
-	if s.is_empty() or def.get("kind", "") != "rift" or not r.win: return
+	if not r.win: return
 	if not s.get("done") is Dictionary: s.done = {}
 	s.done[def.id] = int(s.done.get(def.id, 0)) + 1
 	s.shut = "rift_open_%d" % (maxi(0, int(Game.p.day) - 1 - int(s.get("from", 1))) / ROUND)       # the day has already moved on

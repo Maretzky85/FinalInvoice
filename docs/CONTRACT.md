@@ -74,7 +74,8 @@ title base map earth moon mars ledger boss_mini boss_earth boss_moon boss_mars b
 - `player.guns` (Guns), `player.rack` (Rack, null without missiles), `player.special` (Special), `player.trail`
 - `m.cues` timeline events (one method per key), `m.spoils` what wrecks leave, `m.surprise`, `m.scan` customs patrol, `m.graze` close calls
 - Enemy: `e.moves`, `e.battery`, `e.armour`, `e.elite`. Numbers per region: core/region.gd
-- `m.duty` (Duty, null in story missions without small print of the pilot's own): small print of a job. `m.duty.job` (play/jobs/*.gd): what has to be done. A new kind of job is a class there, a line in `Job.make()` and its events in core/jobs.gd
+- `Flight.of(def)` (core/flight.gd): story mission, job, ambush, rift or training, and the rules that come with it. Ask it instead of comparing `kind` or `story` when a rule depends on the type of flight.
+- `m.duty` (Duty, null in story missions without small print of the pilot's own): small print of a job. `m.duty.job` (play/jobs/*.gd): what has to be done. A new kind of job is a row in `core/flight.gd`, a class there, a line in `Job.make()` and its events in core/jobs.gd
 - Things drawn over the flight extend `HudPart` and implement `paint()`
 
 - A weapon hurts an enemy: always through `player.guns.deal(w, enemy, damage, place)`, never `e.hurt` plus effects by hand. Whom weapons touch at all: `Enemy.solid()`. Test: `hits`

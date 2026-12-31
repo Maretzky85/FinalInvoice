@@ -153,7 +153,7 @@ static func settle(def: Dictionary, r: Dictionary, base: int) -> Array:
 	if def.has("part") and float(r.get("fee", 1.0)) >= 0.5:
 		r.loot.append(def.part)
 	var st: Dictionary = Game.p.stats
-	if def.has("kind") and not def.kind in ["ambush", "endless"]:
+	if Flight.of(def).counts_as_job:
 		var was := founder_state()
 		st.jobs = int(st.get("jobs", 0)) + 1
 		if def.kind == "founder": Game.p.flags.founder = int(Game.p.flags.get("founder", 0)) + 1
@@ -192,7 +192,7 @@ static func finished() -> bool: return DB.all("missions").any(func(m): return m.
 
 ## New Game+: what a region pays then. Its strength: Challenge.
 static func year_pay(def: Dictionary) -> float:
-	return 1.0 if Game.year() == 0 or def.get("kind", "") in ["endless", "founder", "rift"] else pow(Region.of("ledger").wage / Region.of(def.get("region", "earth")).wage, 0.8)
+	return 1.0 if Game.year() == 0 or Flight.of(def).sets_own_strength else pow(Region.of("ledger").wage / Region.of(def.get("region", "earth")).wage, 0.8)
 
 static func endless_open() -> bool: return Game.next_story("earth").is_empty()
 

@@ -94,7 +94,7 @@ func _ready() -> void:
 	player.setup(self, Game.p.ship, duty.loadout(Game.p.loadout) if duty else Game.p.loadout)
 	if duty: duty.begin()
 	mate = Copilot.of(self)
-	if def.get("kind", "") == "rift": gravity()
+	if Flight.of(def).type == Flight.Type.RIFT: gravity()
 	Warmup.mission(self)
 	if pows: pows.add("m", Vector2(0, 4), 0.06, -1.6, "ABCDEFGHIKLMNOPRSTUVWYZ!-")      # too small to see: shader and letters are ready before the first wreck
 	for e in def.get("events", []):

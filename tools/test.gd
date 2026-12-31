@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "migrate", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "push", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "hired", "shots", "lab", "keepers", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks", "voices"]
+const GROUPS := ["scripts", "migrate", "flights", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "push", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "hired", "shots", "lab", "keepers", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks", "voices"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -25,6 +25,24 @@ func _ready() -> void:
 	DirAccess.remove_absolute(Game.save_path(97))
 	print("TEST OK" if bad == 0 else "TEST FAILED: %d" % bad)
 	get_tree().quit(0 if bad == 0 else 1)
+
+## Which rules come with which flight, asked the way everybody asks.
+func flights() -> void:
+	Game.p = Dev.career(3)
+	for k in Jobs.KINDS.keys() + DB.all("missions").filter(func(m): return m.has("kind")).map(func(m): return m.kind): ok(Flight.KINDS.has(k), "a kind of flight without rules: " + k)
+	for k in Flight.KINDS: for rule in (Flight.KINDS[k][1] if Flight.KINDS[k].size() > 1 else {}): ok(rule in Flight.new(), "%s: no such rule as %s" % [k, rule])
+	for t in Flight.TYPES: for rule in Flight.TYPES[t]: ok(rule in Flight.new(), "no such rule as " + rule)
+	var story := Flight.of(DB.item("missions", "moon_2"))
+	ok(story.type == Flight.Type.STORY and story.takes_small_print and not story.counts_as_job and not story.for_a_company, "a story mission")
+	var job := Flight.of(Jobs.make("patrol", "earth", 1, 0.3))
+	ok(job.type == Flight.Type.JOB and job.counts_as_job and job.for_a_company and job.allows_surprises and not job.keeps_all_on_death, "a job")
+	var endless := Flight.of(Jobs.endless())
+	ok(endless.type == Flight.Type.JOB and endless.keeps_all_on_death and not endless.counts_as_job and not endless.takes_small_print, "The Endless Shift")
+	var ambush := Flight.of(Jobs.make("ambush", "earth", 1, 0.3))
+	ok(ambush.type == Flight.Type.AMBUSH and not ambush.counts_as_job and not ambush.for_a_company and not ambush.allows_surprises, "an ambush")
+	var rift := Flight.of(Rifts.build("rift_1", "earth"))
+	ok(rift.type == Flight.Type.RIFT and rift.sets_own_strength and not rift.for_a_company, "a rift")
+	ok(Flight.of(School.def()).type == Flight.Type.TRAINING, "orientation")
 
 ## Files as version 0.59 wrote them, read by this one: nothing of the player's is lost, and it happens once.
 func migrate() -> void:
@@ -556,7 +574,7 @@ func scan() -> void:
 		Game.p.cargo = {"fun": 4, "scrap": 2}
 		var ev := []
 		for i in 9: ev.append({"t": 100.0 + i, "say": "x"} if i < 8 else {"t": 200.0, "spawn": "earth_dart"})
-		var m := _flight({"events": ev, "scan": true})
+		var m := _flight({"id": "t", "kind": "patrol", "events": ev, "scan": true})
 		m.player.guns.list = []
 		ok(m.scan.at > 25.0 and m.surprise.at < 0.0, "a patrol is planned, and nothing else")
 		m.t = m.scan.at

@@ -55,19 +55,20 @@ func _side() -> void:
 func _prompts(kind: String, m := {}) -> void:
 	var what: String = {"bounty": "Not this one? Swap it", "newyear": "Read the contract", "sealed": "Look at it"}.get(kind, "Take the job")
 	var a := [["move", "Choose"], ["ui_accept", what]]
-	if not m.is_empty() and Pact.offered(m): a.append(["alt", "Make it harder"])
+	if not m.is_empty() and not special(m) and Pact.offered(m): a.append(["alt", "Make it harder"])
 	base.prompts(a + [["tabs", "Switch page"], ["ui_cancel", "Dock"]])
 
 ## The pilot's own small print for this job.
 func _harder(m: Dictionary, key: String) -> void:
-	if not Pact.offered(m): return
+	if special(m) or not Pact.offered(m): return
 	Sfx.play("ui_page")
 	UiPactSheet.open(base.stage, m).closed.connect(func():
 		Game.save()
 		base.show_tab(base.tab, true)
 		base.page.list.grab(key))
 
-static func special(m: Dictionary) -> bool: return m.get("kind", "") in ["endless", "founder", "sealed", "bounty", "newyear"]
+const NOTICES := ["sealed", "bounty", "newyear"]          ## rows on the board that are no flights
+static func special(m: Dictionary) -> bool: return m.get("kind", "") in NOTICES or not Flight.of(m).takes_small_print
 
 func _row(plain: Dictionary, story: bool, key := "") -> void:
 	if key == "": key = str(plain.id)

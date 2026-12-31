@@ -7,7 +7,7 @@ const STEPS := [0.0, 0.6, 1.1]      ## trouble needed for a green, blue, purple 
 const ORANGE := 1.8                 ## from here on it is orange every third time
 
 static func offered(job: Dictionary) -> bool:
-	return int(Game.p.stats.missions) >= FROM and not job.get("kind", "") in ["endless", "founder", "sealed", "bounty", "newyear"]
+	return int(Game.p.stats.missions) >= FROM and Flight.of(job).takes_small_print
 
 static func mine(job: Dictionary) -> Array:
 	var f: Dictionary = Game.p.flags.get("pact", {})
@@ -45,7 +45,7 @@ static func grade(ids: Array) -> int:
 
 ## The job as it will be flown.
 static func sign_job(job: Dictionary) -> Dictionary:
-	if not offered(job) or mine(job).is_empty(): return job
+	if mine(job).is_empty() or not offered(job): return job
 	var d := job.duplicate(true)
 	d.own = mine(job).duplicate()
 	d.riders = job.get("riders", []) + d.own

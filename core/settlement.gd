@@ -13,7 +13,7 @@ static func book(def: Dictionary, r: Dictionary) -> void:
 	r.merge(REPORT.duplicate(true))               # rules may rely on every field
 	var p := Game.p
 	var had: int = p.stash.size()
-	var endless: bool = def.get("kind", "") == "endless"
+	var keeps := Flight.of(def).keeps_all_on_death
 	_statistics(r)
 	p.day = int(p.day) + 1
 	Logbook.write(def, r)
@@ -23,7 +23,7 @@ static func book(def: Dictionary, r: Dictionary) -> void:
 	r.lines = [["Wrecks, itemised", wrecks]]
 	var insured := Companies.perk("parcel")           # as it was up there: this flight may cost the friendship
 	if r.win: _won(def, r)
-	elif endless:      # ends in death by design: everything earned and found is kept
+	elif keeps:
 		r.grade = "O"
 		_stow(r)
 		Jobs.clock_out(r)
@@ -39,7 +39,7 @@ static func book(def: Dictionary, r: Dictionary) -> void:
 	r.bounties = Bounties.settle(def, r)
 	var paint := Paint.find(r)
 	if paint != "": r.paint = paint
-	_luck(r, r.win or endless)
+	_luck(r, r.win or keeps)
 	Crew.settle(r)
 	r.got = p.stash.slice(had)                    # the very parts that came aboard, for the loot screen
 	r.total_pay = 0
