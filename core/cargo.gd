@@ -27,6 +27,19 @@ static func remove(good: String, n: int) -> int:
 		_paid().erase(good)
 	return n
 
+## What the hold brings on landing: the fixed price of each good (data/goods, base), and never less than was paid for it.
+static func worth() -> int:
+	var v := 0.0
+	for g in Game.p.cargo: v += have(g) * maxf(float(DB.item("goods", g).base), cost(g))
+	return int(v)
+
+## Unloads everything and writes it on the invoice. Called by Settlement when the pilot came home.
+static func pay_out(r: Dictionary) -> void:
+	var n := Game.cargo_used()
+	if n == 0: return
+	r.lines.append(["Cargo delivered: %d unit%s" % [n, "" if n == 1 else "s"], worth()])
+	clear()
+
 static func clear() -> void: for g in Game.p.cargo.keys(): remove(g, have(g))
 
 ## What one unit cost on average, free ones included. 0 = nothing was paid, or none is aboard.

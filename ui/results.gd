@@ -92,7 +92,7 @@ func _build_side() -> void:
 		if line2 == "": line2 = "One of a kind. Pried from something large." if DB.part(q.id).get("unique", false) else "Salvaged part."
 		cards.append([DB.part(q.id).slot, Arms.title(q).to_upper(), line2, UiEcon.part_color(q), q])
 	for g in (r.get("crates", {}) if keeps else {}):
-		if int(r.crates[g]) > 0 and DB.has("goods", g): cards.append(["crate", "%d x %s" % [int(r.crates[g]), str(DB.item("goods", g).name).to_upper()], "Loaded into the hold, as far as it fits.", Color(DB.item("goods", g).color)])
+		if int(r.crates[g]) > 0 and DB.has("goods", g): cards.append(["crate", "%d x %s" % [int(r.crates[g]), str(DB.item("goods", g).name).to_upper()], "Sold on landing, as far as the hold went.", Color(DB.item("goods", g).color)])
 	if not keeps and int(r.get("total_pay", 0)) < 0: cards.append(["skull", "LESSON LEARNED", "Better guns are cheaper than funerals.", Ui.RED])
 	if not cards.is_empty() and keeps: UiPanel.make(side, Rect2(0, y, 500, 50), Ui.GOLD, func(c): Ui.caption(c, Vector2(0, 0), "FELL OFF THE BACK OF A WRECK" if cards.any(func(k): return k.size() > 4 or k[0] == "crate") else "ALSO", 28), {"frame": false})
 	if not cards.is_empty(): y += 64.0

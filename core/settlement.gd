@@ -4,7 +4,7 @@ class_name Settlement
 ## cuts [[text, share of the fee]], job [text, text], shift.
 ## The invoice, in the same dictionary: lines [[text, amount]], total_pay, grade, first, unlocked, bounties, got (parts that came aboard), and what single rules add
 ## (rep, note, goals, own_part, paint, mercy, told, rank, best).
-## Order: fee and story, or the repair bill; then companies and customs; only then a crash empties the hold, or there would be nothing left for customs to find.
+## Order: fee and story, or the repair bill; then companies and customs; only then the hold is paid out, or emptied by a crash, or there would be nothing left for customs to find.
 ## The co-pilot's cut is last.
 const REPORT := {"win": false, "money": 0, "kills": 0, "total": 0, "best_combo": 0, "time": 0.0, "loot": [], "crates": {}, "bosses": 0, "met": 0, "hits": 1, "razed": 0,
 	"overtime": 0, "specials": 0, "close": 0, "low": 0.0, "customs": "", "feats": {}, "dry": 0}
@@ -34,7 +34,8 @@ static func book(def: Dictionary, r: Dictionary) -> void:
 	if "bonus" in def.get("buffs", []): r.lines.append(["Hazard pay, 25%", int(wrecks * 0.25)])
 	Encounters.settle(def, r)
 	Customs.settle(r)                             # after Companies: Grave & Sons do not pay fines
-	if r.grade == "F" and not insured: _spill(r)
+	if r.win or keeps: Cargo.pay_out(r)
+	elif not insured: _spill(r)
 	Rifts.settle(def, r)
 	r.bounties = Bounties.settle(def, r)
 	var paint := Paint.find(r)

@@ -262,6 +262,12 @@ func hold() -> void:
 		ok(Cargo.have(g) == 0, way + ": still aboard: %d" % Cargo.have(g))
 		Encounters.apply({"goods": {g: 1}}, [])
 		ok(Cargo.have(g) == 1 and Cargo.cost(g) == 0.0, way + ": a free crate costs %.1f" % Cargo.cost(g))
+	# coming home pays for all of it: the fixed price, or what was paid if that was more
+	Game.p = Game.new_profile()
+	Cargo.add("noodles", 2, 200)
+	Cargo.add("scrap", 3)
+	var home := Game.finish_mission({"id": "x", "region": "earth"}, {"win": true, "money": 0, "kills": 1, "total": 9, "best_combo": 1, "crates": {"bolts": 1}})
+	ok(_delivered(home) == 200 + 3 * 20 + 92 and Game.p.cargo.is_empty(), "the hold brings %d" % _delivered(home))
 	# a full hold takes no more, and what did not fit is not in the books
 	Game.p = Game.new_profile()
 	ok(Cargo.add("scrap", 999, 0) == Game.cargo_max() and Cargo.room() == 0 and Cargo.add("noodles", 1, 50) == 0 and Cargo.cost("noodles") == 0.0, "a full hold")
@@ -747,7 +753,7 @@ func scan() -> void:
 		var had := int(Game.p.credits)
 		r.merge({"rep": {}}, true)
 		r = Game.finish_mission(DB.item("missions", "earth_2"), r)
-		ok(Game.p.cargo.has("fun") == (way in ["lost", "shot"]) and Game.p.cargo.get("scrap", 0) == 2, way + ": the hold")
+		ok(Game.p.cargo.is_empty() and _delivered(r) == (2920 if way in ["lost", "shot"] else 40), way + ": the hold, %d" % _delivered(r))
 		var money := 0
 		for l in r.lines: if "fine" in str(l[0]) or "buyer" in str(l[0]): money += int(l[1])
 		ok({"dumped": money == 0, "seized": money < 0, "lost": money > 0, "shot": money > 0}[way], "%s: money %d" % [way, money])
@@ -770,8 +776,13 @@ func smuggler() -> void:
 				var bonus: bool = r.lines.any(func(l): return "buyer" in str(l[0]) and int(l[1]) > 0)
 				ok(fine == (way == "seized"), what + "the fine")
 				ok(bonus == (win and way in ["lost", "shot"]), what + "the bonus")
-				var kept: bool = win or parcel
-				ok(Game.p.cargo.has("fun") == (kept and not way in ["dumped", "seized"]) and Game.p.cargo.has("scrap") == kept, what + "the hold")
+				var fun: bool = not way in ["dumped", "seized"]
+				if win: ok(Game.p.cargo.is_empty() and _delivered(r) == (2920 if fun else 40), what + "the hold is paid out")
+				else: ok(_delivered(r) == 0 and Game.p.cargo.has("fun") == (parcel and fun) and Game.p.cargo.has("scrap") == parcel, what + "the hold")
+
+## What the invoice pays for the hold.
+func _delivered(r: Dictionary) -> int:
+	return r.lines.reduce(func(a, l): return a + (int(l[1]) if str(l[0]).begins_with("Cargo delivered") else 0), 0)
 
 ## Every odd gun does what its card says.
 ## Every gun has a family of effects, the effects stay within their budget, and the music style is obeyed.
@@ -2003,9 +2014,8 @@ func jobs() -> void:
 	for secs in [100.0, 300.0, 200.0]:
 		var c := int(Game.p.credits)
 		var o := Game.finish_mission(Jobs.endless(), {"win": false, "money": 500, "kills": 50, "total": 80, "best_combo": 9, "time": secs, "shift": 2, "crates": {"noodles": 1}})
-		ok(int(Game.p.credits) == c + 500 and Game.p.cargo.has("noodles") and o.grade == "O", "overtime keeps everything")
+		ok(int(Game.p.credits) == c + 500 + _delivered(o) and _delivered(o) == 36 * (3 if secs == 100.0 else 1) and Game.p.cargo.is_empty() and o.grade == "O", "overtime keeps everything, crates too")
 	ok(Game.p.flags.endless.map(func(q): return int(q.time)) == [300, 200, 100] and int(Game.p.flags.endless_best.runs) == 3, "overtime table")
-	ok(int(Game.p.cargo.noodles) == 5, "overtime keeps crates")
 	Game.p.regions = ["earth", "moon", "mars", "ledger"]
 	var rng := RandomNumberGenerator.new()
 	for n in 8:
