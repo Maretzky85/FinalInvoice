@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Measures the balance of the whole game, area by area (docs/balance/README.md). Bots and rules only; what is fun, Maro says.
-usage: tools/measure.py [story guns ships money trade jobs hazard luck]   default: all of them, about ten minutes; most areas take one, money takes the longest
+usage: tools/measure.py [story guns ships money cargo jobs hazard luck]   default: all of them, about ten minutes; most areas take one, money takes the longest
        tools/measure.py --show     what was measured last, against the bands of docs/balance/areas.json
        tools/measure.py --page     writes build/balance/index.html, the page Maro answers on (docs/balance/README.md)
        tools/measure.py --check    does areas.json only name files and numbers that exist?
@@ -152,7 +152,7 @@ def rules(name):
             for t, d in re.findall(r"^ROW (\S+) (.*)", outs[0], re.M): tables[t].append({k: round(v, 1) if isinstance(v, float) else v for k, v in json.loads(d).items()})
         return [["res://tools/measure.tscn", "--", name]], done
     return make
-ALL = {"story": story, "guns": guns, "ships": ships, "money": money, "trade": rules("trade"), "jobs": jobs, "hazard": hazard, "luck": rules("luck")}
+ALL = {"story": story, "guns": guns, "ships": ships, "money": money, "cargo": rules("cargo"), "jobs": jobs, "hazard": hazard, "luck": rules("luck")}
 
 def verdict(m, v):
     return "?" if v is None else "low" if v < m.get("low", -1e9) else "high" if v > m.get("high", 1e9) else "ok"
@@ -183,7 +183,7 @@ def try_tools():
         ("career", ["res://tools/career.tscn", "--", "seed=3", "wars=1"], lambda o: len(re.findall(WAR, o, re.M)), 1),
         ("demo, a war", demo("mission=earth_1", "seed=3"), lambda o: len(flights(o)), 1),
         ("demo, a job", demo("job=patrol:earth:1", "n=1", "kit=1", "seed=3"), lambda o: len(flights(o)), 1)] + [
-        (n, ["res://tools/measure.tscn", "--", n], found(n), rules_keys(n)) for n in ("trade", "luck")]
+        (n, ["res://tools/measure.tscn", "--", n], found(n), rules_keys(n)) for n in ("cargo", "luck")]
     with ThreadPoolExecutor(3) as ex: outs = list(ex.map(lambda t: run(t[1], 60), todo))
     bad = trouble + [f"{n}: {read(o)} of {want} results could be read" for (n, _, read, want), o in zip(todo, outs) if read(o) != want]
     print("\n".join("TOOLS FAILED " + b for b in bad) or "TOOLS OK"); sys.exit(bool(bad))

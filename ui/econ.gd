@@ -77,14 +77,6 @@ static func outro(m: Dictionary) -> Array:
 	if o is Array: return o.map(func(x): return x if x is Dictionary else {"who": "accounts", "text": str(x)})
 	return [] if str(o) == "" else [{"who": "accounts", "text": str(o)}]
 
-## Gossip about a place not visited yet; the same all day.
-static func rumour(station: String) -> String:
-	var gs := Game.goods_here(station)
-	if gs.is_empty(): return ""
-	var h := hash("%s%d%d" % [station, int(Game.p.day) / 3, int(Game.p.seed)])
-	var g: Dictionary = gs[h % gs.size()]
-	return "Rumour has it %s goes for about %d here." % [g.name, int(round(float(g.prices[station]) / 10.0)) * 10]
-
 ## What a station does better than others, in one line; "" for ordinary ones.
 static func specialty(l: Dictionary) -> String:
 	var a := PackedStringArray()
@@ -92,7 +84,6 @@ static func specialty(l: Dictionary) -> String:
 		if l.id in w.get("only_at", []): a.append("sells the %s" % w.name)
 	var p: Dictionary = l.get("house_rules", {})
 	if p.has("repair"): a.append("repairs at %d%% of the price" % int(round(float(p.repair) * 100.0)))
-	if p.has("cut"): a.append("takes no cut of sales")
 	if p.get("no_police", false): a.append("no police")
 	for k in p.get("fee", {}): a.append("%s jobs pay +%d%%" % [{"chase": "train"}.get(k, k), int(round((float(p.fee[k]) - 1.0) * 100.0))])
 	if a.is_empty(): return ""

@@ -35,6 +35,7 @@ static func book(def: Dictionary, r: Dictionary) -> void:
 	if "bonus" in def.get("buffs", []): r.lines.append(["Hazard pay, 25%", int(wrecks * 0.25)])
 	Encounters.settle(def, r)
 	Customs.settle(def, r)                             # after Companies: Grave & Sons do not pay fines
+	Cargo.pay_old(r)
 	if r.win or keeps: Cargo.pay_out(r)
 	elif not insured: _spill(r)
 	Rifts.settle(def, r)

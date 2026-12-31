@@ -4,8 +4,8 @@ class_name Notebook
 const DIR := "user://feedback"
 const PATH := DIR + "/notes.jsonl"
 const GONE := DIR + "/gone.json"          ## ids of deleted notes that the server still has
-## Sections of the game, as in the plan: A flying, B upgrades, C ships, D loot, E story, F side missions, G town, H trade and travel, I first steps and menus.
-const PAGES := {"dock": "I", "story": "E", "jobs": "F", "outfit": "B", "sell": "B", "hangar": "C", "extras": "B", "paint": "C", "market": "H", "bar": "G", "news": "G"}
+## Sections of the game, as in the plan: A flying, B upgrades, C ships, D loot, E story, F side missions, G town, H cargo and travel, I first steps and menus.
+const PAGES := {"dock": "I", "story": "E", "jobs": "F", "outfit": "B", "sell": "B", "hangar": "C", "extras": "B", "paint": "C", "bar": "G", "news": "G"}
 const SCREENS := {"title": "I", "map": "H", "brief": "E", "mission": "A", "results": "A", "encounter": "H", "tale": "E", "loot": "D", "lab": "I"}
 
 ## Where the player is now: section, place in words, and what matters there.

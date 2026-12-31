@@ -58,7 +58,7 @@ static func facade(c: CanvasItem, role: String, r: Rect2, side: int, S: Dictiona
 		"bar": _bar(c, r, S)
 		"jobs": _jobs(c, r, S)
 		"hangar": _hangar(c, r, S)
-		"market": _market(c, r, S)
+		"news": _news(c, r, S)
 		"outfit": _outfit(c, r, S)
 	Ui.neon(c, PackedVector2Array([Vector2(x, r.end.y), Vector2(x, y), Vector2(x + w, y), Vector2(x + w, r.end.y)]), trim, 3.0, 0.7)
 
@@ -179,7 +179,7 @@ static func _hangar(c: CanvasItem, r: Rect2, S: Dictionary) -> void:
 			var px := r.position.x + 8 if s == 0 else r.end.x - 26
 			c.draw_colored_polygon(pv(Vector2(px, o.position.y + i * 26), [[0, 12], [18, 0], [18, 13], [0, 25]]), Ui.GOLD.darkened(0.12))
 
-static func _market(c: CanvasItem, r: Rect2, S: Dictionary) -> void:
+static func _news(c: CanvasItem, r: Rect2, S: Dictionary) -> void:
 	_window(c, Rect2(r.position + Vector2(20, 104), Vector2(r.size.x - 40, r.size.y - 170)), S)
 	var n := 8
 	for i in n:                                                              # awning
@@ -188,12 +188,11 @@ static func _market(c: CanvasItem, r: Rect2, S: Dictionary) -> void:
 		var q := PackedVector2Array([Vector2(a, r.position.y + 88), Vector2(b, r.position.y + 88), Vector2(b + (b - r.get_center().x) * 0.12, r.position.y + 126), Vector2(a + (a - r.get_center().x) * 0.12, r.position.y + 126)])
 		Ui.ink_poly(c, q, S.trim.darkened(0.15) if i % 2 == 0 else Color("f3ecd8"), 2.0)
 	box(c, r.position.x + 6, r.end.y - 66, r.size.x - 12, 66, S.wall.lightened(0.12), 4.0)
-	var gs := DB.all("goods")
-	for i in 5:                                                              # goods on the counter
-		var x := r.position.x + 24 + i * (r.size.x - 60) / 5.0
-		var col := Color(gs[(i * 3 + 1) % gs.size()].color)
-		if i % 2 == 0: Ui.icon(c, "crate", Vector2(x + 18, r.end.y - 86), 19, col)
-		else: for k in 3: c.draw_circle(Vector2(x + 6 + k * 13, r.end.y - 76 - (10 if k == 1 else 0)), 9, col, true, -1.0, true)
+	for i in 5:                                                              # papers on the counter, one pile higher than the other
+		var x := r.position.x + 22 + i * (r.size.x - 56) / 5.0
+		for k in 2 + (i * 3 + 1) % 4:
+			var p := Vector2(x + (k * 5) % 4, r.end.y - 72 - k * 7)
+			Ui.ink_poly(c, pv(p, [[0, 0], [38, 0], [38, 6], [0, 6]]), Ui.PAPER if k % 2 == 0 else Color("d9f4ff"), 1.5)
 
 static func _outfit(c: CanvasItem, r: Rect2, S: Dictionary) -> void:
 	var o := Rect2(r.position + Vector2(18, 70), Vector2(r.size.x - 110, r.size.y - 124))
@@ -208,7 +207,7 @@ static func _outfit(c: CanvasItem, r: Rect2, S: Dictionary) -> void:
 static func alive(c: CanvasItem, role: String, r: Rect2, S: Dictionary, t: float, heat: float, sign: String) -> void:
 	var on := 0.75 + 0.25 * sin(t * 5.0)
 	if fmod(t + r.position.x * 0.01, 5.3) < 0.09: on = 0.25                    # neon that needs a visit
-	var sc: Color = {"bar": Ui.PINK, "jobs": Ui.GOLD, "hangar": Ui.CYAN, "market": Ui.GREEN, "outfit": Ui.ORANGE}[role]
+	var sc: Color = {"bar": Ui.PINK, "jobs": Ui.GOLD, "hangar": Ui.CYAN, "news": Ui.GREEN, "outfit": Ui.ORANGE}[role]
 	var fs := 34
 	while fs > 22 and Ui.title_font().get_string_size(sign, 0, -1, fs).x > r.size.x - 44.0: fs -= 1
 	var b := Rect2(r.position + Vector2(10, 12), Vector2(r.size.x - 20, 44))
@@ -226,7 +225,7 @@ static func alive(c: CanvasItem, role: String, r: Rect2, S: Dictionary, t: float
 				for k in 3: c.draw_line(p + Vector2(7, 14 + k * 9), p + Vector2(pw - 8 - (k * 7) % 11, 15 + k * 9), Color(Ui.PAPER_INK, 0.6), 2.5)
 				c.draw_circle(p + Vector2(pw * 0.5, 4), 4, Ui.RED, true, -1.0, true)
 		"hangar": _hangar_live(c, r, S, t)
-		"market": _market_live(c, r, S, t)
+		"news": _news_live(c, r, S, t)
 		"outfit":
 			var m := r.position + Vector2(r.size.x * 0.40, -34)
 			var a := -0.55 + 0.38 * sin(t * 0.6)
@@ -275,14 +274,14 @@ static func _hangar_live(c: CanvasItem, r: Rect2, S: Dictionary, t: float) -> vo
 		c.draw_circle(p, 9, K, true, -1.0, true)
 		c.draw_circle(p, 7, Ui.ORANGE.lerp(Color.WHITE, 0.5 + 0.5 * cos(a)), true, -1.0, true)
 
-static func _market_live(c: CanvasItem, r: Rect2, S: Dictionary, t: float) -> void:
-	var tick := Rect2(r.position + Vector2(10, 60), Vector2(r.size.x - 20, 28))      # prices of the day
+static func _news_live(c: CanvasItem, r: Rect2, S: Dictionary, t: float) -> void:
+	var tick := Rect2(r.position + Vector2(10, 60), Vector2(r.size.x - 20, 28))      # the headline runs past
 	c.draw_rect(tick, Color("06120c"))
-	var gs := Game.goods_here()
-	if not gs.is_empty():
-		var i := int(t / 1.6) % gs.size()
-		var u := fmod(t, 1.6)
-		Ui.text(c, tick.position + Vector2(8, 0), "%s %d" % [gs[i].name, Game.price(gs[i].id)], 22, Color(Ui.GREEN, clampf(minf(u, 1.6 - u) * 6.0, 0.0, 1.0)), {"w": tick.size.x - 16.0, "al": 1})
+	var news := News.today()
+	if not news.is_empty():
+		var i := int(t / 3.2) % news.size()
+		var u := fmod(t, 3.2)
+		Ui.text(c, tick.position + Vector2(8, 0), str(news[i].head), 20, Color(Ui.GREEN, clampf(minf(u, 3.2 - u) * 6.0, 0.0, 1.0)), {"w": tick.size.x - 16.0, "al": 1})
 	var m := Vector2(r.position.x + r.size.x * 0.2, r.position.y - 2)              # crane on the roof
 	var top := m - Vector2(0, 112)
 	for w in [[13.0, K], [7.0, Ui.GOLD]]:

@@ -3,16 +3,16 @@ extends UiPage
 var company: UiBtn
 
 func open() -> void:
-	var news := Trade.news()
+	var news := News.today()
 	UiPanel.make(self, Rect2(0, 10, 1090, size.y - 16), Ui.GOLD, func(c):
 		var w: float = c.size.x
 		Ui.text(c, Vector2(36, 18), "TODAY'S NEWS", 52, Ui.GOLD, {"title": true})
-		Ui.text(c, Vector2(38, 82), "News moves the prices on the market.", 26, Ui.DIM)
-		if news.is_empty(): Ui.text(c, Vector2(38, 150), "None today. Prices are only normally unfair.", 30, Ui.TEXT)
+		Ui.text(c, Vector2(38, 82), "All of it is true, or was until we printed it.", 26, Ui.DIM)
+		if news.is_empty(): Ui.text(c, Vector2(38, 150), "None today. Things are only normally unfair.", 30, Ui.TEXT)
 		var y := 146.0
 		for i in mini(5, news.size()):
-			var e: Dictionary = news[-1 - i]
-			UiCompany.headline(c, Vector2(38, y), w - 90.0, e, UiCompany.goods_of(e))
+			var e: Dictionary = news[i]
+			UiCompany.headline(c, Vector2(38, y), w - 90.0, e)
 			Ui.text(c, Vector2(76, y + 38), e.text, 25, Ui.DIM, {"w": w - 130.0})
 			c.draw_line(Vector2(38, y + 84), Vector2(w - 44, y + 84), Color(Ui.GOLD, 0.25), 2.0)
 			y += 104.0)

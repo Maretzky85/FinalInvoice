@@ -12,13 +12,12 @@ static func open_now(k: String) -> bool:
 		"jobs": return n >= 1
 		"extras", "paint": return open_now("hangar")
 		"news": return n >= 2
-		"market": return n >= 2 or Game.cargo_used() > 0
 		"hangar": return n >= 3 or Game.p.ships.size() > 1 or Loadout.ship_stock().any(func(s): return not s.id in Game.p.ships and int(s.price) <= int(Game.p.credits))
 		"bar": return n >= 4
 	return true
 
 static func opens(k: String) -> String:
-	var left: int = {"jobs": 1, "market": 2, "news": 2, "hangar": 3, "extras": 3, "paint": 3, "bar": 4}.get(k, 0) - int(Game.p.stats.missions)
+	var left: int = {"jobs": 1, "news": 2, "hangar": 3, "extras": 3, "paint": 3, "bar": 4}.get(k, 0) - int(Game.p.stats.missions)
 	return "after your next flight" if left <= 1 else "in %d flights" % left
 
 ## Dolores talks to this pilot. Not in the lab, and only if the options let her explain.

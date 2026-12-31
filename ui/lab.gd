@@ -281,7 +281,7 @@ func _page_port() -> void:
 	list.heading("THE PORT", Ui.GREEN, "What you buy there stays on the ship of the lab.")
 	_row("GO THERE", _port, {"sub": "%s, day %d. Shops, workshop and jobs. Its menu leads back here." % [DB.item("stations", Game.p.station).name, int(Game.p.day)], "accent": Ui.GREEN})
 	_do("MORE MONEY", func(): Game.pay(100000), "Printed. Do not hold it against the light.", {"right": "+100 000", "sub": "Now: %s" % Ui.cr(int(Game.p.credits))})
-	_do("NEXT DAY", func(): Game.p.day = int(Game.p.day) + 1, "It is tomorrow. New jobs, new prices.", {"right": "Day %d" % int(Game.p.day)})
+	_do("NEXT DAY", func(): Game.p.day = int(Game.p.day) + 1, "It is tomorrow. New jobs, new headlines.", {"right": "Day %d" % int(Game.p.day)})
 	_do("ALL SHIPS, PLACES AND PAINT JOBS", Dev.open_all, "Everything is open. The paint is under SHIP in the port.")
 	_switch("SHORT SHELF", Shelf.short(), func():
 		Game.settings.short_shelf = not Shelf.short()

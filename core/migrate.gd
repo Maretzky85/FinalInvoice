@@ -1,8 +1,9 @@
 class_name Migrate
 ## Brings files of older versions up to date in the one place where each is read; everything else knows only today's names.
 ## A new format: raise VERSION, add a step for the number before it, and a file of the old kind to the test "migrate".
+## 3: the trading market is gone. The hold is paid out on the next invoice, for what was paid or the fixed price if that is more.
 ## 2: the words of GLOSSARY.md. Until then "overtime" was The Endless Shift and "fury" the overtime bar.
-const VERSION := 2
+const VERSION := 3
 
 static func is_old(d: Dictionary) -> bool: return int(d.get("version", 1)) < VERSION
 
@@ -19,8 +20,19 @@ static func profile(d: Dictionary) -> Dictionary:
 		if f.get("last_job") is Dictionary and f.last_job.get("kind") == "overtime": f.last_job.kind = "endless"
 		if f.get("module") == "fury_plus": f.module = "overtime_plus"
 		if f.get("modules") is Array: f.modules = f.modules.map(func(id): return "overtime_plus" if id == "fury_plus" else id)
+		_close_market(d, f)
 	d.version = VERSION
 	return d
+
+static func _close_market(d: Dictionary, f: Dictionary) -> void:
+	var paid = f.get("paid")
+	var owed := 0.0
+	if d.get("cargo") is Dictionary:
+		for g in d.cargo: if DB.has("goods", g): owed += int(d.cargo[g]) * maxf(float(DB.item("goods", g).base), float(paid.get(g, 0.0)) if paid is Dictionary else 0.0)
+		d.cargo = {}
+	if owed > 0.0: f.owed = int(owed)
+	for k in ["paid", "prices", "depth", "news", "news_day", "news_next", "smuggle_day"]: f.erase(k)
+	if f.get("dock_lit") is Array: f.dock_lit.erase("market")
 
 ## settings.json: the player's own keys and buttons. "pads" at the top is from before every gamepad had its page (core/pad_book.gd).
 static func settings(d: Dictionary) -> Dictionary:

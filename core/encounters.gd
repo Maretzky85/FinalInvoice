@@ -3,7 +3,7 @@ class_name Encounters
 ## {id, name, art{model, sign, bg}, text(what you see), who + say(speaker), once, weight, rest(hops before it may repeat), if{}, choices[]}
 ## if: regions[], credits_min(units), cargo_min, illegal(bool), good, room, rep{company: min}, rep_max{company: max}, flag, no_flag, passenger, pass_hops, missions_min, deaths_min, done, not_done
 ## choice: {t(label), hint, cost{cr(units), any(units of cargo), goods{id: n}}, if{}, out[{w, text, who, fx{}}]}
-## fx: cr(units), goods{id: n}, lose(share of the cargo), lose_illegal, part(tier above the region's), rep{company: n}, buff[ids], news(id), flag[names], unflag[names],
+## fx: cr(units), goods{id: n}, lose(share of the cargo), lose_illegal, part(tier above the region's), rep{company: n}, buff[ids], news(id: a headline, core/news.gd), flag[names], unflag[names],
 ##     passenger(id or ""), days, intel(one true rumour, core/people.gd), fight{pay(units), hp, name, text, win{fx}}
 ## Goods a choice costs come out of the hold; what is missing is bought on the spot at its fixed price, so an empty hold closes no door.
 ## A money unit (cr) is worth unit(region): the same joke costs more on Mars.
@@ -209,7 +209,7 @@ static func apply(fx: Dictionary, chips: Array) -> Dictionary:
 					if not b in f.buffs: f.buffs.append(b)
 					chips.append(["Next mission: %s" % DB.item("buffs", b).name, 1 if DB.item("buffs", b).good else -1])
 			"news":
-				Trade.start(v)
+				News.start(v)
 				chips.append(["News: %s" % str(DB.item("news", v).head).capitalize(), 0])
 			"flag", "unflag":
 				if not f.has("enc_flags"): f.enc_flags = {}

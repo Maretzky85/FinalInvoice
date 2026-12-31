@@ -7,7 +7,7 @@ const PAGES := {                 ## id: [section, title, script]
 	"story": [1, "STORY", "res://ui/page_jobs.gd"], "jobs": [1, "SIDE JOBS", "res://ui/page_jobs.gd"],
 	"outfit": [2, "WORKSHOP", "res://ui/page_workshop.gd"], "sell": [2, "SELL", "res://ui/page_sell.gd"],
 	"hangar": [2, "SHIPS", "res://ui/page_hangar.gd"], "extras": [2, "EXTRAS", "res://ui/page_extras.gd"], "paint": [2, "PAINT", "res://ui/page_paint.gd"],
-	"market": [3, "MARKET", "res://ui/page_market.gd"], "bar": [3, "BAR", "res://ui/page_bar.gd"], "news": [3, "NEWS", "res://ui/page_news.gd"]}
+	"news": [3, "NEWS", "res://ui/page_news.gd"], "bar": [3, "BAR", "res://ui/page_bar.gd"]}
 
 static func section(id: String) -> int: return PAGES[id][0]
 static func title(id: String) -> String: return PAGES[id][1]

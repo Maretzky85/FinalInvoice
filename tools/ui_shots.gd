@@ -184,7 +184,7 @@ func run() -> void:
 		sample()
 		Game.goto("base", {"tab": n})
 		await shot("base_" + n, 1.4)
-		if n in ["outfit", "hangar", "market"]:
+		if n in ["outfit", "hangar"]:
 			await press("ui_right")
 			await press("ui_down")
 			await press("ui_down")
@@ -319,13 +319,11 @@ func run() -> void:
 		sample()
 		worldly()
 		Game.goto("base")
-		await shot("base_news", 1.4)
+		await shot("base_news_dock", 1.4)
 		await press("ui_up")
 		await press("ui_up")
 		await press("ui_accept")
 		await shot("base_news_clients", 0.6)
-		Game.goto("base", {"tab": "market"})
-		await shot("base_news_market", 1.2)
 		Game.goto("map")
 		await shot("base_news_map", 1.2)
 	if want("enc"):

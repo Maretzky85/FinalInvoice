@@ -8,7 +8,7 @@ const PAGES := [
 		["coin", "ffd23a", "2. MONEY", "Wrecks and the fee pay. Fee in full from about half of all wrecks. Losing costs a repair bill, never your ship or your guns."],
 		["up", "4dff9a", "3. GET STRONGER", "SHIP, then WORKSHOP, after every flight or two. Main gun first, then shield and generator, then sidekicks."],
 		["skull", "ff4a5a", "4. STUCK?", "Fly an extra job with one or two skulls, upgrade, try again. A lost war gets a little easier each time."],
-		["ship", "c45cff", "5. ALL THE REST IS OPTIONAL", "Trading, the bar, companies, other systems, rifts. More money, odd parts, good stories. You can finish without them."],
+		["ship", "c45cff", "5. ALL THE REST IS OPTIONAL", "The bar, companies, other systems, rifts. More money, odd parts, good stories. You can finish without them."],
 		["check", "28e6ff", "LOST THE THREAD?", "In any port: open the menu and ask WHAT SHOULD I DO NOW? Dolores looks at your ship and your money and tells you."]]],
 	["FLYING", "Six things you need. The rest is optional.", [
 		["ship", "28e6ff", "FLY AND SHOOT", "Hold {fire} to fire. Only the middle of your ship can be hit, so narrow gaps are fine."],
@@ -48,7 +48,7 @@ const PAGES := [
 		["crate", "ff5fa8", "EXTRA JOBS", "A new list after every flight. The skulls show the danger. One or two at the start."],
 		["up", "4dff9a", "WORKSHOP", "Try any gun or level before you pay. Until you fly you get all your money back, after that 70%. Finds bring scrap value."],
 		["front", "28e6ff", "LEVELS 3, 5 AND 7", "A gun gets one free modification at each. Choose it in the WORKSHOP. It works all the time, unlike the bonuses of a combo."],
-		["crate", "ffb35a", "TRADE", "Optional. Buy where it is cheap and sell where it is dear."],
+		["crate", "ffb35a", "CARGO", "Crates go into your hold. Land safely and all of it is paid out. Crash and it is gone."],
 		["skull", "ff4a5a", "WHEN YOU CRASH", "You lose some money, never your ship or guns. A story job gets a little easier with every try."]]],
 	["LOOT AND EXTRAS", "Found, not bought. Usually not returned either.", [
 		["crate", "4aa8ff", "BRIEFCASES", "The light shows how good it is: white, green, blue, purple, orange. Elites always carry one."],
@@ -75,12 +75,12 @@ const PAGES := [
 		["special", "fff0a0", "CLOSE CALLS", "Bullets that just miss you fill the overtime bar a little and keep your combo alive."],
 		["star", "ff4f7b", "YOUR OWN SMALL PRINT", "On the jobs page, press {alt} on a job and make it harder. Each line raises the fee, and together they earn you an extra part."],
 		["check", "ffd23a", "THREE GOALS", "Every story mission has three. You can fly it again for them. Each pays once, all three bring a good part."],
-		["skull", "ff4d6d", "CONTRABAND", "With illegal goods aboard, customs may stop you in flight. Throw them out (hold {swap}), stay out of the light, or shoot."],
-		["coin", "4dff9a", "GETTING THROUGH", "If the goods get past a patrol, the buyer adds a fifth of their value. If they are found, you lose them and pay a fine."]]],
+		["skull", "ff4d6d", "CONTRABAND", "A smuggling job, or illegal goods in your hold: customs will stop you in flight. Throw them out (hold {swap}), stay out of the light, or shoot."],
+		["coin", "4dff9a", "GETTING THROUGH", "The box got through: you get the whole fee. Overboard: no fee. Found: no fee, and a fine."]]],
 	["COMPANIES", "Four of them own the ports and hand out the extra jobs. You never have to choose one.", [
 		["star", "ffd23a", "WHAT THEY THINK OF YOU", "Each company has an opinion of you, from -100 to 100. You start at 0. It never costs you a story job."],
 		["up", "4dff9a", "HOW IT GOES UP", "Fly an extra job for a company and it likes you more. Its rival likes you a little less. Failing costs 3."],
-		["coin", "ffd23a", "FRIENDS", "Their ports sell you parts for less, take a smaller cut when you trade, and add a tip to the fee."],
+		["coin", "ffd23a", "FRIENDS", "Their ports sell you parts for less and add a tip to the fee."],
 		["skull", "ff4a5a", "ENEMIES", "At -30 and below: higher prices in their ports, and ambushes on the way there."],
 		["lock", "c45cff", "THE PERK", "From 50 up you get one extra: safe cargo, free towing, half an overtime bar, or fewer ambushes."],
 		["coin", "ff5fa8", "GIFTS", "On the companies page you can buy +8 opinion with money, up to 40. Pure luxury. Buy guns first."]]]]

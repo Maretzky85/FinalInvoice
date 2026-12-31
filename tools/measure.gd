@@ -1,12 +1,12 @@
 extends Node
-## Numbers that need the rules but no flight: trade and luck. Run by tools/measure.py; prints VALUE key number and ROW table {json}.
+## Numbers that need the rules but no flight: cargo and luck. Run by tools/measure.py; prints VALUE key number and ROW table {json}.
 const DAYS := 40
 const ROLLS := 4000
 
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
-	if "trade" in OS.get_cmdline_user_args(): trade()
+	if "cargo" in OS.get_cmdline_user_args(): cargo()
 	if "luck" in OS.get_cmdline_user_args(): luck()
 	get_tree().quit()
 
@@ -16,49 +16,23 @@ func middle(a: Array) -> float:
 	a.sort()
 	return float(a[a.size() / 2]) if not a.is_empty() else 0.0
 
-## The best deal between two stations, for a pilot who knows every price: what a day of trading can bring at most, against a day with a job of two skulls.
-func trade() -> void:
+## What the hold is good for: a delivery in the ship with the largest hold against one in the ship of that region, and what an average crate brings.
+func cargo() -> void:
+	var goods := DB.all("goods")
+	var legal := goods.filter(func(g): return not g.get("illegal", false))
+	var honest: float = legal.reduce(func(a, g): return a + float(g.base), 0.0) / legal.size()
+	var crate: float = honest + (goods.reduce(func(a, g): return a + float(g.base), 0.0) / goods.size() - honest) * 0.3          # play/pickups.gd: three in ten may be contraband
 	for i in [1, 2, 3, 4]:
 		var reg: String = Region.ORDER[i - 1]
-		var legal := []
-		var smuggled := []
-		var risks := []
-		var best_goods := {}
-		for sd in 3:
-			Game.p = Dev.career(i)
-			Game.p.seed = 1000 + sd * 77
-			for day in range(3, DAYS, 3):
-				Game.p.day = day
-				var best := [0.0, 0.0]
-				var risk := 0.0
-				var what := ""
-				for a in DB.all("stations"):
-					if a.region != reg or not Systems.station_open(a.id): continue
-					Game.p.station = a.id
-					for g in Game.goods_here(a.id):
-						Game.p.station = a.id
-						var n := Trade.affordable(g.id, Cargo.room())
-						if n == 0: continue
-						var cost := Trade.buy_cost(g.id, n)
-						for b in DB.all("stations"):
-							if b.id == a.id or not g.prices.has(b.id) or not Systems.station_open(b.id): continue
-							var took := maxi(1, Systems.days_total(a.id, b.id))
-							var got := (Trade.sell_value(g.id, n, b.id) - cost) / float(took)
-							var k := 1 if g.get("illegal", false) else 0
-							if got > best[k]:
-								best[k] = got
-								if k == 0:
-									risk = clampf(0.08 + n * float(g.base) / 25000.0, 0.0, 0.55)
-									what = g.id
-				legal.append(best[0])
-				smuggled.append(best[1])
-				risks.append(risk)
-				best_goods[what] = int(best_goods.get(what, 0)) + 1
-		var job := Jobs.quote(Jobs.make("patrol", reg, 5, Pilot.power(), 2))
-		value("trade.share." + reg, middle(legal) / job)
-		value("trade.smuggle." + reg, middle(smuggled) / job)
-		value("trade.risk." + reg, middle(risks) * 100.0)
-		row("trade", {"region": reg, "purse": int(Game.p.credits), "hold": Game.cargo_max(), "best deal a day": int(middle(legal)), "contraband a day": int(middle(smuggled)), "job fee": job, "usual good": best_goods.keys().reduce(func(x, y): return x if best_goods[x] >= best_goods[y] else y)})
+		Game.p = Dev.career(i)
+		var job := Jobs.make("courier", reg, 5, Pilot.power(), 2)
+		var own: String = Game.p.ship
+		var fee := Jobs.quote(job)
+		var hold := Game.cargo_max()
+		Game.p.ship = "mule"
+		value("cargo.mule." + reg, float(Jobs.quote(job)) / Jobs.quote(Jobs.make("patrol", reg, 5, Pilot.power(), 2)))
+		value("cargo.crate." + reg, crate / fee * 100.0)
+		row("cargo", {"region": reg, "ship": DB.item("ships", own).name, "hold": hold, "delivery pays": fee, "in the Mule": Jobs.quote(job), "average crate": int(crate)})
 
 ## What briefcases hold, and whether the pilot of that region has a use for it.
 func luck() -> void:

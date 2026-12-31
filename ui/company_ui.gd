@@ -43,35 +43,22 @@ static func tone(v: int) -> Color: return Ui.GREEN if v >= 10 else (Ui.RED if v 
 
 ## What a station owner's opinion does here, in one line.
 static func terms(id: String) -> String:
-	var a := PackedStringArray(["takes %d%% of sales" % int(round(Trade.cut_for(id) * 100.0))])
+	var a := PackedStringArray()
 	var k := int(round(clampf(Companies.rep(id) / 80.0, -1.0, 1.0) * 10.0))
 	if k > 0: a.append("parts %d%% off" % k)
 	elif k < 0: a.append("parts +%d%%" % -k)
 	if Companies.rep(id) <= Companies.ANGRY: a.append("sends ambushes")
-	return ", ".join(a)
+	return "asks normal prices" if a.is_empty() else ", ".join(a)
 
-## One headline with its effect. Returns its width.
-static func headline(c: CanvasItem, at: Vector2, w: float, e: Dictionary, here := "") -> void:
-	var up: bool = float(e.mul) > 1.0
-	var k := Ui.ORANGE if up else Ui.GREEN
-	Ui.icon(c, "up" if up else "down", at + Vector2(13, 17), 12, k)
-	var tail := "%s%d%%, %d day%s" % ["+" if up else "", int(round((float(e.mul) - 1.0) * 100.0)), e.left, "" if e.left == 1 else "s"]
-	var tw := Ui.title_font().get_string_size(tail, 0, -1, 27).x
-	Ui.text(c, at + Vector2(w - tw, 1), tail, 27, k, {"title": true})
-	Ui.text(c, at + Vector2(38, 2), str(e.head) + ("" if here == "" else ". " + here), 25, Ui.TEXT, {"w": w - tw - 60.0})
+## One headline.
+static func headline(c: CanvasItem, at: Vector2, w: float, e: Dictionary) -> void:
+	Ui.icon(c, "star", at + Vector2(13, 17), 11, Ui.GOLD)
+	Ui.text(c, at + Vector2(38, 2), str(e.head), 26, Ui.TEXT, {"title": true, "w": w - 40.0})
 
 ## The news box: one or two headlines; a single one gets its punchline.
 static func news_box(c: CanvasItem, w: float, news: Array) -> void:
-	if news.is_empty(): return
-	if news.size() == 1:
-		headline(c, Vector2(30, 14), w, news[0], goods_of(news[0]))
-		Ui.text(c, Vector2(68, 54), news[0].text, 25, Ui.DIM, {"w": w - 50.0})
-		return
-	for i in mini(2, news.size()): headline(c, Vector2(30, 14 + i * 40), w, news[-1 - i], goods_of(news[-1 - i]))
-
-## Names of the goods an event touches: "Decaf, Bolts".
-static func goods_of(e: Dictionary) -> String:
-	return ", ".join(PackedStringArray(e.goods.map(func(g): return str(DB.item("goods", g).name)))) + (" on %s" % str(DB.item("regions", e.region).name).capitalize() if e.has("region") else "")
+	if news.size() == 1: Ui.text(c, Vector2(68, 54), news[0].text, 25, Ui.DIM, {"w": w - 50.0})
+	for i in mini(2, news.size()): headline(c, Vector2(30, 14 + i * 40), w, news[i])
 
 ## The client list: reputation, perks and a gift button each.
 static func open(screen: UiScreen, done := Callable()) -> void:

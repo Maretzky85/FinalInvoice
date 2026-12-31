@@ -136,49 +136,13 @@ func book(n: int, what: String, income := true) -> void:
 	if n > 0 and income: p.stats.earned = int(p.stats.earned) + n
 	if n != 0 and what != "": receipt.emit(n, what)
 
-# ---------- market ----------
+# ---------- the hold ----------
 func cargo_used() -> int:
 	var n := 0
 	for g in p.cargo: n += int(p.cargo[g])
 	return n
 
 func cargo_max() -> int: return int(DB.item("ships", p.ship).cargo)
-
-func goods_here(station := "") -> Array:
-	var l: String = station if station != "" else p.station
-	return DB.all("goods").filter(func(g): return g.prices.has(l))
-
-## Unit price: base for that station, moved up to +-25% by day, then by news and your own orders (core/trade.gd).
-func price(good: String, station := "", day := -1, extra := 0.0) -> int:
-	var l: String = station if station != "" else p.station
-	var g: Dictionary = DB.item("goods", good)
-	if not g.prices.has(l): return 0
-	var d: int = day if day >= 0 else int(p.day)
-	var h := hash("%s|%s|%d|%d" % [good, l, d / 2, int(p.seed)])
-	return Trade.adjust(float(g.prices[l]) * (1.0 + (float(h % 1000) / 1000.0 - 0.5) * 0.5 * float(g.get("swing", 1.0))), good, l, extra)
-
-func buy_good(good: String, n := 1) -> int:
-	n = Trade.affordable(good, mini(n, Cargo.room()))
-	if n <= 0: return 0
-	var paid := Trade.buy_cost(good, n)
-	book(-paid, "%d x %s" % [n, DB.item("goods", good).name])
-	Trade.moved(good, n)
-	Cargo.add(good, n, paid)
-	changed.emit()
-	return n
-
-func sell_good(good: String, n := 1) -> int:
-	n = Cargo.remove(good, n)
-	if n <= 0: return 0
-	var got := Trade.sell_value(good, n)
-	Trade.moved(good, -n)
-	pay(got, "%d x %s, sold" % [n, DB.item("goods", good).name])
-	return n
-
-func cargo_value() -> int:
-	var v := 0
-	for g in p.cargo: v += int(p.cargo[g]) * int(DB.item("goods", g).get("base", 50))
-	return v
 
 # ---------- travel ----------
 func station_open(id: String) -> bool:
@@ -192,12 +156,12 @@ func travel(to: String) -> Dictionary:
 	var took := Systems.days(p.station, to)
 	Loadout.takeoff()
 	p.station = to
-	if took == 0:                      # a local flight with an empty hold: no day, no trouble
+	if took == 0:                      # a local flight: no day, no trouble
 		changed.emit()
 		save()
 		return {}
 	p.day = int(p.day) + took
-	var risk := clampf(0.08 + cargo_value() / 25000.0, 0.0, 0.55)
+	var risk := clampf(0.08 + Cargo.worth() / 25000.0, 0.0, 0.55)
 	for g in p.cargo:
 		if DB.item("goods", g).get("illegal", false) and not Systems.house_rule("no_police", false, to): risk = minf(0.7, risk + 0.15)
 	risk = Companies.ambush_risk(risk, to)

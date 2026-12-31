@@ -23,7 +23,7 @@
  "desc":"Home for retired mercenaries. Residents may keep pets, grudges, and one tank each.",
  "bar":{"name":"HAPPY HOUR (4 TO 4.15)","drink":{"name":"Prune Juice, Armed","buff":"tonic","cr":0.8,"line":"The glass has a pin in it. You drink fast. You will be angry until Thursday."}},
  "keeper":{"id":"bingo","name":"COLONEL BINGO","lines":["In my day we had to duck manually.","I have been shot down fourteen times. Fifteen. Is it still today?","Two fat ladies, eighty-eight. They fly wing for me on Sundays.","We fix ships for fun here. Crash as often as you like, it gets them out of bed.","Speak into this ear. The other one is on a beach on Titan."]}},
-{"id":"haven_shell","company":"legal","order":26,"system":"haven","name":"SHELL COMPANY","region":"mars","tech":4,"pos":[0.36,0.42],"look":"haven","loves":["escort","chase"],"house_rules":{"cut":0},
+{"id":"haven_shell","company":"legal","order":26,"system":"haven","name":"SHELL COMPANY","region":"mars","tech":4,"pos":[0.36,0.42],"look":"haven","loves":["escort","chase"],"house_rules":{},
  "desc":"Forty floors of marble inside an enormous seashell. Inside that, a smaller company.",
  "bar":{"name":"THE DEDUCTIBLE","drink":{"name":"Liquid Assets","buff":"overcharge","cr":1.3,"line":"There is gold leaf in it. There is also a small lawyer in it. Your shield now has a holding company."}},
  "keeper":{"id":"nominee","name":"SIGNOR NOMINEE","lines":["I own nothing here. I sign for everything. It is very restful.","We take no cut. We would not even know how to spell it.","That pistol is a registered charity. It has been very generous.","Your ship is now based in a cupboard on Io. Congratulations on the savings.","I am the director of nine thousand companies and one very tired pen."]}},

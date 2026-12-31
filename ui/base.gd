@@ -31,7 +31,6 @@ func _init() -> void:
 	fresh = Systems.update()
 	arriving = Game.p.flags.get("landed", "") != Game.p.station
 	Game.p.flags.landed = Game.p.station
-	Trade.note(Game.p.station)
 	Bounties.board()                              # saved now, so that the rewards on show stay the same
 	Game.save()
 

@@ -2,9 +2,9 @@ extends UiPage
 ## The station as a place: five buildings, your ship on its pad, the keeper, the next story job (focused on arrival, so a mission is one press away).
 ## A building opens the page of the same id (UiPort). Everything else has its own page: keep this one calm.
 const PARTS := {                 ## building: left edge and width (of 1840), height share, how far in front, visible flank
-	"jobs": [372, 288, 0.80, 14, 1], "hangar": [706, 428, 0.84, 0, 0], "market": [1180, 288, 0.80, 14, -1],
+	"jobs": [372, 288, 0.80, 14, 1], "hangar": [706, 428, 0.84, 0, 0], "news": [1180, 288, 0.80, 14, -1],
 	"bar": [8, 312, 0.92, 28, 1], "outfit": [1520, 312, 0.92, 28, -1]}
-const NAMES := {"bar": "BAR", "jobs": "SIDE JOBS", "hangar": "SHIPS", "market": "MARKET", "outfit": "WORKSHOP"}
+const NAMES := {"bar": "BAR", "jobs": "SIDE JOBS", "hangar": "SHIPS", "news": "NEWS", "outfit": "WORKSHOP"}
 var S := {}
 var ground := 0.0                ## baseline of the back row
 var spots := {}
@@ -21,7 +21,7 @@ func open() -> void:
 	S = StationArt.style(base.station.get("look", "port"))
 	ground = h - 356.0
 	UiPanel.make(self, Rect2(Vector2.ZERO, size), Ui.CYAN, _plaza, {"frame": false})
-	for k in ["jobs", "hangar", "market", "bar", "outfit"]:
+	for k in ["jobs", "hangar", "news", "bar", "outfit"]:
 		var a: Array = PARTS[k]
 		var b := Building.new()
 		b.role = k
@@ -57,7 +57,7 @@ func open() -> void:
 	_keeper(h)
 	_story(h)
 	_tags()
-	var row := ["bar", "jobs", "hangar", "market", "outfit"].map(func(k): return spots[k])
+	var row := ["bar", "jobs", "hangar", "news", "outfit"].map(func(k): return spots[k])
 	for i in row.size():
 		var b: Control = row[i]
 		b.focus_neighbor_left = b.get_path_to(row[posmod(i - 1, row.size())])
@@ -92,7 +92,7 @@ func _note(k: String) -> String:
 			var n: int = base.tempt.can
 			return "%d upgrade%s in reach" % [n, "" if n == 1 else "s"] if n > 0 else "Try before you pay"
 		"hangar": return "%d ship%s in stock" % [Loadout.ship_stock().size(), "" if Loadout.ship_stock().size() == 1 else "s"]
-	return "Hold %d / %d" % [Game.cargo_used(), Game.cargo_max()]
+	return "%d headlines" % News.today().size()
 
 # ---------- the place ----------
 func _plaza(c: Control) -> void:
@@ -200,7 +200,7 @@ func _tags() -> void:
 
 ## Back from a building: still in front of it. On arrival: the next job.
 func grab() -> void:
-	var k: String = {"story": "jobs", "extras": "outfit", "sell": "outfit", "paint": "hangar", "news": "bar"}.get(base.came, base.came)
+	var k: String = {"story": "jobs", "extras": "outfit", "sell": "outfit", "paint": "hangar"}.get(base.came, base.came)
 	Ui.grab(spots.get(k, plate))
 
 func refresh() -> void:

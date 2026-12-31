@@ -199,9 +199,9 @@ func tape() -> void:
 func migrate() -> void:
 	var path := Game.save_path(97)
 	var kept := path.replace(".json", ".v1.json")
-	var old := JSON.stringify({"version": 1, "difficulty": "hard", "credits": 4321, "day": 9, "seed": 77, "loc": "moon_casino", "ship": "mule", "ships": ["sparrow", "mule"], "stash": [{"id": "vulcan", "lvl": 3, "clause": "overtime", "found": true}],
+	var old := JSON.stringify({"version": 1, "difficulty": "hard", "credits": 4321, "day": 9, "seed": 77, "loc": "moon_casino", "cargo": {"noodles": 3, "scrap": 2, "gone": 4}, "ship": "mule", "ships": ["sparrow", "mule"], "stash": [{"id": "vulcan", "lvl": 3, "clause": "overtime", "found": true}],
 		"done": ["earth_1", "earth_2"], "regions": ["earth", "moon"], "stats": {"kills": 50, "missions": 12, "contracts": 7},
-		"flags": {"used_fury": true, "overtime": [{"time": 300, "kills": 9, "money": 5, "shift": 2, "day": 3}], "overtime_best": {"time": 300, "kills": 9, "money": 5, "runs": 4}, "last_job": {"kind": "overtime", "win": false}, "module": "fury_plus", "modules": ["ram", "fury_plus"], "rep": {"grave": 12}}})
+		"flags": {"used_fury": true, "overtime": [{"time": 300, "kills": 9, "money": 5, "shift": 2, "day": 3}], "overtime_best": {"time": 300, "kills": 9, "money": 5, "runs": 4}, "last_job": {"kind": "overtime", "win": false}, "module": "fury_plus", "modules": ["ram", "fury_plus"], "rep": {"grave": 12}, "paid": {"noodles": 50.0, "scrap": 5}, "prices": {"earth_port": {"noodles": [20, 3]}}, "depth": {}, "news": [{"id": "air_leak", "until": 12}], "news_day": 9, "dock_lit": ["jobs", "market"]}})
 	FileAccess.open(path, FileAccess.WRITE).store_string(old)
 	ok(str(Game.peek_slot(97).station) == "moon_casino" and FileAccess.get_file_as_string(path) == old and not FileAccess.file_exists(kept), "a look at an old file changes nothing on disk")
 	ok(Game.load_slot(97), "an old file loads")
@@ -212,17 +212,21 @@ func migrate() -> void:
 		ok(p.flags.endless.size() == 1 and int(p.flags.endless_best.runs) == 4 and int(Jobs.endless().records.time) == 300, "records of The Endless Shift")
 		ok(p.flags.used_overtime and p.flags.last_job.kind == "endless" and Module.fitted() == "overtime_plus" and p.flags.modules == ["ram", "overtime_plus"], "hint, last job, modules")
 		ok(p.stash[0].clause == "overtime" and Companies.rep("grave") == 12, "the clause of a part and the opinions stay")
+		ok(int(p.flags.owed) == 3 * 50 + 2 * 20 and p.cargo.is_empty() and p.flags.dock_lit == ["jobs"] and not ["paid", "prices", "depth", "news", "news_day"].any(func(k): return p.flags.has(k)), "the market closed: the hold is owed, %s" % p.flags.get("owed"))
 		ok(not p.has("loc") and not p.stats.has("contracts") and not ["used_fury", "overtime", "overtime_best"].any(func(k): return p.flags.has(k)), "no old names left")
 		ok(FileAccess.get_file_as_string(kept) == old, "the old file is kept beside it")
 		Game.save()
 		Game.p = {}
 		ok(Game.load_slot(97), "and loads again as a new one")
+	for lost in [true, false]:
+		var r := Game.finish_mission({"id": "x", "region": "earth"}, {"win": not lost, "money": 0, "kills": 1, "total": 9, "best_combo": 1})
+		ok(r.lines.any(func(l): return "market" in l[0] and int(l[1]) == 190) == lost and not Game.p.flags.has("owed"), "paid once, on the first invoice, even after a crash")
 	DirAccess.remove_absolute(kept)
 	var mine := {"music": 0.1, "keys": {"fury": [70], "fire": [32]}, "pads": {"fury": ["b0"]}, "pad_book": {"Deck": {"pads": {"fury": ["b9"]}, "swap_ab": true}, "Other": {}}}
 	for again in 2:
 		mine = Migrate.settings(JSON.parse_string(JSON.stringify(mine)))
 		ok(mine.keys == {"overtime": [70.0], "fire": [32.0]} and mine.pads == {"overtime": ["b0"]} and mine.pad_book.Deck == {"pads": {"overtime": ["b9"]}, "swap_ab": true} and mine.music == 0.1, "own keys and buttons")
-	for odd in [{}, {"flags": null, "stats": 3}, {"keys": null, "pad_book": {"x": null}}]: ok(int(Migrate.profile(odd.duplicate()).version) == 2 and int(Migrate.settings(odd.duplicate()).version) == 2, "a damaged file does not stop it")
+	for odd in [{}, {"flags": null, "stats": 3}, {"keys": null, "pad_book": {"x": null}}]: ok(int(Migrate.profile(odd.duplicate()).version) == Migrate.VERSION and int(Migrate.settings(odd.duplicate()).version) == Migrate.VERSION, "a damaged file does not stop it")
 	ok(Migrate.lab({"kind": "war", "id": "moon_1"}).kind == "story_mission" and Migrate.lab({"kind": "job"}).kind == "job", "the lab's mission")
 	var r = Recipe.read('Here you are: {"name": "Old", "world": "moon", "beats": ["hello", {"drop": "fury"}]}')
 	ok(r.beats[1].drop == "overtime" and Recipe.check(r).is_empty(), "a recipe from before still flies: %s" % [Recipe.check(r)])
@@ -234,47 +238,29 @@ func scripts(dir := "res://") -> void:
 	for d in DirAccess.get_directories_at(dir):
 		if not d.begins_with(".") and d != "build": scripts(dir.path_join(d))
 
-## What is aboard and what was paid for it stay together, whatever happens to the crates.
+## Goods come aboard, are lost, or are paid out on landing.
 func hold() -> void:
-	Game.p = Game.new_profile()
-	Game.p.credits = 100000
-	var money := int(Game.p.credits)
-	var n := Game.buy_good("noodles", 4)
-	var each := float(money - int(Game.p.credits)) / n
-	ok(n == 4 and is_equal_approx(Cargo.cost("noodles"), each), "bought: %.1f each, books say %.1f" % [each, Cargo.cost("noodles")])
-	Encounters.apply({"goods": {"noodles": 4}}, [])
-	ok(Cargo.have("noodles") == 8 and is_equal_approx(Cargo.cost("noodles"), each * 0.5), "four free ones halve the average")
-	Game.sell_good("noodles", 3)
-	ok(Cargo.have("noodles") == 5 and is_equal_approx(Cargo.cost("noodles"), each * 0.5), "selling some leaves the average alone")
-	Game.p = JSON.parse_string(JSON.stringify(Game.p))          # as a saved file gives it back
-	ok(Cargo.have("noodles") == 5 and is_equal_approx(Cargo.cost("noodles"), each * 0.5), "after loading the file too")
-	# every way to lose all of it, then a free crate of the same kind
-	for way in ["crash", "patrol", "thieves", "contraband thieves", "sold"]:
+	for way in ["crash", "patrol", "thieves", "contraband thieves"]:
 		Game.p = Game.new_profile()
 		Game.p.stats.missions = 5
 		var g := "fun" if way in ["patrol", "contraband thieves"] else "noodles"
-		Cargo.add(g, 5, 200)
+		Cargo.add(g, 5)
 		match way:
 			"crash", "patrol": Game.finish_mission({"id": "x", "region": "earth"}, {"win": way == "patrol", "money": 0, "kills": 1, "total": 9, "best_combo": 1, "customs": "seized" if way == "patrol" else ""})
 			"thieves": Encounters.apply({"lose": 1.0}, [])
 			"contraband thieves": Encounters.apply({"lose_illegal": true}, [])
-			"sold": Game.sell_good(g, 5)
-		ok(Cargo.have(g) == 0, way + ": still aboard: %d" % Cargo.have(g))
-		Encounters.apply({"goods": {g: 1}}, [])
-		ok(Cargo.have(g) == 1 and Cargo.cost(g) == 0.0, way + ": a free crate costs %.1f" % Cargo.cost(g))
-	# coming home pays for all of it: the fixed price, or what was paid if that was more
+		ok(Cargo.have(g) == 0 and Game.p.cargo.is_empty(), way + ": still aboard: %d" % Cargo.have(g))
+	# coming home pays for all of it, also after loading the file
 	Game.p = Game.new_profile()
-	Cargo.add("noodles", 2, 200)
+	Cargo.add("noodles", 2)
 	Cargo.add("scrap", 3)
+	Game.p = JSON.parse_string(JSON.stringify(Game.p))
 	var home := Game.finish_mission({"id": "x", "region": "earth"}, {"win": true, "money": 0, "kills": 1, "total": 9, "best_combo": 1, "crates": {"bolts": 1}})
-	ok(_delivered(home) == 200 + 3 * 20 + 92 and Game.p.cargo.is_empty(), "the hold brings %d" % _delivered(home))
-	# a full hold takes no more, and what did not fit is not in the books
-	Game.p = Game.new_profile()
-	ok(Cargo.add("scrap", 999, 0) == Game.cargo_max() and Cargo.room() == 0 and Cargo.add("noodles", 1, 50) == 0 and Cargo.cost("noodles") == 0.0, "a full hold")
+	ok(_delivered(home) == 2 * 36 + 3 * 20 + 92 and Game.p.cargo.is_empty(), "the hold brings %d" % _delivered(home))
+	# a full hold takes no more
+	ok(Cargo.add("scrap", 999) == Game.cargo_max() and Cargo.room() == 0 and Cargo.add("noodles", 1) == 0, "a full hold")
 	ok(Cargo.remove("scrap", 999) == Game.cargo_max() and Cargo.remove("scrap", 1) == 0 and Game.p.cargo.is_empty(), "an empty hold")
-	# prices from a neighbour are noted like one's own
-	Trade.note(Game.neighbours()[0])
-	ok(Trade.memory().has(Game.neighbours()[0]) and not Trade.known(Game.goods_here(Game.neighbours()[0])[0].id).is_empty(), "prices noted")
+	for g in DB.all("goods"): ok(int(g.base) > 0, g.id + ": no price")
 
 ## Automatic missiles: only when switched on, only while firing, only when they will hit something.
 func missiles() -> void:
@@ -369,13 +355,6 @@ func economy() -> void:
 	Game.receipt.disconnect(note)
 	Game.p.credits = 10
 	ok(not Loadout.upgrade("front"), "no credit, no upgrade")
-	var g = Game.goods_here()
-	ok(not g.is_empty(), "goods at the start")
-	if not g.is_empty():
-		Game.p.credits = 100000
-		ok(Game.buy_good(g[0].id, 999) == Game.cargo_max(), "hold limits cargo")
-		ok(Game.sell_good(g[0].id, 999) == Game.cargo_max() and Game.p.cargo.is_empty(), "sell all")
-		ok(int(Game.p.credits) <= 100000 and int(Game.p.credits) > 99000, "same-day trade never earns, got %d" % Game.p.credits)
 	Game.p.credits = 100
 	var r := Game.finish_mission({"id": "x", "region": "earth"}, {"win": false, "money": 50, "kills": 1, "total": 9, "best_combo": 1})
 	ok(int(Game.p.credits) >= 0, "death never bankrupts below zero")
@@ -442,8 +421,6 @@ func content() -> void:
 			if e.has("boss"): ok(DB.has("bosses", e.boss), "%s: boss %s" % [m.id, e.boss])
 			if e.has("say"): ok(DB.has("characters", e.get("who", "handler")) or e.has("name"), "%s: speaker %s" % [m.id, e.get("who")])
 		for b in m.get("brief", []): ok(DB.has("characters", b.who), "%s: brief speaker %s" % [m.id, b.who])
-	for g in DB.all("goods"):
-		for l in g.prices: ok(DB.has("stations", l), g.id + ": location " + l)
 	for l in DB.all("stations"):
 		ok(DB.has("systems", Systems.of(l.id)) and DB.has("regions", l.region) and l.has("bar"), "%s: system, region or bar" % l.id)
 
@@ -1799,8 +1776,16 @@ func privateer() -> void:
 	for q in DB.all("passengers"): ok(DB.has("characters", q.who) and q.lines.size() >= 3 and sets.has("p:" + q.id), "passenger " + q.id)
 	for l in DB.all("stations"): ok(DB.has("companies", l.get("company", "")), l.id + ": owner")
 	for q in DB.all("companies"): ok(DB.has("characters", q.who) and DB.item("companies", q.rival).rival == q.id, "company " + q.id)
-	for n in DB.all("news"):
-		for g in n.goods: ok(DB.has("goods", g) and DB.all("stations").any(func(l): return Trade.hits(n, g, l.id) and DB.item("goods", g).prices.has(l.id)), "news %s moves nothing for %s" % [n.id, g])
+	for n in DB.all("news"): ok(str(n.head) != "" and str(n.text) != "" and n.get("needs", "earth") in ["earth", "moon", "mars", "ledger"], "headline " + n.id)
+	Game.p = Game.new_profile()
+	for day in range(1, 60):
+		Game.p.day = day
+		var front := News.today()
+		ok(front.size() == 2 and front[0].id != front[1].id and front.map(func(n): return n.id) == News.today().map(func(n): return n.id) and not front.any(func(n): return n.has("tip") or n.has("needs")), "the front page of day %d" % day)
+	News.start("tip_decaf")
+	ok(News.today()[0].id == "tip_decaf", "what the pilot started is in print")
+	Game.p.day = 59 + News.IN_PRINT
+	ok(News.today()[0].id != "tip_decaf", "and forgotten")
 	ok(DB.all("encounters").size() >= 30, "encounter count")
 	for e in DB.all("encounters"):
 		if e.has("who"): ok(DB.has("characters", e.who) and e.has("say"), e.id + ": speaker")
@@ -1858,7 +1843,7 @@ func privateer() -> void:
 	# an old save without any of the new keys
 	Game.p = Game.new_profile()
 	Game.p.flags = {}
-	ok(Encounters.passenger() == "" and Encounters.buffs().is_empty() and Companies.rep("grave") == 0 and Game.price("noodles") > 0, "old save")
+	ok(Encounters.passenger() == "" and Encounters.buffs().is_empty() and Companies.rep("grave") == 0, "old save")
 	var def := DB.item("missions", "earth_1")
 	ok(Encounters.prepare(def) == def, "nothing to prepare")
 	Encounters.apply({"buff": ["kit", "plating"], "passenger": "gran"}, [])
@@ -1887,35 +1872,9 @@ func privateer() -> void:
 	Loadout.sell_stash(Game.p.stash.size() - 1)
 	ok(int(Game.p.credits) == 100000, "discounted part refunds what was paid")
 	loops()
-	trade_rates()
-	trade_rates(true)
 
-## No money out of nothing: buying and selling at one station on one day never pays, whatever the mood, the news and the order of clicks.
+## No money out of nothing: a part bought from friends and sold to enemies.
 func loops() -> void:
-	var worst := -1e9
-	for mood in [-100, -40, 0, 45, 100]:
-		for l in DB.all("stations"):
-			for news in ["", "up", "down"]:
-				_sample(l.region)
-				Game.p.station = l.id
-				Game.p.cargo = {}
-				Game.p.flags.buffs = DB.all("buffs").map(func(b): return b.id)
-				for q in DB.all("companies"): Companies.add(q.id, mood)
-				for g in Game.goods_here():
-					Game.p.flags.news_day = int(Game.p.day)
-					Game.p.flags.news = []
-					for n in DB.all("news"):
-						if news != "" and Trade.hits(n, g.id, l.id) and (float(n.mul) > 1.0) == (news == "up"): Trade.start(n.id)
-					Game.p.flags.depth = {l.id + "|" + g.id: [randf_range(-30.0, 30.0), int(Game.p.day)]}
-					Game.p.credits = 1000000
-					for i in 12:
-						if randf() < 0.55: Game.buy_good(g.id, [1, 5, 999].pick_random())
-						else: Game.sell_good(g.id, [1, 5, 999].pick_random())
-					Game.sell_good(g.id, 999)
-					var gain := int(Game.p.credits) - 1000000
-					worst = maxf(worst, gain)
-					ok(gain <= 0, "money loop: %s at %s, mood %d, news '%s': +%d" % [g.id, l.id, mood, news, gain])
-	# parts: bought from friends, sold to enemies
 	_sample("earth")
 	Game.p.credits = 100000
 	Game.p.station = "earth_yard"
@@ -1930,75 +1889,6 @@ func loops() -> void:
 		Game.p.loadout.front = null
 		Loadout.sell_stash(Game.p.stash.size() - 1)
 	ok(int(Game.p.credits) <= 100000, "part loop between stations: %d" % Game.p.credits)
-
-## A perfect trader (knows every neighbour's prices) against a fighter's pay per minute. Fighter pay: jobs and story from tools/career.gd.
-## far: every lane open and flights of up to three jumps, chosen by profit per minute.
-func trade_rates(far := false) -> void:
-	const FIGHT := {"earth": [2900, 125], "moon": [5600, 135], "mars": [12500, 140], "ledger": [19500, 170]}    # pay, seconds in the air
-	const SHIP := {"earth": "pickpocket", "moon": "mule", "mars": "mule", "ledger": "mule"}
-	const PURSE := {"earth": 3000, "moon": 9000, "mars": 25000, "ledger": 40000}
-	var order := ["earth", "moon", "mars", "ledger"]
-	for reg in order:
-		var profit := 0.0
-		var secs := 0.0
-		for run in (3 if far else 6):
-			_sample(reg)
-			Game.p.regions = order.slice(0, order.find(reg) + 1)
-			if far: for l in Systems.lanes(): Systems.reveal(l.id)
-			Game.p.ship = SHIP[reg]
-			Game.p.seed = run * 77
-			Game.p.cargo = {}
-			Game.p.credits = PURSE[reg]
-			for hop in 30:
-				for g in Game.p.cargo.keys():
-					if DB.item("goods", g).prices.has(Game.p.station): Game.sell_good(g, 999)
-				var best := ""
-				var bv := -1.0
-				var basket := {}
-				var targets := Game.neighbours()
-				if far: targets = DB.all("stations").map(func(l): return l.id).filter(func(l): return l != Game.p.station and Systems.station_open(l) and Systems.days_total(Game.p.station, l) <= 3)
-				for n in targets:
-					var hops := maxi(1, Systems.route(Game.p.station, n).size())
-					var b := {}
-					var v := 0.0
-					var money := int(Game.p.credits)
-					for u in Game.cargo_max() - Game.cargo_used():
-						var bg := ""
-						var bd := 1.0
-						for g in Game.goods_here():
-							if not g.prices.has(n): continue
-							var k := int(b.get(g.id, 0))
-							var cost := Game.price(g.id, "", -1, k)
-							var m := Game.price(g.id, n, int(Game.p.day) + hops, -k - 1) * (1.0 - Trade.cut(n)) - cost
-							if m > bd and cost <= money:
-								bd = m
-								bg = g.id
-						if bg == "": break
-						money -= Game.price(bg, "", -1, int(b.get(bg, 0)))
-						b[bg] = int(b.get(bg, 0)) + 1
-						v += bd / (1.0 if not far else (24.0 + 12.0 * (hops - 1)) / 24.0)
-					if v > bv:
-						bv = v
-						best = n
-						basket = b
-				for g in basket: Game.buy_good(g, basket[g])
-				var c0 := int(Game.p.credits)
-				var stops := Systems.route(Game.p.station, best)
-				secs += 24.0                                             # sell, compare, buy, map, flight, landing
-				for s in stops:
-					var amb := Game.travel(s)
-					if s != best: secs += 3.0                             # one more jump on the way
-					if amb.is_empty(): secs += 0.37 * 14.0                # an encounter to read
-					else:
-						secs += 72.0
-						c0 += int(FIGHT[reg][0] * 0.3)
-				Game.p.credits = c0
-			for g in Game.p.cargo.keys(): Game.sell_good(g, 999)
-			profit += int(Game.p.credits) - PURSE[reg]
-		var trader := profit / secs * 60.0
-		var fighter: float = FIGHT[reg][0] / (FIGHT[reg][1] + 45.0) * 60.0
-		print(("far   " if far else "trade ") + "%-7s trader %6.0f/min  fighter %6.0f/min  ratio %.2f" % [reg, trader, fighter, trader / fighter])
-		ok(trader < fighter * 1.3, "a trader out-earns a fighter in %s%s" % [reg, " (far)" if far else ""])
 
 ## Jobs: every kind, region, danger; riders; fees; The Endless Shift; the Founder.
 func jobs() -> void:
@@ -2248,8 +2138,6 @@ func places() -> void:
 	for l in DB.all("stations"):
 		ok(DB.has("looks", l.get("look", "port")), "%s: look" % l.id)
 		ok(DB.has("characters", l.keeper.id), "%s: keeper" % l.id)
-		var got := DB.all("goods").filter(func(g): return g.prices.has(l.id)).size()
-		ok(got >= 3, "%s trades only %d goods" % [l.id, got])
 	for i in order.size():                                       # the story never needs a hidden lane; its jobs are one button away from anywhere
 		Game.p = Game.new_profile()
 		Game.p.regions = order.slice(0, i + 1)
@@ -2285,7 +2173,7 @@ func places() -> void:
 			for m in Game.story(l.open.done): Game.p.done.append(m.id)
 			ok(Systems.update().any(func(x): return x.id == l.id), "a finished region opens %s" % l.id)
 			Game.p.done = []
-	for l in DB.all("stations"):                                # an empty hold flies free inside a system, cargo costs a day: no same-day loops
+	for l in DB.all("stations"):                                # inside a system every flight is free, with cargo too
 		for to in Systems.stations(Systems.of(l.id)):
 			if to.id == l.id: continue
 			_sample("earth", false)
@@ -2294,7 +2182,7 @@ func places() -> void:
 			ok(Game.travel(to.id).is_empty() and int(Game.p.day) == d and Game.p.station == to.id, "free local flight %s" % l.id)
 			Game.p.cargo = {"scrap": 1}
 			Game.travel(l.id)
-			ok(int(Game.p.day) == d + 1, "customs at %s" % l.id)
+			ok(int(Game.p.day) == d and Game.cargo_used() == 1, "with a crate as well, %s" % l.id)
 	for id in ["earth_port", "earth_yard", "moon_base", "moon_casino", "mars_dig", "mars_bazaar", "ledger_gate", "ledger_core"]:      # a save from before the jump lanes
 		_sample("earth")
 		Game.p.station = id

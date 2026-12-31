@@ -4,7 +4,7 @@ class_name Systems
 ## system: id, name, region, main, order, color, pos[0..1] on the galaxy map, star (drawing), tagline, desc, only (what you get nowhere else), lanes[{to, open{}, hint}]
 ## A lane without "open" is on every map. A hidden one opens for good by any ONE of: rumour (bar talk), chart (price in a bar next to it),
 ## rep{company: min} or done (region whose story is finished). Found lanes: Game.p.flags.lanes = [lane id].
-## Days: a jump takes one. Inside a system an empty hold flies free, cargo goes through customs and costs the day: so nothing can be sold on the day it was bought.
+## Days: a jump takes one, a flight inside a system none.
 const NONE := {}
 static var _lanes := []
 
@@ -17,7 +17,7 @@ static func info(sys: String) -> Dictionary: return DB.item("systems", sys)
 static func stations(sys: String) -> Array:
 	return DB.all("stations").filter(func(l): return l.get("system", l.region) == sys)
 
-## A house rule of a station: house_rules {repair, cut, no_police, fee{kind: factor}} or the default.
+## A house rule of a station: house_rules {repair, no_police, fee{kind: factor}} or the default.
 static func house_rule(key: String, def, station := ""):
 	return DB.item("stations", station if station != "" else Game.p.station).get("house_rules", NONE).get(key, def)
 
@@ -115,7 +115,7 @@ static func route(from: String, to: String) -> Array:
 ## Days one flight takes.
 static func days(from: String, to: String) -> int:
 	if from == to: return 0
-	if of(from) == of(to): return 0 if Game.p.cargo.is_empty() else 1
+	if of(from) == of(to): return 0
 	return 1
 
 static func days_total(from: String, to: String) -> int:

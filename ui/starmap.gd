@@ -21,7 +21,6 @@ var ship_pos := Vector2.ZERO
 var ship_ang := -PI / 2
 var trail := []
 var news := []
-var marks := {}            ## station id -> [1 dearer / -1 cheaper] from the news
 var rifts := []
 var story := ""            ## station with the next story job
 var fresh := []            ## lanes that opened just now
@@ -31,12 +30,9 @@ func _init() -> void:
 	sys = Systems.of()
 	sel = "station:" + str(Game.p.station)
 	fresh = Systems.update()
-	news = Trade.news()
+	news = News.today()
 	rifts = Systems.rifts()
 	story = Systems.story_stop()
-	for l in DB.all("stations"):
-		var ev := Trade.events_at(l.id) if Game.station_open(l.id) else []
-		if not ev.is_empty(): marks[l.id] = 1 if float(ev[0].mul) > 1.0 else -1
 
 func backdrop() -> void: UiBackdrop.make(self, "map")
 
@@ -69,7 +65,7 @@ func _draw_top(c: Control) -> void:
 	Ui.neon(c, PackedVector2Array([Vector2(-600, 98), Vector2(W + 600, 98)]), Ui.PURPLE, 3.0, 0.8)
 	Ui.text(c, Vector2(44, 14), "STAR MAP", 62, Ui.TEXT, {"title": true})
 	Ui.text(c, Vector2(320, 16), "Day %d" % int(Game.p.day), 32, Ui.TEXT, {"title": true})
-	Ui.text(c, Vector2(320, 56), "A jump takes a day. So does customs, if you carry cargo.", 24, Ui.DIM, {"w": 520.0})
+	Ui.text(c, Vector2(320, 56), "A jump takes a day. A local flight takes none.", 24, Ui.DIM, {"w": 520.0})
 	var x := 890.0
 	for q in DB.all("companies"):
 		UiCompany.logo(c, q.id, Vector2(x, 49), 20)
@@ -87,7 +83,7 @@ func _draw_news(c: Control) -> void:
 	UiCompany.news_box(c, w - 74.0, news)
 
 func _quiet() -> String:
-	var a := ["No news today. Prices are only normally unfair.", "Nothing happened. Three agencies are investigating.", "Quiet day. The newsreader has been let go."]
+	var a := ["No news today. Things are only normally unfair.", "Nothing happened. Three agencies are investigating.", "Quiet day. The newsreader has been let go."]
 	return a[int(Game.p.day) % a.size()]
 
 # ---------- nodes ----------
@@ -587,34 +583,6 @@ func _info_station(c: UiPanel, l: Dictionary) -> void:
 	if s != "":
 		Ui.icon(c, "star", Vector2(50, y + 16), 12, Ui.GOLD)
 		y += Ui.para(c, Vector2(74, y), s, w - 120.0, 25, Ui.GOLD) + 6.0
-	c.draw_line(Vector2(36, y), Vector2(w - 44, y), Color(c.edge, 0.3), 2.0)
-	y += 12.0
-	var mem: Dictionary = Trade.memory().get(l.id, {})
-	Ui.text(c, Vector2(36, y), "PRICES", 27, Ui.GOLD, {"title": true})
-	var low := c.size.y - (176.0 if Encounters.passenger() != "" else 140.0)
-	if mem.is_empty():
-		y += 42.0
-		Ui.para(c, Vector2(36, y), "Never been there. " + UiEcon.rumour(l.id), w - 80.0, 25, Ui.DIM)
-	else:
-		var age := 0
-		for g in mem: age = int(Game.p.day) - int(mem[g][1])
-		Ui.text(c, Vector2(140, y + 3), "today" if age <= 0 else "%d day%s old" % [age, "" if age == 1 else "s"], 24, Ui.DIM)
-		if not here: Ui.text(c, Vector2(w - 190, y + 3), "vs here", 24, Ui.DIM, {"w": 146.0, "al": 2})
-		y += 42.0
-		var gs := Game.goods_here(l.id)                                      # what you carry first
-		for g in gs.filter(func(q): return Game.p.cargo.has(q.id)) + gs.filter(func(q): return not Game.p.cargo.has(q.id)):
-			if y > low: break
-			if not mem.has(g.id): continue
-			var pr := int(mem[g.id][0])
-			var n := Cargo.have(g.id)
-			var gw := Ui.text(c, Vector2(36, y), ("%d x " % n if n > 0 else "") + g.name, 24, Ui.GOLD if n > 0 else Ui.TEXT, {"w": 250.0})
-			var ev := Trade.event(g.id, l.id)
-			if not ev.is_empty(): Ui.icon(c, "up" if float(ev.mul) > 1.0 else "down", Vector2(54 + gw, y + 15), 10, Ui.ORANGE if float(ev.mul) > 1.0 else Ui.GREEN)
-			Ui.text(c, Vector2(w - 206, y - 3), str(pr), 28, Ui.TEXT, {"title": true, "w": 80.0, "al": 2})
-			if not here and g.prices.has(Game.p.station):
-				var d := 100.0 * (float(pr) / Game.price(g.id) - 1.0)
-				Ui.text(c, Vector2(w - 124, y), "%s%d%%" % ["+" if d >= 0.0 else "", int(d)], 24, Ui.GREEN if d >= 0.0 else Ui.RED, {"w": 80.0, "al": 2})
-			y += 34.0
 	_foot(c, Systems.path(Systems.of(), Systems.of(l.id)).size() - 1, l.id)
 
 ## Bottom lines: who is aboard, what the flight risks and costs.
@@ -629,10 +597,10 @@ func _foot(c: Control, jumps: int, station := "") -> void:
 		Ui.text(c, Vector2(80, yy + 1), "You are parked here.", 25, Ui.DIM)
 		return
 	var empty := Game.cargo_used() == 0
-	var free := jumps == 0 and empty
+	var free := jumps == 0
 	Ui.icon(c, "skull", Vector2(54, yy + 18), 15, Ui.RED if bad else Ui.DIM)
 	Ui.text(c, Vector2(80, yy + 1), "Local flight. Nobody bothers to rob you." if free else ("Hold is empty: pirates will yawn." if empty else ("Contraband aboard. Expect company." if bad else "Cargo aboard: some risk of ambush.")), 25, Ui.RED if bad else Ui.DIM, {"w": w - 124.0})
-	Ui.text(c, Vector2(36, yy + 38), "Free, and no time lost" if free else ("Customs takes a day" if jumps == 0 else "%d jump%s, %d day%s" % [jumps, "" if jumps == 1 else "s", jumps, "" if jumps == 1 else "s"]), 25, Ui.TEXT)
+	Ui.text(c, Vector2(36, yy + 38), "Free, and no time lost" if free else "%d jump%s, %d day%s" % [jumps, "" if jumps == 1 else "s", jumps, "" if jumps == 1 else "s"], 25, Ui.TEXT)
 
 class MapNode extends UiBtn:
 	var key := ""
@@ -665,8 +633,6 @@ class MapNode extends UiBtn:
 				draw_circle(c, r, Color.WHITE.lerp(Ui.CYAN, heat) if here else col.lerp(Color.WHITE, heat * 0.4), true, -1.0, true)
 				if here: Ui.icon(self, "ship", c, r * 0.62, Ui.INK)
 				else: draw_circle(c, r * 0.45, Ui.INK, true, -1.0, true)
-				var mark: int = map.marks.get(id, 0)
-				if mark != 0: Ui.icon(self, "up" if mark > 0 else "down", c + Vector2(r + 18, -r - 2), 13, Ui.ORANGE if mark > 0 else Ui.GREEN)
 				if Companies.rep(Companies.owner(id)) <= Companies.ANGRY and not here: Ui.icon(self, "skull", c + Vector2(-r - 18, -r - 2), 13, Ui.RED)
 			"gate":                                                          # a hexagonal ring with a shimmering skin
 				var q := PackedVector2Array()

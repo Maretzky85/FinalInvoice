@@ -1,6 +1,6 @@
 class_name Companies
 ## Four rival clients (data/companies) with a reputation of -100..100 in Game.p.flags.rep. Stations belong to one of them ("company" in data/stations).
-## Good standing: smaller cut on sales, cheaper parts, tips on jobs, fewer ambushes, one perk each. Bad standing: the opposite.
+## Good standing: cheaper parts, tips on jobs, fewer ambushes, one perk each. Bad standing: the opposite.
 const PERK_AT := 50
 const ANGRY := -30
 const GIFT := 8              ## opinion a gift buys
@@ -64,15 +64,6 @@ static func on_mission(def: Dictionary, r: Dictionary) -> void:
 		var bill := 0
 		for l in lines: bill += mini(0, int(l[1]))
 		if bill < 0: lines.append(["Grave & Sons loyalty coffin", -bill])
-
-## Selling contraband: noticed once per day.
-static func smuggled() -> void:
-	if Systems.house_rule("no_police", false): return
-	var f: Dictionary = Game.p.flags
-	if int(f.get("smuggle_day", -1)) == int(Game.p.day): return
-	f.smuggle_day = int(Game.p.day)
-	add("legal", -4)
-	add("wellness", 3)
 
 # ---------- prices, ambushes, gifts ----------
 ## Price factor for new parts at a station: 0.9 for friends, 1.1 for enemies.
