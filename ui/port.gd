@@ -12,9 +12,9 @@ const PAGES := {                 ## id: [section, title, script]
 static func section(id: String) -> int: return PAGES[id][0]
 static func title(id: String) -> String: return PAGES[id][1]
 static func in_section(s: int) -> Array: return PAGES.keys().filter(func(k): return PAGES[k][0] == s)
-static func open_in(s: int) -> Array: return in_section(s).filter(UiCoach.open_now)
+static func open_in(s: int) -> Array: return in_section(s).filter(Rookie.open_now)
 
 ## The next open page in that direction, round and round.
 static func step(id: String, d: int) -> String:
-	var a := PAGES.keys().filter(func(k): return k == id or UiCoach.open_now(k))
+	var a := PAGES.keys().filter(func(k): return k == id or Rookie.open_now(k))
 	return a[posmod(a.find(id) + d, a.size())]

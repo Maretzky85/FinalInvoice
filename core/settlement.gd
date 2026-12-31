@@ -94,7 +94,7 @@ static func _lost(def: Dictionary, r: Dictionary) -> void:
 		p.flags.tries[def.id] = int(p.flags.tries.get(def.id, 0)) + 1
 		r.mercy = Game.mercy(def)
 	r.grade = "F"
-	if UiCoach.gun_advice() > 0: r.told = UiCoach.gun_advice()          # the invoice says "I told you so"
+	if Rookie.gun_advice() > 0: r.told = Rookie.gun_advice()          # the invoice says "I told you so"
 	var repair := mini(int(float(DB.item("ships", p.ship).price) * 0.04) + 150, int(p.credits / 4.0) + 100)
 	repair = int(repair * float(Systems.house_rule("repair", 1.0)))
 	r.lines.append(["Scraping you off the scenery", -repair])

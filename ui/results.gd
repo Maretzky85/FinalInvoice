@@ -127,7 +127,7 @@ func _build_side() -> void:
 			var top := 160.0 + lines.size() * _lh(paper.size.y) + 6.0
 			ph = minf(paper.size.y - 204.0 - top, 260.0)
 			if ph > 120.0: _photo(paper, Rect2(44.0, top, ph * 1.4, ph))
-	var t := UiEcon.temptation()
+	var t := Advice.temptation()
 	if y + 170 < side.size.y and not t.next.is_empty():
 		UiPanel.make(side, Rect2(0, side.size.y - 140, 750, 130), Ui.GOLD, func(c):
 			Ui.text(c, Vector2(34, 12), "ONLY %s FROM" % Ui.cr(t.next.short), 26, Ui.DIM, {"title": true})

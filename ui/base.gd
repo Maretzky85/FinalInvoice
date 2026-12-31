@@ -44,7 +44,7 @@ func _ready() -> void:
 func backdrop() -> void: scene = UiBackdrop.make(self, station.get("look", "port"), 0.0)
 
 func build() -> void:
-	tempt = UiEcon.temptation()
+	tempt = Advice.temptation()
 	header = UiPanel.make(stage, Rect2(0, 0, W, 104), Ui.CYAN, _draw_header, {"frame": false})
 	sec_btns.clear()
 	var x := MID - UiPort.SECTIONS.size() * 95.0
@@ -76,7 +76,7 @@ func _page_tabs() -> void:
 		var c := UiTab.new()
 		c.text = UiPort.title(k)
 		c.on = k == tab
-		c.shut = not UiCoach.open_now(k)
+		c.shut = not Rookie.open_now(k)
 		c.position = Vector2(x, 43)
 		c.size = Vector2(wide.call(k), 58)
 		c.pick.connect(show_tab.bind(k))
@@ -94,10 +94,10 @@ func _page_tabs() -> void:
 
 func show_tab(id: String, first := false) -> void:
 	if id == tab and not first: return
-	if not first and not UiCoach.open_now(id):
+	if not first and not Rookie.open_now(id):
 		Sfx.play("ui_deny")
-		say("Closed. It opens %s." % UiCoach.opens(id))
-		toast("%s OPENS %s" % [UiPort.title(id), UiCoach.opens(id).to_upper()], Ui.GOLD)
+		say("Closed. It opens %s." % Rookie.opens(id))
+		toast("%s OPENS %s" % [UiPort.title(id), Rookie.opens(id).to_upper()], Ui.GOLD)
 		return
 	if not first:
 		Sfx.play("ui_page")
@@ -172,8 +172,8 @@ func _process(dt: float) -> void:
 func _changed() -> void:
 	if leaving or not is_inside_tree(): return
 	Game.save.call_deferred()
-	tempt = UiEcon.temptation()
-	for b in tab_btns: b.shut = not UiCoach.open_now(b.get_meta("id"))
+	tempt = Advice.temptation()
+	for b in tab_btns: b.shut = not Rookie.open_now(b.get_meta("id"))
 	for b in tab_btns: b.queue_redraw()
 	sec_btns[2].mark = tempt.can > 0
 	for i in sec_btns.size(): sec_btns[i].shut = UiPort.open_in(i).is_empty()

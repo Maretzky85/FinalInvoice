@@ -98,7 +98,7 @@ func _draw_info(c: Control) -> void:
 		Ui.icon(c, "cross", Vector2(58, y + 16), 14, Ui.RED)
 		Ui.text(c, Vector2(90, y), "No slot for: " + ", ".join(n), 26, Ui.RED, {"w": w - 130.0})
 		y += 40.0
-	var a := UiEcon.budget()
-	var b := UiEcon.budget({}, sel.id)
+	var a := Pilot.budget()
+	var b := Pilot.budget({}, sel.id)
 	if c.size.y - y > 60.0:
 		Ui.text(c, Vector2(40, c.size.y - 58), "With your guns: %s DPS, energy %s of %s" % [Ui.num(int(b.dps)), Ui.dec(b.draw), Ui.dec(b.power)], 26, Ui.GREEN if b.dps > a.dps + 0.5 else Ui.DIM, {"w": w - 84.0})

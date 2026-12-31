@@ -1,32 +1,6 @@
 class_name UiEcon
 extends RefCounted
-## Numbers the menus show: energy budget, comparisons, what to tempt the player with.
-
-## Everything the current (or a changed) loadout does. swap = {slot: part or null}.
-static func budget(swap := {}, ship_id := "") -> Dictionary:
-	var ship: Dictionary = DB.item("ships", ship_id if ship_id != "" else Game.p.ship)
-	var out := {"power": 0.0, "draw": 0.0, "dps": 0.0, "store": 0.0}
-	var main := []
-	for sl in Game.SLOTS:
-		var it = swap[sl] if swap.has(sl) else Game.p.loadout[sl]
-		if it == null or sl in ship.get("no_slots", []): continue
-		if sl == "generator":
-			var g := Arms.of(it)
-			out.power = float(g.get("power", 0)) * float(ship.get("energy", 1.0))
-			out.store = float(g.get("store", 0))
-		elif sl in ["front", "front2"]:       # one main gun at a time: count the stronger
-			var f := float(ship.get("fire", 1.0))
-			main.append([Arms.dps_of(it) * f, Arms.drain_of(it) * f])
-		elif sl in ["rear", "left", "right"]:
-			var k := float(ship.get("fire", 1.0))
-			if Module.has("drone_boost", ship) and sl in ["left", "right"]: k *= Module.DRONE_BOOST
-			out.dps += Arms.dps_of(it) * k
-			out.draw += Arms.drain_of(it) * k
-	main.sort_custom(func(a, b): return a[0] > b[0])
-	if not main.is_empty():
-		out.dps += main[0][0]
-		out.draw += main[0][1]
-	return out
+## Words and numbers about parts for the menus.
 
 ## Stats worth comparing: [label, value, better_up]
 static func stats(part: Dictionary) -> Array:
@@ -72,26 +46,6 @@ static func traits(part: Dictionary) -> String:
 	if s.has("stun"): a.append("stuns %s s" % Ui.dec(float(s.stun)))
 	if s.get("unique", false): a.append("ONE OF A KIND")
 	return ", ".join(a)
-
-## Cheapest wish: [name, cost, slot] just above the player's credits; and how many upgrades are affordable now.
-static func temptation() -> Dictionary:
-	var money := int(Game.p.credits)
-	var best := {}
-	var can := 0
-	var cands := []
-	for sl in Game.SLOTS:
-		if not Game.has_slot(sl): continue
-		var it = Game.p.loadout[sl]
-		if it != null and int(it.lvl) < Game.max_level(it.id):
-			cands.append([Game.upgrade_cost(it.id, int(it.lvl)), "%s level %d" % [DB.part(it.id).name, int(it.lvl) + 1], sl, true])
-		for w in Game.stock(sl):
-			if (it == null or int(w.price) > int(DB.part(it.id).price)) and not (sl == "right" and Game.p.loadout.left == null): cands.append([Game.part_price(w.id), w.name, sl, false])
-	for s in Game.ship_stock():
-		if not s.id in Game.p.ships: cands.append([int(s.price), s.name, "ship", false])
-	for c in cands:
-		if c[0] <= money: can += 1 if c[3] else 0
-		elif best.is_empty() or c[0] < best.cost: best = {"cost": c[0], "name": c[1], "slot": c[2], "short": c[0] - money}
-	return {"next": best, "can": can}
 
 ## What makes a find special: [[name, description, colour]]. Bonuses, or the rule a legendary part breaks.
 static func extras(part) -> Array:

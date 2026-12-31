@@ -249,13 +249,13 @@ func _draw_gear(c: Control, w: float, y: float) -> float:
 	if y >= c.size.y - 110.0 or sel.get("kind", "") == "sealed": return y
 	var sh = Game.p.loadout.shield
 	Ui.text(c, Vector2(40, y), "YOU BRING", 28, Ui.DIM, {"title": true})
-	var mine := "%s, %s DPS" % [DB.item("ships", Game.p.ship).name, Ui.num(int(UiEcon.budget().dps))]
+	var mine := "%s, %s DPS" % [DB.item("ships", Game.p.ship).name, Ui.num(int(Pilot.budget().dps))]
 	if sh != null: mine += ", %s shield" % Ui.dec(float(Arms.of(sh).cap))
 	Ui.text(c, Vector2(290, y), mine, 30, Ui.CYAN, {"w": w - 330.0})
 	return y + 54.0
 
 func _draw_power(c: Control, w: float, y: float) -> void:
-	var b := UiEcon.budget()
+	var b := Pilot.budget()
 	if b.draw <= b.power * 1.02 or y >= c.size.y - 60.0: return
 	Ui.icon(c, "energy", Vector2(56, c.size.y - 44), 18, Ui.ORANGE)
 	Ui.text(c, Vector2(86, c.size.y - 60), "Your guns want more power than you make. See the WORKSHOP.", 26, Ui.ORANGE, {"w": w - 130.0})

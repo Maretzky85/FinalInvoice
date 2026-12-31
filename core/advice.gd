@@ -7,18 +7,42 @@ static func steps() -> Array:
 	var a := []
 	var story_mission := _story_mission()
 	var weak := _weak()
-	var up: int = UiEcon.temptation().can
+	var up: int = temptation().can
 	if weak and up > 0: a.append({"title": "MAKE THE SHIP STRONGER", "text": "Your guns are weak for the next war. You can pay for %d upgrade%s right now." % [up, "" if up == 1 else "s"], "go": "outfit"})
 	elif weak: a.append({"title": "EARN SOME MONEY FIRST", "text": "Your guns are weak for the next war. Fly a job with one or two skulls, then buy upgrades.", "go": "jobs"})
 	if not story_mission.is_empty(): a.append(story_mission)
 	else: a.append({"title": "THE STORY IS DONE", "text": "Jobs, rifts and the Endless Shift go on. Or sign for another year at the jobs office.", "go": "jobs"})
-	var b := UiEcon.budget()
+	var b := Pilot.budget()
 	if b.draw > b.power * 1.15: a.append({"title": "BUY A BETTER GENERATOR", "text": "Your guns use %d energy, the generator makes %d. Long fights end in weak fire." % [int(b.draw), int(b.power)], "go": "outfit"})
 	var mods := _mods()
 	if mods != "": a.append({"title": "PICK A FREE MODIFICATION", "text": "%s has one waiting. It costs nothing." % mods, "go": "outfit"})
 	if not weak and up > 0: a.append({"title": "SPEND SOMETHING", "text": "%d upgrade%s in reach. Money does nothing in your pocket." % [up, " is" if up == 1 else "s are"], "go": "outfit"})
-	if a.size() < 4 and UiCoach.open_now("jobs") and not a.any(func(q): return q.go == "jobs"): a.append({"title": "OR FLY A JOB", "text": "Optional. Money, and companies that like you sell cheaper.", "go": "jobs"})
+	if a.size() < 4 and Rookie.open_now("jobs") and not a.any(func(q): return q.go == "jobs"): a.append({"title": "OR FLY A JOB", "text": "Optional. Money, and companies that like you sell cheaper.", "go": "jobs"})
 	return a.slice(0, 4)
+
+## Cheapest wish: [name, cost, slot] just above the player's credits; and how many upgrades the purse can pay for, all together.
+static func temptation() -> Dictionary:
+	var money := int(Game.p.credits)
+	var best := {}
+	var can := 0
+	var cands := []
+	for sl in Game.SLOTS:
+		if not Game.has_slot(sl): continue
+		var it = Game.p.loadout[sl]
+		if it != null and int(it.lvl) < Game.max_level(it.id):
+			cands.append([Game.upgrade_cost(it.id, int(it.lvl)), "%s level %d" % [DB.part(it.id).name, int(it.lvl) + 1], sl, true])
+		for w in Game.stock(sl):
+			if (it == null or int(w.price) > int(DB.part(it.id).price)) and not (sl == "right" and Game.p.loadout.left == null): cands.append([Game.part_price(w.id), w.name, sl, false])
+	for s in Game.ship_stock():
+		if not s.id in Game.p.ships: cands.append([int(s.price), s.name, "ship", false])
+	for c in cands:
+		if c[0] > money and (best.is_empty() or c[0] < best.cost): best = {"cost": c[0], "name": c[1], "slot": c[2], "short": c[0] - money}
+	var ups := cands.filter(func(c): return c[3]).map(func(c): return c[0])
+	ups.sort()
+	for cost in ups:
+		money -= cost
+		if money >= 0: can += 1
+	return {"next": best, "can": can}
 
 static func done() -> int: return DB.all("missions").filter(func(m): return m.get("story", true) and m.id in Game.p.done).size()
 

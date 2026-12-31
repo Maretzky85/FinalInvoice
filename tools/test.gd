@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "migrate", "flights", "pilot", "threat", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "push", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "hired", "shots", "lab", "keepers", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks", "voices"]
+const GROUPS := ["scripts", "migrate", "flights", "pilot", "threat", "wishes", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "push", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "hired", "shots", "lab", "keepers", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks", "voices"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -69,7 +69,7 @@ func pilot() -> void:
 	Game.p.flags.module = "drone_boost"
 	var helped := Pilot.strength()
 	ok(is_equal_approx(helped.tough, rich.tough) and helped.dps > rich.dps, "a sidekick boost counts, and only for the guns")
-	ok(is_equal_approx(UiEcon.budget().dps - helped.dps, Arms.dps_of(Game.p.loadout.rear) * float(DB.item("ships", Game.p.ship).get("fire", 1.0)) * 0.6), "the workshop shows the same, but for the rear gun")
+	ok(is_equal_approx(Pilot.budget().dps - helped.dps, Arms.dps_of(Game.p.loadout.rear) * float(DB.item("ships", Game.p.ship).get("fire", 1.0)) * 0.6), "the workshop shows the same, but for the rear gun")
 	Game.p.loadout.left = null
 	Game.p.loadout.right = null
 	var alone: float = Pilot.strength().dps
@@ -108,6 +108,24 @@ func threat() -> void:
 		var m := _flight(def)
 		ok(m.threat == want and m.tally.wage == want.wage, "%s is flown as announced" % def.id)
 		m.free()
+
+## What the purse can pay for: together, not one or the other.
+func wishes() -> void:
+	Game.p = Dev.career(2)
+	var costs := []
+	for sl in Game.SLOTS:
+		var q = Game.p.loadout[sl]
+		if q != null and int(q.lvl) < Game.max_level(q.id): costs.append(Game.upgrade_cost(q.id, int(q.lvl)))
+	costs.sort()
+	for n in [0, 1, 3, costs.size()]:
+		Game.p.credits = costs.slice(0, n).reduce(func(a, b): return a + b, 0)
+		ok(Advice.temptation().can == n, "money for %d upgrades, promised %d" % [n, Advice.temptation().can])
+	Game.p.credits = costs[-1]
+	ok(Advice.temptation().can < costs.size(), "the dearest one, or some of the others")
+	ok(int(Advice.temptation().next.cost) > int(Game.p.credits), "the wish is just out of reach")
+	Game.p.loadout.front2 = {"id": "vulcan", "lvl": 7}
+	Game.p.loadout.front = null
+	ok(is_equal_approx(Pilot.budget({}, "committee").dps, Pilot.budget({"front2": null}, "committee").dps), "a ship without a main gun does not count one")
 
 ## Files as version 0.59 wrote them, read by this one: nothing of the player's is lost, and it happens once.
 func migrate() -> void:
@@ -540,7 +558,7 @@ func luck() -> void:
 	Game.p = Game.new_profile()
 	Game.p.stats.missions = 1
 	Game.p.ships.append("pickpocket")
-	ok(UiCoach.open_now("hangar"), "two ships: the hangar stays open")
+	ok(Rookie.open_now("hangar"), "two ships: the hangar stays open")
 
 ## A small mission without anything in it, for looking at one thing.
 func _flight(def := {}) -> Mission:
@@ -1161,9 +1179,9 @@ func modules() -> void:
 	ok(not m.player.dead, "second wind from the module")
 	m.free()
 	Game.p.loadout.left = {"id": "side_drone", "lvl": 3}
-	var plain: float = UiEcon.budget().dps
+	var plain: float = Pilot.budget().dps
 	Module.fit("drone_boost")
-	ok(UiEcon.budget().dps > plain, "the outfitter counts it")
+	ok(Pilot.budget().dps > plain, "the outfitter counts it")
 
 func crew() -> void:
 	Game.p = Game.new_profile()
@@ -1316,9 +1334,9 @@ func paints() -> void:
 		Paint.apply(b, "miami")
 		ok(b.find_children("*", "MeshInstance3D", true, false).any(func(n): return n.get_surface_override_material(0) != null), s.id + " takes paint")
 		b.free()
-	ok(UiCoach.open_now("outfit") and not UiCoach.open_now("bar") and not UiCoach.open_now("jobs"), "a new pilot sees two places")
+	ok(Rookie.open_now("outfit") and not Rookie.open_now("bar") and not Rookie.open_now("jobs"), "a new pilot sees two places")
 	Game.p.stats.missions = 5
-	for k in UiPort.PAGES: ok(UiCoach.open_now(k), k + " is open later")
+	for k in UiPort.PAGES: ok(Rookie.open_now(k), k + " is open later")
 
 ## The screens promise what the invoice pays: any difficulty, small print, a second flight, a second year.
 func quote() -> void:

@@ -113,8 +113,8 @@ func _draw_cards(c: Control) -> void:
 	else: UiCompare.one(c, CARDS_W, 0, now, "%s NOW" % UiSlots.NAMES[sl])
 	UiCompare.one(c, CARDS_W, 1, parts[sel], "YOU FOUND", now if not fate.has(sel) else null)
 	if sl == "" or fate.has(sel): return
-	var b := UiEcon.budget({sl: parts[sel]})
-	var a := UiEcon.budget()
+	var b := Pilot.budget({sl: parts[sel]})
+	var a := Pilot.budget()
 	var y := UiCompare.card(CARDS_W, 0).end.y + 18.0
 	var over: bool = b.draw > b.power * 1.005
 	Ui.icon(c, "energy", Vector2(42, y + 20), 17, Ui.ORANGE if over else Ui.CYAN)

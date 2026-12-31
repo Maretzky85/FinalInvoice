@@ -95,8 +95,8 @@ func _paint(c: Control) -> void:
 	_draw_budget(c, Vector2(34, c.size.y - 142), w - 70.0)
 
 func _draw_budget(c: Control, at: Vector2, w: float) -> void:
-	var a := UiEcon.budget()
-	var b := UiEcon.budget({aim: cand}) if Game.SLOTS.has(aim) and Game.has_slot(aim) else a
+	var a := Pilot.budget()
+	var b := Pilot.budget({aim: cand}) if Game.SLOTS.has(aim) and Game.has_slot(aim) else a
 	c.draw_line(at + Vector2(0, -8), at + Vector2(w, -8), Color(Ui.CYAN, 0.35), 2.0)
 	var over: bool = b.draw > b.power * 1.005
 	Ui.icon(c, "energy", at + Vector2(14, 19), 17, Ui.ORANGE if over else Ui.CYAN)

@@ -1,31 +1,13 @@
 class_name UiCoach
 extends Control
 ## One tip at a time for a new pilot: a card with Dolores and a marker on the thing she means. Never blocks anything, takes no input.
-## A tip goes away when its reason is gone, or for good once its page was left. State: Game.p.flags.tips {id: true}. No tips after LAST missions.
-const LAST := 12
+## A tip goes away when its reason is gone, or for good once its page was left. State: Game.p.flags.tips {id: true}. For whom: core/rookie.gd.
 var id := ""
 var text := ""
 var mark: Control
 var at_top := true        ## on the dock
 var side := false          ## card on the left: the bar, where the guest is on the right
 var t := 0.0
-
-## Shops open one at a time in the first flights, so that nobody has to learn everything at once.
-static func open_now(k: String) -> bool:
-	var n := int(Game.p.stats.missions)
-	if n >= 5 or Game.year() > 0 or k in Game.p.flags.get("dock_lit", []): return true         # what was open once stays open
-	match k:
-		"jobs": return n >= 1
-		"extras", "paint": return open_now("hangar")
-		"news": return n >= 2
-		"market": return n >= 2 or Game.cargo_used() > 0
-		"hangar": return n >= 3 or Game.p.ships.size() > 1 or Game.ship_stock().any(func(s): return not s.id in Game.p.ships and int(s.price) <= int(Game.p.credits))
-		"bar": return n >= 4
-	return true
-
-static func opens(k: String) -> String:
-	var left: int = {"jobs": 1, "market": 2, "news": 2, "hangar": 3, "extras": 3, "paint": 3, "bar": 4}.get(k, 0) - int(Game.p.stats.missions)
-	return "after your next flight" if left <= 1 else "in %d flights" % left
 
 static func seen(q: String) -> bool: return Game.p.flags.get("tips", {}).get(q, false)
 
@@ -34,20 +16,11 @@ static func done(q: String) -> void:
 	if not Game.p.flags.has("tips"): Game.p.flags.tips = {}
 	Game.p.flags.tips[q] = true
 
-## What the next level of the main gun costs, if she would tell this pilot to buy it now. 0 = she would not.
-static func gun_advice() -> int:
-	if not rookie() or Dev.on() or Game.settings.get("dolores", "explains") != "explains": return 0
-	var gun = Game.p.loadout.front
-	var up: int = Game.upgrade_cost(gun.id, int(gun.lvl)) if gun != null and int(gun.lvl) < 3 else 0
-	return up if up <= int(Game.p.credits) else 0
-
-static func rookie() -> bool: return int(Game.p.stats.missions) < LAST
-
 ## What to say on a page of the port: [id, text, control to point at] or [].
 static func for_page(page: UiPage) -> Array:
-	if not rookie() or Dev.on() or Game.settings.get("dolores", "explains") != "explains": return []
+	if not Rookie.advised(): return []
 	var gun = Game.p.loadout.front
-	var up := gun_advice()
+	var up := Rookie.gun_advice()
 	var can_up := up > 0
 	var o := []
 	match page.id:
