@@ -96,7 +96,7 @@ static func _lost(def: Dictionary, r: Dictionary) -> void:
 	r.grade = "F"
 	if UiCoach.gun_advice() > 0: r.told = UiCoach.gun_advice()          # the invoice says "I told you so"
 	var repair := mini(int(float(DB.item("ships", p.ship).price) * 0.04) + 150, int(p.credits / 4.0) + 100)
-	repair = int(repair * float(Systems.perk("repair", 1.0)))
+	repair = int(repair * float(Systems.house_rule("repair", 1.0)))
 	r.lines.append(["Scraping you off the scenery", -repair])
 
 static func _spill(r: Dictionary) -> void:

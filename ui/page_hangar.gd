@@ -91,7 +91,7 @@ func _draw_info(c: Control) -> void:
 		y += 78.0
 	y += 8.0
 	Ui.icon(c, "star", Vector2(58, y + 18), 17, Ui.GOLD)
-	y += Ui.para(c, Vector2(90, y), sel.get("trait", ""), w - 130.0, 26, Ui.GOLD) + 10.0
+	y += Ui.para(c, Vector2(90, y), sel.get("talent_text", ""), w - 130.0, 26, Ui.GOLD) + 10.0
 	if not sel.get("no_slots", []).is_empty():
 		var n := PackedStringArray()
 		for sl in sel.no_slots: n.append({"front": "front gun", "rear": "rear gun", "left": "left sidekick", "right": "right sidekick"}.get(sl, sl))

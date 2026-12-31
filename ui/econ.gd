@@ -136,7 +136,7 @@ static func specialty(l: Dictionary) -> String:
 	var a := PackedStringArray()
 	for w in DB.all("weapons") + DB.all("gear"):
 		if l.id in w.get("only_at", []): a.append("sells the %s" % w.name)
-	var p: Dictionary = l.get("perks", {})
+	var p: Dictionary = l.get("house_rules", {})
 	if p.has("repair"): a.append("repairs at %d%% of the price" % int(round(float(p.repair) * 100.0)))
 	if p.has("cut"): a.append("takes no cut of sales")
 	if p.get("no_police", false): a.append("no police")

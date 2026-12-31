@@ -193,7 +193,7 @@ func _story(h: float) -> void:
 func _tags() -> void:
 	var tags := Encounters.buffs().map(func(b): return [DB.item("buffs", b).name, Ui.GREEN if DB.item("buffs", b).good else Ui.RED])
 	if Encounters.passenger() != "": tags.append([DB.item("passengers", Encounters.passenger()).name, Ui.GOLD])
-	for r in Systems.rifts(Systems.of()): tags.append(["Black hole here: %s" % str(r.name).capitalize(), Ui.PURPLE])
+	for r in Systems.rifts(Systems.of()): tags.append(["Rift here: %s" % str(r.name).capitalize(), Ui.PURPLE])
 	if not tags.is_empty(): UiPanel.make(self, Rect2(20, 8, 1700, 44), Ui.CYAN, func(c):
 		var x := 0.0
 		for g in tags: x += Ui.caption(c, Vector2(x, 0), g[0], 25, g[1]) + 14.0, {"frame": false})

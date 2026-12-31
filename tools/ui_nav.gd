@@ -993,13 +993,13 @@ func tour() -> void:
 		await wait(2.4)
 		Game.goto("base")
 		await wait(0.6)
-		var had_done: Array = Game.p.done.duplicate()                 # a black hole: map, briefing, in
+		var had_done: Array = Game.p.done.duplicate()                 # a rift: map, briefing, in
 		var day := int(Game.p.day)
 		for q in Game.story("earth"): Game.p.done.append(q.id)
 		for d in 60:
 			if not Systems.rifts().is_empty(): break
 			Game.p.day = int(Game.p.day) + 1
-		check(not Systems.rifts().is_empty(), n + ": a black hole opens")
+		check(not Systems.rifts().is_empty(), n + ": a rift opens")
 		if not Systems.rifts().is_empty():
 			var h: Dictionary = Systems.rifts()[0]
 			Game.p.station = Systems.stations(h.system)[0].id
@@ -1010,7 +1010,7 @@ func tour() -> void:
 			await wait(0.3)
 			await hits("ok")
 			await wait(0.8)
-			check(at() in ["mission", "briefing"], n + ": into the black hole, is " + at())
+			check(at() in ["mission", "briefing"], n + ": into the rift, is " + at())
 		Game.p.done = had_done
 		Game.p.day = day
 		var done: Array = Game.p.done.duplicate()                     # with Earth finished the plate flies to the Moon

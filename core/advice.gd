@@ -11,7 +11,7 @@ static func steps() -> Array:
 	if weak and up > 0: a.append({"title": "MAKE THE SHIP STRONGER", "text": "Your guns are weak for the next war. You can pay for %d upgrade%s right now." % [up, "" if up == 1 else "s"], "go": "outfit"})
 	elif weak: a.append({"title": "EARN SOME MONEY FIRST", "text": "Your guns are weak for the next war. Fly a job with one or two skulls, then buy upgrades.", "go": "jobs"})
 	if not story_mission.is_empty(): a.append(story_mission)
-	else: a.append({"title": "THE STORY IS DONE", "text": "Jobs, black holes and the Endless Shift go on. Or sign for another year at the jobs office.", "go": "jobs"})
+	else: a.append({"title": "THE STORY IS DONE", "text": "Jobs, rifts and the Endless Shift go on. Or sign for another year at the jobs office.", "go": "jobs"})
 	var b := UiEcon.budget()
 	if b.draw > b.power * 1.15: a.append({"title": "BUY A BETTER GENERATOR", "text": "Your guns use %d energy, the generator makes %d. Long fights end in weak fire." % [int(b.draw), int(b.power)], "go": "outfit"})
 	var mods := _mods()

@@ -3,7 +3,7 @@ extends UiScreen
 ## args: {"id": encounter id, "to": final destination of the flight}. Rules and effects: core/encounters.gd.
 var e := {}
 var to := ""
-var rift := ""             ## black hole at the end of the flight
+var rift := ""             ## rift at the end of the flight
 var res := {}              ## what Encounters.choose returned; empty while choosing
 var btns := []
 var t := 0.0

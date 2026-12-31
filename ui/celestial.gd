@@ -1,6 +1,6 @@
 class_name Celestial
 extends RefCounted
-## What stands in the middle of a system (field "star" in data/systems) and the open black hole. Shared by both levels of the star map.
+## What stands in the middle of a system (field "star" in data/systems) and the open rift. Shared by both levels of the star map.
 const ROUND := ["earth", "moon", "mars", "ledger", "beta", "gold"]
 
 static func body(c: CanvasItem, kind: String, p: Vector2, r: float, col: Color, t: float) -> void:
@@ -84,7 +84,7 @@ static func body(c: CanvasItem, kind: String, p: Vector2, r: float, col: Color, 
 	if kind in ROUND: c.draw_arc(p, r, 0, TAU, 60, Color(col, 0.9), maxf(2.0, w), true)
 	c.draw_arc(p, r * 1.18, t * 0.3, t * 0.3 + 4.0, 40, Color(col, 0.35), 2.0, true)
 
-## An open black hole: a dark disc that eats a spiral of light.
+## An open rift: a dark disc that eats a spiral of light.
 static func hole(c: CanvasItem, p: Vector2, r: float, t: float) -> void:
 	for i in 4: c.draw_circle(p, r * (1.9 - i * 0.22), Color(Ui.PURPLE, 0.06 + 0.02 * i), true, -1.0, true)
 	for arm in 5:

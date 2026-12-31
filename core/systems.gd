@@ -17,9 +17,9 @@ static func info(sys: String) -> Dictionary: return DB.item("systems", sys)
 static func stations(sys: String) -> Array:
 	return DB.all("stations").filter(func(l): return l.get("system", l.region) == sys)
 
-## Something special about a station: perks {repair, cut, no_police, fee{kind: factor}} or the default.
-static func perk(key: String, def, station := ""):
-	return DB.item("stations", station if station != "" else Game.p.station).get("perks", NONE).get(key, def)
+## A house rule of a station: house_rules {repair, cut, no_police, fee{kind: factor}} or the default.
+static func house_rule(key: String, def, station := ""):
+	return DB.item("stations", station if station != "" else Game.p.station).get("house_rules", NONE).get(key, def)
 
 # ---------- lanes ----------
 ## Every lane once: {id: "a>b", a, b, open{}, hint}.
@@ -128,7 +128,7 @@ static func story_stop() -> String:
 			return str(Game.p.station) if DB.item("stations", Game.p.station).region == r.id else str(stations(r.id)[0].id)
 	return ""
 
-# ---------- black holes (core/rifts.gd, by another hand) ----------
+# ---------- rifts (core/rifts.gd, by another hand) ----------
 const RIFTS := "res://core/rifts.gd"
 static func rifts(sys := "") -> Array:
 	if not ResourceLoader.exists(RIFTS): return []

@@ -282,7 +282,7 @@ func run() -> void:
 		Game.p.flags.landed = ""
 		Game.goto("base")
 		await shot("base_arrive", 0.9)
-	if want("map"):                                      # both levels, a black hole, the jump
+	if want("map"):                                      # both levels, a rift, the jump
 		sample()
 		Game.goto("map")
 		await shot("map", 1.2)

@@ -23,7 +23,7 @@ Enemy sizes: popcorn 1.5-2, medium 3-4, large 5-7, mini-boss 8-10, boss 14-22 wi
 
 ## Data: `data/<category>/<anything>.json` = one entry or an array; each has a unique "id"
 All fields not marked * are optional.
-**ships**: id*, name*, desc*, price*, tier*(1-4), hull*, speed*(13-22), cargo*, model*, no_slots[], energy (generator multiplier, 1), fire (fire-rate multiplier), trait (text), perk (id, see player.gd)
+**ships**: id*, name*, desc*, price*, tier*(1-4), hull*, speed*(13-22), cargo*, model*, no_slots[], energy (generator multiplier, 1), fire (fire-rate multiplier), talent (id, see player.gd), talent_text
 **weapons**: id*, name*, desc*, slot*(front|rear|side|special), price*, tier*, color*, kind*(bullet|homing|beam|lightning|wave|mine|orbit|bomb), dmg*, rate*(shots/s), energy*(per shot), speed, size, life, pierce(extra targets), splash(radius), knock, sfx,
  levels*: array of up to 7, each a dictionary of overrides, normally {"shots": [[x offset, angle deg, damage mult], ...]} (angle 0 = up, 180 = backwards), plus any of dmg/rate/...; levels accumulate (level 3 = base + L1 + L2 + L3).
  specials: also ammo (per mission) and cooldown (s). unique:true = boss loot only. only_at:[station ids]
@@ -37,7 +37,7 @@ All fields not marked * are optional.
  shielded_by[part ids] (the core takes no damage while any of them lives),
  phases*[]: {until(core hp fraction where the phase ends, last = 0), move{type: sway{amp,speed} | figure8{ax,ay,speed} | charge{every} | hold}, guns[], say(text), adds{enemy,n,every}}
 **regions**: id*, name*, order*, color*, terrain*, music*, boss_music, pool{small[],medium[],large[],ground[],mini[]} (used by jobs), scenes[] (terrain variants)
-**stations**: id*, name*, region* (whose pools, music and story it uses), tech*(1-4), pos*[x,y] (0-1, inside the system view), system* (data/systems), company, desc*, keeper{name,lines[]} (shopkeeper), look (data/looks + ui/backdrop.gd or ui/skyline.gd), bar*{name, drink{name, cr, line, buff}, tender}, perks{repair, cut (share), no_police, fee{kind: factor}}, loves[goods]. Neighbours come from the jump lanes: Game.neighbours(), core/systems.gd
+**stations**: id*, name*, region* (whose pools, music and story it uses), tech*(1-4), pos*[x,y] (0-1, inside the system view), system* (data/systems), company, desc*, keeper{name,lines[]} (shopkeeper), look (data/looks + ui/backdrop.gd or ui/skyline.gd), bar*{name, drink{name, cr, line, buff}, tender}, house_rules{repair, cut (share), no_police, fee{kind: factor}}, loves[goods]. Neighbours come from the jump lanes: Game.neighbours(), core/systems.gd
 **systems** (core/systems.gd): id*, name*, music (missions flown there; default: the region's), main (one of the four story regions), region, pos*[x,y] (galaxy), star (ui/celestial.gd), color, tagline, desc, only (what it alone has), lanes[{to, hint, open{rumour, chart: credits, rep{company: n}, done: region}}]; a lane without `open` is always there. A jump costs a day; inside a system an empty hold flies free, cargo costs a day (customs). Encounters and ambushes happen only on flights that cost a day. The story never needs a hidden lane.
 **looks**: id*, wall, trim, glow (colours), roof, folk, prop, signs{jobs, outfit, hangar, market}: how ui/station_art.gd draws a station.
 **people** (core/people.gd, format in its header): who sits in the bar; kinds rumour, fixer, dealer, story, chat, tender. Rumours are always true. Weapons, gear and goods with `only_at`[station ids] are sold only there.
@@ -48,7 +48,7 @@ All fields not marked * are optional.
   "boss": boss id, "mini": true for a mini-boss (the timeline stops until it is dead)
   "say": text, "who": character id
   "warn": big banner text  |  "drop": pickup kind (case = briefcase with a random found part), x  |  "speed": new scroll speed  |  "scene": change of terrain variant  |  "music": name }
- gravity events ("well", "rift") work in any mission: see the header of play/gravity.gd. Black hole missions: core/rifts.gd, "kind": "rift", numbers written for a Moon pilot and scaled on entry. Test: tools/demo.gd rift=1..5[:level] kit=N.
+ gravity events ("well", "rift") work in any mission: see the header of play/gravity.gd. Rifts: core/rifts.gd, "kind": "rift", numbers written for a Moon pilot and scaled on entry. Test: tools/demo.gd rift=1..5[:level] kit=N.
 **characters** (data/characters): id*, name*, color*, role; drawn by ui/portraits.gd
 
 ## Terrain: `terrain/<region>.gd extends Terrain` (read play/terrain.gd)

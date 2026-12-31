@@ -80,7 +80,7 @@ static func adjust(v: float, good: String, station: String, extra := 0.0) -> int
 
 ## The station's share of a sale: 0 for friends, 12% for enemies.
 static func cut(station := "") -> float:
-	return minf(cut_for(Companies.owner(station if station != "" else Game.p.station)), float(Systems.perk("cut", 1.0, station)))
+	return minf(cut_for(Companies.owner(station if station != "" else Game.p.station)), float(Systems.house_rule("cut", 1.0, station)))
 
 static func cut_for(company: String) -> float: return clampf(0.04 - 0.0008 * Companies.rep(company), 0.0, 0.12)
 

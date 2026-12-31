@@ -4,7 +4,7 @@ const FINE := 0.4           ## of the value of the goods
 const THRILL := 0.2         ## what buyers add when the goods got through a patrol
 const GRUDGE := 5           ## what the lawyers think of a cutter that did not come back
 
-static func watching() -> bool: return not Cargo.illegal().is_empty() and not Systems.perk("no_police", false)
+static func watching() -> bool: return not Cargo.illegal().is_empty() and not Systems.house_rule("no_police", false)
 
 static func units() -> int:
 	var n := 0

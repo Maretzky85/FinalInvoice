@@ -1,5 +1,5 @@
 extends UiScreen
-## Star map on two levels: the galaxy (systems joined by jump lanes) and one system (its stations, gates and black holes). Rules: core/systems.gd.
+## Star map on two levels: the galaxy (systems joined by jump lanes) and one system (its stations, gates and rifts). Rules: core/systems.gd.
 ## args: {"fly": station to go on to, "rift": rift id to enter there}. A node is a key: "station:id", "gate:system", "sys:system", "rift:id".
 const PW := 520.0
 var zone := Rect2()
@@ -563,7 +563,7 @@ func _info_system(c: UiPanel, s: Dictionary, gate: bool) -> void:
 	for h in rifts:
 		if h.system != s.id: continue
 		Celestial.hole(c, Vector2(54, y + 20), 9.0, 0.0)
-		Ui.text(c, Vector2(84, y + 2), "Black hole, %d day%s left" % [int(h.days_left), "" if int(h.days_left) == 1 else "s"], 26, Ui.PURPLE)
+		Ui.text(c, Vector2(84, y + 2), "Unstable rift, %d day%s left" % [int(h.days_left), "" if int(h.days_left) == 1 else "s"], 26, Ui.PURPLE)
 	_foot(c, Systems.path(Systems.of(), s.id).size() - 1)
 
 func _info_station(c: UiPanel, l: Dictionary) -> void:

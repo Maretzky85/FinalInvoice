@@ -226,8 +226,8 @@ static func _rift(sd: int, chips: Array) -> String:
 	var a := Systems.rifts().filter(func(r): return Systems.reach().has(r.system))
 	if a.is_empty(): return ""
 	var r: Dictionary = a[sd % a.size()]
-	chips.append(["Black hole: %s" % str(Systems.info(r.system).name).capitalize(), 0])
-	return "There is a black hole called %s near %s. It closes in %d day%s." % [str(r.name).capitalize(), str(Systems.info(r.system).name).capitalize(), int(r.days_left), "" if int(r.days_left) == 1 else "s"]
+	chips.append(["Rift: %s" % str(Systems.info(r.system).name).capitalize(), 0])
+	return "There is a rift called %s near %s. It closes in %d day%s." % [str(r.name).capitalize(), str(Systems.info(r.system).name).capitalize(), int(r.days_left), "" if int(r.days_left) == 1 else "s"]
 
 static func _shop(sd: int, chips: Array) -> String:
 	var a := (DB.all("weapons") + DB.all("gear")).filter(func(w): return w.has("only_at") and w.only_at[0] != Game.p.station and Systems.station_open(w.only_at[0]))

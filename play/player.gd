@@ -16,7 +16,7 @@ var energy := 40.0
 var store := 40.0
 var power := 14.0
 var starved := 0.0           ## seconds since a gun could not fire at full speed
-var perks := []              ## the talent of the ship and that of the module
+var talents := []            ## the talent of the ship and that of the module
 var guns := Guns.new()
 var rack: Rack              ## null without missiles
 var special := Special.new()
@@ -47,7 +47,7 @@ func setup(mission: Mission, ship_id: String, lo: Dictionary) -> void:
 	m = mission
 	ship = DB.item("ships", ship_id)
 	loadout = lo
-	perks = [str(ship.get("perk", "")), Module.fitted()]
+	talents = [str(ship.get("talent", "")), Module.fitted()]
 	hull_max = float(ship.hull)
 	hull = hull_max
 	body = Kit.model(ship.model)
@@ -95,7 +95,7 @@ func setup(mission: Mission, ship_id: String, lo: Dictionary) -> void:
 	position = Vector3(pos.x, 0, pos.y)
 	Encounters.boost(self)
 
-func can(perk: String) -> bool: return perk in perks
+func can(talent: String) -> bool: return talent in talents
 
 # ---------- update ----------
 func step(dt: float) -> void:

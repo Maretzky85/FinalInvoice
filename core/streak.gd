@@ -1,6 +1,6 @@
 class_name Streak
 extends RefCounted
-## Combo levels: wrecks in a row climb through five levels, each adds the bonus the player chose for it (data/streaks).
+## Streak levels: a combo climbs through five of them, each adds the bonus the player chose for it (data/streaks).
 ## A hit on the hull or a pause costs one level, not the whole combo. Longer best combos unlock the alternatives.
 const AT := [10, 30, 60, 100, 150]
 var m

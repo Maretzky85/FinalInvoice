@@ -1,5 +1,5 @@
 extends Terrain
-## Inside the black holes. Scenes: disc (above the accretion disc), office (time stands still), noodle (a city being pulled out like dough),
+## Inside the rifts. Scenes: disc (above the accretion disc), office (time stands still), noodle (a city being pulled out like dough),
 ## shards (floating pieces of the four worlds), void (everything inverted: a pale funnel of neon with black things in it).
 ## One big shader plane per scene, below MultiMeshes of junk. Kept darker and calmer than ships and bullets.
 const L := preload("res://models/ledger.gd")

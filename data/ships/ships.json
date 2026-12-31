@@ -9,7 +9,7 @@
   "speed": 17,
   "cargo": 8,
   "model": "ships/sparrow",
-  "trait": "No talents, no debts, no matching panels."
+  "talent_text": "No talents, no debts, no matching panels."
  },
  {
   "id": "pickpocket",
@@ -21,8 +21,8 @@
   "speed": 22,
   "cargo": 12,
   "model": "ships/pickpocket",
-  "perk": "magnet",
-  "trait": "MAGNET: pickups fly to you from much further away."
+  "talent": "magnet",
+  "talent_text": "MAGNET: pickups fly to you from much further away."
  },
  {
   "id": "mule",
@@ -34,9 +34,9 @@
   "speed": 14,
   "cargo": 45,
   "model": "ships/mule",
-  "perk": "ram",
+  "talent": "ram",
   "energy": 1.1,
-  "trait": "RAM: collisions hurt them, not you. Largest cargo hold on the market."
+  "talent_text": "RAM: collisions hurt them, not you. Largest cargo hold on the market."
  },
  {
   "id": "stiletto",
@@ -48,10 +48,10 @@
   "speed": 21.5,
   "cargo": 8,
   "model": "ships/stiletto",
-  "perk": "overtime_plus",
+  "talent": "overtime_plus",
   "fire": 1.35,
   "energy": 1.25,
-  "trait": "LONG HOURS: overtime lasts 50% longer. All guns fire 35% faster. The hull is decorative."
+  "talent_text": "LONG HOURS: overtime lasts 50% longer. All guns fire 35% faster. The hull is decorative."
  },
  {
   "id": "dynamo",
@@ -64,13 +64,13 @@
   "speed": 17,
   "cargo": 16,
   "model": "ships/dynamo",
-  "perk": "second_wind",
+  "talent": "second_wind",
   "no_slots": [
    "shield"
   ],
   "energy": 1.75,
   "fire": 1.05,
-  "trait": "SECOND WIND: survive death once per mission. +75% generator output, no shield slot."
+  "talent_text": "SECOND WIND: survive death once per mission. +75% generator output, no shield slot."
  },
  {
   "id": "committee",
@@ -82,13 +82,13 @@
   "speed": 18.5,
   "cargo": 24,
   "model": "ships/committee",
-  "perk": "drone_boost",
+  "talent": "drone_boost",
   "no_slots": [
    "front"
   ],
   "energy": 1.2,
   "fire": 1.15,
-  "trait": "DRONE BOOST: sidekicks fire 40% faster. All guns +15%, but no front gun slot."
+  "talent_text": "DRONE BOOST: sidekicks fire 40% faster. All guns +15%, but no front gun slot."
  },
  {
   "id": "bottomline",
@@ -100,9 +100,9 @@
   "speed": 21,
   "cargo": 20,
   "model": "ships/bottomline",
-  "perk": "combo_keep",
+  "talent": "combo_keep",
   "energy": 1.4,
   "fire": 1.2,
-  "trait": "COMBO KEEP: hits never cost you a streak level. +20% fire rate, +40% generator output."
+  "talent_text": "COMBO KEEP: hits never cost you a streak level. +20% fire rate, +40% generator output."
  }
 ]

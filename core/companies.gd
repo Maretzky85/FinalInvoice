@@ -67,7 +67,7 @@ static func on_mission(def: Dictionary, r: Dictionary) -> void:
 
 ## Selling contraband: noticed once per day.
 static func smuggled() -> void:
-	if Systems.perk("no_police", false): return
+	if Systems.house_rule("no_police", false): return
 	var f: Dictionary = Game.p.flags
 	if int(f.get("smuggle_day", -1)) == int(Game.p.day): return
 	f.smuggle_day = int(Game.p.day)

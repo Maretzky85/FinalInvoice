@@ -8,7 +8,7 @@ const PAGES := [
 		["coin", "ffd23a", "2. MONEY", "Wrecks and the fee pay. Fee in full from about half of all wrecks. Losing costs a repair bill, never your ship or your guns."],
 		["up", "4dff9a", "3. GET STRONGER", "SHIP, then WORKSHOP, after every flight or two. Main gun first, then shield and generator, then sidekicks."],
 		["skull", "ff4a5a", "4. STUCK?", "Fly an extra job with one or two skulls, upgrade, try again. A lost war gets a little easier each time."],
-		["ship", "c45cff", "5. ALL THE REST IS OPTIONAL", "Trading, the bar, companies, other systems, black holes. More money, odd parts, good stories. You can finish without them."],
+		["ship", "c45cff", "5. ALL THE REST IS OPTIONAL", "Trading, the bar, companies, other systems, rifts. More money, odd parts, good stories. You can finish without them."],
 		["check", "28e6ff", "LOST THE THREAD?", "In any port: open the menu and ask WHAT SHOULD I DO NOW? Dolores looks at your ship and your money and tells you."]]],
 	["FLYING", "Six things you need. The rest is optional.", [
 		["ship", "28e6ff", "FLY AND SHOOT", "Hold {fire} to fire. Only the middle of your ship can be hit, so narrow gaps are fine."],
@@ -16,7 +16,7 @@ const PAGES := [
 		["skull", "ff4a5a", "HULL", "The orange bar on the right edge. Does not come back by itself. Green boxes repair a quarter of it."],
 		["generator", "c45cff", "ENERGY", "Every gun drinks from the generator. Empty bar: weak fire. Upgrade the generator or use fewer guns."],
 		["coin", "ffd23a", "COINS", "Fly close and they come to you. Wrecks pay more while your combo is high."],
-		["star", "ffd23a", "COMBO", "Shoot one wreck after another. At 10, 30, 60, 100 and 150 you get a bonus. A hit on the hull costs one step."]]],
+		["star", "ffd23a", "COMBO", "Shoot one wreck after another. At 10, 30, 60, 100 and 150 you get a bonus. A hit on the hull costs one level."]]],
 	["YOUR GUNS", "Two kinds of damage. That is the whole secret.", [
 		["front", "28e6ff", "ENERGY", "Eats blue shields. Weak against steel plates. Needs a good generator."],
 		["front", "ffb35a", "KINETIC", "Breaks steel plates. Weak against blue shields. Has a magazine and reloads."],
@@ -62,7 +62,7 @@ const PAGES := [
 	["MORE FOR YOUR SHIP", "Under SHIP in the port: EXTRAS and PAINT.", [
 		["special", "28e6ff", "MODULE BAY", "Locked at first. One slot, for a talent of another ship."],
 		["star", "ff7ac0", "CO-PILOT", "One seat, empty until somebody has heard of you. Works alone, takes a cut of your pay."],
-		["star", "ffd23a", "BONUS SCHEME", "What a combo gives you, step by step. You choose, for free. It works only while the combo lasts."],
+		["star", "ffd23a", "BONUS SCHEME", "What a combo gives you, level by level. You choose, for free. It works only while the combo lasts."],
 		["ship", "ff7ac0", "PAINT SHOP", "Changes only the looks. Some paint is for sale, some is worn by elites, one waits at the ending."]]],
 	["STRANGE THINGS", "The shops sell them. Nobody asked why.", [
 		["star", "4dff9a", "MODIFICATIONS", "At levels 3, 5 and 7 you choose one, free. The last ones in the list are strange: other ammunition, fire, frost, viruses."],

@@ -64,7 +64,7 @@ static func board(station: Dictionary, day: int, sd: int, power: float) -> Array
 		if k == "courier":
 			m.deliver = open[rng.randi() % open.size()]
 			m.text += " Destination: %s." % str(DB.item("stations", m.deliver).name).capitalize()
-		m.reward = int(m.reward * float(Systems.perk("fee", {}, station.id).get(k, 1.0)) / 10.0) * 10      # house speciality
+		m.reward = int(m.reward * float(Systems.house_rule("fee", {}, station.id).get(k, 1.0)) / 10.0) * 10      # house rule
 		out.append(m)
 	return out
 

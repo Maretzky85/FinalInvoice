@@ -261,7 +261,7 @@ func _page_mission() -> void:
 			Dev.roll()
 			_say("Now it is %s." % Dev.mission().name), {"sub": "This one: %s" % Dev.mission().name, "accent": Ui.GREEN})
 	_mission("THE ENDLESS SHIFT", "shift", "")
-	list.heading("BLACK HOLES", Ui.PURPLE)
+	list.heading("RIFTS", Ui.PURPLE)
 	for i in range(1, 6): _mission(str(DB.item("missions", "rift_%d" % i).name).to_upper(), "hole", "rift_%d" % i)
 
 func _mission(text: String, kind: String, id: String, note := "", sub := "") -> void:

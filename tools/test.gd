@@ -1054,8 +1054,8 @@ func modules() -> void:
 	Game.p.credits = 100000
 	ok(not Module.is_open() and not Module.fit("magnet"), "no bay before the Moon")
 	Game.p.regions = ["earth", "moon"]
-	var perks := DB.all("ships").map(func(s): return s.get("perk", "")).filter(func(q): return q != "")
-	ok(perks.size() == DB.all("modules").size() and DB.all("modules").all(func(d): return d.id in perks), "every talent is a module")
+	var talents := DB.all("ships").map(func(s): return s.get("talent", "")).filter(func(q): return q != "")
+	ok(talents.size() == DB.all("modules").size() and DB.all("modules").all(func(d): return d.id in talents), "every talent is a module")
 	ok(Module.fit("magnet") and Module.fitted() == "magnet" and int(Game.p.credits) == 96000, "bought and fitted")
 	ok(Module.fit("ram") and Module.fitted() == "ram", "one slot: the next one replaces it")
 	var c := int(Game.p.credits)
@@ -1869,7 +1869,7 @@ func streaks() -> void:
 	Game.p.streak = {"1": "nonsense"}
 	ok(Streak.chosen(1).id == Streak.options(1)[0].id, "unknown streak choice falls back")
 
-## Black hole missions: when they open, what they pay, and the rules of gravity.
+## Rifts: when they open, what they pay, and the rules of gravity.
 func rifts() -> void:
 	var ms := Rifts.missions()
 	ok(ms.size() == 5, "five rift missions")

@@ -71,7 +71,7 @@ def main():
         for sl, (i, l) in lo.items():
             e = W.get(i) or G[i]; v += cost(e["price"], l)
             if i in W:
-                m = f * (1.4 if s.get("perk") == "drone_boost" and sl in ("left", "right") else 1)
+                m = f * (1.4 if s.get("talent") == "drone_boost" and sl in ("left", "right") else 1)
                 tot += dps(e, l) * REACH.get(i, 1) * m; en += eps(e, l) * m
         g = at(G[lo["generator"][0]], lo["generator"][1])["power"] * s.get("energy", 1)
         sh = at(G[lo["shield"][0]], lo["shield"][1])["regen"] / 2 if "shield" in lo else 0

@@ -8,7 +8,7 @@ const TABLE := {
 ## expect: Game.power() it is balanced for. pay: fee of a job. dps, tough: what a pilot there has, see Jobs.strength().
 ## wage: pay per wreck compared to Earth. unit: money in encounters. shot: damage of a small bullet. scenery: health of buildings.
 ## scaled: health of enemies marked "scaled" (their data has Earth numbers); guest: the same for surprises.
-## case, tier: how good parts in briefcases and rewards are. rift: fee of a black hole compared to a job.
+## case, tier: how good parts in briefcases and rewards are. rift: fee of a rift compared to a job.
 ## rival: boss id of the duel. loan: sidekick lent by the union.
 
 static func of(id: String) -> Dictionary: return TABLE.get(id, TABLE.earth)

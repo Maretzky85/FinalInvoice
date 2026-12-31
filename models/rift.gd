@@ -1,4 +1,4 @@
-## The staff of the black holes: office equipment that fell in and kept working. Blue-grey hulls, bone paper, brown wood, orange and magenta light. Noses to +z.
+## The staff of the rifts: office equipment that fell in and kept working. Blue-grey hulls, bone paper, brown wood, orange and magenta light. Noses to +z.
 const S := preload("res://models/ships.gd")
 const L := preload("res://models/ledger.gd")
 const H0 := Color("151826")

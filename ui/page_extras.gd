@@ -32,7 +32,7 @@ func _add(key: String, b: UiBtn, about: Dictionary) -> void:
 func _modules() -> void:
 	list.heading("MODULE BAY", Ui.CYAN, "One slot. A talent of another ship, for yours." if Module.is_open() else "Locked. The previous owner kept the key, and the ship.")
 	if not Module.is_open(): return
-	var talent: String = DB.item("ships", Game.p.ship).get("perk", "")
+	var talent: String = DB.item("ships", Game.p.ship).get("talent", "")
 	for d in DB.all("modules"):
 		var mine := Module.owned(d.id)
 		var on: bool = Module.fitted() == d.id
@@ -69,8 +69,8 @@ func _hire(d: Dictionary) -> void:
 
 func _scheme() -> void:
 	list.heading("BONUS SCHEME", Ui.GOLD, "Rewards for wrecks in a row.")
-	_add("scheme", UiBtn.make("CHOOSE YOUR BONUSES", func(): UiScheme.open(base.stage), {"icon": "star", "h": 92.0, "accent": Ui.GOLD, "font_size": 36, "sub": "What a combo gives you, step by step"}),
-		{"title": "BONUS SCHEME", "text": "Shoot things down quickly, one after another, and the combo climbs. At every step it gives you a bonus until you are hit.", "joke": "Here you decide which bonus comes at which step.", "small": "Free. Change it whenever you like.", "col": Ui.GOLD})
+	_add("scheme", UiBtn.make("CHOOSE YOUR BONUSES", func(): UiScheme.open(base.stage), {"icon": "star", "h": 92.0, "accent": Ui.GOLD, "font_size": 36, "sub": "What a combo gives you, level by level"}),
+		{"title": "BONUS SCHEME", "text": "Shoot things down quickly, one after another, and the combo climbs. At every streak level it gives you a bonus until you are hit.", "joke": "Here you decide which bonus comes at which level.", "small": "Free. Change it whenever you like.", "col": Ui.GOLD})
 
 func grab() -> void: list.grab(Module.fitted())
 

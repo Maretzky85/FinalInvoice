@@ -363,7 +363,7 @@ func travel(to: String) -> Dictionary:
 	p.day = int(p.day) + took
 	var risk := clampf(0.08 + cargo_value() / 25000.0, 0.0, 0.55)
 	for g in p.cargo:
-		if DB.item("goods", g).get("illegal", false) and not Systems.perk("no_police", false, to): risk = minf(0.7, risk + 0.15)
+		if DB.item("goods", g).get("illegal", false) and not Systems.house_rule("no_police", false, to): risk = minf(0.7, risk + 0.15)
 	risk = Companies.ambush_risk(risk, to)
 	changed.emit()
 	save()

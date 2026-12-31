@@ -1,5 +1,5 @@
 class_name Rifts
-## Black hole bonus missions (data/missions/rift.json, "kind": "rift"): when one is open, where, and what it pays. The flying is play/gravity.gd.
+## Rifts (data/missions/rift.json, "kind": "rift"): when one is open, where, and what it pays. The flying is play/gravity.gd.
 ## Ten days are a round; in each round one rift opens for 3-4 days. All from the profile's seed and day.
 ## Game.p.flags.rifts = {from: day of the first round, done: {mission id: times cleared}, shut: id of the rift last closed by clearing it}
 const ROUND := 10

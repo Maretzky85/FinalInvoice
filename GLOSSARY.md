@@ -7,7 +7,7 @@ A vertical shooter with trading, in which a freelance mercenary flies for pay an
 ### Flights
 
 **Flight**:
-Any single sortie, from takeoff to the invoice. Every story mission and every job is one.
+Any single sortie, from takeoff to the invoice. Every story mission, job, ambush and rift is one.
 
 **Story mission**:
 One of the 20 fixed flights that carry the story forward, five in each region.
@@ -20,6 +20,14 @@ _Avoid_: Contract, side mission
 **The Endless Shift**:
 The one job without an end: it lasts until the pilot dies, and everything earned is kept.
 _Avoid_: Overtime, endless job
+
+**Ambush**:
+A fight that breaks out while travelling, because pirates attack or an encounter turns hostile. Nobody hired the pilot for it, so it has no client.
+_Avoid_: Job
+
+**Rift**:
+A temporary tear on the star map that the pilot can fly into, and the flight inside it. It has no client.
+_Avoid_: Black hole, wormhole
 
 ### Conditions
 
@@ -52,6 +60,10 @@ _Avoid_: Location, base
 **Port**:
 The menu the pilot sees while docked at a station. It is a screen, not a place.
 
+**House rule**:
+Something special about one station, such as cheap repairs or no police.
+_Avoid_: Perk
+
 ### Who the pilot works for
 
 **Client**:
@@ -64,7 +76,32 @@ _Avoid_: Corp, faction
 **Accounts**:
 The unseen client who pays for the story missions. A character in the story, not a company.
 
+**Perk**:
+The lasting advantage a company gives a pilot it likes well enough.
+_Avoid_: Bonus, talent
+
+### The ship
+
+**Talent**:
+An ability built into a ship.
+_Avoid_: Perk, trait
+
+**Module**:
+A bought copy of another ship's talent, fitted to the pilot's own ship.
+
 ### Combat
+
+**Black hole**:
+An object inside a flight that pulls ships and shots towards it.
+_Avoid_: Rift
+
+**Combo**:
+The count of wrecks shot in quick succession. A hit on the hull or a long pause lowers it by one streak level.
+
+**Streak**:
+The level a combo has reached. Each of the five levels gives a bonus the pilot has chosen, for as long as the streak lasts.
+_Avoid_: Combo step
+
 
 **Overtime**:
 The yellow bar filled by wrecks, and the short boost it gives when used.
