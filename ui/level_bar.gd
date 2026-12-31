@@ -17,17 +17,17 @@ static func of(p: Dictionary, start: int, cb: Callable) -> UiLevelBar:
 	b.go.connect(cb)
 	return b
 
-func top() -> int: return Game.max_level(part.id)
+func top() -> int: return Loadout.max_level(part.id)
 ## The highest level the purse can pay for. Nobody tries on more than that.
 func reach() -> int:
 	var l := int(part.lvl)
-	while l < top() and int(Game.p.credits) + Refund.step(part, l + 1) >= 0: l += 1
+	while l < top() and int(Game.p.credits) + Loadout.deal(part, l + 1) >= 0: l += 1
 	return l
 
-func price_of() -> int: return Refund.step(part, level)
+func price_of() -> int: return Loadout.deal(part, level)
 func changes() -> bool: return level != int(part.lvl)
 
-func move(d: int) -> void: try_on(clampi(level + d, Refund.lowest(part), reach()))
+func move(d: int) -> void: try_on(clampi(level + d, Loadout.lowest(part), reach()))
 
 func try_on(l: int) -> void:
 	if l == level: return
@@ -44,7 +44,7 @@ func _cell(i: int) -> Rect2:
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 		for i in top():
-			if _cell(i).has_point(e.position) and i + 1 != level and i + 1 >= Refund.lowest(part) and i + 1 <= reach():
+			if _cell(i).has_point(e.position) and i + 1 != level and i + 1 >= Loadout.lowest(part) and i + 1 <= reach():
 				try_on(i + 1)
 				accept_event()
 				return
@@ -63,7 +63,7 @@ func _paint(c: UiBtn, hot: float, ink: Color) -> void:
 		var tw := Ui.price_tag(c, size.x - 28, 8, m)
 		Ui.text(c, Vector2(44 + w, 14), "leaves %s" % Ui.num(int(Game.p.credits) + m), 24, ink if hot > 0.5 else Ui.DIM, {"w": size.x - w - tw - 90.0, "al": 2})
 	elif far == lv and lv < top():
-		var next := -Refund.step(part, lv + 1)
+		var next := -Loadout.deal(part, lv + 1)
 		Ui.text(c, Vector2(44 + w, 14), "Level %d costs %s, %s short" % [lv + 1, Ui.num(next), Ui.num(next - int(Game.p.credits))], 24, ink if hot > 0.5 else Ui.ORANGE, {"w": size.x - w - 74.0, "al": 2})
 	for i in top():
 		var r := _cell(i)

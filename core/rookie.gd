@@ -13,7 +13,7 @@ static func open_now(k: String) -> bool:
 		"extras", "paint": return open_now("hangar")
 		"news": return n >= 2
 		"market": return n >= 2 or Game.cargo_used() > 0
-		"hangar": return n >= 3 or Game.p.ships.size() > 1 or Game.ship_stock().any(func(s): return not s.id in Game.p.ships and int(s.price) <= int(Game.p.credits))
+		"hangar": return n >= 3 or Game.p.ships.size() > 1 or Loadout.ship_stock().any(func(s): return not s.id in Game.p.ships and int(s.price) <= int(Game.p.credits))
 		"bar": return n >= 4
 	return true
 
@@ -28,5 +28,5 @@ static func advised() -> bool: return here() and not Dev.on() and Game.settings.
 static func gun_advice() -> int:
 	if not advised(): return 0
 	var gun = Game.p.loadout.front
-	var up: int = Game.upgrade_cost(gun.id, int(gun.lvl)) if gun != null and int(gun.lvl) < 3 else 0
+	var up: int = Loadout.upgrade_cost(gun.id, int(gun.lvl)) if gun != null and int(gun.lvl) < 3 else 0
 	return up if up <= int(Game.p.credits) else 0

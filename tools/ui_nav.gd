@@ -99,7 +99,7 @@ func laboratory() -> void:
 	check(s.deep == "" and s.bench == null and s.list.keys[s.list.focused()] == "front", "lab: and closes, back at the slot")
 	s.list.grab("LEVEL OF ALL PARTS")
 	await hits("r")
-	check(int(Game.p.loadout.shield.lvl) == mini(lvl + 1, Game.max_level(Game.p.loadout.shield.id)) and s.list.keys[s.list.focused()] == "LEVEL OF ALL PARTS", "lab: one level for all, and the focus stays")
+	check(int(Game.p.loadout.shield.lvl) == mini(lvl + 1, Loadout.max_level(Game.p.loadout.shield.id)) and s.list.keys[s.list.focused()] == "LEVEL OF ALL PARTS", "lab: one level for all, and the focus stays")
 	s.list.grab("sets")
 	await hits("ok d ok")
 	check(LabSets.worn(LabSets.SETS[1].parts) and int(Game.p.loadout.front.lvl) == lvl + 1 and s.list.rows[1].on, "lab: a set is fitted and stays lit")
@@ -843,7 +843,7 @@ func workshop() -> void:
 	check(int(Game.p.loadout.shield.lvl) == 1 and int(Game.p.credits) == c, "workshop: and back for the same money")
 	await hits("ok ok")
 	check(int(Game.p.loadout.shield.lvl) == 1 and focus() == page.bar, "workshop: another Enter does not buy it again")
-	Game.p.credits = Game.upgrade_cost(Game.p.loadout.shield.id, 1)
+	Game.p.credits = Loadout.upgrade_cost(Game.p.loadout.shield.id, 1)
 	page.stay = false
 	page.refresh()
 	await hits("r r r r")
@@ -868,7 +868,7 @@ func workshop() -> void:
 	Game.screen.show_tab("sell")
 	await wait(0.4)
 	await hits("x")
-	check(Game.junk().size() == 1 and Game.screen.page.list.keys[0] == "junk", "sell: marked as junk")
+	check(Loadout.junk().size() == 1 and Game.screen.page.list.keys[0] == "junk", "sell: marked as junk")
 	c = int(Game.p.credits)
 	await hits("y")
 	check(Game.p.stash.is_empty() and int(Game.p.credits) > c, "sell: all junk in one go")
@@ -909,7 +909,7 @@ func tour() -> void:
 		check(Game.screen.tab == "outfit", n + ": the bar is still closed")
 		Game.p.stats.missions = 5                                     # from here on a pilot who may go everywhere
 		await wait(0.1)
-		var up := Game.upgrade_cost("pulse", 1)
+		var up := Loadout.upgrade_cost("pulse", 1)
 		var c := int(Game.p.credits)
 		await hits("x")
 		check(int(Game.p.credits) == c - up and int(Game.p.loadout.front.lvl) == 2, n + ": alt upgrades the front gun")
@@ -1091,7 +1091,7 @@ func tour() -> void:
 
 ## Three finds: fit one, sell one, leave the last.
 func loot(n: String) -> void:
-	for q in [{"id": "rear_tail", "lvl": 2, "clause": "binding", "found": true, "rare": 1}, {"id": "vulcan", "lvl": 1, "clause": "", "found": true, "rare": 0}, {"id": "wave", "lvl": 3, "clause": "punitive", "found": true, "rare": 3}]: Game.give_part(q)
+	for q in [{"id": "rear_tail", "lvl": 2, "clause": "binding", "found": true, "rare": 1}, {"id": "vulcan", "lvl": 1, "clause": "", "found": true, "rare": 0}, {"id": "wave", "lvl": 3, "clause": "punitive", "found": true, "rare": 3}]: Loadout.give_part(q)
 	var finds: Array = Game.p.stash.slice(-3)
 	var had: int = Game.p.stash.size()
 	Game.p.loadout.rear = null
@@ -1106,7 +1106,7 @@ func loot(n: String) -> void:
 	check(Game.p.stash.size() == had - 2, n + ": a good find is not sold without asking")
 	await hits("no")
 	var gun: Dictionary = {"id": "spread", "lvl": 2, "clause": "", "found": true, "rare": 0}
-	Game.give_part(gun)
+	Loadout.give_part(gun)
 	Game.p.loadout.front = {"id": "vulcan", "lvl": 1}
 	Game.p.loadout.front2 = {"id": "wave", "lvl": 1}
 	Game.goto("loot", {"parts": Game.p.stash.slice(-1), "to": "base"})

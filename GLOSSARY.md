@@ -82,6 +82,18 @@ _Avoid_: Bonus, talent
 
 ### The ship
 
+**Part**:
+A gun, sidekick, missile rack, special, shield or generator that can be fitted to a ship.
+_Avoid_: Item, equipment, module
+
+**Loadout**:
+The parts fitted to the pilot's ship, one in each slot.
+_Avoid_: Kit (that is a ready-made set for tests and the lab)
+
+**Stash**:
+Parts the pilot owns that are not fitted.
+_Avoid_: Inventory, hold (that is for goods)
+
 **Talent**:
 An ability built into a ship.
 _Avoid_: Perk, trait

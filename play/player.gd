@@ -63,7 +63,7 @@ func setup(mission: Mission, ship_id: String, lo: Dictionary) -> void:
 		store = float(g.store)
 		surge = float(g.get("surge", 0.0))
 	energy = store
-	if lo.get("shield") != null and Game.has_slot("shield", ship_id):
+	if lo.get("shield") != null and Loadout.has_slot("shield", ship_id):
 		sh = Arms.of(lo.shield)
 		shield = float(sh.cap)
 	guns.start(self, lo, ship_id)

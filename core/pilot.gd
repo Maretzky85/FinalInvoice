@@ -30,7 +30,7 @@ static func _guns(ship: Dictionary, swap: Dictionary) -> Array:
 	var out := []
 	for sl in ["front", "front2", "rear", "left", "right"]:
 		var it = swap.get(sl, Game.p.loadout[sl])
-		if it == null or not Game.has_slot(sl, ship.id): continue
+		if it == null or not Loadout.has_slot(sl, ship.id): continue
 		var k := float(ship.get("fire", 1.0)) * (Module.DRONE_BOOST if sl in ["left", "right"] and Module.has("drone_boost", ship) else 1.0)
 		var g := {"sl": sl, "dps": Arms.dps_of(it) * k, "draw": Arms.drain_of(it) * k}
 		if sl == "front2" and not out.is_empty():          # one main gun at a time: the stronger one
@@ -47,6 +47,6 @@ static func tough(ship: Dictionary, shield) -> float:
 ## 0 at the start to about 1 with top gear.
 static func power() -> float:
 	var v := float(DB.item("ships", Game.p.ship).price)
-	for sl in Game.SLOTS: v += 0 if sl in ["front", "front2"] else Game.value(Game.p.loadout[sl])
-	v += maxi(Game.value(Game.p.loadout.front), Game.value(Game.p.loadout.front2))
+	for sl in Loadout.SLOTS: v += 0 if sl in ["front", "front2"] else Loadout.value(Game.p.loadout[sl])
+	v += maxi(Loadout.value(Game.p.loadout.front), Loadout.value(Game.p.loadout.front2))
 	return clampf(log(1.0 + v / 4000.0) / log(1.0 + 600000.0 / 4000.0), 0.0, 1.0)

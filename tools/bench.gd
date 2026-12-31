@@ -14,8 +14,7 @@ func _ready() -> void:
 	for r in RUNS:
 		Game.p = Game.new_profile()
 		var k: Dictionary = Dev.KITS[r[1]]
-		Game.p.ship = k.ship
-		for sl in Game.SLOTS: Game.p.loadout[sl] = {"id": k[sl][0], "lvl": k[sl][1]} if k.has(sl) and Game.has_slot(sl) else null
+		Loadout.from_kit(k)
 		var m := Mission.new()
 		m.def = DB.item("missions", r[0]).duplicate(true)
 		m.def.events = m.def.events.filter(func(e): return float(e.t) >= r[2])

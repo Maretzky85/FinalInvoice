@@ -19,11 +19,11 @@ static func put(parent: Node, r: Rect2, sl: String) -> UiLabParts:
 
 func _build() -> void:
 	var it = Game.p.loadout[slot]
-	if it != null and Game.max_level(it.id) > 1: Dev.rules.now.level = int(it.lvl)         # like against like
+	if it != null and Loadout.max_level(it.id) > 1: Dev.rules.now.level = int(it.lvl)         # like against like
 	view = UiPartView.put(self, Rect2(size.x - VIEW_W, 0, VIEW_W, size.y - 10.0))
 	list = UiList.make(self, Rect2(0, 0, size.x - VIEW_W - 16.0, size.y))
-	if not UiSlots.needed(slot): _row("", "EMPTY", {"icon": "cross", "sub": "Nothing in this place."})
-	var all := Dev.parts(UiSlots.kind(slot))
+	if not Loadout.needed(slot): _row("", "EMPTY", {"icon": "cross", "sub": "Nothing in this place."})
+	var all := Dev.parts(Loadout.kind(slot))
 	for g in UiGist.GROUPS:
 		var some := all.filter(func(w): return UiGist.group(w) == g[0])
 		if some.is_empty(): continue
@@ -51,7 +51,7 @@ func _mark() -> void:
 		if id != "":
 			b.sub = UiGist.words(_part(id))
 			b.right = UiGist.number(_part(id))
-			b.right_sub = UiGist.stage(DB.part(id))[0] + (", level %d" % int(_part(id).lvl) if Game.max_level(id) > 1 else "")
+			b.right_sub = UiGist.stage(DB.part(id))[0] + (", level %d" % int(_part(id).lvl) if Loadout.max_level(id) > 1 else "")
 		b.queue_redraw()
 
 func _see(id: String) -> void:
@@ -68,7 +68,7 @@ func _take(id: String) -> void:
 func _level(d: int) -> void:
 	var id: String = list.keys[maxi(list.focused(), 0)]
 	var from := int(_part(id).lvl) if id != "" else 0
-	var to := clampi(from + d, 1, Game.max_level(id)) if id != "" else 0
+	var to := clampi(from + d, 1, Loadout.max_level(id)) if id != "" else 0
 	if to == from:
 		Sfx.play("ui_deny")
 		return

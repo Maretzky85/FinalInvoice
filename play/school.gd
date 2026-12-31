@@ -42,7 +42,7 @@ static func of(mission: Mission) -> School:
 	s.home = Game.p
 	s.mine = Game.new_profile()
 	Game.p = s.mine
-	for sl in KIT: Game.p.loadout[sl] = {"id": KIT[sl][0], "lvl": KIT[sl][1]}
+	Loadout.from_kit(KIT)
 	return s
 
 func lesson() -> String: return str(LESSONS[i].id) if i >= 0 and i < LESSONS.size() else ""

@@ -91,7 +91,7 @@ func _note(k: String) -> String:
 		"outfit":
 			var n: int = base.tempt.can
 			return "%d upgrade%s in reach" % [n, "" if n == 1 else "s"] if n > 0 else "Try before you pay"
-		"hangar": return "%d ship%s in stock" % [Game.ship_stock().size(), "" if Game.ship_stock().size() == 1 else "s"]
+		"hangar": return "%d ship%s in stock" % [Loadout.ship_stock().size(), "" if Loadout.ship_stock().size() == 1 else "s"]
 	return "Hold %d / %d" % [Game.cargo_used(), Game.cargo_max()]
 
 # ---------- the place ----------

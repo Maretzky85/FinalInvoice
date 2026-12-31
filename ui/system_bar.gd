@@ -40,7 +40,7 @@ func _gui_input(e: InputEvent) -> void:
 static func _wants(i: int) -> bool:
 	return UiSlots.SYSTEMS[i][1].any(func(sl):
 		var it = Game.p.loadout.get(sl)
-		return it != null and int(it.lvl) < Game.max_level(it.id) and Game.upgrade_cost(it.id, int(it.lvl)) <= int(Game.p.credits))
+		return it != null and int(it.lvl) < Loadout.max_level(it.id) and Loadout.upgrade_cost(it.id, int(it.lvl)) <= int(Game.p.credits))
 
 func _paint(c: UiBtn, hot: float, ink: Color) -> void:
 	for i in UiSlots.SYSTEMS.size():

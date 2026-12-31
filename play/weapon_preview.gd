@@ -56,7 +56,7 @@ class PreviewMission extends Mission:
 	func _ready() -> void:
 		super()
 		var was: Dictionary = Game.p.loadout
-		player.setup(self, "sparrow" if not Game.p.has("ship") or not Game.has_slot("front") else Game.p.ship, lo)
+		player.setup(self, "sparrow" if not Game.p.has("ship") or not Loadout.has_slot("front") else Game.p.ship, lo)
 		Game.p.loadout = was
 		god = true
 		player.pos = Vector2(0, 5)

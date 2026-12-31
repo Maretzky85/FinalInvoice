@@ -28,20 +28,20 @@ func _ready() -> void:
 	Game.host = self
 	Game.p = Game.new_profile(a.diff)
 	if a.has("year"): Game.p.flags.year = int(a.year)          # New Game+
-	var k: Dictionary = Dev.KITS[int(a.kit)]
-	Game.p.ship = a.get("ship", k.ship)
-	for sl in Game.SLOTS:
-		var it = k.get(sl)
-		if a.has(sl):
-			var q: PackedStringArray = str(a[sl]).split(":")
-			it = null if q[0] == "none" else [q[0], int(q[1]) if q.size() > 1 else 1]
-		Game.p.loadout[sl] = {"id": it[0], "lvl": it[1]} if it != null and Game.has_slot(sl) else null
-		if a.has(sl) and Game.p.loadout[sl] != null:          # front=ID:LVL:CLAUSE:MOD3:MOD5:MOD7
-			var q: PackedStringArray = str(a[sl]).split(":")
-			if q.size() > 2 and q[2] != "": Game.p.loadout[sl].clause = q[2]
-			for i in range(3, q.size()):
-				if not Game.p.loadout[sl].has("mods"): Game.p.loadout[sl].mods = {}
-				Game.p.loadout[sl].mods[str(i * 2 - 3)] = q[i]
+	var k: Dictionary = Dev.KITS[int(a.kit)].duplicate()
+	k.ship = a.get("ship", k.ship)
+	for sl in Loadout.SLOTS:          # front=ID:LVL:CLAUSE:MOD3:MOD5:MOD7, or none
+		var q: PackedStringArray = str(a.get(sl, "none")).split(":")
+		if q[0] != "none": k[sl] = [q[0], int(q[1]) if q.size() > 1 else 1]
+		elif a.has(sl): k.erase(sl)
+	Loadout.from_kit(k)
+	for sl in Loadout.SLOTS:
+		if not a.has(sl) or Game.p.loadout[sl] == null: continue
+		var q: PackedStringArray = str(a[sl]).split(":")
+		if q.size() > 2 and q[2] != "": Game.p.loadout[sl].clause = q[2]
+		for i in range(3, q.size()):
+			if not Game.p.loadout[sl].has("mods"): Game.p.loadout[sl].mods = {}
+			Game.p.loadout[sl].mods[str(i * 2 - 3)] = q[i]
 	if a.has("save"):
 		var real: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(a.save))
 		for key in ["ship", "loadout", "regions"]: Game.p[key] = real[key]

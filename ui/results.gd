@@ -106,7 +106,7 @@ func _build_side() -> void:
 				Ui.icon(c, k[0], Vector2(72, 66), 28, k[3])
 				Ui.text(c, Vector2(148, 8), k[1], 46, k[3], {"title": true, "w": 570.0})
 				Ui.text(c, Vector2(148, 62), k[2], 26, Ui.TEXT, {"w": 570.0})
-				Ui.level_pips(c, Vector2(150, 102), int(k[4].lvl), Game.max_level(k[4].id), k[3])
+				Ui.level_pips(c, Vector2(150, 102), int(k[4].lvl), Loadout.max_level(k[4].id), k[3])
 				Ui.text(c, Vector2(300, 97), Rarity.info(k[4]).name, 26, k[3], {"title": true})
 				return
 			Ui.icon(c, k[0], Vector2(62, 44), 27, k[3])

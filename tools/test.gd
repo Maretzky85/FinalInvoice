@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "migrate", "flights", "pilot", "threat", "wishes", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "push", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "hired", "shots", "lab", "keepers", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks", "voices"]
+const GROUPS := ["scripts", "migrate", "flights", "pilot", "threat", "wishes", "earned", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "push", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "hired", "shots", "lab", "keepers", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks", "voices"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -113,9 +113,9 @@ func threat() -> void:
 func wishes() -> void:
 	Game.p = Dev.career(2)
 	var costs := []
-	for sl in Game.SLOTS:
+	for sl in Loadout.SLOTS:
 		var q = Game.p.loadout[sl]
-		if q != null and int(q.lvl) < Game.max_level(q.id): costs.append(Game.upgrade_cost(q.id, int(q.lvl)))
+		if q != null and int(q.lvl) < Loadout.max_level(q.id): costs.append(Loadout.upgrade_cost(q.id, int(q.lvl)))
 	costs.sort()
 	for n in [0, 1, 3, costs.size()]:
 		Game.p.credits = costs.slice(0, n).reduce(func(a, b): return a + b, 0)
@@ -126,6 +126,22 @@ func wishes() -> void:
 	Game.p.loadout.front2 = {"id": "vulcan", "lvl": 7}
 	Game.p.loadout.front = null
 	ok(is_equal_approx(Pilot.budget({}, "committee").dps, Pilot.budget({"front2": null}, "committee").dps), "a ship without a main gun does not count one")
+
+## "Total earned" counts what was earned. Money that only comes back does not.
+func earned() -> void:
+	Game.p = Dev.career(2)
+	Game.p.credits = 100000
+	var was := int(Game.p.stats.earned)
+	Game.p.loadout.front = {"id": "pulse", "lvl": 1}
+	ok(Loadout.upgrade("front") and Loadout.upgrade("front") and Loadout.downgrade("front") and Loadout.downgrade("front") and int(Game.p.credits) == 100000, "up and down again costs nothing")
+	ok(int(Game.p.stats.earned) == was, "a refund is no income")
+	Loadout.give_part({"id": "vulcan", "lvl": 3})
+	var worth := Loadout.value(Game.p.stash[-1])
+	Loadout.sell_stash(Game.p.stash.size() - 1)
+	ok(worth > 0 and int(Game.p.credits) == 100000 + worth and int(Game.p.stats.earned) == was, "nor is a sale")
+	ok(Loadout.buy_back(0) and int(Game.p.credits) == 100000 and Game.p.stash[-1].id == "vulcan", "bought back for the same money")
+	Encounters.apply({"cr": 1}, [])
+	ok(int(Game.p.stats.earned) > was and int(Game.p.stats.earned) - was == int(Game.p.credits) - 100000, "a gift is")
 
 ## Files as version 0.59 wrote them, read by this one: nothing of the player's is lost, and it happens once.
 func migrate() -> void:
@@ -268,33 +284,33 @@ func economy() -> void:
 	Game.p = Game.new_profile()
 	Game.p.credits = 50000
 	var c := 50000
-	ok(Game.buy_part("spread", "front"), "buy spread")
+	ok(Loadout.buy_part("spread", "front"), "buy spread")
 	ok(Game.p.stash.size() == 1 and Game.p.stash[0].id == "pulse", "old gun goes to the stash")
-	for i in 9: Game.upgrade("front")
-	ok(int(Game.p.loadout.front.lvl) == Game.max_level("spread"), "upgrade to max")
-	ok(Game.equip_from_stash(0, "front"), "swap back")
-	Game.sell_stash(0)
+	for i in 9: Loadout.upgrade("front")
+	ok(int(Game.p.loadout.front.lvl) == Loadout.max_level("spread"), "upgrade to max")
+	ok(Loadout.equip_from_stash(0, "front"), "swap back")
+	Loadout.sell_stash(0)
 	ok(int(Game.p.credits) == c, "full refund, got %d" % Game.p.credits)
-	ok(not Game.unequip("front"), "front gun cannot be removed")
-	ok(not Game.buy_part("spread", "rear"), "front gun does not fit the rear")
-	Game.buy_part("spread", "front")
+	ok(not Loadout.unequip("front"), "front gun cannot be removed")
+	ok(not Loadout.buy_part("spread", "rear"), "front gun does not fit the rear")
+	Loadout.buy_part("spread", "front")
 	var before := int(Game.p.credits)
-	Game.upgrade("front"); Game.downgrade("front")
+	Loadout.upgrade("front"); Loadout.downgrade("front")
 	ok(int(Game.p.credits) == before, "downgrade refunds")
 	var bills := []
 	var note := func(n: int, what: String): bills.append([n, what])
 	Game.receipt.connect(note)
 	before = int(Game.p.credits)
-	Game.upgrade("front")
+	Loadout.upgrade("front")
 	ok(bills.size() == 1 and bills[0][0] == int(Game.p.credits) - before and "level 2" in bills[0][1], "an upgrade tells what was paid for: %s" % [bills])
-	Game.downgrade("front")
+	Loadout.downgrade("front")
 	for q in ["pulse", "spread"]:
-		Game.buy_part(q, "front")
-		Game.sell_stash(Game.p.stash.size() - 1)
+		Loadout.buy_part(q, "front")
+		Loadout.sell_stash(Game.p.stash.size() - 1)
 	ok(int(Game.p.credits) == before, "buying and selling there and back costs nothing")
 	Game.receipt.disconnect(note)
 	Game.p.credits = 10
-	ok(not Game.upgrade("front"), "no credit, no upgrade")
+	ok(not Loadout.upgrade("front"), "no credit, no upgrade")
 	var g = Game.goods_here()
 	ok(not g.is_empty(), "goods at the start")
 	if not g.is_empty():
@@ -313,8 +329,8 @@ func economy() -> void:
 	for s in DB.all("ships"):
 		Game.p = Game.new_profile()
 		Game.p.credits = 9999999
-		ok(Game.buy_ship(s.id), "buy ship " + s.id)
-		for sl in Game.SLOTS: ok(Game.has_slot(sl) or Game.p.loadout[sl] == null, "%s has a part in a missing slot %s" % [s.id, sl])
+		ok(Loadout.buy_ship(s.id), "buy ship " + s.id)
+		for sl in Loadout.SLOTS: ok(Loadout.has_slot(sl) or Game.p.loadout[sl] == null, "%s has a part in a missing slot %s" % [s.id, sl])
 
 func model_ok(id: String) -> bool:
 	var b := id.split("/")
@@ -419,11 +435,11 @@ func clauses() -> void:
 			ok(w.slot == "special" or (b > a * 0.8 and b < a * 1.6), "%s + %s: %.0f -> %.0f" % [w.id, c.id, a, b])
 	Game.p = Game.new_profile()
 	var c0 := int(Game.p.credits)
-	Game.give_part({"id": "vulcan", "lvl": 3, "clause": "lean", "found": true})
+	Loadout.give_part({"id": "vulcan", "lvl": 3, "clause": "lean", "found": true})
 	Game.p.credits = 100000
-	Game.equip_from_stash(0, "front")
-	Game.upgrade("front")
-	ok(not (Game.downgrade("front") and Game.downgrade("front")), "found level is not refundable")
+	Loadout.equip_from_stash(0, "front")
+	Loadout.upgrade("front")
+	ok(not (Loadout.downgrade("front") and Loadout.downgrade("front")), "found level is not refundable")
 	ok(int(Game.p.credits) == 100000, "found part upgrade refund")
 
 ## Money back: all of it until takeoff, 70% afterwards, and no way to make money out of it.
@@ -431,46 +447,46 @@ func refunds() -> void:
 	Game.p = Game.new_profile()
 	Game.p.credits = 100000
 	var price := int(DB.part("spread").price)
-	Game.buy_part("spread", "front")
-	Game.set_level("front", 4)
+	Loadout.buy_part("spread", "front")
+	Loadout.set_level("front", 4)
 	var paid := 100000 - int(Game.p.credits)
-	ok(paid == price - Refund.step({"id": "spread", "lvl": 1}, 4) and Game.value(Game.p.loadout.front) == paid, "new: worth what was paid")
-	Refund.takeoff(Game.p)
-	ok(absi(Game.value(Game.p.loadout.front) - int(round(paid * 0.7))) <= 4, "flown: 70%%, is %d of %d" % [Game.value(Game.p.loadout.front), paid])
+	ok(paid == price - Loadout.deal({"id": "spread", "lvl": 1}, 4) and Loadout.value(Game.p.loadout.front) == paid, "new: worth what was paid")
+	Loadout.takeoff()
+	ok(absi(Loadout.value(Game.p.loadout.front) - int(round(paid * 0.7))) <= 4, "flown: 70%%, is %d of %d" % [Loadout.value(Game.p.loadout.front), paid])
 	var c := int(Game.p.credits)
-	Game.upgrade("front"); Game.downgrade("front")
+	Loadout.upgrade("front"); Loadout.downgrade("front")
 	ok(int(Game.p.credits) == c, "a new level on a used gun comes back in full")
-	Game.downgrade("front")
-	ok(int(Game.p.credits) == c + int(round(Game.upgrade_cost("spread", 3) * 0.7)), "a used level brings 70%")
+	Loadout.downgrade("front")
+	ok(int(Game.p.credits) == c + int(round(Loadout.upgrade_cost("spread", 3) * 0.7)), "a used level brings 70%")
 	c = int(Game.p.credits)
-	Game.upgrade("front"); Game.downgrade("front")
+	Loadout.upgrade("front"); Loadout.downgrade("front")
 	ok(int(Game.p.credits) == c, "bought again, it is new again")
-	ok(not Game.set_level("front", 99) and not Game.set_level("front", 0), "no levels that do not exist")
+	ok(not Loadout.set_level("front", 99) and not Loadout.set_level("front", 0), "no levels that do not exist")
 	Game.p.credits = 10
-	ok(not Game.set_level("front", 7) and int(Game.p.credits) == 10, "no money, no deal, nothing taken")
+	ok(not Loadout.set_level("front", 7) and int(Game.p.credits) == 10, "no money, no deal, nothing taken")
 	Game.p = Game.new_profile()
-	Game.give_part({"id": "vulcan", "lvl": 2, "found": true, "rare": 2})
-	var v := Game.value(Game.p.stash[0])
-	Refund.takeoff(Game.p)
-	ok(v > 0 and Game.value(Game.p.stash[0]) == v, "finds keep their scrap value")
+	Loadout.give_part({"id": "vulcan", "lvl": 2, "found": true, "rare": 2})
+	var v := Loadout.value(Game.p.stash[0])
+	Loadout.takeoff()
+	ok(v > 0 and Loadout.value(Game.p.stash[0]) == v, "finds keep their scrap value")
 	c = int(Game.p.credits)
-	Game.mark_junk(0)
-	Game.sell_parts(Game.junk())
+	Loadout.mark_junk(0)
+	Loadout.sell_parts(Loadout.junk())
 	ok(int(Game.p.credits) == c + v and Game.p.stash.is_empty(), "junk sold")
 	Game.p = JSON.parse_string(JSON.stringify(Game.p))
-	ok(Game.buy_back(0) and int(Game.p.credits) == c and Game.p.stash.size() == 1, "bought back, after loading the file too")
-	Game.sell_stash(0)
-	Refund.takeoff(Game.p)
+	ok(Loadout.buy_back(0) and int(Game.p.credits) == c and Game.p.stash.size() == 1, "bought back, after loading the file too")
+	Loadout.sell_stash(0)
+	Loadout.takeoff()
 	ok(not Game.p.has("sold"), "after takeoff the counter is empty")
 	var was = Game.settings.get("short_shelf", false)
 	for l in DB.all("stations"):
 		ok(DB.has("keepers", l.keeper.id), "%s has no opinions" % l.keeper.id)
-		for sl in Game.SLOTS:
+		for sl in Loadout.SLOTS:
 			Game.settings.short_shelf = false
-			var all := Game.stock(sl, l.id)
+			var all := Loadout.stock(sl, l.id)
 			Game.settings.short_shelf = true
-			var few := Game.stock(sl, l.id)
-			ok(few.size() == mini(all.size(), Shelf.SIZE) and few == Game.stock(sl, l.id) and few.all(func(w): return w in all), "short shelf at %s, %s: %d of %d" % [l.id, sl, few.size(), all.size()])
+			var few := Loadout.stock(sl, l.id)
+			ok(few.size() == mini(all.size(), Shelf.SIZE) and few == Loadout.stock(sl, l.id) and few.all(func(w): return w in all), "short shelf at %s, %s: %d of %d" % [l.id, sl, few.size(), all.size()])
 			if not all.is_empty(): ok(all[0] in few, "the cheapest is always there")
 	Game.settings.short_shelf = was
 
@@ -486,7 +502,7 @@ func rarity() -> void:
 	var green := old.merged({"rare": 1})
 	var gold := old.merged({"rare": 4})
 	ok(Rarity.of(old) == 1 and is_equal_approx(Arms.dps_of(old), Arms.dps_of(green)), "finds from old saves keep their numbers")
-	ok(is_equal_approx(Arms.dps_of(gold), Arms.dps_of(old) * 1.3) and Game.value(gold) > Game.value(old), "orange is stronger and dearer")
+	ok(is_equal_approx(Arms.dps_of(gold), Arms.dps_of(old) * 1.3) and Loadout.value(gold) > Loadout.value(old), "orange is stronger and dearer")
 	for id in ["shield_1", "gen_1"]: ok(Arms.of({"id": id, "lvl": 1, "found": true, "rare": 4}).values() != Arms.of({"id": id, "lvl": 1}).values(), id + " gets better with rarity")
 	for c in DB.all("elites"): ok(c.has("name") and c.has("color") and c.has("text"), "elite " + c.id)
 
@@ -754,8 +770,8 @@ func odd() -> void:
 	ok(all.size() == 11, "eleven odd guns: %d" % all.size())
 	Game.p = Game.new_profile()
 	for w in all:
-		ok(DB.all("stations").any(func(l): return Game._sold_at(w, l)), w.id + ": sold somewhere")
-		ok(Game.max_level(w.id) == 7, w.id + ": seven levels")
+		ok(DB.all("stations").any(func(l): return Loadout.sold_at(w, l)), w.id + ": sold somewhere")
+		ok(Loadout.max_level(w.id) == 7, w.id + ": seven levels")
 	for w in all:
 		var q := _range({"id": w.id, "lvl": 3})
 		var m: Mission = q[0]
@@ -882,7 +898,7 @@ func lab() -> void:
 		Dev.start(i)
 		ok(int(Game.p.stats.missions) >= 0 and Game.p.loadout.front != null, "start %d" % i)
 		ok(Systems.story_stop() != "" or i == 5, "start %d: a war is waiting" % i)
-	for w in DB.all("weapons") + DB.all("gear"): ok(Dev.fit(w.id) and Game.SLOTS.any(func(sl): return Game.p.loadout[sl] != null and Game.p.loadout[sl].id == w.id), w.id + " fits")
+	for w in DB.all("weapons") + DB.all("gear"): ok(Dev.fit(w.id) and Loadout.SLOTS.any(func(sl): return Game.p.loadout[sl] != null and Game.p.loadout[sl].id == w.id), w.id + " fits")
 	Dev.open_all()
 	ok(Game.p.ships.size() == DB.all("ships").size() and Paint.owned("gold"), "ships and paint")
 	ok(Dev.borrow(0) and Dev.on() and int(Game.p.credits) == 777, "a copy of file 1")
@@ -980,14 +996,14 @@ func lab() -> void:
 	for hull in DB.all("ships"):
 		Dev.board(hull.id)
 		for q in LabSets.SETS:
-			for sl in q.parts: ok(Game.fits(q.parts[sl], sl), "%s: %s in %s" % [q.name, q.parts[sl], sl])
+			for sl in q.parts: ok(Loadout.fits(q.parts[sl], sl), "%s: %s in %s" % [q.name, q.parts[sl], sl])
 			LabSets.wear(q.parts)
-			ok(LabSets.worn(q.parts) and Game.SLOTS.all(func(sl): return (Game.p.loadout[sl] != null) == Game.has_slot(sl)), "%s on %s" % [q.name, hull.id])
+			ok(LabSets.worn(q.parts) and Loadout.SLOTS.all(func(sl): return (Game.p.loadout[sl] != null) == Loadout.has_slot(sl)), "%s on %s" % [q.name, hull.id])
 		LabSets.surprise()
-		ok(Game.SLOTS.all(func(sl): return (Game.p.loadout[sl] != null) == Game.has_slot(sl)), "a surprise on " + hull.id)
+		ok(Loadout.SLOTS.all(func(sl): return (Game.p.loadout[sl] != null) == Loadout.has_slot(sl)), "a surprise on " + hull.id)
 	for w in DB.all("weapons") + DB.all("gear"):
-		for l in [1, Game.max_level(w.id)]: ok(UiGist.words({"id": w.id, "lvl": l}) != "" and UiGist.number({"id": w.id, "lvl": l}) != "" and UiGist.GROUPS.any(func(g): return g[0] == UiGist.group(w)), w.id + " in words")
-	if OS.has_environment("GIST"): for w in DB.all("weapons") + DB.all("gear"): print(w.slot, " | ", w.name, " | ", UiGist.group(w), " | ", UiGist.number({"id": w.id, "lvl": 3 if Game.max_level(w.id) > 1 else 1}), " | ", UiGist.words({"id": w.id, "lvl": 3 if Game.max_level(w.id) > 1 else 1}))
+		for l in [1, Loadout.max_level(w.id)]: ok(UiGist.words({"id": w.id, "lvl": l}) != "" and UiGist.number({"id": w.id, "lvl": l}) != "" and UiGist.GROUPS.any(func(g): return g[0] == UiGist.group(w)), w.id + " in words")
+	if OS.has_environment("GIST"): for w in DB.all("weapons") + DB.all("gear"): print(w.slot, " | ", w.name, " | ", UiGist.group(w), " | ", UiGist.number({"id": w.id, "lvl": 3 if Loadout.max_level(w.id) > 1 else 1}), " | ", UiGist.words({"id": w.id, "lvl": 3 if Loadout.max_level(w.id) > 1 else 1}))
 	Dev.sign_up("recipe", "nobody.json")
 	ok(Dev.mission().is_empty(), "a recipe that is gone")
 	Dev.enter()
@@ -1005,12 +1021,12 @@ func advice() -> void:
 	ok(DB.all("missions").filter(func(m): return m.get("story", true)).size() == 20, "twenty wars")
 	ok(Advice.steps().any(func(q): return q.go == "story"), "the way through")
 	Dev.start(2)
-	Dev.outfit(Dev.KITS[0])
+	Loadout.from_kit(Dev.KITS[0])
 	Game.p.credits = 0
 	ok(Advice.steps()[0].go == "jobs", "weak and poor: a job first, is %s" % Advice.steps()[0].title)
 	Game.p.credits = 90000
 	ok(Advice.steps()[0].go == "outfit", "weak and rich: shopping first, is %s" % Advice.steps()[0].title)
-	Dev.outfit(Dev.KITS[2])
+	Loadout.from_kit(Dev.KITS[2])
 	ok(Advice.steps()[0].go == "story", "strong: the war first, is %s" % Advice.steps()[0].title)
 	Dev.start(5)
 	ok(Advice.steps()[0].title == "THE STORY IS DONE", "after the end")
@@ -1428,7 +1444,7 @@ func _range(part: Dictionary, hp := 1e6) -> Array:
 	Game.p = Game.new_profile()
 	for k in Game.p.loadout: Game.p.loadout[k] = null
 	Game.p.loadout.generator = {"id": "gen_5", "lvl": 5}
-	Game.p.loadout[Game.homes(part)[0]] = part
+	Game.p.loadout[Loadout.homes(part)[0]] = part
 	var m := Mission.new()
 	m.manual = true
 	m.def = {"id": "x", "region": "earth", "scene": "default", "events": [{"t": 900, "say": "x"}]}
@@ -1551,8 +1567,8 @@ func legends() -> void:
 	var all := (DB.all("weapons") + DB.all("gear")).filter(func(w): return w.get("legend", false))
 	ok(all.size() == 11, "eleven legendary parts")
 	for w in all:
-		ok(str(w.get("quirk", "")) != "" and Game.max_level(w.id) >= 5, w.id + ": data")
-		for l in DB.all("stations"): ok(not Game._sold_at(w, l), w.id + ": not in shops")
+		ok(str(w.get("quirk", "")) != "" and Loadout.max_level(w.id) >= 5, w.id + ": data")
+		for l in DB.all("stations"): ok(not Loadout.sold_at(w, l), w.id + ": not in shops")
 	var seen := {}
 	Game.p = Game.new_profile()
 	for i in 300:
@@ -1776,11 +1792,11 @@ func privateer() -> void:
 	ok(int(Game.p.credits) == before, "loyalty coffin pays the repair bill")
 	Game.p.credits = 100000
 	Game.p.station = "earth_yard"
-	ok(Game.part_price("spread") < int(DB.part("spread").price), "friends pay less")
-	Game.buy_part("spread", "front")
-	Game.unequip("front")
+	ok(Loadout.part_price("spread") < int(DB.part("spread").price), "friends pay less")
+	Loadout.buy_part("spread", "front")
+	Loadout.unequip("front")
 	Game.p.stash.append(Game.p.loadout.front)
-	Game.sell_stash(Game.p.stash.size() - 1)
+	Loadout.sell_stash(Game.p.stash.size() - 1)
 	ok(int(Game.p.credits) == 100000, "discounted part refunds what was paid")
 	loops()
 	trade_rates()
@@ -1819,12 +1835,12 @@ func loops() -> void:
 	Companies.add("parcel", -100)
 	for i in 4:
 		Game.p.station = "earth_yard"
-		Game.buy_part("spread", "front")
-		Game.upgrade("front")
+		Loadout.buy_part("spread", "front")
+		Loadout.upgrade("front")
 		Game.p.station = "earth_port"
 		Game.p.stash.append(Game.p.loadout.front)
 		Game.p.loadout.front = null
-		Game.sell_stash(Game.p.stash.size() - 1)
+		Loadout.sell_stash(Game.p.stash.size() - 1)
 	ok(int(Game.p.credits) <= 100000, "part loop between stations: %d" % Game.p.credits)
 
 ## A perfect trader (knows every neighbour's prices) against a fighter's pay per minute. Fighter pay: jobs and story from tools/career.gd.
@@ -1977,7 +1993,7 @@ func rifts() -> void:
 	for m in ms:
 		ok(not m.get("story", true) and DB.item("weapons", m.gift).get("unique", false) and m.hint != "" and m.goal != "", m.id + ": data")
 		for l in DB.all("stations"):
-			for sl in Game.SLOTS: ok(not Game.stock(sl, l.id).any(func(w): return w.id == m.gift), "%s is sold at %s" % [m.gift, l.id])
+			for sl in Loadout.SLOTS: ok(not Loadout.stock(sl, l.id).any(func(w): return w.id == m.gift), "%s is sold at %s" % [m.gift, l.id])
 	for reg in DB.all("regions"): ok(Game.story(reg.id).all(func(m): return m.get("kind", "") != "rift"), "a rift counts as story in " + reg.id)
 	Game.p = Game.new_profile()
 	Game.p.seed = 4711

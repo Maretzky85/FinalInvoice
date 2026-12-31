@@ -13,7 +13,7 @@ static func write(def: Dictionary, r: Dictionary) -> void:
 	f.store_csv_line(line(def, r))
 
 static func line(def: Dictionary, r: Dictionary) -> PackedStringArray:
-	var gear := Game.SLOTS.filter(func(sl): return Game.p.loadout[sl] != null).map(func(sl):
+	var gear := Loadout.SLOTS.filter(func(sl): return Game.p.loadout[sl] != null).map(func(sl):
 		var q: Dictionary = Game.p.loadout[sl]
 		return "%s=%s:%d%s" % [sl, q.id, int(q.lvl), "".join(q.get("mods", {}).values().map(func(x): return "+" + str(x)))])
 	var a := [ProjectSettings.get_setting("application/config/version", "?"), Time.get_datetime_string_from_system(), "lab" if Dev.on() else "", Game.slot, Game.p.difficulty, def.get("id", ""), def.get("kind", "story"),

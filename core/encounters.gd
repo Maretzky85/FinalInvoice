@@ -169,8 +169,7 @@ static func apply(fx: Dictionary, chips: Array) -> Dictionary:
 		match k:
 			"cr":
 				var n := maxi(money(v), -int(Game.p.credits))
-				Game.p.credits = int(Game.p.credits) + n
-				if n > 0: Game.p.stats.earned = int(Game.p.stats.earned) + n
+				Game.book(n, "")
 				if n != 0: chips.append([("Received " if n > 0 else "Paid ") + Ui.cr(n), signi(n)])
 			"goods":
 				for g in v:
@@ -183,7 +182,7 @@ static func apply(fx: Dictionary, chips: Array) -> Dictionary:
 			"part":
 				var tier: float = clampf(1.0 + ["earth", "moon", "mars", "ledger"].find(DB.item("stations", Game.p.station).region) + float(v), 1.0, 4.0)
 				var q := Arms.roll(tier)
-				Game.give_part(q)
+				Loadout.give_part(q)
 				chips.append([Arms.title(q), 1])
 			"rep":
 				for q in v:

@@ -35,7 +35,7 @@ static func add(mood: String, text: String, where: Dictionary, shot: Image = nul
 	d.merge(where)
 	if not Game.p.is_empty():
 		var gear := {}
-		for sl in Game.SLOTS: if Game.p.loadout[sl] != null: gear[sl] = "%s:%d" % [Game.p.loadout[sl].id, int(Game.p.loadout[sl].lvl)]
+		for sl in Loadout.SLOTS: if Game.p.loadout[sl] != null: gear[sl] = "%s:%d" % [Game.p.loadout[sl].id, int(Game.p.loadout[sl].lvl)]
 		d.merge({"file": Game.slot, "wars": Game.p.done.size(), "credits": int(Game.p.credits), "ship": Game.p.ship, "gear": gear})
 	if shot:
 		var pic := "%s_%d.jpg" % [str(d.date).replace(":", "-"), Time.get_ticks_msec()]

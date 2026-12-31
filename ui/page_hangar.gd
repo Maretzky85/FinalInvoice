@@ -17,7 +17,7 @@ func open() -> void:
 func _fill() -> void:
 	list.clear()
 	list.heading("SHIPS", Ui.GOLD, "You keep every ship you buy.")
-	for s in Game.ship_stock():
+	for s in Loadout.ship_stock():
 		var mine: bool = s.id in Game.p.ships
 		var flying: bool = s.id == Game.p.ship
 		var dear: bool = not mine and int(s.price) > int(Game.p.credits)
@@ -29,7 +29,7 @@ func _fill() -> void:
 		var b := UiBtn.make(s.name, _go.bind(s), o)
 		b.focus_entered.connect(_select.bind(s))
 		list.row(s.id, b)
-	var hidden := DB.all("ships").size() - Game.ship_stock().size()
+	var hidden := DB.all("ships").size() - Loadout.ship_stock().size()
 	if hidden > 0: list.heading("+%d MORE" % hidden, Ui.DIM, "in places with better technology")
 	list.done()
 
@@ -61,7 +61,7 @@ func _go(s: Dictionary) -> void:
 		if s.id in Game.p.ships: return
 	var owned: bool = s.id in Game.p.ships
 	var ask := func():
-		if Game.buy_ship(s.id):
+		if Loadout.buy_ship(s.id):
 			var flying: bool = Game.p.ship == s.id
 			Sfx.play("ui_equip" if owned else "ui_buy")
 			Game.save()

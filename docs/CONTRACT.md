@@ -75,6 +75,7 @@ title base map earth moon mars ledger boss_mini boss_earth boss_moon boss_mars b
 - `m.cues` timeline events (one method per key), `m.spoils` what wrecks leave, `m.surprise`, `m.scan` customs patrol, `m.graze` close calls
 - Enemy: `e.moves`, `e.battery`, `e.armour`, `e.elite`. Numbers per region: core/region.gd
 - `Threat.of(def)` (core/threat.gd): how strong the enemies of a flight are, with difficulty, lost tries, tuning, small print and the pilot already in it. In flight: `m.threat`. A new influence on enemy strength goes there.
+- `Loadout` (core/loadout.gd): the pilot's ship, parts and stash, with every rule about fitting, buying, selling, upgrading and refunds. `Pilot` measures the result.
 - `Flight.of(def)` (core/flight.gd): story mission, job, ambush, rift or training, and the rules that come with it. Ask it instead of comparing `kind` or `story` when a rule depends on the type of flight.
 - `m.duty` (Duty, null in story missions without small print of the pilot's own): small print of a job. `m.duty.job` (play/jobs/*.gd): what has to be done. A new kind of job is a row in `core/flight.gd`, a class there, a line in `Job.make()` and its events in core/jobs.gd
 - Things drawn over the flight extend `HudPart` and implement `paint()`

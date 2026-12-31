@@ -19,7 +19,7 @@ func start(player: Player, lo: Dictionary, ship_id: String) -> void:
 	quirks.pl = pl
 	quirks.m = m
 	for sl in SLOTS:
-		if lo.get(sl) == null or not Game.has_slot(sl, ship_id): continue
+		if lo.get(sl) == null or not Loadout.has_slot(sl, ship_id): continue
 		var w := Arms.of(lo[sl])
 		list.append({"w": w, "sl": sl, "cd": 0.2, "x": ARM.get(sl, 0.0), "mag": int(w.get("mag", 0)), "rl": 0.0, "idle": 0.0, "heat": 0.0})
 	if not list.any(func(q): return q.sl == "front") and list.any(func(q): return q.sl == "front2"): active = "front2"

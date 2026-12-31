@@ -57,7 +57,7 @@ func _paint(c: Control) -> void:
 	else:
 		var p := DB.part(cand.id)
 		Ui.text(c, Vector2(34, 18), Arms.title(cand).to_upper(), 50, c.edge, {"title": true, "w": w - 230.0})
-		Ui.level_pips(c, Vector2(w - 170, 42), int(cand.lvl), Game.max_level(cand.id), c.edge, 14.0)
+		Ui.level_pips(c, Vector2(w - 170, 42), int(cand.lvl), Loadout.max_level(cand.id), c.edge, 14.0)
 		var ex := UiEcon.extras(cand)
 		if ex.is_empty(): Ui.para(c, Vector2(36, 84), p.desc, w - 76.0, 26, Ui.TEXT)
 		else:
@@ -96,7 +96,7 @@ func _paint(c: Control) -> void:
 
 func _draw_budget(c: Control, at: Vector2, w: float) -> void:
 	var a := Pilot.budget()
-	var b := Pilot.budget({aim: cand}) if Game.SLOTS.has(aim) and Game.has_slot(aim) else a
+	var b := Pilot.budget({aim: cand}) if Loadout.SLOTS.has(aim) and Loadout.has_slot(aim) else a
 	c.draw_line(at + Vector2(0, -8), at + Vector2(w, -8), Color(Ui.CYAN, 0.35), 2.0)
 	var over: bool = b.draw > b.power * 1.005
 	Ui.icon(c, "energy", at + Vector2(14, 19), 17, Ui.ORANGE if over else Ui.CYAN)

@@ -13,17 +13,17 @@ const SETS := [
 ## At the level the ship is at.
 static func wear(parts: Dictionary) -> void:
 	Dev.rules.now.level = Dev.level()
-	for sl in Game.SLOTS: Game.p.loadout[sl] = Dev.part(parts[sl]) if parts.has(sl) and Game.has_slot(sl) else null
+	for sl in Loadout.SLOTS: Game.p.loadout[sl] = Dev.part(parts[sl]) if parts.has(sl) and Loadout.has_slot(sl) else null
 
 ## The ship carries exactly this set, at any level.
 static func worn(parts: Dictionary) -> bool:
-	return Game.SLOTS.all(func(sl): return not Game.has_slot(sl) or (Game.p.loadout[sl].id if Game.p.loadout[sl] != null else "") == parts.get(sl, ""))
+	return Loadout.SLOTS.all(func(sl): return not Loadout.has_slot(sl) or (Game.p.loadout[sl].id if Game.p.loadout[sl] != null else "") == parts.get(sl, ""))
 
 ## Something in every place, never two main guns of one kind; the generator is a good one, or most of it would not fire.
 static func surprise() -> void:
 	var got := {}
-	for sl in Game.SLOTS:
-		var all := Dev.parts(UiSlots.kind(sl)).filter(func(w): return not w.id in [got.get("front"), Game.p.loadout[sl].id if Game.p.loadout[sl] != null else ""])
+	for sl in Loadout.SLOTS:
+		var all := Dev.parts(Loadout.kind(sl)).filter(func(w): return not w.id in [got.get("front"), Game.p.loadout[sl].id if Game.p.loadout[sl] != null else ""])
 		if sl == "generator": all = all.filter(func(w): return int(w.get("tier", 1)) >= 3)
 		got[sl] = all.pick_random().id
 	wear(got)

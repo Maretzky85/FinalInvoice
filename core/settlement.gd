@@ -106,5 +106,5 @@ static func _spill(r: Dictionary) -> void:
 
 ## Found parts go to the locker, crates to the hold as far as there is room.
 static func _stow(r: Dictionary) -> void:
-	for q in r.loot: Game.give_part(q)
+	for q in r.loot: Loadout.give_part(q)
 	for g in r.crates: Cargo.add(g, int(r.crates[g]))

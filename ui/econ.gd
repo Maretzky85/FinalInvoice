@@ -67,7 +67,7 @@ static func irreplaceable(part) -> bool:
 	return part != null and (part.get("found", false) or DB.part(part.id).get("unique", false))
 
 static func sale_text(part) -> String:
-	var v := Game.value(part)
+	var v := Loadout.value(part)
 	if v <= 0: return "sentimental value"
 	return "%s %s" % [str(Rarity.info(part).name).to_lower() + ", scrap value" if irreplaceable(part) else "sells for", Ui.num(v)]
 

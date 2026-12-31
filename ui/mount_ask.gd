@@ -4,7 +4,7 @@ const PIC := Vector2(560, 560)
 
 ## cb(slot) fits it. homes = the possible slots, start = the one preselected.
 static func open(parent: Control, part: Dictionary, homes: Array, start: String, cb: Callable) -> void:
-	var order := Game.SLOTS.filter(func(sl): return sl in homes)
+	var order := Loadout.SLOTS.filter(func(sl): return sl in homes)
 	var show := {"pic": null}
 	var see := func(sl: String): if show.pic: show.pic.aim(sl)
 	var o := order.map(func(sl):

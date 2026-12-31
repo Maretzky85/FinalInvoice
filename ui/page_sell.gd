@@ -18,15 +18,15 @@ func sell() -> void: _sell_junk()
 
 func _fill() -> void:
 	list.clear()
-	var junk := Game.junk()
+	var junk := Loadout.junk()
 	if not junk.is_empty(): _row("junk", UiBtn.make("SELL ALL JUNK", _sell_junk, _money(_sum(junk), {"icon": "crate", "accent": Ui.GREEN, "sub": "%d part%s. %s does it from anywhere on this page." % [junk.size(), "" if junk.size() == 1 else "s", Pad.glyph("sell")]})), null, "Sell all of it")
 	list.heading("IN YOUR STASH", Ui.CYAN, "%s marks junk." % Pad.glyph("alt") if not Game.p.stash.is_empty() else "Nothing. Tidy.")
 	for i in Game.p.stash.size(): _stored(i)
-	list.heading("ON YOUR SHIP", Ui.GREEN, "All your money back until you fly with it, then %d%%. Finds bring scrap value." % int(Refund.LATE * 100))
-	for sl in Game.SLOTS:
+	list.heading("ON YOUR SHIP", Ui.GREEN, "All your money back until you fly with it, then %d%%. Finds bring scrap value." % int(Loadout.LATE * 100))
+	for sl in Loadout.SLOTS:
 		var it = Game.p.loadout[sl]
 		if it == null or not (_can_sell(sl) or _can_lower(sl)): continue
-		var most: int = Game.value(it) if _can_sell(sl) else Refund.level(it, int(it.lvl))
+		var most: int = Loadout.value(it) if _can_sell(sl) else Loadout.refund(it, int(it.lvl))
 		_row("on_" + sl, UiBtn.make(Arms.title(it), _ask.bind(sl), _money(most, {"icon": DB.part(it.id).slot, "accent": UiEcon.part_color(it), "sub": "%s%s. %s" % [str(UiSlots.NAMES[sl]).capitalize(), "" if _can_sell(sl) else ", only its last level", _state(it)]})), it, "Sell")
 	var sold: Array = Game.p.get("sold", [])
 	if not sold.is_empty(): list.heading("SOLD JUST NOW", Ui.GOLD, "Yours again for the same money, until you fly.")
@@ -38,13 +38,13 @@ func _fill() -> void:
 func _stored(i: int) -> void:
 	var s: Dictionary = Game.p.stash[i]
 	var junk: bool = s.get("junk", false)
-	var o := _money(Game.value(s), {"icon": DB.part(s.id).slot, "accent": UiEcon.part_color(s) if not junk else Ui.DIM, "sub": "%s, level %d" % [_state(s), int(s.lvl)], "badge": "JUNK" if junk else "", "on_alt": _mark.bind(i)})
-	_row("st%d" % i, UiBtn.make(Arms.title(s), _sell.bind(i), o), s, "Sell" if Game.value(s) > 0 else "Throw it away", [["alt", "Not junk" if junk else "Mark as junk"]])
+	var o := _money(Loadout.value(s), {"icon": DB.part(s.id).slot, "accent": UiEcon.part_color(s) if not junk else Ui.DIM, "sub": "%s, level %d" % [_state(s), int(s.lvl)], "badge": "JUNK" if junk else "", "on_alt": _mark.bind(i)})
+	_row("st%d" % i, UiBtn.make(Arms.title(s), _sell.bind(i), o), s, "Sell" if Loadout.value(s) > 0 else "Throw it away", [["alt", "Not junk" if junk else "Mark as junk"]])
 
 func _row(key: String, b: UiBtn, part, ok: String, more := []) -> void:
 	b.focus_entered.connect(func():
 		view.show_part(part, "", "Everything you marked. Gone in one go.", "JUNK")
-		base.prompts([["ui_accept", ok]] + more + ([["sell", "Sell all junk"]] if not Game.junk().is_empty() else []) + [["ui_cancel", "Dock"], ["tabs", "Switch page"]]))
+		base.prompts([["ui_accept", ok]] + more + ([["sell", "Sell all junk"]] if not Loadout.junk().is_empty() else []) + [["ui_cancel", "Dock"], ["tabs", "Switch page"]]))
 	list.row(key, b)
 
 func _money(n: int, o: Dictionary, none := "NO VALUE") -> Dictionary:
@@ -53,15 +53,15 @@ func _money(n: int, o: Dictionary, none := "NO VALUE") -> Dictionary:
 	else: o.right = none
 	return o
 
-func _sum(parts: Array) -> int: return parts.reduce(func(a, q): return a + Game.value(q), 0)
+func _sum(parts: Array) -> int: return parts.reduce(func(a, q): return a + Loadout.value(q), 0)
 
 func _state(part: Dictionary) -> String:
 	if Rarity.has(part): return str(Rarity.info(part).name).capitalize()
 	if UiEcon.irreplaceable(part): return "One of a kind"
-	return "Used, %d%% back" % int(Refund.LATE * 100) if Refund.used(part) else "New, all your money back"
+	return "Used, %d%% back" % int(Loadout.LATE * 100) if Loadout.used(part) else "New, all your money back"
 
-func _can_sell(sl: String) -> bool: return not UiSlots.needed(sl)      # nobody flies without these
-func _can_lower(sl: String) -> bool: return int(Game.p.loadout[sl].lvl) > Refund.lowest(Game.p.loadout[sl])
+func _can_sell(sl: String) -> bool: return not Loadout.needed(sl)      # nobody flies without these
+func _can_lower(sl: String) -> bool: return int(Game.p.loadout[sl].lvl) > Loadout.lowest(Game.p.loadout[sl])
 
 func refresh() -> void:
 	var i := list.focused()
@@ -77,29 +77,29 @@ func _sold() -> void:
 
 func _mark(i: int) -> void:
 	Sfx.play("ui_equip")
-	Game.mark_junk(i)
+	Loadout.mark_junk(i)
 
 func _sell_junk() -> void:
-	var junk := Game.junk()
+	var junk := Loadout.junk()
 	if junk.is_empty():
 		Sfx.play("ui_deny")
 		return
-	Game.sell_parts(junk)
+	Loadout.sell_parts(junk)
 	_sold()
 
 func _again(i: int) -> void:
-	Sfx.play("ui_buy" if Game.buy_back(i) else "ui_deny")
+	Sfx.play("ui_buy" if Loadout.buy_back(i) else "ui_deny")
 
 func _sell(i: int) -> void:
 	var s: Dictionary = Game.p.stash[i]
 	if not UiEcon.irreplaceable(s):
-		Game.sell_parts([s])
+		Loadout.sell_parts([s])
 		_sold()
 		return
-	var v := Game.value(s)
+	var v := Loadout.value(s)
 	UiModal.ask(base.stage, "PART WITH IT?", "%s was found, not bought. No shop sells another one. %s" % [Arms.title(s), "They offer %s for scrap." % Ui.cr(v) if v > 0 else "They offer nothing. It has sentimental value."],
 		[["KEEP IT", Callable()], ["SELL FOR SCRAP" if v > 0 else "THROW IT AWAY", func():
-			Game.sell_parts([s])
+			Loadout.sell_parts([s])
 			_sold(), {"accent": Ui.RED, "price": v} if v > 0 else {"accent": Ui.RED}]], Ui.GOLD)
 
 ## A fitted part: all of it, or only the last level.
@@ -107,12 +107,12 @@ func _ask(sl: String) -> void:
 	var it: Dictionary = Game.p.loadout[sl]
 	var lv := int(it.lvl)
 	var o := [["KEEP IT", Callable()]]
-	if _can_lower(sl): o.append(["ONLY LEVEL %d" % lv, func(): if Game.downgrade(sl): _sold(), {"accent": Ui.ORANGE, "price": Refund.level(it, lv), "sub": "It stays on your ship, at level %d." % (lv - 1)}])
-	if _can_sell(sl): o.append(["ALL OF IT", _sell_fitted.bind(sl), {"accent": Ui.GREEN, "price": Game.value(it), "sub": "The slot will be empty."} if Game.value(it) > 0 else {"accent": Ui.RED, "sub": "It is worth nothing. The slot will be empty."}])
-	var why := "This one was found. No shop sells another." if UiEcon.irreplaceable(it) else ("You flew with it: %d%% of what you paid." % int(Refund.LATE * 100) if Refund.used(it) else "Not flown yet: you get back all you paid.")
+	if _can_lower(sl): o.append(["ONLY LEVEL %d" % lv, func(): if Loadout.downgrade(sl): _sold(), {"accent": Ui.ORANGE, "price": Loadout.refund(it, lv), "sub": "It stays on your ship, at level %d." % (lv - 1)}])
+	if _can_sell(sl): o.append(["ALL OF IT", _sell_fitted.bind(sl), {"accent": Ui.GREEN, "price": Loadout.value(it), "sub": "The slot will be empty."} if Loadout.value(it) > 0 else {"accent": Ui.RED, "sub": "It is worth nothing. The slot will be empty."}])
+	var why := "This one was found. No shop sells another." if UiEcon.irreplaceable(it) else ("You flew with it: %d%% of what you paid." % int(Loadout.LATE * 100) if Loadout.used(it) else "Not flown yet: you get back all you paid.")
 	UiModal.ask(base.stage, "SELL IT?", "%s. %s" % [Arms.title(it), why], o, Ui.GREEN)
 
 func _sell_fitted(sl: String) -> void:
-	if not Game.unequip(sl): return
-	Game.sell_parts([Game.p.stash[-1]])
+	if not Loadout.unequip(sl): return
+	Loadout.sell_parts([Game.p.stash[-1]])
 	_sold()

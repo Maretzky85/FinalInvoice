@@ -91,7 +91,7 @@ static func fair() -> bool: return setup.get("fair", "") == _ship_as_text()
 static func call_it_fair() -> void: setup.fair = _ship_as_text()
 
 static func _ship_as_text() -> String:
-	return "%s %s" % [Game.p.ship, " ".join(Game.SLOTS.map(func(sl):
+	return "%s %s" % [Game.p.ship, " ".join(Loadout.SLOTS.map(func(sl):
 		var it = Game.p.loadout[sl]
 		return "-" if it == null else "%s:%d:%s" % [Arms.key(it), int(it.lvl), "+".join(it.get("mods", {}).values())]))]
 
@@ -105,7 +105,7 @@ static func dress(like: Dictionary) -> void:
 static func board(ship: String) -> void:
 	if not ship in Game.p.ships: Game.p.ships.append(ship)
 	if Game.cargo_used() > int(DB.item("ships", ship).cargo): Cargo.clear()
-	Game.use_ship(ship)
+	Loadout.use_ship(ship)
 
 ## "" = nothing. What is there already stays as it is, with its modifications.
 static func put(sl: String, id: String) -> void:
@@ -116,18 +116,18 @@ static func put(sl: String, id: String) -> void:
 ## The level the ship is at: that of its main gun, unless that one cannot go as far as the others.
 static func level() -> int:
 	var it = Game.p.loadout.front
-	return int(rules.now.level) if it == null or int(it.lvl) == Game.max_level(it.id) and int(it.lvl) < int(rules.now.level) else int(it.lvl)
+	return int(rules.now.level) if it == null or int(it.lvl) == Loadout.max_level(it.id) and int(it.lvl) < int(rules.now.level) else int(it.lvl)
 
 static func set_level(sl: String, to: int) -> void:
 	var it = Game.p.loadout[sl]
 	if it == null: return
-	it.lvl = clampi(to, 1, Game.max_level(it.id))
+	it.lvl = clampi(to, 1, Loadout.max_level(it.id))
 	if it.has("flown"): it.flown = mini(int(it.flown), int(it.lvl))
 	for t in it.get("mods", {}).keys(): if int(t) > int(it.lvl): it.mods.erase(t)
 
 ## A new part, as the lab hands it out.
 static func part(id: String) -> Dictionary:
-	var q := {"id": id, "lvl": mini(rules.now.level, Game.max_level(id))}
+	var q := {"id": id, "lvl": mini(rules.now.level, Loadout.max_level(id))}
 	if DB.part(id).get("legend", false): q.merge({"found": true, "rare": 4, "clause": ""})
 	return q
 
@@ -174,7 +174,7 @@ static func start(i: int) -> void:
 static func career(i: int, difficulty := "normal") -> Dictionary:
 	var was: Dictionary = Game.p
 	Game.p = Game.new_profile(difficulty)
-	outfit(KITS[i])
+	Loadout.from_kit(KITS[i])
 	var far := clampi(i - 1, 0, 3)
 	Game.p.regions = REGIONS.slice(0, far + 1)
 	for r in 4: if r < far or i == 5: Game.p.done.append_array(Game.story(REGIONS[r]).map(func(m): return m.id))
@@ -200,7 +200,7 @@ static func typical(m: Dictionary) -> Dictionary:
 	Game.p = career(0 if r == 0 and nr == 1 else r + 1)
 	var kit: Dictionary = KITS[0 if r == 0 and nr == 1 else r + 1].duplicate()
 	kit.merge(Challenge.flown(m), true)
-	outfit(kit)
+	Loadout.from_kit(kit)
 	Game.p.done = []
 	for q in Tuning.story_missions():
 		if q.id == m.id: break
@@ -211,7 +211,7 @@ static func typical(m: Dictionary) -> Dictionary:
 		var best := {}
 		var off := INF
 		for d in range(-4, 7):
-			for sl in plain: if plain[sl] != null and sl != "shield": Game.p.loadout[sl] = {"id": plain[sl].id, "lvl": clampi(int(plain[sl].lvl) + d, 1, Game.max_level(plain[sl].id))}
+			for sl in plain: if plain[sl] != null and sl != "shield": Game.p.loadout[sl] = {"id": plain[sl].id, "lvl": clampi(int(plain[sl].lvl) + d, 1, Loadout.max_level(plain[sl].id))}
 			var miss := absf(log(float(Pilot.strength().dps) / want))
 			if miss < off:
 				off = miss
@@ -233,11 +233,6 @@ static func walk(m: Dictionary) -> void:
 	m.lab = true
 	Game.goto("mission", {"mission": m})
 
-static func outfit(k: Dictionary) -> void:
-	Game.p.ship = k.ship
-	if not k.ship in Game.p.ships: Game.p.ships.append(k.ship)
-	for sl in Game.SLOTS: Game.p.loadout[sl] = {"id": k[sl][0], "lvl": k[sl][1]} if k.has(sl) and Game.has_slot(sl) else null
-
 ## Copies one of the player's files into the lab.
 static func borrow(i: int) -> bool:
 	if Game.peek_slot(i).is_empty() or not Game.load_slot(i): return false
@@ -248,7 +243,7 @@ static func borrow(i: int) -> bool:
 ## Puts a part on the ship, into the first slot it fits. What was there goes to the stash.
 static func fit(id: String) -> bool:
 	var new := part(id)
-	var homes: Array = Game.homes(new)
+	var homes: Array = Loadout.homes(new)
 	if homes.is_empty(): return false
 	var free := homes.filter(func(sl): return Game.p.loadout[sl] == null)
 	var sl: String = free[0] if not free.is_empty() else homes[0]

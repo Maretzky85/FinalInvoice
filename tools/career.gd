@@ -41,7 +41,7 @@ func done() -> void:
 	get_tree().quit()
 
 func fly(def: Dictionary) -> Dictionary:
-	Refund.takeoff(Game.p)
+	Loadout.takeoff()
 	var m := Mission.new()
 	m.def = def
 	m.manual = true
@@ -82,19 +82,19 @@ func shop(region: String) -> void:
 	for l in DB.all("stations"):
 		if l.region == region and (best_station == "" or float(l.tech) > float(DB.item("stations", best_station).tech)): best_station = l.id
 	Game.p.station = best_station
-	for s in Game.ship_stock():
-		if not s.id in Game.p.ships and float(s.price) < int(Game.p.credits) * 0.7 and float(s.price) > float(DB.item("ships", Game.p.ship).price): Game.buy_ship(s.id)
+	for s in Loadout.ship_stock():
+		if not s.id in Game.p.ships and float(s.price) < int(Game.p.credits) * 0.7 and float(s.price) > float(DB.item("ships", Game.p.ship).price): Loadout.buy_ship(s.id)
 	for guard in 60:
 		var w0 := worth()
 		var best := 0.0
 		var act := []
 		var keep := JSON.stringify(Game.p)
-		for sl in Game.SLOTS:
-			if not Game.has_slot(sl): continue
+		for sl in Loadout.SLOTS:
+			if not Loadout.has_slot(sl): continue
 			var opts := [["up", sl]]
-			for w in Game.stock(sl): opts.append(["buy", sl, w.id])
+			for w in Loadout.stock(sl): opts.append(["buy", sl, w.id])
 			for i in Game.p.stash.size():
-				if Game.fits(Game.p.stash[i].id, sl): opts.append(["fit", sl, i])
+				if Loadout.fits(Game.p.stash[i].id, sl): opts.append(["fit", sl, i])
 			for o in opts:
 				var c0 := int(Game.p.credits)
 				if do(o):
@@ -106,17 +106,17 @@ func shop(region: String) -> void:
 				Game.p = JSON.parse_string(keep)
 		if act.is_empty(): break
 		do(act)
-	for sl in Game.SLOTS:
-		for t in Arms.open_mods(Game.p.loadout[sl]): Game.set_mod(sl, t, Arms.mods_for(Game.p.loadout[sl].id, t)[(int(a.seed) + t) % Arms.mods_for(Game.p.loadout[sl].id, t).size()].id)
+	for sl in Loadout.SLOTS:
+		for t in Arms.open_mods(Game.p.loadout[sl]): Loadout.set_mod(sl, t, Arms.mods_for(Game.p.loadout[sl].id, t)[(int(a.seed) + t) % Arms.mods_for(Game.p.loadout[sl].id, t).size()].id)
 
 func do(o: Array) -> bool:
 	match o[0]:
-		"up": return Game.p.loadout[o[1]] != null and Game.upgrade(o[1])
-		"fit": return Game.equip_from_stash(o[2], o[1])
+		"up": return Game.p.loadout[o[1]] != null and Loadout.upgrade(o[1])
+		"fit": return Loadout.equip_from_stash(o[2], o[1])
 		"buy":
-			if not Game.buy_part(o[2], o[1]): return false
+			if not Loadout.buy_part(o[2], o[1]): return false
 			var i: int = Game.p.stash.size() - 1       # trade the old one in
-			if i >= 0 and not Game.p.stash[i].get("found", false): Game.sell_stash(i)
-			while Game.upgrade(o[1]) and float(Game.p.credits) > 0 and int(Game.p.loadout[o[1]].lvl) < 3: pass
+			if i >= 0 and not Game.p.stash[i].get("found", false): Loadout.sell_stash(i)
+			while Loadout.upgrade(o[1]) and float(Game.p.credits) > 0 and int(Game.p.loadout[o[1]].lvl) < 3: pass
 			return true
 	return false

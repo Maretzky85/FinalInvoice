@@ -11,7 +11,7 @@ Status: **fixed in code, not yet flown by a person.** Enemies now scale up for p
 - [ ] Fly The Endless Shift with the boost. It takes its strength from the pilot too, and was not measured.
 - [ ] Write the verdict in `docs/BALANCE.md`, then delete this section.
 
-If it is too hard: weaken it in one line, the `side` factor in `Pilot.strength()` (`core/pilot.gd`). 1.0 there is the old behaviour. Leave `Module.DRONE_BOOST` alone, because it also sets how fast the sidekicks really fire.
+If it is too hard: in `Pilot.strength()` (`core/pilot.gd`) divide the dps of `left` and `right` by the boost, wholly or in part; divided by `Module.DRONE_BOOST` it is the old behaviour. The menus keep showing the full number. Leave `Module.DRONE_BOOST` alone, because it also sets how fast the sidekicks really fire.
 
 ## What was wrong
 
@@ -19,7 +19,7 @@ Sidekicks fire 40% faster with `drone_boost`. The guns and the numbers in the wo
 
 Now all three use `Module.DRONE_BOOST` (`core/module.gd`). `tools/balance.py` still has its own 1.4.
 
-One difference between `Pilot.strength()` and `UiEcon.budget()` is left on purpose: the rear gun counts 40% in the first and in full in the second, probably because it rarely hits what is in front (inferred, nobody wrote it down). So do not replace one function with the other.
+One difference between `Pilot.strength()` and `Pilot.budget()` (formerly `UiEcon.budget()`) is left on purpose: the rear gun counts 40% in the first and in full in the second, probably because it rarely hits what is in front (inferred, nobody wrote it down). So do not replace one function with the other.
 
 ## What it does
 

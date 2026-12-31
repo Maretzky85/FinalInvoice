@@ -95,7 +95,7 @@ func _say(s: String) -> void:
 
 ## A slot has a page as wide as the screen, with the part in action.
 func _bench() -> bool:
-	var want := Game.SLOTS.has(deep)
+	var want := Loadout.SLOTS.has(deep)
 	head.queue_redraw()
 	if want and bench != null: return true
 	for c in steps.values() + [fit, fly, fair, fresh, home, list]: c.visible = not want
@@ -227,8 +227,8 @@ func _page_ship() -> void:
 	_do("SURPRISE ME", LabSets.surprise, "Something else in every place. Good luck.", {"sub": "Other parts in every place. Again and again, if you like.", "accent": Ui.GREEN})
 	_row("LEVEL OF ALL PARTS", _all_levels.bind(1), {"sub": "Left and right.", "right": "< %d >" % Dev.level(), "accent": Ui.GREEN, "on_side": func(d): _all_levels.call_deferred(d)})
 	list.heading("PARTS", Ui.GOLD, "Free modifications: in the workshop of THE PORT.")
-	for sl in Game.SLOTS:
-		if not Game.has_slot(sl): continue
+	for sl in Loadout.SLOTS:
+		if not Loadout.has_slot(sl): continue
 		var it = Game.p.loadout[sl]
 		_row(UiSlots.NAMES[sl], _go.bind(sl), {"sub": "%s: %s" % [Arms.title(it), UiGist.words(it)] if it != null else "Empty", "right": UiGist.number(it) if it != null else "", "right_sub": "level %d" % int(it.lvl) if it != null else "", "icon": sl, "h": 84.0}, sl)
 	list.heading("SHIP", Ui.GOLD, "Parts that do not fit go to the stash.")
@@ -239,7 +239,7 @@ func _page_ship() -> void:
 func _all_levels(d: int) -> void:
 	var to := wrapi(Dev.level() + d, 1, 8)
 	Dev.rules.now.level = to
-	for sl in Game.SLOTS: Dev.set_level(sl, to)
+	for sl in Loadout.SLOTS: Dev.set_level(sl, to)
 	Dev.remember()
 	_say("Every part is at level %d, or as far as it goes." % to)
 

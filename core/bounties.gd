@@ -53,7 +53,7 @@ static func settle(def: Dictionary, r: Dictionary) -> Array:
 		if int(b.have) < int(d.n): continue
 		Game.p.flags.bounties_paid = int(Game.p.flags.get("bounties_paid", 0)) + 1
 		out.append([d.name, b.part])
-		Game.give_part(b.part)
+		Loadout.give_part(b.part)
 		_replace(b.id)
 	return out
 

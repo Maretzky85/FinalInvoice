@@ -24,7 +24,7 @@ func _init(mission: Mission) -> void: m = mission
 func _ready() -> void:
 	_add("setup", {"mission": str(m.def.get("id", "")), "kind": str(m.def.get("kind", "story")), "danger": int(m.def.get("danger", 0)), "difficulty": str(Game.p.difficulty), "pilot": str(Dev.setup.pilot), "ship": str(Game.p.ship), "walk": bool(m.def.get("walk", false))})
 	var gear := {}
-	for sl in Game.SLOTS:
+	for sl in Loadout.SLOTS:
 		var q = Game.p.loadout[sl]
 		if q != null: gear[sl] = "%s:%d%s" % [q.id, int(q.lvl), "".join(q.get("mods", {}).values().map(func(x): return "+" + str(x)))]
 	_add("gear", gear)

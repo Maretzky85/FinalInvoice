@@ -31,7 +31,7 @@ static func for_page(page: UiPage) -> Array:
 		"jobs": o.append(["skulls", "The skulls show the danger. Take one or two for now. Three or more is for pilots with better guns, or worse luck.", page.list])
 		"outfit":
 			if can_up: o.append(["up%d" % int(gun.lvl), "This is your main gun. Press %s to upgrade it for %s. Until you fly with it, you can give it back for the same money." % [Pad.glyph("alt"), Ui.cr(up)], page.slots.get("front")])
-			var room: bool = Game.has_slot("front2") and Game.p.loadout.front2 == null
+			var room: bool = Loadout.has_slot("front2") and Game.p.loadout.front2 == null
 			o.append(["colours", ("There is room for a second main gun here. The shop sells some, there is no hurry.\n" if room else "") + "Two kinds of guns: ENERGY eats blue shields, KINETIC breaks steel plates and reloads. In the end you want one of each.", page.slots.get("front2")])
 			o.append(["rear", "This one shoots backwards. Remember it when somebody comes from behind.", page.slots.get("rear")])
 		"hangar": o.append(["ships", "Ships. Too dear for now, dear. Each one has a trick of its own, so have a look and save up.", null])

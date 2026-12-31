@@ -154,7 +154,7 @@ func recordings() -> void:
 	await wait(1.6)
 	Game.screen.show_tab("outfit")
 	await wait(1.2)
-	Game.upgrade("front")
+	Loadout.upgrade("front")
 	Sfx.play("ui_deny")
 	await note("secret words")
 	Game.goto("title")

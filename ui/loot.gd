@@ -78,7 +78,7 @@ func _focus_done() -> void:
 	prompts([["ui_accept", "To the dock, the rest stays in your stash"]])
 
 func _slot() -> String:
-	var h := Game.homes(parts[sel])
+	var h := Loadout.homes(parts[sel])
 	return "" if h.is_empty() else str(h[home % h.size()])
 
 func _show() -> void:
@@ -99,8 +99,8 @@ func _show() -> void:
 	var a := []
 	if not fate.has(sel):
 		if _slot() != "": a.append(["ui_accept", "Fit it"])
-		a.append(["alt", "Sell, %s" % Ui.cr(Game.value(parts[sel])) if Game.value(parts[sel]) > 0 else "Throw it away"])
-		var h := Game.homes(parts[sel])
+		a.append(["alt", "Sell, %s" % Ui.cr(Loadout.value(parts[sel])) if Loadout.value(parts[sel]) > 0 else "Throw it away"])
+		var h := Loadout.homes(parts[sel])
 		if h.size() > 1: a.append(["ui_right", "Compare with %s" % str(UiSlots.NAMES[h[(home + 1) % h.size()]]).to_lower()])
 	prompts(a + [["ui_cancel", "To the dock"]])
 
@@ -122,14 +122,14 @@ func _draw_cards(c: Control) -> void:
 	Ui.text(c, Vector2(CARDS_W - 380, y), "TOTAL %s DPS" % Ui.num(int(round(b.dps))), 34, Ui.TEXT if absf(b.dps - a.dps) < 0.5 else (Ui.GREEN if b.dps > a.dps else Ui.RED), {"title": true, "w": 340.0, "al": 2})
 
 func _side(d: int) -> void:
-	if fate.has(sel) or Game.homes(parts[sel]).size() < 2: return
-	home = posmod(home + d, Game.homes(parts[sel]).size())
+	if fate.has(sel) or Loadout.homes(parts[sel]).size() < 2: return
+	home = posmod(home + d, Loadout.homes(parts[sel]).size())
 	Sfx.play("ui_move")
 	_show()
 
 ## Two slots, both taken: ask which one, like the outfitter does.
 func _fit(i: int) -> void:
-	var h := Game.homes(parts[i])
+	var h := Loadout.homes(parts[i])
 	if fate.has(i) or h.size() < 2 or Game.p.loadout[h[0]] == null:
 		_fit_to(i, _slot())
 		return
@@ -137,7 +137,7 @@ func _fit(i: int) -> void:
 
 func _fit_to(i: int, sl: String) -> void:
 	var k := _find(i)
-	if fate.has(i) or k < 0 or sl == "" or not Game.equip_from_stash(k, sl):
+	if fate.has(i) or k < 0 or sl == "" or not Loadout.equip_from_stash(k, sl):
 		Sfx.play("ui_deny")
 		return
 	for j in fate.keys(): if fate[j] == "FITTED" and _find(j) >= 0: fate.erase(j)      # an earlier find made room again
@@ -150,10 +150,10 @@ func _sell(i: int) -> void:
 		Sfx.play("ui_deny")
 		return
 	if Rarity.of(parts[i]) < 2: _sold(i)
-	else: UiModal.ask(stage, "PART WITH IT?", "%s is %s. No shop sells another one." % [Arms.title(parts[i]), str(Rarity.info(parts[i]).name).to_lower()], [["KEEP IT", Callable()], ["SELL FOR SCRAP", _sold.bind(i), {"accent": Ui.RED, "price": Game.value(parts[i])}]], Ui.GOLD)
+	else: UiModal.ask(stage, "PART WITH IT?", "%s is %s. No shop sells another one." % [Arms.title(parts[i]), str(Rarity.info(parts[i]).name).to_lower()], [["KEEP IT", Callable()], ["SELL FOR SCRAP", _sold.bind(i), {"accent": Ui.RED, "price": Loadout.value(parts[i])}]], Ui.GOLD)
 
 func _sold(i: int) -> void:
-	Game.sell_stash(_find(i))
+	Loadout.sell_stash(_find(i))
 	Game.save()
 	Sfx.play("ui_sell")
 	_settle(i, "SOLD")

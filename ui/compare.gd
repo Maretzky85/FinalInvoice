@@ -44,7 +44,7 @@ static func _card(c: Control, r: Rect2, part: Dictionary, head: String, head_col
 	c.draw_rect(r, Color(head_col, 0.9), false, 3.0)
 	Ui.text(c, r.position + Vector2(10, 1), head, 23, Ui.INK, {"title": true, "w": r.size.x - 20.0, "al": 1})
 	Ui.text(c, Vector2(x, r.position.y + 34), Arms.title(part).to_upper(), 30, col, {"title": true, "w": w})
-	Ui.level_pips(c, Vector2(x + 2, r.position.y + 73), int(part.lvl), Game.max_level(part.id), col, 11.0)
+	Ui.level_pips(c, Vector2(x + 2, r.position.y + 73), int(part.lvl), Loadout.max_level(part.id), col, 11.0)
 	Ui.text(c, Vector2(x + 150, r.position.y + 66), "LEVEL %d" % int(part.lvl), 21, Ui.DIM, {"title": true})
 	if Rarity.has(part): Ui.text(c, Vector2(x, r.position.y + 66), Rarity.info(part).name, 22, col, {"title": true, "w": w, "al": 2})
 	if not DB.part(part.id).has("kind"): Ui.icon(c, DB.part(part.id).slot, pic.get_center(), 52, col)

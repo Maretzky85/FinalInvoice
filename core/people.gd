@@ -108,7 +108,7 @@ static func part(p: Dictionary, station := "") -> Dictionary:
 ## A share of what the shop would want for it; always more than its scrap value.
 static func part_cost(p: Dictionary, q: Dictionary) -> int:
 	var v := float(DB.part(q.id).price)
-	for l in range(1, int(q.lvl)): v += Game.upgrade_cost(q.id, l) * 0.5
+	for l in range(1, int(q.lvl)): v += Loadout.upgrade_cost(q.id, l) * 0.5
 	return int(v * maxf(0.5, float(p.get("price", 0.7))) / 10.0) * 10
 
 ## Why a button cannot be pressed, or "".
@@ -128,7 +128,7 @@ static func act(g: Dictionary, i: int, pick_out := -1) -> Dictionary:
 	var chips := []
 	if a.has("part"):
 		Game.pay(-int(a.price), DB.part(a.part.id).name)
-		Game.give_part(a.part)
+		Loadout.give_part(a.part)
 		chips = [["Paid " + Ui.cr(int(a.price)), -1], [Arms.title(a.part), 1]]
 	var k: Dictionary = a.get("cost", {})
 	if k.has("cr"):

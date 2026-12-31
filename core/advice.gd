@@ -26,14 +26,14 @@ static func temptation() -> Dictionary:
 	var best := {}
 	var can := 0
 	var cands := []
-	for sl in Game.SLOTS:
-		if not Game.has_slot(sl): continue
+	for sl in Loadout.SLOTS:
+		if not Loadout.has_slot(sl): continue
 		var it = Game.p.loadout[sl]
-		if it != null and int(it.lvl) < Game.max_level(it.id):
-			cands.append([Game.upgrade_cost(it.id, int(it.lvl)), "%s level %d" % [DB.part(it.id).name, int(it.lvl) + 1], sl, true])
-		for w in Game.stock(sl):
-			if (it == null or int(w.price) > int(DB.part(it.id).price)) and not (sl == "right" and Game.p.loadout.left == null): cands.append([Game.part_price(w.id), w.name, sl, false])
-	for s in Game.ship_stock():
+		if it != null and int(it.lvl) < Loadout.max_level(it.id):
+			cands.append([Loadout.upgrade_cost(it.id, int(it.lvl)), "%s level %d" % [DB.part(it.id).name, int(it.lvl) + 1], sl, true])
+		for w in Loadout.stock(sl):
+			if (it == null or int(w.price) > int(DB.part(it.id).price)) and not (sl == "right" and Game.p.loadout.left == null): cands.append([Loadout.part_price(w.id), w.name, sl, false])
+	for s in Loadout.ship_stock():
 		if not s.id in Game.p.ships: cands.append([int(s.price), s.name, "ship", false])
 	for c in cands:
 		if c[0] > money and (best.is_empty() or c[0] < best.cost): best = {"cost": c[0], "name": c[1], "slot": c[2], "short": c[0] - money}
@@ -62,7 +62,7 @@ static func _weak() -> bool:
 	return float(Pilot.strength().dps) < 0.7 * lerpf(from, float(Region.of(m.region).dps), clampf((float(m.get("order", 1)) - 1.0) / 4.0, 0.0, 1.0))
 
 static func _mods() -> String:
-	for sl in Game.SLOTS:
+	for sl in Loadout.SLOTS:
 		var it = Game.p.loadout[sl]
 		if it != null and not Arms.open_mods(it).is_empty(): return Arms.title(it)
 	return ""
