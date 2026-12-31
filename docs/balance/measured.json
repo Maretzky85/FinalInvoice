@@ -71,165 +71,165 @@
    "commit": "a9d13be"
   },
   "guns.shop": {
-   "v": 1.03,
-   "was": null,
+   "v": 1.02,
+   "was": 1.03,
    "n": 75,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "4312ee9"
   },
   "guns.found": {
    "v": 1.28,
-   "was": null,
+   "was": 1.28,
    "n": 12,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "4312ee9"
   },
   "guns.legend": {
    "v": 1.53,
-   "was": null,
+   "was": 1.53,
    "n": 21,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "4312ee9"
   },
   "guns.odd": {
-   "v": 22.667,
-   "was": null,
+   "v": 21.333,
+   "was": 22.667,
    "n": 75,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "4312ee9"
   },
   "guns.sweep": {
    "v": 6.0,
-   "was": null,
+   "was": 6.0,
    "n": 36,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "4312ee9"
   },
   "guns.shots": {
    "v": 4.0,
-   "was": null,
+   "was": 4.0,
    "n": 36,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "4312ee9"
   },
   "guns.shots_usual": {
    "v": 7.0,
-   "was": null,
+   "was": 7.0,
    "n": 36,
    "date": "2026-12-31",
-   "commit": "a9d13be"
+   "commit": "4312ee9"
   },
   "story.busy.earth": {
-   "v": 21.333,
+   "v": 22.333,
    "was": 21.333,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "story.low.earth": {
-   "v": 81.067,
+   "v": 82.0,
    "was": 81.067,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "story.minutes.earth": {
-   "v": 3.029,
+   "v": 3.047,
    "was": 3.029,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "luck.cases.earth": {
-   "v": 1.4,
+   "v": 1.2,
    "was": 1.4,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "story.busy.moon": {
    "v": 28.333,
    "was": 28.333,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "story.low.moon": {
    "v": 79.667,
    "was": 79.667,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "story.minutes.moon": {
    "v": 2.849,
    "was": 2.849,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "luck.cases.moon": {
    "v": 2.467,
    "was": 2.467,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "story.busy.mars": {
    "v": 28.667,
    "was": 28.667,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "story.low.mars": {
    "v": 66.533,
    "was": 66.533,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "story.minutes.mars": {
    "v": 3.123,
    "was": 3.123,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "luck.cases.mars": {
    "v": 2.2,
    "was": 2.2,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "story.busy.ledger": {
    "v": 38.333,
    "was": 38.333,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "story.low.ledger": {
    "v": 81.667,
    "was": 81.667,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "story.minutes.ledger": {
    "v": 3.123,
    "was": 3.123,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "luck.cases.ledger": {
    "v": 1.333,
    "was": 1.333,
    "n": 15,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "ships.worse": {
    "v": 4.0,
@@ -366,66 +366,66 @@
   },
   "money.lost.earth": {
    "v": 2.5,
-   "was": 0.0,
+   "was": 2.5,
    "n": 40,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "money.lost.moon": {
    "v": 45.0,
-   "was": 30.0,
+   "was": 45.0,
    "n": 40,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "money.lost.mars": {
    "v": 20.0,
-   "was": 22.5,
+   "was": 20.0,
    "n": 40,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "money.lost.ledger": {
    "v": 15.0,
-   "was": 25.0,
+   "was": 15.0,
    "n": 40,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "money.row": {
    "v": 3.0,
-   "was": 2.0,
+   "was": 3.0,
    "n": 8,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "money.finished": {
    "v": 100.0,
    "was": 100.0,
    "n": 8,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "money.minutes": {
    "v": 74.75,
-   "was": 75.125,
+   "was": 74.75,
    "n": 8,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "money.left": {
    "v": 1.273,
-   "was": 1.389,
+   "was": 1.273,
    "n": 8,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "money.still": {
    "v": 8.553,
-   "was": 10.526,
+   "was": 8.553,
    "n": 152,
    "date": "2026-12-31",
-   "commit": "a028075"
+   "commit": "4312ee9"
   },
   "cargo.mule.earth": {
    "v": 1.517,
@@ -558,9 +558,9 @@
     "group": "shop",
     "stage": 1,
     "level": 1,
-    "one target": 0.83,
+    "one target": 0.76,
     "crowd": 0.61,
-    "power": 0.72,
+    "power": 0.69,
     "own shots": 1
    },
    {
@@ -569,9 +569,9 @@
     "group": "shop",
     "stage": 1,
     "level": 4,
-    "one target": 0.7,
+    "one target": 0.64,
     "crowd": 0.52,
-    "power": 0.61,
+    "power": 0.58,
     "own shots": 3
    },
    {
@@ -580,7 +580,7 @@
     "group": "shop",
     "stage": 1,
     "level": 7,
-    "one target": 0.59,
+    "one target": 0.57,
     "crowd": 0.46,
     "power": 0.52,
     "own shots": 8
@@ -591,9 +591,9 @@
     "group": "shop",
     "stage": 1,
     "level": 1,
-    "one target": 1.07,
+    "one target": 0.98,
     "crowd": 0.99,
-    "power": 1.03,
+    "power": 0.98,
     "own shots": 7
    },
    {
@@ -602,9 +602,9 @@
     "group": "shop",
     "stage": 1,
     "level": 4,
-    "one target": 1.06,
+    "one target": 0.98,
     "crowd": 1.11,
-    "power": 1.09,
+    "power": 1.05,
     "own shots": 14
    },
    {
@@ -613,9 +613,9 @@
     "group": "shop",
     "stage": 1,
     "level": 7,
-    "one target": 1.02,
+    "one target": 1.0,
     "crowd": 1.05,
-    "power": 1.04,
+    "power": 1.02,
     "own shots": 30
    },
    {
@@ -624,9 +624,9 @@
     "group": "shop",
     "stage": 1,
     "level": 1,
-    "one target": 2.17,
+    "one target": 2.0,
     "crowd": 1.59,
-    "power": 1.88,
+    "power": 1.8,
     "own shots": 3
    },
    {
@@ -635,9 +635,9 @@
     "group": "shop",
     "stage": 1,
     "level": 4,
-    "one target": 2.07,
+    "one target": 1.92,
     "crowd": 1.41,
-    "power": 1.74,
+    "power": 1.66,
     "own shots": 5
    },
    {
@@ -646,9 +646,9 @@
     "group": "shop",
     "stage": 1,
     "level": 7,
-    "one target": 1.8,
+    "one target": 1.75,
     "crowd": 1.38,
-    "power": 1.59,
+    "power": 1.57,
     "own shots": 7
    },
    {
@@ -756,9 +756,9 @@
     "group": "shop",
     "stage": 1,
     "level": 1,
-    "one target": 0.9,
-    "crowd": 0.72,
-    "power": 0.81,
+    "one target": 1.02,
+    "crowd": 0.9,
+    "power": 0.96,
     "own shots": 1
    },
    {
@@ -767,9 +767,9 @@
     "group": "shop",
     "stage": 1,
     "level": 4,
-    "one target": 0.88,
-    "crowd": 0.73,
-    "power": 0.81,
+    "one target": 1.02,
+    "crowd": 0.89,
+    "power": 0.95,
     "own shots": 3
    },
    {
@@ -778,10 +778,10 @@
     "group": "shop",
     "stage": 1,
     "level": 7,
-    "one target": 0.83,
-    "crowd": 0.68,
-    "power": 0.75,
-    "own shots": 11
+    "one target": 1.0,
+    "crowd": 0.84,
+    "power": 0.92,
+    "own shots": 12
    },
    {
     "gun": "ion",
@@ -954,9 +954,9 @@
     "group": "shop",
     "stage": 1,
     "level": 1,
-    "one target": 1.66,
+    "one target": 1.52,
     "crowd": 1.16,
-    "power": 1.41,
+    "power": 1.34,
     "own shots": 2
    },
    {
@@ -965,9 +965,9 @@
     "group": "shop",
     "stage": 1,
     "level": 4,
-    "one target": 1.69,
+    "one target": 1.56,
     "crowd": 0.98,
-    "power": 1.34,
+    "power": 1.27,
     "own shots": 8
    },
    {
@@ -976,9 +976,9 @@
     "group": "shop",
     "stage": 1,
     "level": 7,
-    "one target": 1.22,
+    "one target": 1.18,
     "crowd": 0.99,
-    "power": 1.11,
+    "power": 1.09,
     "own shots": 13
    },
    {
@@ -2406,9 +2406,9 @@
     "group": "shop",
     "stage": 1,
     "level": 1,
-    "one target": 0.93,
+    "one target": 0.86,
     "crowd": 1.01,
-    "power": 0.97,
+    "power": 0.94,
     "own shots": 3
    },
    {
@@ -2417,9 +2417,9 @@
     "group": "shop",
     "stage": 1,
     "level": 4,
-    "one target": 0.94,
+    "one target": 0.86,
     "crowd": 1.02,
-    "power": 0.98,
+    "power": 0.94,
     "own shots": 7
    },
    {
@@ -2428,9 +2428,9 @@
     "group": "shop",
     "stage": 1,
     "level": 7,
-    "one target": 0.98,
+    "one target": 0.95,
     "crowd": 1.01,
-    "power": 0.99,
+    "power": 0.98,
     "own shots": 15
    },
    {
@@ -2579,38 +2579,38 @@
    {
     "war": "earth_2",
     "won": "3/3",
-    "lowest hull %": 62,
+    "lowest hull %": 78,
     "busy shots": 19,
     "without boss": 12,
     "limit": 20,
-    "boss s": 40
+    "boss s": 38
    },
    {
     "war": "earth_3",
     "won": "3/3",
-    "lowest hull %": 80,
-    "busy shots": 21,
-    "without boss": 21,
+    "lowest hull %": 71,
+    "busy shots": 19,
+    "without boss": 19,
     "limit": 20,
     "boss s": 0
    },
    {
     "war": "earth_4",
     "won": "3/3",
-    "lowest hull %": 75,
-    "busy shots": 21,
-    "without boss": 18,
+    "lowest hull %": 73,
+    "busy shots": 24,
+    "without boss": 22,
     "limit": 20,
-    "boss s": 35
+    "boss s": 30
    },
    {
     "war": "earth_5",
     "won": "3/3",
     "lowest hull %": 94,
-    "busy shots": 30,
-    "without boss": 16,
+    "busy shots": 27,
+    "without boss": 17,
     "limit": 20,
-    "boss s": 37
+    "boss s": 39
    },
    {
     "war": "moon_1",

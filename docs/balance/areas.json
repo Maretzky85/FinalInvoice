@@ -166,7 +166,7 @@
        "unit": "%"
       }
      ],
-     "fly": "Loose Change against Petty Cash on Earth 3, both at level 5. Then Pulse Popper at level 7.",
+     "fly": "Petty Cash at level 7 on Earth 3, with only missile and shield beside it. Then Pulse Popper at level 7 the same way.",
      "ask": "Is there a gun you would never buy, or one you would always buy?",
      "knobs": [
       "data/weapons: dmg, rate, levels",

@@ -388,7 +388,7 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - Replaces the vowel mumble (`vox_*`, Maro: irritating). One sound per line, then silence: `Sfx.talk` -> `voice_for` -> audio/voices.
 - OPTIONS > VOICE STYLE (`voice_style`): `wild` = overacted nonsense (`<id>_w0..w9`), `calm` = the first version, approved by Maro (`<id>_0.._5`), `robots` = everybody reads their real lines (`line_<md5 of the text>`). Only the money words of the nonsense are clear. Machines (`Sfx.MACHINES`) read their lines in every style.
 - `tools/gen_voices.py`: how everybody acts is the table `ACT` (pitch swing, throat, wobble, growl, ending). After a new or changed line: `tools/gen_voices.py lines`; the test group `voices` complains about missing ones in missions. Do not regenerate `calm`: Piper never reads the same way twice.
-- VOICES (the volume) is still 0 by default, the style is `calm` until Maro has heard `wild`. Planned: recordings by Maro and friends (Tududi 251) under the same file names; after that do not run the generator for those people.
+- VOICES (the volume) is 0.7 for new players since v0.61, the style stays `calm`; saved settings keep their own value. Planned: recordings by Maro and friends (Tududi 251) under the same file names; after that do not run the generator for those people.
 
 ## v0.59 (released 2026-12-30): balance and voices
 - Everything since v0.58: the sections above, docs/BALANCE.md (sessions 1 and 2) and "New voices".
@@ -398,3 +398,8 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - Rules have one home each: `Flight`, `Pilot`, `Threat`, `Loadout`, `Takeoff`, `Rookie`, `Catalogue`, `Tape` (docs/CONTRACT.md).
 - Enemies in jobs answer the sidekick boost: docs/agents/pilot-strength.md says what to look at when playing.
 - Tested, but not seen on a screen before the release: workshop, sell page, hangar, star map, part list of the lab.
+
+## v0.61 (released 2026-12-31): the market is out
+- No trading market (issue #1): cargo is paid out on landing, smuggling is a side job, deliveries pay by the size of the hold, a newsstand in the port. Details: docs/balance/README.md, "Decided". e728824 is the last commit with the market.
+- Petty Cash does 25% more damage at every level, after Maro's flights on Earth 3.
+- New players hear VOICES (70%, calm).
