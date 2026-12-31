@@ -24,7 +24,7 @@ var terrain: Terrain
 var stage: Stage             ## camera, light, weather
 var lands := {}             ## scene -> terrain built before the flight, for scene events
 var hud: Hud
-var diff := {}
+var threat := {}             ## how strong the enemies are, see Threat.of()
 var ground_k := CAM_H / (CAM_H - Terrain.GROUND)
 var state := "intro"        ## intro, play, outro, dead, done
 var st := 0.0
@@ -52,9 +52,7 @@ var preview := false
 var bot = null              ## tools: object with think(mission)
 var manual := false         ## tools call step() themselves
 var pause_ui: Control
-const HELL := 1.25
-## So many times the enemy shots, each of them weaker by as much (Battery): as much harm in all, in more or fewer pieces. Flying into an enemy hurts as before.
-var crowd: float = HELL if Game.settings.hell else 1.0
+var crowd := Threat.crowd()
 var lessons := Lessons.new()
 var school: School            ## only in ORIENTATION
 var mate: Copilot              ## null = the seat is empty
@@ -122,22 +120,12 @@ func _mix_flanks() -> void:
 	def = def.duplicate()
 	def.events = Flanks.mix(def.events, str(def.get("id", "")), 0.0 if nr < 2 else 0.2, 0.0 if nr < 3 else (0.0 if def.get("kind", "") == "escort" else 0.12))
 
-## How hard they hit and how much they take: chosen difficulty, lost tries, the mission itself, small print, and who is coming (Challenge).
 func _set_strength() -> void:
-	diff = (Game.diff() if not Game.p.is_empty() else Game.DIFF.normal).duplicate()
-	var tries := Game.mercy(def)          # each lost try at a story mission makes the next a little easier
-	diff.dmg = float(diff.dmg) * (1.0 - 0.12 * tries)
-	diff.hp = float(diff.hp) * (1.0 - 0.08 * tries)
-	for k in def.get("foe", {}): diff[k] = float(diff[k]) * float(def.foe[k])          # this mission's own strength
-	Tuning.apply(diff, def)
+	threat = Threat.of(def, not preview)
+	tally.wage = threat.wage
 	if Duty.wanted(def) and not preview:
 		duty = Duty.new()
 		duty.start(self)
-	var more := Challenge.of(def) if not preview else {}
-	if not more.is_empty():
-		diff.hp = float(diff.hp) * more.hp
-		diff.dmg = float(diff.dmg) * more.dmg
-		tally.wage *= more.pay
 
 func _scene() -> void:
 	var reg: String = def.get("region", "earth")
@@ -370,7 +358,7 @@ func _ram(dt: float) -> void:
 				player.iframe = 0.15
 				shake(0.3)
 		elif player.iframe <= 0.0:
-			player.hurt(float(e.def.get("collide", 22.0)) * float(diff.dmg), e.pos, false, 0.0, "ram:" + str(e.def.get("id", "")))
+			player.hurt(float(e.def.get("collide", 22.0)) * float(threat.dmg), e.pos, false, 0.0, "ram:" + str(e.def.get("id", "")))
 			player.iframe = 0.6
 			if e.lone(): e.hurt(40.0 + e.hp_max * 0.3, player.pos)
 

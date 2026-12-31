@@ -9,7 +9,7 @@ var power := {}
 var wait := 0.0                 ## when the last shift ran out of enemies to send; 0 = still running
 
 func start() -> void:
-	base = m.diff.duplicate()
+	base = m.threat.duplicate()
 	power = Pilot.strength()
 	best = int(Game.p.flags.get("endless_best", {}).get("time", 0))
 	_take_shift(Jobs.shift(0, duty.rng, power))
@@ -49,9 +49,9 @@ func _take_shift(s: Dictionary) -> void:
 	if lands.is_empty(): m.def.scene = s.scene
 	m.def.region = s.region
 	m.def.events = s.events
-	m.diff = base.duplicate()
-	m.diff.dmg = float(base.dmg) * float(s.dmg)
-	m.diff.fire = float(base.fire) * float(s.fire)
+	m.threat = base.duplicate()
+	m.threat.dmg = float(base.dmg) * float(s.dmg)
+	m.threat.fire = float(base.fire) * float(s.fire)
 	m.tally.wage = float(s.pay)
 
 func _next_shift() -> void:

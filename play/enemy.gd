@@ -52,7 +52,7 @@ static var soft: StandardMaterial3D      ## hit flash of big things: keeps their
 func setup(mission: Mission, d: Dictionary, p: Vector2, hpm := 1.0) -> void:
 	m = mission
 	def = d
-	hp_max = float(d.hp) * hpm * float(m.diff.hp)
+	hp_max = float(d.hp) * hpm * float(m.threat.hp)
 	hp = hp_max
 	r = float(d.get("r", 1.0))
 	reach = r

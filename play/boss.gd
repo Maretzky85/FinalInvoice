@@ -24,7 +24,7 @@ var bits: Shatter                ## what is left of it
 func start(mission: Mission, d: Dictionary, is_mini: bool, hpm := 1.0) -> void:
 	mini = is_mini
 	hp_mul = hpm
-	hpm *= Tuning.boss(mission.def)          # its helpers stay as they are
+	hpm *= float(mission.threat.boss)          # its helpers stay as they are
 	setup(mission, d, Vector2(0, -24), hpm)
 	mv = {"type": "hold"}
 	base = Vector2(d.get("enter", [0, -7])[0], d.get("enter", [0, -7])[1])

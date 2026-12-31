@@ -20,7 +20,7 @@ var gloated := false
 func _init(of: Boss, hpm: float) -> void:
 	b = of
 	m = of.m
-	sh_max = float(b.def.get("shield", 0.0)) * hpm * float(m.diff.hp)
+	sh_max = float(b.def.get("shield", 0.0)) * hpm * float(m.threat.hp)
 	sh = sh_max
 	hits_seen = m.tally.hits
 

@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "migrate", "flights", "pilot", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "push", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "hired", "shots", "lab", "keepers", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks", "voices"]
+const GROUPS := ["scripts", "migrate", "flights", "pilot", "threat", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "push", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "hired", "shots", "lab", "keepers", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks", "voices"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -75,6 +75,39 @@ func pilot() -> void:
 	var alone: float = Pilot.strength().dps
 	Game.p.flags.module = ""
 	ok(is_equal_approx(Pilot.strength().dps, alone), "no sidekicks, nothing to boost")
+
+## Every flight can say before takeoff how strong its enemies are, and the mission flies with just that.
+func threat() -> void:
+	Game.p = Dev.career(3)
+	var story := DB.item("missions", "mars_3")
+	var calm := Threat.of(story)
+	ok(calm.wage == 1.0 and calm.boss == Tuning.boss(story) and calm.shot == 1.0, "a story mission")
+	Game.p.flags.tries = {"mars_3": 2}
+	ok(Threat.of(story).dmg < calm.dmg * 0.8 and Threat.of(story).hp < calm.hp, "lost tries make it easier")
+	Game.p.flags.tries = {}
+	Game.p.difficulty = "hard"
+	ok(Threat.of(story).hp > calm.hp and Threat.of(story).shot > calm.shot, "a harder level")
+	Game.p.difficulty = "normal"
+	var job := Jobs.make("patrol", "mars", 1, 0.5, 3)
+	job.riders = []
+	var plain := Threat.of(job)
+	for r in DB.all("riders"):
+		job.riders = [r.id]
+		var t := Threat.of(job)
+		ok(is_equal_approx(t.hp, plain.hp * float(r.fx.get("foe_hp", 1.0))) and is_equal_approx(t.fire, plain.fire * float(r.fx.get("foe_fire", 1.0))), "small print: " + r.id)
+	var rift := Rifts.build("rift_1", "moon")
+	rift.riders = []
+	ok(is_equal_approx(Threat.of(rift).wage, float(rift.tune.pay)) and is_equal_approx(Threat.of(rift).dmg, float(Game.diff().dmg) * float(rift.tune.dmg)), "a rift brings its own")
+	Game.p.flags.year = 1
+	job.riders = []
+	ok(is_equal_approx(Threat.of(job).wage, Jobs.year_pay(job)) and Threat.of(job).wage > 1.0, "another year pays better")
+	ok(Threat.of(job, false).wage == 1.0, "unless nobody is looking")
+	Game.p.flags.year = 0
+	for def in [story, job, rift]:
+		var want := Threat.of(def)
+		var m := _flight(def)
+		ok(m.threat == want and m.tally.wage == want.wage, "%s is flown as announced" % def.id)
+		m.free()
 
 ## Files as version 0.59 wrote them, read by this one: nothing of the player's is lost, and it happens once.
 func migrate() -> void:
@@ -2050,7 +2083,7 @@ func shots() -> void:
 	var usual: Array = fired.call(false, "normal")
 	Game.settings.hell = false
 	ok(absi(calm[0] - usual[0]) <= 1, "SENIOR PARTNER does not shoot more often: %s, FREELANCER %s" % [calm, usual])
-	ok(absf(float(hell[0]) / calm[0] - Mission.HELL) < 0.1 and is_equal_approx(hell[1] * Mission.HELL, calm[1]), "BULLET HELL: more shots, each weaker: %s, without %s" % [hell, calm])
+	ok(absf(float(hell[0]) / calm[0] - Threat.HELL) < 0.1 and is_equal_approx(hell[1] * Threat.HELL, calm[1]), "BULLET HELL: more shots, each weaker: %s, without %s" % [hell, calm])
 	ok(is_equal_approx(hell[1], 10.0 * Game.DIFF.hard.dmg), "and as strong as they were before there was a choice")
 	for e in DB.all("enemies"): for g in e.get("guns", []):
 		var rate := float(g.get("count", 1)) * float(g.get("burst", 1)) / float(g.get("every", 2.0))

@@ -91,6 +91,10 @@ A bought copy of another ship's talent, fitted to the pilot's own ship.
 
 ### Combat
 
+**Threat**:
+How strong the enemies of one flight are for the pilot who is about to fly it, with everything counted: the chosen difficulty, lost tries, the small print and the pilot's own strength.
+_Avoid_: Difficulty (that is the level chosen for a whole career), danger (the skulls on a job)
+
 **Black hole**:
 An object inside a flight that pulls ships and shots towards it.
 _Avoid_: Rift

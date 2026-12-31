@@ -1,7 +1,7 @@
 class_name Duty
 extends HudPart
 ## The small print of a job: riders (data/riders) and their display. What has to be done is a Job (play/jobs).
-## The mission calls the hooks below; anything a story mission needs does not depend on this. New rider effect: add a key to "fx" and use fx() here.
+## The mission calls the hooks below; anything a story mission needs does not depend on this. New rider effect: add a key to "fx" and use fx() here (foe_hp and foe_fire: core/threat.gd).
 var kind := ""
 var job: Job
 var riders := []
@@ -26,19 +26,14 @@ func start(mission: Mission) -> void:
 	kind = m.def.get("kind", "")          # "" = a story mission with small print of the pilot's own
 	region = m.def.get("region", "earth")
 	riders = m.def.get("riders", []).map(func(id): return DB.item("riders", id)).filter(func(r): return not r.is_empty())
-	for r in riders: effects.merge(r.fx)
+	effects = Jobs.effects(m.def)
 	rng.seed = randi()
-	var tune: Dictionary = m.def.get("tune", {})
-	m.diff.dmg = float(m.diff.dmg) * float(tune.get("dmg", 1.0))
-	m.tally.wage = float(tune.get("pay", 1.0))
-	m.diff.hp = float(m.diff.hp) * fx("foe_hp", 1.0)
-	m.diff.fire = float(m.diff.fire) * fx("foe_fire", 1.0)
 	job = Job.make(self)
 	job.start()
 
 func fx(k: String, def = 0.0): return effects.get(k, def)
 func has(k: String) -> bool: return effects.has(k)
-func small() -> float: return float(Region.of(region).shot) * float(m.diff.dmg)
+func small() -> float: return float(Region.of(region).shot) * float(m.threat.dmg)
 
 # ---------- set-up hooks ----------
 func loadout(lo: Dictionary) -> Dictionary:

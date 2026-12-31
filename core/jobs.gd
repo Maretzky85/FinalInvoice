@@ -104,6 +104,12 @@ static func make(kind: String, region: String, sd: int, power: float, danger := 
 	m.events = s.ev
 	return m
 
+## What the small print of a flight does, all riders together: the "fx" of data/riders.
+static func effects(def: Dictionary) -> Dictionary:
+	var out := {}
+	for id in def.get("riders", []): out.merge(DB.item("riders", id).get("fx", {}))
+	return out
+
 static func pick_riders(rng: RandomNumberGenerator, kind: String, n: int) -> Array:
 	var out := []
 	var all := DB.all("riders").filter(func(r): return not kind in r.get("not_in", []))
