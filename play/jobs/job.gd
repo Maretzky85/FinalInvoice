@@ -1,6 +1,6 @@
 class_name Job
 extends RefCounted
-## The goal of one kind of job, as seen by Duty. The kinds differ only in what they override; one without a goal of its own is a plain Job.
+## The objective of one kind of job, as seen by Duty. The kinds differ only in what they override; one without an objective of its own is a plain Job.
 ## A new kind: a class here, a line in make(), its rules in core/flight.gd, and its events in core/jobs.gd.
 const GREEN := Color("7dffb0")
 const AMBER := Color("ffb35a")
@@ -46,7 +46,7 @@ func bait() -> Vector2: return m.player.pos
 ## Adds to the result: fee = share of the job fee, job = [what, how much], cuts = extra invoice lines as fractions of the fee.
 func close(_r: Dictionary) -> void: pass
 ## [title, big text, colour, bar 0..1 or -1], or []
-func goal() -> Array: return []
+func objective() -> Array: return []
 ## Top centre: [text, urgent, small line below], or []
 func clock() -> Array: return []
 ## Marks in the world. Draws on the duty's layer.

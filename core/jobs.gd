@@ -5,37 +5,37 @@ class_name Jobs
 const KINDS := {
 	"patrol": {"len": 100, "fee": 1.0, "names": ["Routine Patrol", "Airspace Hygiene", "Assertive Sightseeing", "Noise Complaint"],
 		"texts": ["Fly around. Shoot whatever objects. Then shoot whatever objects to that.", "The sky is full of people who are not paying us. Correct this.", "A quiet shift. That is what the last pilot's file says, too."],
-		"goal": "Survive the shift. Leave wrecks.",
+		"objective": "Survive the shift. Leave wrecks.",
 		"radio": [["handler", "Quiet out there? I can hear the explosions, but is it quiet?"], ["accounts", "You are being paid per wreck. We mention this in case you were browsing."], ["handler", "Halfway. Your ten percent of excitement has been forwarded to me."]]},
 	"hunt": {"len": 62, "fee": 1.1, "names": ["Outstanding Debt", "Final Reminder", "Bounty: One (1) Large Idiot", "Asset Repossession"],
 		"texts": ["Somebody big has stopped answering our letters. Deliver one in person.", "The target is worth more dead. So are you, but nobody has filed the paperwork.", "Repossess the vehicle. Pieces are acceptable. Pieces are preferred."],
-		"goal": "Get through the staff. Collect from the owner.",
+		"objective": "Get through the staff. Collect from the owner.",
 		"radio": [["handler", "The target has cancelled all meetings today. He seems to be expecting one."], ["accounts", "Remember: we need proof of death. A large crater is acceptable."]]},
 	"raze": {"len": 96, "fee": 1.0, "speed": 9.0, "names": ["Urban Renewal", "Aggressive Zoning", "Unscheduled Demolition", "Property Devaluation"],
 		"texts": ["The permit for this demolition expires in minutes. Flatten the marked targets before it does. Finish early, earn more.", "The client wants to build here. The client wants there to be room. The client is already on the way."],
-		"goal": "Destroy the marked targets before the permit runs out.",
+		"objective": "Destroy the marked targets before the permit runs out.",
 		"radio": [["handler", "The residents had thirty days to object. The letter is still in the post."], ["accounts", "The permit is a genuine permit. Do not hold it up to the light."], ["handler", "Clock is ticking. So is one of those buildings."]]},
 	"courier": {"len": 84, "fee": 0.95, "speed": 11.0, "names": ["Express Delivery", "Fragile, Allegedly", "No Questions, Extra Fee", "Signature Required"],
 		"texts": ["Take the parcel. Do not open the parcel. Do not listen to the parcel.", "Delivery within the hour or your money back. It is not your money."],
-		"goal": "Arrive. Everything else is optional.",
+		"objective": "Arrive. Everything else is optional.",
 		"radio": [["handler", "The parcel is purring? Turn the radio up."], ["handler", "Do not shake it. They have added a paragraph about shaking it."]]},
 	"escort": {"len": 100, "fee": 1.3, "names": ["Bodyguard for a Barge", "Slow Boat, Fast Enemies", "Retirement Party", "Mind the Pension"],
 		"texts": ["Guard a slow ship full of pension money. Half the enemies want it more than they want you. Take the bullets yourself, or shoot first.", "The convoy pilot retires in three days. Everybody within range has seen that film. Keep the ship alive."],
-		"goal": "Keep the convoy ship alive. The more of it arrives, the more you earn.",
+		"objective": "Keep the convoy ship alive. The more of it arrives, the more you earn.",
 		"radio": [["skipper", "Three days to retirement! I bought a boat. Another boat."], ["skipper", "Is that smoke mine? I would like it not to be mine."], ["skipper", "My wife packed me a sandwich. If I explode, it is yours."]]},
 	"salvage": {"len": 98, "fee": 1.0, "speed": 5.0, "names": ["Finders, Keepers", "Pre-Owned Everything", "Estate Sale", "Grave Goods"],
 		"texts": ["A convoy died here. Its cargo did not. Crack the wrecks open and catch the crates before somebody else does.", "The previous owners will not be needing these crates. Fill the quota. Every extra crate pays extra."],
-		"goal": "Shoot the drifting wrecks, catch the crates, fill the quota.",
+		"objective": "Shoot the drifting wrecks, catch the crates, fill the quota.",
 		"radio": [["handler", "Legally, it is salvage once everybody aboard has stopped complaining."], ["handler", "Magpies! They grab crates and run. Shoot them and they give refunds."], ["accounts", "Please do not read the names on the crates. They are only names."]]},
 	"duel": {"len": 34, "fee": 1.35, "names": ["Competitive Tender", "Hostile Bid", "Conflict of Interest", "The Other Applicant"],
 		"texts": ["Another freelancer has offered to do your job for less. Change the offer.", "Two contractors, one contract. The client finds this very exciting and has invited friends."],
-		"goal": "Beat the rival. They fly what you fly, and they talk more.",
+		"objective": "Beat the rival. They fly what you fly, and they talk more.",
 		"radio": [["handler", "It is another mercenary. Same guns, same licence, worse agent."]]},
 	"chase": {"len": 88, "fee": 1.05, "speed": 16.0, "names": ["The Bullion Express", "Mind the Gap", "Unscheduled Stop", "Gold Class, One Way"],
 		"texts": ["An armoured hover-train full of gold, running late. Make it later. It outruns you if you dawdle, so chew it up from the back.", "The train carries somebody's life savings. Ours, from now on. Every wagon you break is worth something."],
-		"goal": "Wreck the bullion wagons before the train gets away.",
+		"objective": "Wreck the bullion wagons before the train gets away.",
 		"radio": [["accounts", "Tickets are not required. The conductor may disagree."], ["handler", "Cut a wagon in the middle and everything behind it comes loose. I read that in a brochure."]]},
-	"ambush": {"len": 45, "fee": 0.0, "speed": 9.0, "names": ["Ambush!"], "texts": ["Pirates. They would like your cargo, your ship and a five-star review."], "goal": "Survive.", "radio": []},
+	"ambush": {"len": 45, "fee": 0.0, "speed": 9.0, "names": ["Ambush!"], "texts": ["Pirates. They would like your cargo, your ship and a five-star review."], "objective": "Survive.", "radio": []},
 }
 ## Which jobs a station has more of.
 const LOVES := {"earth_port": ["courier", "escort"], "earth_yard": ["salvage", "raze"], "moon_base": ["salvage", "escort"], "moon_casino": ["duel", "hunt"],
@@ -81,7 +81,7 @@ static func make(kind: String, region: String, sd: int, power: float, danger := 
 	var scenes: Array = pool.get("scenes", reg.get("scenes", ["default"]))
 	var K: Dictionary = KINDS[kind]
 	var m := {"id": "c_%s_%s_%d" % [kind, region, sd], "kind": kind, "region": region, "story": false, "danger": danger,
-		"name": K.names[rng.randi() % K.names.size()], "text": K.texts[rng.randi() % K.texts.size()], "goal": K.goal,
+		"name": K.names[rng.randi() % K.names.size()], "text": K.texts[rng.randi() % K.texts.size()], "objective": K.objective,
 		"scene": scenes[rng.randi() % scenes.size()], "speed": float(K.get("speed", 7.0)), "hp": scale,
 		"reward": int(Region.of(region).pay * float(K.fee) * (0.7 + 0.22 * danger) / 10.0) * 10, "events": []}
 	if own: m.terrain = place            # terrain/<system>.gd
@@ -190,7 +190,7 @@ static func specials(station: Dictionary) -> Array:
 	var out := []
 	if station.id == FOUNDER_AT and founder_state() in ["open", "again"]: out.append(founder(founder_state() == "again"))
 	if endless_open(): out.append(endless())
-	if finished(): out.append({"id": "c_year", "kind": "newyear", "region": "earth", "story": false, "danger": 0, "reward": 0, "name": "Another Year", "goal": "The whole story again, with everything you own.",
+	if finished(): out.append({"id": "c_year", "kind": "newyear", "region": "earth", "story": false, "danger": 0, "reward": 0, "name": "Another Year", "objective": "The whole story again, with everything you own.",
 		"text": "Personnel has reviewed your file and found you alive. You may sign for another year. The people you fired have been rehired, trained, and told where you live."})
 	return out
 
@@ -205,7 +205,7 @@ static func endless_open() -> bool: return Game.next_story("earth").is_empty()
 static func endless() -> Dictionary:
 	var best: Dictionary = Game.p.flags.get("endless_best", {})
 	return {"id": "c_endless", "kind": "endless", "client": "", "region": "earth", "story": false, "danger": 5, "name": "The Endless Shift", "reward": 0, "events": [], "speed": 8.0,
-		"scene": "farms", "goal": "Survive as long as you can. It always ends the same way, and you keep every credit.", "records": best,
+		"scene": "farms", "objective": "Survive as long as you can. It always ends the same way, and you keep every credit.", "records": best,
 		"text": "No end time, no fee, no repair bill. The waves get worse, the scenery changes, and somebody large drops in every two minutes. When you die, we call it a shift."}
 
 ## "" (nothing to see), "hint" (a sealed envelope), "open", "done" (beaten, story not finished), "again" (bonus round).
@@ -226,7 +226,7 @@ static func founder(again := false) -> Dictionary:
 	for r in Game.p.regions: top = maxi(top, int(Region.of(r).pay))
 	var m := {"id": "c_founder2" if again else "c_founder", "kind": "founder", "client": "", "region": "moon", "terrain": "secret", "scene": "gala" if again else "offshore", "story": false, "danger": 5,
 		"name": "Extraordinary General Meeting" if again else "The Founder's Regatta", "speed": 9.0, "music": "mars", "reward": top * (3 if again else 2), "riders": ["gilded", "deposit"] if again else [],
-		"goal": "Board the golden yacht. Not literally.", "tune": {"dmg": clampf(s.tough / Region.of("moon").tough, 0.85, 3.0), "pay": top / float(Region.of("moon").pay)}, "hp": hp,
+		"objective": "Board the golden yacht. Not literally.", "tune": {"dmg": clampf(s.tough / Region.of("moon").tough, 0.85, 3.0), "pay": top / float(Region.of("moon").pay)}, "hp": hp,
 		"text": "He is back, with a bigger boat and worse lawyers. The shareholders demand a second dividend, and they will be watching." if again else "The envelope holds a gold-edged invitation. THE FOUNDER, the man who sold everybody the first war, is retiring to sea in a golden yacht. He never paid his invoices. Any of them.",
 		"events": []}
 	var e: Array = m.events

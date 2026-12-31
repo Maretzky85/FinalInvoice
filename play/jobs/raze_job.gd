@@ -27,7 +27,7 @@ func close(r: Dictionary) -> void:
 	r.job = ["Property devalued", "%d of %d" % [got, quota]]
 	if early > 1.0: r.cuts.append(["Finished %d s early" % int(early), minf(0.5, early * 0.012)])
 
-func goal() -> Array: return ["DEMOLISHED", "%d / %d" % [got, quota], GREEN if got >= quota else AMBER, share()]
+func objective() -> Array: return ["DEMOLISHED", "%d / %d" % [got, quota], GREEN if got >= quota else AMBER, share()]
 
 func clock() -> Array:
 	if m.state != "play": return []

@@ -127,7 +127,7 @@ static func build(r: Dictionary) -> Dictionary:
 		if q is String: s.call(q)
 		else: _beat(s, q)
 	s.ev.sort_custom(func(a, b): return float(a.t) < float(b.t))
-	var m := {"id": "my_" + slug(r.name), "kind": "patrol", "region": region, "story": false, "danger": danger, "name": r.name, "text": r.get("pitch", ""), "goal": "Survive it.", "client": "",
+	var m := {"id": "my_" + slug(r.name), "kind": "patrol", "region": region, "story": false, "danger": danger, "name": r.name, "text": r.get("pitch", ""), "objective": "Survive it.", "client": "",
 		"scene": r.get("scene", scenes(system)[0] if not scenes(system).is_empty() else "default"), "speed": clampf(float(r.get("speed", 7)), 4.0, 22.0), "riders": r.get("twists", []).duplicate(), "events": s.ev,
 		"reward": int(Region.of(region).pay * (0.7 + 0.22 * danger) / 10.0) * 10}
 	if system != region: m.terrain = system

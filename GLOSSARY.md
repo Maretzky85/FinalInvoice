@@ -29,6 +29,18 @@ _Avoid_: Job
 A temporary tear on the star map that the pilot can fly into, and the flight inside it. It has no client.
 _Avoid_: Black hole, wormhole
 
+**Objective**:
+What a flight or a bounty asks of the pilot, such as keeping the convoy ship alive.
+_Avoid_: Goal
+
+**Goal**:
+One of the three optional extras of a story mission. Each pays once in a career.
+_Avoid_: Objective, bounty
+
+**Bounty**:
+A standing task that counts by itself in every job and pays with a part shown beforehand. It is not a flight.
+_Avoid_: Goal, job
+
 ### Conditions
 
 **Rider**:
@@ -42,6 +54,10 @@ _Avoid_: Fine print
 **Clause**:
 A special property of a found part. It belongs to the part, never to a flight.
 _Avoid_: Rider
+
+**Buff**:
+An effect picked up on the way, good or bad, that lasts for the next flight only.
+_Avoid_: Bonus, perk
 
 ### Places
 
@@ -115,9 +131,12 @@ _Avoid_: Rift
 The count of wrecks shot in quick succession. A hit on the hull or a long pause lowers it by one streak level.
 
 **Streak**:
-The level a combo has reached. Each of the five levels gives a bonus the pilot has chosen, for as long as the streak lasts.
+The level a combo has reached. Each of the five levels gives one bonus.
 _Avoid_: Combo step
 
+**Bonus**:
+What a streak level gives: one effect, chosen by the pilot beforehand, for as long as the streak lasts.
+_Avoid_: Perk, clause (that belongs to a part), buff
 
 **Overtime**:
 The yellow bar filled by wrecks, and the short boost it gives when used.

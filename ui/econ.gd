@@ -47,7 +47,7 @@ static func traits(part: Dictionary) -> String:
 	if s.get("unique", false): a.append("ONE OF A KIND")
 	return ", ".join(a)
 
-## What makes a find special: [[name, description, colour]]. Bonuses, or the rule a legendary part breaks.
+## What makes a find special: [[name, description, colour]]. Clauses, or the rule a legendary part breaks.
 static func extras(part) -> Array:
 	if part == null: return []
 	var a := Arms.clauses(part).map(func(c): return [str(c.name).to_upper(), c.desc, Ui.col_of(c)])

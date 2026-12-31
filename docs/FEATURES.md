@@ -216,3 +216,6 @@ Everybody on the radio has a voice of their own: calm or wild nonsense, or robot
 
 ## 50. Shopkeepers who talk, long flights that do not take long
 Shopkeepers comment on what you look at. On a flight over several systems only the last jump is shown in full, and the tunnel says where it goes.
+
+## 51. Honest numbers
+The advice, the hangar and "Total earned" count right: upgrades you can pay for together, damage of the guns a ship can really carry, refunds are not income. In jobs, enemies take stronger sidekicks into account. Nothing interrupts a train robbery, and rifts are no contracts for the Founder.

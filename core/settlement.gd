@@ -59,18 +59,18 @@ static func _statistics(r: Dictionary) -> void:
 	st.bosses = int(st.bosses) + int(r.bosses)
 	st.missions = int(st.missions) + 1
 
-## Fee, grade and bonus; the story moves on; loot comes aboard.
+## Fee and what the grade adds; the story moves on; loot comes aboard.
 static func _won(def: Dictionary, r: Dictionary) -> void:
 	var p := Game.p
 	var base := Jobs.base_fee(def)
 	var frac := float(r.kills) / maxf(1.0, r.total)
 	var part := 1.0 if def.get("kind", "") == "courier" else minf(1.0, 0.3 + frac * 1.3)   # full fee from 54% of the wrecks
-	if r.has("fee"): part = float(r.fee)                                  # jobs with their own goal (play/duty.gd)
+	if r.has("fee"): part = float(r.fee)                                  # jobs with their own objective (play/duty.gd)
 	base = int(base * part)
 	if base > 0: r.lines.append(["Contract fee" if part >= 1.0 else "Contract fee, partial service", base])
 	r.grade = "S" if frac >= 0.97 and r.hits == 0 else ("A" if frac >= 0.9 else ("B" if frac >= 0.7 else "C"))
-	var bonus: int = {"S": 60, "A": 35, "B": 15, "C": 0}[r.grade] * base / 100
-	if bonus > 0: r.lines.append(["Thoroughness bonus (%s)" % r.grade, bonus])
+	var extra: int = {"S": 60, "A": 35, "B": 15, "C": 0}[r.grade] * base / 100
+	if extra > 0: r.lines.append(["Thoroughness bonus (%s)" % r.grade, extra])
 	if part < 0.5 and def.has("kind"): r.grade = "D"
 	r.lines.append_array(Jobs.settle(def, r, base))
 	p.flags.get("tries", {}).erase(def.id)

@@ -235,7 +235,7 @@ func on_cancel() -> void:
 ## Before a mission: what it is, and its small print in plain sight. One press more, but nobody flies by accident.
 func sign_on(plain: Dictionary) -> void:
 	var m := Pact.sign_job(plain)
-	var s := "" if not m.has("goal") else "Goal: %s\n" % m.goal
+	var s := "" if not m.has("objective") else "Goal: %s\n" % m.objective
 	s += "You keep what you find." if Flight.of(m).keeps_all_on_death else "Pays %s." % Ui.cr(Jobs.quote(m))
 	var print_ := Array(m.get("riders", [])).map(func(id): return DB.item("riders", id))
 	if not print_.is_empty(): s += "\n\nSMALL PRINT"

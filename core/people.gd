@@ -2,7 +2,7 @@ class_name People
 ## Who sits in the bar today. Data: data/people. The same seed, station and day give the same guests.
 ## {id, kind, who(character), weight, if{} (conditions of core/encounters.gd), stations[], wait(days before they come back, 5), say, ...}
 ## kind rumour: rumour(news|price|lane|rift|shop|any), ask + hint (button), tell (sentence before the fact), cost{}
-##      fixer: job{kind, danger, bonus(fee factor), riders, part(pays in kind), name, text}   dealer: danger, price(share of the shop price), ask, tell
+##      fixer: job{kind, danger, fee(factor), riders, part(pays in kind), name, text}   dealer: danger, price(share of the shop price), ask, tell
 ##      chat: acts[] = choices like in data/encounters; fx may also hold "tell": rumour kind   story: chapters[{say, acts}], one per meeting, in order
 ##      tender: what the bartender says: last{win, grade, kind, clean} must fit the last job, the most exact one wins; lines[] with {name}
 ## State in Game.p.flags: bar {station: {day, g: [[id, used]]}}, met {id: [day, chapter]}, last_job, drink_at.
@@ -94,7 +94,7 @@ static func job(p: Dictionary, station := "") -> Dictionary:
 	m.id = "bar_" + str(m.id)
 	m.name = j.name
 	m.text = j.text
-	m.reward = int(m.reward * float(j.get("bonus", 1.0)) / 10.0) * 10
+	m.reward = int(m.reward * float(j.get("fee", 1.0)) / 10.0) * 10
 	if j.kind == "courier":
 		var n := Game.neighbours(l)
 		m.deliver = n[_rng("to", l, int(Game.p.day)).randi() % n.size()]

@@ -29,7 +29,7 @@ func close(r: Dictionary) -> void:
 	r.job = ["Crates recovered", "%d of %d" % [got, quota]]
 	if got > quota: r.cuts.append(["%d surplus crates" % (got - quota), minf(0.4, 0.025 * (got - quota))])
 
-func goal() -> Array: return ["CRATES", "%d / %d" % [got, quota], GREEN if got >= quota else AMBER, share()]
+func objective() -> Array: return ["CRATES", "%d / %d" % [got, quota], GREEN if got >= quota else AMBER, share()]
 
 func step(dt: float, _playing: bool) -> void:
 	for e in thieves.keys():

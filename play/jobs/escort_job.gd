@@ -34,7 +34,7 @@ func close(r: Dictionary) -> void:
 	r.job = ["Convoy ship delivered", "%d%% of it" % _percent()]
 
 func _percent() -> int: return int(ceil(100.0 * maxf(0.0, hp) / hp_max))
-func goal() -> Array: return ["CONVOY SHIP", "%d%%" % _percent(), GREEN if hp > hp_max * 0.35 else RED, hp / hp_max] if vip else []
+func objective() -> Array: return ["CONVOY SHIP", "%d%%" % _percent(), GREEN if hp > hp_max * 0.35 else RED, hp / hp_max] if vip else []
 
 func paint(_W: float, blink: bool) -> void:
 	if vip == null or not vip.visible or t <= 1.0: return

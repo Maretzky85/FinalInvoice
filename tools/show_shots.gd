@@ -15,7 +15,7 @@ func _ready() -> void:
 	m = Mission.new()
 	m.manual = true
 	m.def = {"id": "show", "name": "", "region": place[0] if DB.has("regions", place[0]) else "earth", "terrain": place[0], "scene": place[1], "events": [{"t": 9999, "say": ""}]}
-	if what[0] == "card": m.def.merge({"goal": "Survive the shift. Leave wrecks.", "riders": Array(what[1].split(","))})
+	if what[0] == "card": m.def.merge({"objective": "Survive the shift. Leave wrecks.", "riders": Array(what[1].split(","))})
 	add_child(m)
 	await call("_" + what[0], what)
 	get_tree().quit()

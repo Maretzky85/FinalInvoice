@@ -392,3 +392,9 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 
 ## v0.59 (released 2026-12-30): balance and voices
 - Everything since v0.58: the sections above, docs/BALANCE.md (sessions 1 and 2) and "New voices".
+
+## v0.60 (released 2026-12-31): one language, honest numbers
+- GLOSSARY.md has the words for code, data and docs; the code follows it. Saves have a new format (`core/migrate.gd`): a file of 0.59 is converted when it is opened, and a copy of the old one stays beside it (`.v1.json`).
+- Rules have one home each: `Flight`, `Pilot`, `Threat`, `Loadout`, `Takeoff`, `Rookie`, `Catalogue`, `Tape` (docs/CONTRACT.md).
+- Enemies in jobs answer the sidekick boost: docs/agents/pilot-strength.md says what to look at when playing.
+- Tested, but not seen on a screen before the release: workshop, sell page, hangar, star map, part list of the lab.

@@ -11,7 +11,7 @@ func close(r: Dictionary) -> void:
 	r.job = ["Wagons derailed", "%d of %d" % [got, seen]]
 	if got == seen and seen > 0: r.cuts.append(["Entire train, no survivors", 0.25])
 
-func goal() -> Array: return ["WAGONS", "%d / %d" % [got, seen], GOLD, share(seen)] if seen > 0 else []
+func objective() -> Array: return ["WAGONS", "%d / %d" % [got, seen], GOLD, share(seen)] if seen > 0 else []
 
 func event(ev: Dictionary) -> void:
 	if ev.duty != "train": return

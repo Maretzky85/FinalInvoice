@@ -1,5 +1,5 @@
 class_name Bounties
-## Three standing goals (data/bounties) that count in every job and pay with a part you can see beforehand.
+## Three standing tasks (data/bounties) that count in every job and pay with a part you can see beforehand.
 ## State: Game.p.flags.bounties = [{id, have, part}], bounty_day = day of the last swap, bounties_paid.
 const OPEN := 3
 
@@ -20,7 +20,7 @@ static func _fresh(busy: Array) -> Dictionary:
 ## Shown on the job board like a job.
 static func as_job(b: Dictionary) -> Dictionary:
 	var d: Dictionary = DB.item("bounties", b.id)
-	return {"id": "b_" + str(b.id), "kind": "bounty", "region": "earth", "name": d.name, "text": d.text, "goal": d.goal, "part": b.part, "reward": 0, "danger": 0, "bounty": b}
+	return {"id": "b_" + str(b.id), "kind": "bounty", "region": "earth", "name": d.name, "text": d.text, "objective": d.objective, "part": b.part, "reward": 0, "danger": 0, "bounty": b}
 
 static func can_swap() -> bool: return int(Game.p.flags.get("bounty_day", -1)) != int(Game.p.day)
 

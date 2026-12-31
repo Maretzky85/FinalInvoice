@@ -192,9 +192,9 @@ func paint(p: Player, W: float, H: float, blink: bool) -> void:
 	if m.state == "dead" or m.state == "done": return
 	var warn := m.hud.warn_t > 0.0
 	job.paint(W, blink)
-	if _card_on(): return _card(H)          # they stand where the goal and the names are later
+	if _card_on(): return _card(H)          # they stand where the objective and the names are later
 	var y := 456.0                  # below the streak levels of the normal HUD
-	var g := job.goal()
+	var g := job.objective()
 	if not g.is_empty():
 		_goal(g, y)
 		y += 104.0
@@ -245,7 +245,7 @@ func _card_on() -> bool: return goal_t > CARD_T and goal_t < CARD_T + _reading()
 func _card(H: float) -> void:
 	var t0 := goal_t - CARD_T
 	var a := clampf(minf(t0 * 5.0, (_reading() - t0) * 4.0), 0.0, 1.0)
-	var rows := [["YOUR JOB", str(m.def.goal), Color("28e6ff"), ""]] if m.def.has("goal") else []
+	var rows := [["YOUR JOB", str(m.def.objective), Color("28e6ff"), ""]] if m.def.has("objective") else []
 	for r in riders: rows.append([str(r.name).to_upper(), str(r.desc), Color(r.color), "+%d%%" % int(round(float(r.pay) * 100))])
 	var tall := rows.map(func(q): return 58.0 + T.get_multiline_string_size(q[1], HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 52, 24).y)
 	var all := 0.0

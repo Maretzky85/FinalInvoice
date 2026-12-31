@@ -66,7 +66,7 @@ static func title(part: Dictionary) -> String:
 	for c in clauses(part): n = "%s %s" % [c.name, n]
 	return n
 
-## The bonuses on a found part, none to two.
+## The clauses of a found part, none to two.
 static func clauses(part) -> Array:
 	if part == null: return []
 	return ["clause", "clause2"].filter(func(k): return part.get(k, "") != "" and DB.has("clauses", part[k])).map(func(k): return DB.item("clauses", part[k]))
@@ -75,12 +75,12 @@ static func clauses(part) -> Array:
 static func key(part) -> String:
 	return "" if part == null else "%s/%s/%s/%d/%s" % [part.id, part.get("clause", ""), part.get("clause2", ""), Rarity.of(part), part.get("found", false)]
 
-## A second bonus that goes with the first one, or "".
+## A second clause that goes with the first one, or "".
 static func second(id: String, first: String, k: int) -> String:
 	var cs := clauses_for(id).filter(func(c): return c.id != first and not c.get("rare", false))
 	return "" if cs.is_empty() or first == "" else str(cs[k % cs.size()].id)
 
-## The same part, at least this good (up to purple), with the bonuses that go with it.
+## The same part, at least this good (up to purple), with the clauses that go with it.
 static func improve(q: Dictionary, rare: int) -> Dictionary:
 	if Rarity.of(q) >= rare: return q
 	q.rare = rare

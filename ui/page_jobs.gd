@@ -161,7 +161,7 @@ func _facts() -> Array:
 		var st := Companies.stakes(sel)
 		if st.is_empty(): rows.append(["CLIENT", "Someone with a grudge", Ui.TEXT])
 		else: rows.append(["CLIENT", "%s  (+%d, %s -%d)" % [str(DB.item("companies", st.client).name).capitalize(), st.gain, str(DB.item("companies", st.rival).short).capitalize(), st.loss], Color(DB.item("companies", st.client).color)])
-	if sel.has("goal"): rows.append(["GOAL", sel.goal, Ui.TEXT])
+	if sel.has("objective"): rows.append(["GOAL", sel.objective, Ui.TEXT])
 	if sel.has("deliver"): rows.append(["YOU END UP AT", str(DB.item("stations", sel.deliver).name).capitalize(), Ui.TEXT])
 	if danger(sel) > 0: rows.append(["DANGER", ["", "A formality", "Some shouting", "Bring a will", "Closed casket", "Accounts apologises in advance"][clampi(danger(sel), 1, 5)], Ui.TEXT])
 	match kind:

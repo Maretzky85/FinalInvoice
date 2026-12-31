@@ -680,7 +680,7 @@ func pact() -> void:
 		var had: int = Game.p.stash.size()
 		var r := Game.finish_mission(Pact.sign_job(Jobs.make("patrol", "earth", 3, 0.2)), res.duplicate(true))
 		ok(Rarity.of(r.own_part) >= 3 and Game.p.stash.size() > had and Game.p.stash.any(func(q): return Arms.key(q) == Arms.key(r.own_part)), "the part is purple at least")
-		ok(Rarity.of(r.own_part) != 3 or r.own_part.get("clause", "") != "", "and has its bonus")
+		ok(Rarity.of(r.own_part) != 3 or r.own_part.get("clause", "") != "", "and has its clause")
 	ok(Pact.mine(job).is_empty(), "gone after a win")
 	# a story mission with every single line flies
 	for r in DB.all("riders"):
@@ -1636,9 +1636,9 @@ func legends() -> void:
 		var q := Arms.roll(3.0, 0.5)
 		if int(q.rare) == 4: ok(DB.part(q.id).get("legend", false), "orange means legendary")
 		if int(q.rare) == 3 and Arms.clauses(q).size() == 2: two += 1
-		if int(q.rare) < 3: ok(Arms.clauses(q).size() < 2, "one bonus below epic")
-		ok(q.get("clause2", "") == "" or q.clause2 != q.clause, "two different bonuses")
-	ok(two > 40, "epic finds have two bonuses: %d" % two)
+		if int(q.rare) < 3: ok(Arms.clauses(q).size() < 2, "one clause below epic")
+		ok(q.get("clause2", "") == "" or q.clause2 != q.clause, "two different clauses")
+	ok(two > 40, "epic finds have two clauses: %d" % two)
 	var dps := ""
 	for w in all.filter(func(x): return x.has("kind")):
 		var part := {"id": w.id, "lvl": 1, "clause": "", "found": true, "rare": 4}
@@ -1762,7 +1762,7 @@ func privateer() -> void:
 				if o.get("fx", {}).get("passenger", "") != "": sets["p:" + o.fx.passenger] = true
 	for q in DB.all("passengers"): ok(DB.has("characters", q.who) and q.lines.size() >= 3 and sets.has("p:" + q.id), "passenger " + q.id)
 	for l in DB.all("stations"): ok(DB.has("companies", l.get("company", "")), l.id + ": owner")
-	for q in DB.all("companies"): ok(DB.has("characters", q.who) and DB.item("companies", q.rival).rival == q.id, "corp " + q.id)
+	for q in DB.all("companies"): ok(DB.has("characters", q.who) and DB.item("companies", q.rival).rival == q.id, "company " + q.id)
 	for n in DB.all("news"):
 		for g in n.goods: ok(DB.has("goods", g) and DB.all("stations").any(func(l): return Trade.hits(n, g, l.id) and DB.item("goods", g).prices.has(l.id)), "news %s moves nothing for %s" % [n.id, g])
 	ok(DB.all("encounters").size() >= 30, "encounter count")
@@ -2043,7 +2043,7 @@ func rifts() -> void:
 	var ms := Rifts.missions()
 	ok(ms.size() == 5, "five rift missions")
 	for m in ms:
-		ok(not m.get("story", true) and DB.item("weapons", m.gift).get("unique", false) and m.hint != "" and m.goal != "", m.id + ": data")
+		ok(not m.get("story", true) and DB.item("weapons", m.gift).get("unique", false) and m.hint != "" and m.objective != "", m.id + ": data")
 		for l in DB.all("stations"):
 			for sl in Loadout.SLOTS: ok(not Loadout.stock(sl, l.id).any(func(w): return w.id == m.gift), "%s is sold at %s" % [m.gift, l.id])
 	for reg in DB.all("regions"): ok(Game.story(reg.id).all(func(m): return m.get("kind", "") != "rift"), "a rift counts as story in " + reg.id)
