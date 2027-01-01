@@ -59,7 +59,7 @@ static func _story(def: Dictionary) -> Dictionary:
 	for k in story: share[k] = story[k] * left
 	var s: Dictionary = Trials.plain(Pilot.strength)
 	var guns := clampf(s.dps / want, 1.0, MOST)
-	var frame := float(s.tough) / body(def)
+	var frame := float(s.tough) / float(Trials.plain(body.bind(def)))
 	var press := maxf(1.0, guns * minf(1.0, frame))          # a thin shield is not asked to carry what the guns have earned: a better gun must never make a story mission harder
 	return _answer(pow(guns, share.hp), pow(press, share.dmg) * pow(clampf(frame, 1.0, minf(guns, 4.0)), share.tough))
 

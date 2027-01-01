@@ -65,7 +65,7 @@ func build() -> void:
 
 ## The server answered. Nothing changes under somebody who is being asked something: then the next visit brings it.
 func _news() -> void:
-	if leaving or bench or not stage.find_children("*", "UiModal", true, false).is_empty(): return
+	if leaving or bench or not UiSheet.over(stage).is_empty() or (UiFeedback.me and UiFeedback.me.busy): return
 	var other := Checklist.adopt()
 	if other or page == "tests": _fill()
 	if other and get_viewport().gui_get_focus_owner() == null: refocus()

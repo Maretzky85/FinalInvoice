@@ -40,6 +40,8 @@ def check(body):
     return said[0] if said else "the check did not run: " + r.stderr[-400:]
 
 def send(args):
+    rest = [a for a in args if a != "--try"]
+    if rest and not (len(rest) == 2 and rest[0] == "--needs" and re.fullmatch(r"\d+(\.\d+){1,2}", rest[1])): sys.exit("what is %s?\n%s" % (" ".join(rest), __doc__))
     code = CODE.read_text()
     old = there()
     rev = max(int(REV.search(code)[2]), int(old["rev"]) if old else 0) + 1

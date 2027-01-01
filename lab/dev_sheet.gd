@@ -79,7 +79,7 @@ func _main() -> void:
 	_row("DONE", close, "", "", Ui.GOLD)
 
 func _parts_rows() -> void:
-	_row("GET A PART", _to.bind("kinds"), "Any gun, shield or generator, for this test only. Start the flight again to use it.", ">")
+	if not m.def.get("test", {}).get("blind", false): _row("GET A PART", _to.bind("kinds"), "Any gun, shield or generator, for this test only. Start the flight again to use it.", ">")
 
 func _kinds() -> void:
 	_rule("level")
@@ -88,7 +88,7 @@ func _kinds() -> void:
 
 func _parts(kind: String) -> void:
 	for w in Catalogue.parts(kind):
-		var note := UiGist.words(Dev.part(w.id)) if m.def.get("test", {}).get("blind", false) else "%s, %s" % [UiGist.number(Dev.part(w.id)), UiGist.words(Dev.part(w.id))]
+		var note := "%s, %s" % [UiGist.number(Dev.part(w.id)), UiGist.words(Dev.part(w.id))]
 		_row(str(w.name).to_upper(), func():
 			word = "%s is on your ship." % w.name if Dev.fit(w.id) else "This ship has no slot for that."
 			_fill(), note, Catalogue.RANKS[Catalogue.rank(w)], [Ui.CYAN, Ui.GREEN, Ui.PURPLE, Ui.ORANGE][Catalogue.rank(w)])

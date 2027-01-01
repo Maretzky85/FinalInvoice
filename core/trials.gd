@@ -4,7 +4,7 @@ class_name Trials
 const TABLES := ["weapons", "gear", "ships", "enemies", "bosses"]
 const LEVELS := ["weapons", "gear"]                          ## a level replaces fields of the base: it has to change too
 const NEVER := ["price", "tier", "order", "levels"]          ## nobody shops in a test flight
-const WHOLE := ["mag", "count"]                              ## at least one of it
+const WHOLE := ["mag", "count", "rack", "ammo", "pierce", "burst", "split", "bounce", "copies", "wrap", "payer", "shatter", "n"]          ## read as whole numbers; at least one of it
 const RANGE := [0.25, 4.0]
 const MOST := 10
 ## [more, less], for people. Others go by the name of the field.
@@ -38,7 +38,7 @@ static func plain(ask: Callable):
 	for k in mine: DB.tables[k[0]][k[1]] = mine[k]
 	return out
 
-## How many numbers it found.
+## How many numbers are different now.
 static func _change(e: Dictionary, table: String, path: String, f: float) -> int:
 	var p := path.split(".")
 	var n := _walk(e, p, 0, f)
@@ -53,7 +53,7 @@ static func _walk(x, p: PackedStringArray, i: int, f: float) -> int:
 	if i < p.size() - 1: return _walk(v, p, i + 1, f)
 	if not (v is float or v is int): return 0
 	x[p[i]] = maxf(1.0, roundf(v * f)) if p[i] in WHOLE else v * f
-	return 1
+	return 0 if is_equal_approx(float(x[p[i]]), float(v)) else 1
 
 ## "" = it can be done. Otherwise what is wrong with it.
 static func wrong(change) -> String:
@@ -65,8 +65,9 @@ static func wrong(change) -> String:
 		for path in c.mul:
 			var f = c.mul[path]
 			var p := str(path).split(".")
-			if not path is String or p[0] in NEVER or p[-1] in NEVER or _change(DB.item(c["in"], c.id).duplicate(true), c["in"], path, 1.0) == 0: return "%s has no number %s to change" % [c.id, path]
+			if not path is String or p[0] in NEVER or p[-1] in NEVER: return "%s has no number %s to change" % [c.id, path]
 			if not (f is float or f is int) or not is_finite(f) or f < RANGE[0] or f > RANGE[1]: return "%s of %s: a factor from 0.25 to 4" % [path, c.id]
+			if _change(DB.item(c["in"], c.id).duplicate(true), c["in"], path, float(f)) == 0: return "%s x%s changes nothing on %s" % [path, f, c.id]
 			var k := "%s/%s/%s" % [c["in"], c.id, path]
 			if seen.has(k): return k + " twice"
 			seen[k] = true

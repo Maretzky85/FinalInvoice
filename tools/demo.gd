@@ -84,6 +84,7 @@ func next() -> void:
 	m = Mission.new()
 	var q = queue.pop_front()
 	if q is Array and q[1] == 0: Checklist._draw[q[0].id] = 1          # bots: first the old numbers
+	Trials.use([])
 	m.def = Checklist.prepare(q[0], q[1]) if q is Array else q
 	Trials.use(m.def.get("trial", []))
 	if q is Array: print("TEST ", Checklist.words(q[0], q[1]))

@@ -1069,6 +1069,10 @@ func trials() -> void:
 	# in words
 	ok(Trials.words(c) == "25% more damage on Petty Cash" and Trials.words([{"in": "weapons", "id": "vulcan", "mul": {"dmg": 0.8, "reload": 1.5}}]) == "20% less damage on Petty Cash, 50% longer reloading on Petty Cash", "in words: " + Trials.words(c))
 	ok(Trials.record(c) == {"weapons/vulcan/dmg": 1.25}, "for the black box")
+	ok(Trials.wrong([{"in": "weapons", "id": "ms_board", "mul": {"rack": 1.05}}]) != "" and Trials.wrong([{"in": "weapons", "id": "vulcan", "mul": {"dmg": 1}}]) != "", "a change that changes nothing")
+	Trials.use([{"in": "weapons", "id": "ms_board", "mul": {"rack": 1.5}}])
+	ok(float(Arms.stats("ms_board", 1).rack) == 3.0, "whole missiles")
+	Trials.use([])
 	# what cannot be done
 	ok(Trials.wrong(c) == "" and Trials.wrong([]) == "", "good ones")
 	var many := {}
@@ -1124,6 +1128,14 @@ func lists() -> void:
 	l = _built()
 	l.tests[0].change = c
 	ok(ListCheck.wrong(l) == "", "a comparison is good: " + ListCheck.wrong(l))
+	var fresh := JSON.stringify(DB.tables)
+	for q in [["weapons", "vulcan", "dmg", 2], ["ships", "mule", "hull", 2], ["weapons", "wave", "dmg", 2], ["gear", "shield_5", "cap", 2]]:
+		l.tests[0].change = [{"in": q[0], "id": q[1], "mul": {q[2]: q[3]}}]
+		ok(ListCheck.wrong(l) != "" and Trials.wrong(l.tests[0].change) == "", "not on board: " + q[1])
+	l.tests[0].flights[0].parts.missile = ["ms_board", 1]
+	l.tests[0].change = [{"in": "weapons", "id": "ms_board", "mul": {"rack": 1.2}}]
+	ok(Trials.wrong(l.tests[0].change) == "" and "changes nothing on ms_board at this level" in ListCheck.wrong(l), "nothing at this level: " + ListCheck.wrong(l))
+	ok(JSON.stringify(DB.tables) == fresh and not Trials.on(), "looking leaves nothing")
 
 ## Two flights, one with other numbers, and lists that come and go.
 func compare() -> void:
@@ -1163,6 +1175,13 @@ func compare() -> void:
 	Trials.use(new.trial)
 	ok(float(Pilot.strength().dps) > dps * 1.5 and JSON.stringify(Threat.of(new, true)) == JSON.stringify(foe) and Trials.on(), "the gun is stronger, the enemies are the same")
 	Trials.use([])
+	for q in [["moon_3", "gear", "shield_3", "cap", 0.5], ["earth_3", "gear", "shield_1", "cap", 2], ["mars_3", "ships", "mule", "hull", 1.5]]:
+		var s := {"id": "petty", "round": 1, "blind": false, "flights": [{"mission": {"kind": "story_mission", "id": q[0]}, "parts": {"front": ["leg_fee", 5]}}], "change": [{"in": q[1], "id": q[2], "mul": {q[3]: q[4]}}]}
+		var d := Checklist.prepare(s, 1)
+		var was := JSON.stringify(Threat.of(d, true))
+		Trials.use(d.trial)
+		ok(JSON.stringify(Threat.of(d, true)) == was, "the same enemies for another " + q[2])
+		Trials.use([])
 	# a list from the server
 	var lab := Courier.lab
 	Courier.lab = {}
