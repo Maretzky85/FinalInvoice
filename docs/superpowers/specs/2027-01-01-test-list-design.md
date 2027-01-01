@@ -9,7 +9,8 @@ Testing the balance takes too long for the wrong reasons. The plan (`docs/balanc
 - From starting the game to flying the next test: one press, or none with the start command.
 - Nothing to look up: mission, ship, parts, levels and rules come with the test.
 - The answer is given in the game, right after the flight, to that test's own question.
-- Works the same on the PC and on the Steam Deck.
+- Made for the Steam Deck first (Maro, 2027-01-01): pad only, no typing needed, readable at 1280x800. The same on the PC.
+- Goes out as release 0.62, which the Deck downloads by itself.
 
 ## Not goals
 - No separate version of the game: a test must fly the code that players get.
@@ -30,24 +31,24 @@ Testing the balance takes too long for the wrong reasons. The plan (`docs/balanc
 ## What Maro sees
 TEST LAB has a new first entry, NEXT TEST:
 
-    NEXT TEST   4 of 12: GUNS THAT SWEEP THE LEVEL
+    NEXT TEST   2 of 11: GUNS THAT SWEEP THE LEVEL
     Flight 1 of 2: Moon 2, Ripple Effect level 6
     Watch for: do you still have to aim?
     [FLY]   [SKIP FOR NOW]   [ALL TESTS]
 
 - After each flight: fun and how hard, as now. Then FLY THE SECOND ONE, if there is one.
-- After the last: RIGHT, LEAVE IT / NEEDS WORK / FLY IT AGAIN, and one line of text under the test's own question. Then the next test, or ENOUGH FOR TODAY.
+- After the last: RIGHT, LEAVE IT / NEEDS WORK / FLY IT AGAIN, and the test's own question with three ready answers, or own words. Then the next test, or ENOUGH FOR TODAY.
 - SKIP puts a test at the end. ALL TESTS is one flat list with the state of each.
 - Start command: `./play.sh test` opens the next test, `./play.sh test=guns-sweep` a certain one. An unknown name opens the list and says so.
 
 ## How it works
 - `data/tests/*.json`, read by `DB` like all other data. A test: `id`, `item` (`<area>-<item>` of `areas.json`), `name`, `watch`, `ask`, `order`, `round`, `flights`.
-- A flight: mission (as in `Dev.setup.mission`), difficulty, and either `fair` (the typical pilot of that war) with changes, or the whole ship: every slot it does not name is empty. A flight can also open a place instead, such as the job board.
+- A flight: mission (as in `Dev.setup.mission`), difficulty, and either `fair` (the typical pilot of that war) with changes, or the whole ship: every slot it does not name is empty. Places instead of flights (the job board) were dropped while planning: none of the first tests needs one.
 - Starting works like `Dev.walk`: rules honest, `Dev.trial` on, nothing of the lab is saved over.
 - Raising `round` puts a test back on the list after a change to the game.
 - What is done is kept in `user://tests.json`, on each computer by itself.
 - Answers go the way of the lab's flights (`BlackBox`, `Courier`, `tools/flights.py`), with the test, its round and the flight in them.
-- The list shows only on computers with `user://lab_key.json`, or when started with the command: friends should not find it.
+- The list shows only on computers with `user://lab_key.json`, where it is switched on in the lab (MORE, TEST LIST), or when started with the command: friends should not find it.
 - The web page stays as a report. Old answers there still count.
 
 ## First tests
@@ -60,5 +61,5 @@ Only items that need a person and can be set up: gun comparisons, ship ladder, c
 
 ## Left to the builder
 - Names of classes, and how much of `journey/results.gd` the questions can share.
-- Whether the server takes a new kind of event. If not, the answer goes into the existing `rate` event.
+- Settled: the answer goes into the existing `rate` event; the server keeps unknown keys.
 - Today `tools/quick.gd` starts a flight from the command line, but the exported game reads no arguments: that is new.
