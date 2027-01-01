@@ -1,6 +1,6 @@
 # Tests from the server, and trial changes
 
-Status: written 2027-01-01, waits for Maro's approval. Nothing is built. Builds on the test list of 0.62 (2027-01-01-test-list-design.md). Two repos: this one (release 0.63) and `homelab-iac`, apps/invoice (Maro deploys).
+Status: approved by Maro on 2027-01-01, with blind comparisons. Nothing is built. Builds on the test list of 0.62 (2027-01-01-test-list-design.md). Two repos: this one (release 0.63) and `homelab-iac`, apps/invoice (Maro deploys).
 
 ## Why
 Since 0.62 the game sets up every test, and the answers reach the server. The way back is missing: after a few flights Claude wants to drop, change or add tests, and each time that needs a release and an update on the Deck. And most balance questions are "is it better with other numbers?", which today needs a release before Maro can even try it.
@@ -43,7 +43,7 @@ A comparing test:
     Then the test's own question, and after it:
     The second had 25% more damage on Petty Cash.
 
-**Open, Maro decides: blind or not.** Recommended: blind, as drawn above. The game draws which flight has the change and says so only after the answer, because whoever knows which one is "new" judges that, and the second flight of a mission is always a little easier. A test can switch it off (`"blind": false`) where the change is obvious anyway.
+**Blind (Maro, 2027-01-01).** The game draws which flight has the change and says so only after the answer, because whoever knows which one is "new" judges that, and the second flight of a mission is always a little easier. A test can switch it off (`"blind": false`) where the change is obvious anyway.
 
 ## The loop
 1. Maro flies and answers. 2. "Check out latest flights": Claude reads them. 3. Claude edits `data/tests`, has bots fly the new ones, and sends the list. 4. The Deck has it the next time the lab opens. 5. A winning change goes into the real data and out with the next release.
@@ -70,13 +70,13 @@ It replaces the built-in list as a whole, so tests can be removed. `Checklist.RE
 
 **Taking over.** A new list is stored at once but used only in the lab or between two tests, never between the flights of one.
 
-**Trial changes (new, core/trials.gd).** A flight can carry
+**Trial changes (new, core/trials.gd).** A test can carry a change. It then has exactly one flight, which the game flies twice, with and without it:
 
     "change": [{"in": "weapons", "id": "vulcan", "mul": {"dmg": 1.25}}]
 
-- In `weapons`, `gear`, `ships`, `enemies`, `bosses`. Only factors from 0.25 to 4, only on fields that exist and are numbers, at most 10 per flight.
+- In `weapons`, `gear`, `ships`, `enemies`, `bosses`. Only factors from 0.25 to 4, only on fields that exist and are numbers, at most 10 per test.
 - A weapon or gear field is changed in the base and in every level that has it: levels replace the base, so anything less would change nothing from some level on.
-- `"guns.dmg"` means that field of every entry in the list `guns`.
+- `"guns.dmg"` means that field of every entry in the list `guns`; `"parts.guns.dmg"` the guns on all parts of a boss.
 - `mag` and `count` are rounded, never below 1.
 - In words for the reveal and the records: "25% more damage on Petty Cash".
 
