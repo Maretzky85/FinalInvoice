@@ -53,9 +53,9 @@ static func _felt(f: Dictionary, change: Array) -> String:
 		if not c["in"] in Trials.LEVELS: continue
 		if not on.has(c.id): return "%s is not on board" % c.id
 		for path in c.mul:
-			var was: Array = on[c.id].map(func(l): return JSON.stringify(Arms.stats(c.id, l)))
+			var was: Array = on[c.id].map(_stats.bind(c.id))
 			Trials.use([{"in": c["in"], "id": c.id, "mul": {path: c.mul[path]}}])
-			var now: Array = on[c.id].map(func(l): return JSON.stringify(Arms.stats(c.id, l)))
+			var now: Array = on[c.id].map(_stats.bind(c.id))
 			Trials.use([])
 			if was == now: return "%s x%s changes nothing on %s at this level" % [path, c.mul[path], c.id]
 	return ""
@@ -92,3 +92,9 @@ static func _flight(f: Dictionary) -> String:
 		if not Loadout.fits(p[0], sl): return "%s does not fit %s" % [p[0], sl]
 		if not _whole(p[1], 1, Loadout.max_level(p[0])): return "%s has no such level" % p[0]
 	return ""
+
+## The numbers at this level, without those of the others.
+static func _stats(l: int, id: String) -> String:
+	var s := Arms.stats(id, l)
+	s.erase("levels")
+	return JSON.stringify(s)
