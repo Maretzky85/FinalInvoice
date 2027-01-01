@@ -1155,6 +1155,7 @@ func compare() -> void:
 	Checklist._draw[t.id] = 1
 	var strong := t.duplicate(true)
 	strong.change[0].mul.dmg = 3
+	strong.flights[0].mission.id = "earth_3"          # there the enemies would react
 	var old := Checklist.prepare(strong, 0)
 	var foe := Threat.of(old, true)
 	var dps := float(Pilot.strength().dps)
