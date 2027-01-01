@@ -1,0 +1,6 @@
+[
+ {"id": "boss-mars2", "item": "story-climb", "order": 0, "round": 1, "name": "THE VENDING MACHINE ON MARS", "watch": "Only the boss: fair, or too much?", "ask": "Too easy, right or too hard? And was it fun?", "picks": ["Hard, but fair", "Too hard for normal", "Too easy"],
+  "flights": [
+   {"mission": {"kind": "story_mission", "id": "mars_2"}}],
+  "change": [{"in": "bosses", "id": "mars_holy", "mul": {"phases.guns.dmg": 0.6, "parts.guns.dmg": 0.6}}]}
+]

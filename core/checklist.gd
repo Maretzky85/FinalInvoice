@@ -4,7 +4,7 @@ class_name Checklist
 const PATH := "user://tests.json"          ## {done: {id: {round, verdict, says}}, last: {id: how late it was put behind the others}}
 const VERDICTS := {"right": "RIGHT", "work": "NEEDS WORK", "old": "OLD WAS BETTER", "new": "NEW WAS BETTER", "same": "NO DIFFERENCE"}
 const LIST := "user://test_list.json"      ## the last good one from the server
-const REV := 1                             ## the number of the built-in list (data/tests); tools/tests.py raises it
+const REV := 2                             ## the number of the built-in list (data/tests); tools/tests.py raises it
 static var rev := REV                      ## the number of the list in use
 static var stored := 0                     ## the number of the one on the disk
 static var silent := false                 ## the server did not answer
