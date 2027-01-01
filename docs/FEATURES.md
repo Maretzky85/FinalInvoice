@@ -48,7 +48,6 @@ State: version 22, 2026-12-26. Table 1 describes version 10; later versions foll
 
 ## 2. New in version 9
 - **Receipts.** Every payment shows "PAID 400 CR" and what it was for, at the bottom right.
-- **Company gifts ask first.** Enter now opens an explanation; paying is a second, separate choice.
 - **Overtime is explained** the first time the bar is full, and a hint returns every flight until you have used it once.
 - The special and the first combo bonus are explained the first time they matter.
 - Four different things were called Overtime. Now only the yellow bar is (plus the rider that charges it). The endless job is The Endless Shift.
@@ -63,7 +62,7 @@ State: version 22, 2026-12-26. Table 1 describes version 10; later versions foll
 - Jobs for a company raise it; its rival likes you a little less.
 - Friends sell cheaper. At 50 you get one extra: safe cargo, no repair bill after a crash, half an overtime bar at the start, or fewer ambushes.
 - At -30 and below: higher prices and ambushes.
-- A gift buys 8 points, up to 40. Nothing in the story depends on any of this.
+- Nothing in the story depends on any of this.
 
 **Jobs:** story missions, and contracts: escort, salvage, demolition, train robbery, duel, bounty hunt, courier and patrol. 14 kinds of small print make them harder for more money.
 **After Earth:** The Endless Shift. **Secret:** a sealed envelope.

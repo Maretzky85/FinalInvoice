@@ -1,6 +1,6 @@
 class_name Dev
 ## The test lab: a file of its own (save_90) in which everything can be had for free. The three files of the player are only ever read.
-## Opened with F12 or from the title: ui/lab.gd. In flight: play/dev_flight.gd, and ui/dev_sheet.gd in the pause menu.
+## Opened with F12 or from the title: lab/lab.gd. In flight: play/dev_flight.gd, and lab/dev_sheet.gd in the pause menu.
 const SLOT := 90
 const RICH := 5000000
 const STARTS := ["Day one", "Earth, half way", "The Moon", "Mars", "The Ledger", "After the last war"]
@@ -243,7 +243,7 @@ static func open_all() -> void:
 	for q in DB.all("paints"): Paint.own(q.id)
 	Game.changed.emit()
 
-## The chosen test. It leads back to the lab (ui/results.gd), and nothing of it is kept.
+## The chosen test. It leads back to the lab (journey/results.gd), and nothing of it is kept.
 static func fly() -> void:
 	remember()
 	trial = true

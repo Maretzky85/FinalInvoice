@@ -10,7 +10,7 @@ const KEPT := {
 	"res://terrain/mars.gd": ["_flat", "_haze", "_slag", "_meshes"],
 	"res://core/paint.gd": ["_mats"], "res://play/weather.gd": ["shader"], "res://play/shatter.gd": ["cuts"], "res://play/pow.gd": ["shader"], "res://play/layers.gd": ["shaders"],
 	"res://play/gravity.gd": ["_shader", "_ghost_mat"], "res://play/enemy.gd": ["white", "soft"],
-	"res://ui/handbook.gd": ["shot_shader"], "res://ui/theme.gd": ["_title", "_body", "_dots"]}
+	"res://menus/handbook.gd": ["shot_shader"], "res://ui/theme.gd": ["_title", "_body", "_dots"]}
 
 static func clear() -> void:
 	for path in KEPT:

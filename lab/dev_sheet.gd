@@ -1,6 +1,6 @@
 class_name UiDev
 extends UiSheet
-## The test lab in the pause menu of a flight: switches and shortcuts. Tests are put together in ui/lab.gd.
+## The test lab in the pause menu of a flight: switches and shortcuts. Tests are put together in lab/lab.gd.
 var box: UiPanel
 var list: UiList
 var m: Mission

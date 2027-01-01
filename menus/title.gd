@@ -7,7 +7,7 @@ var cards := []
 var ship: UiModel
 var t := 0.0
 var logo: UiPanel
-var update: UiBtn           ## hidden while there is none (ui/update_bar.gd)
+var update: UiBtn           ## hidden while there is none (menus/update_bar.gd)
 
 func _init() -> void: music = "title"
 
@@ -82,7 +82,7 @@ func _link_update(above: UiBtn) -> void:
 func _story() -> void:
 	var ids := ["intro"]
 	for i in 3:
-		for id in load("res://ui/tale.gd").seen(Game.peek_slot(first_slot + i)):
+		for id in load("res://journey/tale.gd").seen(Game.peek_slot(first_slot + i)):
 			if not id in ids: ids.append(id)
 	if ids.size() == 1: leave("tale", {"tale": "intro", "to": "title"})
 	else: UiModal.ask(stage, "WATCH AGAIN", "Memories are free. Copies are not.", DB.all("tales").filter(func(q): return q.id in ids).map(func(q): return [q.name, func(): leave("tale", {"tale": q.id, "to": "title"})]), Ui.GOLD)

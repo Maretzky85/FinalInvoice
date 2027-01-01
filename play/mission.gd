@@ -192,7 +192,7 @@ func _notification(what: int) -> void:
 
 func pause() -> void:
 	get_tree().paused = true
-	pause_ui = load("res://ui/pause.gd").new()
+	pause_ui = load("res://menus/pause.gd").new()
 	pause_ui.process_mode = Node.PROCESS_MODE_ALWAYS
 	hud.get_parent().add_child(pause_ui)
 	pause_ui.resume.connect(func():

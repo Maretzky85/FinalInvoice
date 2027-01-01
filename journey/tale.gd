@@ -156,7 +156,7 @@ func _gui_input(e: InputEvent) -> void:
 func _end() -> void:
 	if Game.args.has("finale"):
 		var m: Dictionary = Game.args.finale
-		leave_by(func(): load("res://ui/ending.gd").start(m, true))
+		leave_by(func(): load("res://journey/ending.gd").start(m, true))
 	else: leave(Game.args.get("to", "title"), Game.args.get("args", {}))
 
 ## The picture. Models (3D) sit on top of the drawing.

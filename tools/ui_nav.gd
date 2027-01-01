@@ -10,8 +10,8 @@ var pad := true
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	if a.size() > 0: steps = int(a[0])
-	load("res://ui/title.gd").first_slot = 7
-	load("res://ui/title.gd").can_quit = false
+	load("res://menus/title.gd").first_slot = 7
+	load("res://menus/title.gd").can_quit = false
 	for i in [7, 8, 9]: wipe_slot(i)
 	Shots.fill_missing()
 	Game.host = self
@@ -35,7 +35,7 @@ func keeper() -> void:
 		Game.p.stats.missions = flown
 		Game.p.credits = 50000
 		Game.p.flags.landed = Game.p.station
-		load("res://ui/page_workshop.gd").slot = "front"
+		load("res://port/page_workshop.gd").slot = "front"
 		Game.goto("base")
 		await wait(0.8)
 		Game.screen.show_tab("outfit")
@@ -816,7 +816,7 @@ func workshop() -> void:
 	Game.start_new(9, "normal")
 	Game.p.stats.missions = 5
 	Game.p.credits = 50000
-	var shop = load("res://ui/page_workshop.gd")
+	var shop = load("res://port/page_workshop.gd")
 	shop.slot = "front2"
 	Game.goto("base")
 	await wait(0.8)
@@ -882,7 +882,7 @@ func tour() -> void:
 	for p in [true, false]:
 		pad = p
 		var n := "pad" if p else "keys"
-		load("res://ui/page_workshop.gd").slot = "front"
+		load("res://port/page_workshop.gd").slot = "front"
 		Game.goto("title")
 		await wait(0.6)
 		check(focus() != null, n + ": title has focus")
@@ -1044,15 +1044,11 @@ func tour() -> void:
 		await loot(n)
 		check(at() == "base", n + ": results lead to base, is " + at())
 		Game.screen.show_tab("news")
-		await hits("ok")                                              # the client list: opens, sends a gift, closes
+		await hits("ok")                                              # the client list: only to read
 		check(Game.screen.find_children("*", "UiCompanyList", true, false).size() == 1, n + ": client list opens")
-		var rep := Companies.rep("parcel")
-		Game.p.credits = int(Game.p.credits) + 5000
 		var purse := int(Game.p.credits)
-		await hits("ok ok")                                           # the first yes only explains, closing it costs nothing
-		check(Companies.rep("parcel") == rep and int(Game.p.credits) == purse, n + ": looking at a company is free")
-		await hits("ok d ok no")
-		check(Companies.rep("parcel") == mini(100, rep + 8) and at() == "base" and focus() != null, n + ": gift and back")
+		await hits("ok")
+		check(Game.screen.find_children("*", "UiCompanyList", true, false).is_empty() and int(Game.p.credits) == purse and at() == "base" and focus() != null, n + ": client list closes, costs nothing")
 		Game.goto("encounter", {"id": "snax", "to": "moon_base"})
 		await wait(0.7)
 		await hits("d ok")
@@ -1070,7 +1066,7 @@ func tour() -> void:
 		check(at() == "mission", n + ": a fight starts, is " + at())
 		Game.goto("base")
 		await wait(0.5)
-		var ps: Control = load("res://ui/pause.gd").new()
+		var ps: Control = load("res://menus/pause.gd").new()
 		add_child(ps)
 		var got := [0, 0]
 		ps.resume.connect(func(): got[0] += 1)

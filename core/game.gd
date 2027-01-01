@@ -2,16 +2,16 @@ extends Node
 ## Profile, economy, save files and screen flow. No rendering here: every rule is a plain function so tools can test it.
 
 const SCREENS := {
-	"title": "res://ui/title.gd",
-	"map": "res://ui/starmap.gd",
-	"base": "res://ui/base.gd",
-	"brief": "res://ui/briefing.gd",
+	"title": "res://menus/title.gd",
+	"map": "res://journey/starmap.gd",
+	"base": "res://port/base.gd",
+	"brief": "res://journey/briefing.gd",
 	"mission": "res://play/mission.gd",
-	"results": "res://ui/results.gd",
-	"encounter": "res://ui/encounter.gd",
-	"tale": "res://ui/tale.gd",
-	"loot": "res://ui/loot.gd",
-	"lab": "res://ui/lab.gd",
+	"results": "res://journey/results.gd",
+	"encounter": "res://journey/encounter.gd",
+	"tale": "res://journey/tale.gd",
+	"loot": "res://journey/loot.gd",
+	"lab": "res://lab/lab.gd",
 }
 ## push: how much of Tuning.PUSH the story missions get.
 ## hp, dmg, pay; fire: how often enemies shoot; shot: how hard each shot hits on top of dmg (collisions do not); push: see Tuning.

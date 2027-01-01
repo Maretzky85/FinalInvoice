@@ -3,11 +3,11 @@ class_name UiPort
 ## Q / E walk through all pages in this order. A new page is one line here.
 const SECTIONS := ["PORT", "MISSIONS", "SHIP", "TOWN"]
 const PAGES := {                 ## id: [section, title, script]
-	"dock": [0, "DOCK", "res://ui/page_dock.gd"],
-	"story": [1, "STORY", "res://ui/page_jobs.gd"], "jobs": [1, "SIDE JOBS", "res://ui/page_jobs.gd"],
-	"outfit": [2, "WORKSHOP", "res://ui/page_workshop.gd"], "sell": [2, "SELL", "res://ui/page_sell.gd"],
-	"hangar": [2, "SHIPS", "res://ui/page_hangar.gd"], "extras": [2, "EXTRAS", "res://ui/page_extras.gd"], "paint": [2, "PAINT", "res://ui/page_paint.gd"],
-	"news": [3, "NEWS", "res://ui/page_news.gd"], "bar": [3, "BAR", "res://ui/page_bar.gd"]}
+	"dock": [0, "DOCK", "res://port/page_dock.gd"],
+	"story": [1, "STORY", "res://port/page_jobs.gd"], "jobs": [1, "SIDE JOBS", "res://port/page_jobs.gd"],
+	"outfit": [2, "WORKSHOP", "res://port/page_workshop.gd"], "sell": [2, "SELL", "res://port/page_sell.gd"],
+	"hangar": [2, "SHIPS", "res://port/page_hangar.gd"], "extras": [2, "EXTRAS", "res://port/page_extras.gd"], "paint": [2, "PAINT", "res://port/page_paint.gd"],
+	"news": [3, "NEWS", "res://port/page_news.gd"], "bar": [3, "BAR", "res://port/page_bar.gd"]}
 
 static func section(id: String) -> int: return PAGES[id][0]
 static func title(id: String) -> String: return PAGES[id][1]

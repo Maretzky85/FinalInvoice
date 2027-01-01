@@ -20,7 +20,7 @@ const AXES := {
 
 ## What a menu listens to; a window on top of another one swallows all of it.
 const MENU := ["ui_cancel", "tab_prev", "tab_next", "alt", "sell", "pause", "ui_accept"]
-## Actions the player may change (ui/controls.gd). Changes live in Game.settings: "keys" {action: [physical keycodes]}, the buttons of each pad in PadBook. "swap_ab": the lower and the right button change places, in menus too.
+## Actions the player may change (menus/controls.gd). Changes live in Game.settings: "keys" {action: [physical keycodes]}, the buttons of each pad in PadBook. "swap_ab": the lower and the right button change places, in menus too.
 ## Menus, sticks, d-pad, Esc and Start always keep working, so nobody can lock themselves out.
 const FLIGHT := ["fire", "swap", "missile", "special", "overtime", "mode", "up", "down", "left", "right"]
 ## What is printed on the pad. Godot numbers buttons by POSITION: button 0 is the lower one, whatever letter it carries.

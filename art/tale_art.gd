@@ -1,6 +1,6 @@
 class_name TaleArt
 extends RefCounted
-## The drawings of the story scenes (ui/tale.gd). Every picture fills 1920 x 1080; the lowest 250 px are behind the text.
+## The drawings of the story scenes (journey/tale.gd). Every picture fills 1920 x 1080; the lowest 250 px are behind the text.
 const K := Color("07060d")
 const W := 1920.0
 const H := 1080.0

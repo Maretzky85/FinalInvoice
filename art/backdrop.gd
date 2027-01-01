@@ -36,7 +36,7 @@ func _ready() -> void:
 	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sky.show_behind_parent = true
 	var m := ShaderMaterial.new()
-	m.shader = load("res://ui/grid.gdshader")
+	m.shader = load("res://art/grid.gdshader")
 	for k in [["line", "line"], ["sky_top", "top"], ["sky_low", "low"], ["sun_col", "sun_col"]]:
 		if d.has(k[1]): m.set_shader_parameter(k[0], Color(d[k[1]]))
 	m.set_shader_parameter("sun", d.sun)

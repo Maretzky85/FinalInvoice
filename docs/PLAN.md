@@ -39,17 +39,17 @@ Untested by a person: all of it, especially button layout on a pad and whether s
 - Balance after the new arsenal: Normal hp 1.34, dmg 1.32 (Hard 1.7/1.6, Easy 0.88/0.65); each lost story try -12% damage, -8% hp, up to 4. Six bot careers: 0-7 deaths, average 2.7, none stuck.
 
 ## Version 5: story and sound (no gameplay changes)
-- Story scenes: `ui/tale.gd` (player), `ui/tale_art.gd` (drawings, one function per picture), `data/tales/tales.json` (script). A scene with `bpm` follows the music's position: 4 bars per picture. Started by the title (new game, STORY, 45 s idle), `ui/results.gd` (`to_<region>`, `ending`).
+- Story scenes: `journey/tale.gd` (player), `art/tale_art.gd` (drawings, one function per picture), `data/tales/tales.json` (script). A scene with `bpm` follows the music's position: 4 bars per picture. Started by the title (new game, STORY, 45 s idle), `journey/results.gd` (`to_<region>`, `ending`).
 - Plot: one unpaid bridge, eleven years ago; everybody was billed for it once a year; the one line that keeps the Ledger from balancing.
 - `data/people/story_chats.json`: bar guests who follow the plot, conditions `done` / `not_done` (story mission ids).
 - Music: intro, tale, ending and one track for each small system (`music` in data/systems, chosen by `Mission.tune()`). New sounds for missiles, lock, swap, magazines, flank warning.
-- Controls: `ui/controls.gd` (Options > CONTROLS), `Pad.bind/apply/reset`, saved in settings.json (`keys`, `pads`, `pad`). Buttons are numbered by position; `Pad.LABELS` holds what is printed on Xbox, Steam Deck and 8BitDo/Switch pads. Tested with simulated presses only, no real pad yet.
+- Controls: `menus/controls.gd` (Options > CONTROLS), `Pad.bind/apply/reset`, saved in settings.json (`keys`, `pads`, `pad`). Buttons are numbered by position; `Pad.LABELS` holds what is printed on Xbox, Steam Deck and 8BitDo/Switch pads. Tested with simulated presses only, no real pad yet.
 
 ## Version 6: readable (Maro's first play, 2026-12-25; no balance changes, on Maro's request)
 - HUD: shield = the whole left edge, hull = the whole right edge (`Hud._draw_edges`), small copies under the ship after a hit, everything else moved inward by `Hud.EDGE`. The bottom right panel holds only energy, overtime and special.
 - Sound: `Sfx.alert()` has its own bus and players, is never dropped and turns the rest down for a moment. Used for hull hit, shield down, shield full again, low hull.
-- Tips: `ui/coach.gd` (Dolores, one tip at a time, marker on the thing she means, first 12 missions, `flags.tips`); radio lessons in `Mission.LESSONS`.
-- Handbook: `ui/handbook.gd`, five pages, from the base menu and the pause menu; shots are drawn with the code of shot.gdshader.
+- Tips: `menus/coach.gd` (Dolores, one tip at a time, marker on the thing she means, first 12 missions, `flags.tips`); radio lessons in `Mission.LESSONS`.
+- Handbook: `menus/handbook.gd`, five pages, from the base menu and the pause menu; shots are drawn with the code of shot.gdshader.
 - Intro with a third of the words; the other story scenes wait for a button.
 - Maro said: very weak at the start (expected), "dont change balance yet". Known: a new pilot's first job board always has one job of danger 4.
 
@@ -122,14 +122,14 @@ tools/demo.gd can now fit found guns: front=ID:LEVEL:CLAUSE:MOD3:MOD5:MOD7.
 - After selling a fitted part the focus returns to its slot, so a second OK buys nothing.
 
 ## Version 16 (2026-12-26)
-- Outfitter: another part than the fitted one is shown as two cards side by side (`ui/compare.gd`): fitted now / the other one, both firing, green arrow = better, red = worse. For stored and new parts.
+- Outfitter: another part than the fitted one is shown as two cards side by side (`parts/compare.gd`): fitted now / the other one, both firing, green arrow = better, red = worse. For stored and new parts.
 - A stored main gun or sidekick: Right switches which slot it is compared with.
 
 ## Version 17 (2026-12-26): loot
 - `core/rarity.gd`: part.rare 0..4 (white, green, blue, purple, orange). Blue +10%, purple +20%, orange +30% to damage, shield, recharge, power; scrap value 30..50%. Finds from older saves count as green and keep their numbers. Boss trophies are orange.
 - `Pickups.drop(p, luck)`: the content of a briefcase is decided when it falls; its light has the colour of the rarity, blue and better make a sound (loot_good, loot_top).
 - `play/elite.gd`, `data/elites`: named enemies with one of six traits, 3x health, always a briefcase. One or two per mission, none in earth_1, at most one in boss missions, none during a boss. They come back twice instead of leaving.
-- `ui/loot.gd`: loot screen after the invoice (fit, sell, keep), with the cards of `ui/compare.gd`.
+- `journey/loot.gd`: loot screen after the invoice (fit, sell, keep), with the cards of `parts/compare.gd`.
 - Bot, same seeds: 49 of 57 elite briefcases caught; boss missions 15 of 24 won with elites, 18 of 24 without (measured before the limit of one).
 
 ## Version 18 (2026-12-26): legendary
@@ -168,7 +168,7 @@ Cleanup (proved with `tools/same.sh`: 36 recorded flights identical to v22):
 - `tools/check.sh`: does everything parse? Three seconds; run it before any flight.
 New, each in a class of its own:
 - Close calls: `play/graze.gd`. A bullet counts once, when it is past the ship. 0.7 overtime each; bots get 10 to 60 per mission and use overtime about as often as before.
-- Own small print: `core/pact.gd`, `ui/pact_sheet.gd`. Up to three riders on any normal or story job, from the third flight on. Sum of their pay = trouble: from 0 green, 0.6 blue, 1.1 purple, 1.8 orange every third time. A lost job keeps the small print.
+- Own small print: `core/pact.gd`, `port/pact_sheet.gd`. Up to three riders on any normal or story job, from the third flight on. Sum of their pay = trouble: from 0 green, 0.6 blue, 1.1 purple, 1.8 orange every third time. A lost job keeps the small print.
 - Goals: `core/goals.gd`, `data/goals`. Three per story mission, 30% of the fee each, once; all three = a blue part or better; all 60 = paint "Employee of the Month". Numbers taken from bot flights.
 - Customs: `play/scan.gd`, `play/hud_scan.gd`, `core/customs.gd`. With contraband, 65% of the missions that can have a surprise get a patrol instead. Only 1.5 s of steady fire starts the fight; homing shots spare it (`Enemy.spared`). Demo: `contraband=6`.
 
@@ -180,15 +180,15 @@ New, each in a class of its own:
 - `tools/same.sh` against v23: 36 of 36 the same without odd.json. With it, only flights that open a briefcase differ, because the loot pool is bigger.
 
 ## Version 25 (2026-12-26): test lab, flight log, "what now?"
-- Test lab: `core/dev.gd` (state and rules), `ui/dev_sheet.gd` (menu), `play/dev_flight.gd` (switches and damage meter in flight). F12 or the button on the title. Its pilot lives in `save_90.json`; files 1 to 3 are only read. Loadout kits moved here from tools/demo.gd.
+- Test lab: `core/dev.gd` (state and rules), `lab/dev_sheet.gd` (menu), `play/dev_flight.gd` (switches and damage meter in flight). F12 or the button on the title. Its pilot lives in `save_90.json`; files 1 to 3 are only read. Loadout kits moved here from tools/demo.gd.
 - `core/logbook.gd`: one line per finished flight in `user://flights.csv` (mission, result, time, hits, lowest hull, loadout). Lab flights are marked. For the balance pass. Nothing leaves the computer.
 - `core/advice.gd`: up to four next steps for the pilot, compared with `Region.dps`. Port menu: WHAT SHOULD I DO NOW? Handbook page 1: HOW THIS GAME WORKS.
-- Balance walk: `core/tuning.gd` (one strength per story war, moved by answers, step halves when the direction changes), `Dev.walk()` (typical pilot, no cheats), questions in `ui/results.gd`. `tools/tune.py` = report, `check` (bots before and after, 70 s), `keep` (into data/tuning for the next build).
+- Balance walk: `core/tuning.gd` (one strength per story war, moved by answers, step halves when the direction changes), `Dev.walk()` (typical pilot, no cheats), questions in `journey/results.gd`. `tools/tune.py` = report, `check` (bots before and after, 70 s), `keep` (into data/tuning for the next build).
 - Measured with tools/career.gd (real purse, 6 to 8 careers): a pilot who shops well has 370 dps at the Earth boss, 710 at the Moon's, 1330 on Mars, 1865 at the end; `Region.dps` says 55, 140, 300, 600. The bot wins all 20 wars at the first try with no death. That is why the story feels easy. Not changed yet: the walk decides.
 - Mission recipes and language models: `core/recipe.gd`, `core/muse.gd`, docs/RECIPES.md. Tried with a local Qwen 27B: 33 to 47 s per mission, corrects itself after the checker's answer.
 
 ## v30 (merged from branch port-menu, first built as v26)
-- Port in four sections: `ui/port.gd` (UiPort) is the only list of pages; pages are known by id. New: `page_paint`, `page_extras`, `page_news`; `page_jobs` serves "story" and "jobs". Dock: town, ship, keeper, next job, nothing else. Below a page is one thing: a tip or the keeper (`base._below()`).
+- Port in four sections: `port/port.gd` (UiPort) is the only list of pages; pages are known by id. New: `page_paint`, `page_extras`, `page_news`; `page_jobs` serves "story" and "jobs". Dock: town, ship, keeper, next job, nothing else. Below a page is one thing: a tip or the keeper (`base._below()`).
 - Module bay: `core/module.gd`, data/modules, `Player.can()`. Co-pilot: `core/crew.gd`, `play/copilot.gd`, data/crew. One choice each, no button, no levels. Keep it that way.
 - `tools/extras.py`: bots with each of them, wars 40% stronger: 12 to 18 of 20 won, 15 with nothing. All small helps, differences are within the noise.
 - `./build.sh NAME` builds next to the real one.
@@ -233,7 +233,7 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 `./build_windows.sh` makes `build/windows/FinalInvoice.exe` (one file, not signed). The Windows export templates of Godot 4.8 are installed in ~/.local/share/godot/export_templates. Start-tested in Wine only.
 
 ## v34
-- `ui/credits.gd`: CREDITS on the title. Licences of the fonts and of Godot travel with every build (`include_filter` in export_presets.cfg).
+- `menus/credits.gd`: CREDITS on the title. Licences of the fonts and of Godot travel with every build (`include_filter` in export_presets.cfg).
 
 ## v35
 - New wording on the first credits page.
@@ -243,7 +243,7 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - Sell key (R / Y) on the UPGRADES page, SELL section above BUY NEW, focus never falls from SELL onto something to buy. `Pad.MENU` is the one list of menu actions.
 
 ## v0.37 (from now on 0.x, before launch)
-- Feedback: F1 / VIEW / tab at the right edge / pause and port menu (`ui/feedback.gd`), notes in user://feedback (`core/notebook.gd`), MY NOTES on the title (`ui/notes.gd`), collected with `tools/feedback.py [deck@...] [zip ...]`. `UiFeedback.ON = false` removes it for a release.
+- Feedback: F1 / VIEW / tab at the right edge / pause and port menu (`menus/feedback.gd`), notes in user://feedback (`core/notebook.gd`), MY NOTES on the title (`menus/notes.gd`), collected with `tools/feedback.py [deck@...] [zip ...]`. `UiFeedback.ON = false` removes it for a release.
 
 ## v0.38
 - Notes can go to a server: `core/courier.gd`, off until `server.json` exists (not in git, exported). The player is asked once, with address and contents (`Courier.terms()`); OPTIONS > SEND FEEDBACK. Contract and prompt for the server: docs/feedback-server-prompt.md. Test: tools/courier.sh with tools/fake_server.py.
@@ -275,7 +275,7 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - Star map: a gate shows the system behind it; the jump happens when a station there is chosen.
 
 ## v0.45
-- Arrival banner (`ui/arrival.gd`): stays as long as its text needs (about 7 seconds), any button closes it and does nothing else.
+- Arrival banner (`port/arrival.gd`): stays as long as its text needs (about 7 seconds), any button closes it and does nothing else.
 - The workshop is three pages with one job each, Maro's idea after Borderlands: UPGRADES (level, modification, swap for an own part), BUY (the shelf), SELL (everything owned, with its price; asks "only the last level or all of it"). One script, `ui/page_outfitter.gd`, by page id. Trade-in is gone: sell first, then buy.
 
 ## v0.46 (Maro's notes from 0.45, 2026-12-29)
@@ -310,11 +310,11 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - CONTROLS: SWAP A AND B (as in Tiny Racers), for pads with Nintendo letters. `Pad.swap_ab`: menus, flight, the player's own buttons and the prompts together. The swap waits until the press is over, or the same press would close the page.
 
 ## v0.51 (Maro: in Tiny Racers one sees the update, here it hides)
-- `ui/update_bar.gd` (UiUpdateBar): a wide button above the files, fills up while the new version is fetched. Button and question moved out of the title screen.
+- `menus/update_bar.gd` (UiUpdateBar): a wide button above the files, fills up while the new version is fetched. Button and question moved out of the title screen.
 - The question shows what is new: `notes` in latest.json, plain text, 500 letters at most. Without them the old joke. The site has to send them (homelab-iac, latest.json/route.ts: `notes: release.notes`).
 - OPTIONS in four tabs: SOUND, PICTURE, CONTROLS, GAME (`UiOptions.TABS`). Left and right or the shoulder buttons; opens where it was left.
 - Every gamepad keeps its own buttons, swap and letters (`core/pad_book.gd`, by GUID and name; what 0.50 saved for all is where a pad starts). Each pad has its own events in the input map, so two may be used in turn.
-- PICTURE: GRAPHICS CARD on Linux with more than one (`core/gpu.gd`, `ui/gpu_box.gd`): written to user://gpu, read by tools/launcher.sh, then the game starts again. Not during a mission. Not on Windows: there it is Settings, System, Display, Graphics.
+- PICTURE: GRAPHICS CARD on Linux with more than one (`core/gpu.gd`, `menus/gpu_box.gd`): written to user://gpu, read by tools/launcher.sh, then the game starts again. Not during a mission. Not on Windows: there it is Settings, System, Display, Graphics.
 
 ## v0.52 (Maro on the Deck: menus jump)
 - One push of the stick was several steps in a menu: it sends many events, several per frame, and `is_action_just_pressed` is true for all of them. `core/menu_stick.gd` turns the stick into single presses of ui_left/right/up/down (out at 0.55, back at 0.35, only the stronger direction). The stick is no longer in the ui_ actions. Flying is untouched. Test: `PART=chapters,stick tools/ui_nav.sh`, with movements as a real pad sends them; the old tests pressed only the d-pad.
@@ -322,7 +322,7 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 ## v0.53
 - A fetched update is installed when the game is quit (`Updater._exit_tree`); the next start is the new one. "LATER" is now "WHEN I QUIT". If it did not work, or Steam ended the game the hard way, RESTART TO UPDATE is there again at the next start. Tiny Racers gets the same.
 - Pad defaults with a logic (Maro got lost): shoulders change guns (left: main gun, right: side and rear guns), B is the missile, the click on the right stick is free. Buttons somebody has set stay.
-- `ui/pad_map.gd` PadMap: a picture of the pad with an icon on each button. In flight beside the ship panel (`play/hud_pad.gd`, dark: not yet, blinking: overtime is full), OPTIONS, GAME switches it off. Large in the pause menu.
+- `menus/pad_map.gd` PadMap: a picture of the pad with an icon on each button. In flight beside the ship panel (`play/hud_pad.gd`, dark: not yet, blinking: overtime is full), OPTIONS, GAME switches it off. Large in the pause menu.
 
 ## Release files
 - `tools/package.sh` makes `build/release/final-invoice-<version>-{windows.exe,linux.AppImage,mac.zip}` and SHA256SUMS for sikoramarek.com. No screen, no questions; needs server.json, Godot's export templates and mksquashfs. Nothing in build/release changes if a step fails.
@@ -335,12 +335,12 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - Ship: `models/mounts.gd` _trim (bands, fins, lamp, side barrels, gold muzzle), rows of lamps for missiles, specials and side pods.
 
 ## v0.55 (the shop, Maro's picks from eleven drawn ideas)
-- Two pages instead of three: WORKSHOP (`ui/page_workshop.gd`: levels, modifications, your parts, the shelf) and SELL (`ui/page_sell.gd`). Shared: `ui/part_view.gd` (the part in action, numbers, energy), `ui/slots.gd`.
-- From Tyrian: trying on. `ui/level_bar.gd`: left and right try a level, the price and what stays in the purse are shown, OK makes the deal (`Game.set_level`).
+- Two pages instead of three: WORKSHOP (`port/page_workshop.gd`: levels, modifications, your parts, the shelf) and SELL (`port/page_sell.gd`). Shared: `parts/part_view.gd` (the part in action, numbers, energy), `parts/slots.gd`.
+- From Tyrian: trying on. `port/level_bar.gd`: left and right try a level, the price and what stays in the purse are shown, OK makes the deal (`Game.set_level`).
 - Refunds (`core/refund.gd`): everything back until takeoff (a job or a flight to another port), 70% afterwards (Maro: full refunds upset trading and planning). A part remembers the level it flew with (`flown`). Finds keep their scrap value. Parts from older files have no `flown` yet, so they can be given back in full once more.
 - No automatic trade-in: the old part goes to the stash and the keeper says what SELL gives for it.
 - From 7 Days to Die: modifications are places on the gun: LOCKED (level needed), EMPTY (free choice), ALWAYS ON. Not to be confused with combo bonuses, which last only as long as the combo; both texts say so.
-- From Privateer: `ui/mount_ask.gd` asks "where does it go?" on a picture of the ship, when a part fits two places.
+- From Privateer: `parts/mount_ask.gd` asks "where does it go?" on a picture of the ship, when a part fits two places.
 - From Borderlands: mark junk, sell it all in one go, buy back until takeoff (`Game.sell_parts`, `buy_back`, `mark_junk`).
 - From Raptor: every keeper has opinions (`data/keepers`, `core/keeper.gd`): look, buy, sell, dear. A keeper never talks over a tip of Dolores.
 - To try: SHORT SHELF in the test lab (`core/shelf.gd`), six things a slot, others every day. Off by default. Undecided.
@@ -351,7 +351,7 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - EXTRAS and the handbook no longer say what unlocks the module bay and the co-pilot.
 
 ## v0.57 (Maro on the workshop of 0.55: too crowded on the left; flights too fast)
-- Slots in systems, one group at a time: WEAPONS, DEFENSE, STASH (`UiSlots.SYSTEMS`, `ui/system_bar.gd`; sell key or left and right on the bar). A new system is one line in the table.
+- Slots in systems, one group at a time: WEAPONS, DEFENSE, STASH (`UiSlots.SYSTEMS`, `port/system_bar.gd`; sell key or left and right on the bar). A new system is one line in the table.
 - The part in action is in the middle, the choices on the right.
 - The level bar stops at the highest level the purse can pay for (`UiLevelBar.reach`) and says what is missing for the next one.
 - Flights are a journey now (Maro: "looked like 1 second"): the ship waits for the page turn, legs take 0.7 to 1.1 s, the gate 2.8 s, a short stop on arrival. A press hurries 3 times, not 8 to 12, and not in the first 0.7 s: a double press used to skip nearly everything.
@@ -371,12 +371,12 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - `core/cargo.gd`: what was paid for the goods was kept by the market page, which did not hear of crashes, customs and gifts: free crates found after a crash were "Paid 40 each". Free ones count in the average now (four at 40 and four found: 20 each). An auction bid in an encounter is not counted as paid. Remembered prices are written in one place (`Trade.note`), not three. Only labels change; no money does.
 - To playtest (balance): is Who You Gonna Bill? too strong now that its jumps carry fire, frost and Kickback? Without modifications it measures 1.6 to 2.0 in tools/range.gd (1.0 = fair). If so: effects on the first target only (`Quirks.leash`).
 - `Enemy.lay_off`: hired enemies are left alone by every weapon now, so many flew away before their six seconds were over and were not paid (bot on Mars: 60% of the wrecks instead of 95% with Who You Gonna Bill?, 68% instead of 88% with Red Tape Cutter; Headhunter had it before). Whoever leaves while hired, or is out of the picture when the contract ends, is a wreck like any other. Test: `hired`.
-- The test lab is a screen of its own (`ui/lab.gd`): it used to open on top of a port, with the banner of a landing behind it that took the first press. Flights chosen in the lab end there (`def.lab`), VISIT THE PORT is a choice, and that port says TEST LAB in its header. Test: `PART=laboratory tools/ui_nav.sh`.
+- The test lab is a screen of its own (`lab/lab.gd`): it used to open on top of a port, with the banner of a landing behind it that took the first press. Flights chosen in the lab end there (`def.lab`), VISIT THE PORT is a choice, and that port says TEST LAB in its header. Test: `PART=laboratory tools/ui_nav.sh`.
 - Flights over several systems (Maro: "shows couple times flying animation"): only the last jump is shown in full, a system on the way is passed from gate to gate in about two seconds (`UiJump.BRIEF`). Every jump is still a day with its own risk. Test: `PART=trip tools/ui_nav.sh`.
 - The tunnel says what is going on (Maro): LEAVING, PASSING THROUGH or ARRIVING AT with the name, and the whole way below with the ship on it (`UiJump.make(parent, way, i)`). Pictures: `tools/ui_shots.sh DIR jump`.
-- The test lab, second try (Maro: "choose what and where, it stays highlighted, and I hit play"): left the setup (PILOT, SHIP, MISSION, RULES) and FLY, right the choices of one page; what is chosen stays lit (`UiBtn.on`). `Dev.setup` and the switches are kept in `user://lab.json`, the pilot in his own file. A test is a `Dev.trial`: `Game.save` writes nothing, and the lab loads the pilot again afterwards, so every flight starts the same. A job keeps its number (`sd`) until ANOTHER. The balance walk borrows its pilots and switches. THE PORT is a career of its own: what is bought or flown there stays. `ui/dev_sheet.gd` is only the pause menu now. Tests: `lab`, `PART=laboratory tools/ui_nav.sh`; pictures: `tools/ui_shots.sh DIR lab`.
+- The test lab, second try (Maro: "choose what and where, it stays highlighted, and I hit play"): left the setup (PILOT, SHIP, MISSION, RULES) and FLY, right the choices of one page; what is chosen stays lit (`UiBtn.on`). `Dev.setup` and the switches are kept in `user://lab.json`, the pilot in his own file. A test is a `Dev.trial`: `Game.save` writes nothing, and the lab loads the pilot again afterwards, so every flight starts the same. A job keeps its number (`sd`) until ANOTHER. The balance walk borrows its pilots and switches. THE PORT is a career of its own: what is bought or flown there stays. `lab/dev_sheet.gd` is only the pause menu now. Tests: `lab`, `PART=laboratory tools/ui_nav.sh`; pictures: `tools/ui_shots.sh DIR lab`.
 - Shopkeepers were nearly silent (Maro): for the first 12 flights the tips of Dolores kept them from saying anything about the shelf, afterwards they spoke at most every 7 seconds, and upgrades got a word only 2 times in 5. Now: a tip has 6 seconds for itself, then the keeper talks (and the tip comes back), at most every 4 seconds, also about levels one tries, and about every upgrade; with a sound and a small jump of the face, and everything once before a line comes again. 340 lines now instead of 136 (look 7, buy 5, sell 4, dear 4 for each keeper). Tests: `keepers`, `PART=keeper tools/ui_nav.sh`.
-- Choosing guns in the lab without knowing their names (Maro): a slot opens a page of its own (`ui/lab_parts.gd`): parts in groups by damage, found ones and legends last, each with one number and a few plain words (`ui/gist.gd`, worked out from the data; odd guns and legends say their rule), and the one in focus fires next to the one on the ship. Left and right change the level. SHIP also has READY-MADE SETS and SURPRISE ME (`core/lab_sets.gd`) and one level for all parts.
+- Choosing guns in the lab without knowing their names (Maro): a slot opens a page of its own (`lab/lab_parts.gd`): parts in groups by damage, found ones and legends last, each with one number and a few plain words (`parts/gist.gd`, worked out from the data; odd guns and legends say their rule), and the one in focus fires next to the one on the ship. Left and right change the level. SHIP also has READY-MADE SETS and SURPRISE ME (`core/lab_sets.gd`) and one level for all parts.
 - The switches of the lab are written down once, in the table of `core/lab_rules.gd`; the lab, the pause menu, the flight, the balance walk and the file read it. Before, a new one had to be added in seven places. Tests: `lab`, `PART=laboratory tools/ui_nav.sh`.
 - Ten user stories played in the lab with real keys (Maro: "I feel lost of what is chosen and if that is balanced"). Out of it: a verdict above FLY (`core/lab_fit.gd`: guns, shield and hull against the typical pilot of that war), MAKE IT FAIR, the names of the guns on the left, a stage (EARTH, MOON, MARS, LEDGER) on every part, a question before another pilot takes away a ship put together by hand, pilots who come with what their first war takes, jobs in the region of the pilot (they were always on Earth). Still open from the stories: comparing two flights, keeping a part that was swapped in flight, marking the next war of a copied file, stopping a test without the invoice of a crash, modifications in the lab, fewer presses.
 - Better guns could make a war harder (`Challenge`): enemies answered strong guns with more and harder shots whatever the shield was. The Moon pilot of the lab won the train war 8 of 8 times (bot), with his guns at level 7 0 of 8. Now the pressure grows only as far as hull and shield carry it (`Challenge.BODY`, what typical pilots have; the old measure said 210 on the Moon, it is 549): 7 of 8. With the thinnest shield 4 of 8 instead of 0, on Mars 7 instead of 1; the best shield and all legends stay as they were. Side jobs still use the old measure (`Region.tough`).

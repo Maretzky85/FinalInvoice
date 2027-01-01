@@ -1,7 +1,7 @@
 class_name Updater
 extends Node
 ## Is there a newer version on the site? Fetches it while the game goes on, and puts it in the place of this one: Linux AppImage and Windows. Everything else gets a button to the download page.
-## No drawing here: the question and the button are in ui/update_bar.gd. Design: docs/superpowers/specs/2026-12-29-updater-design.md. Test: tools/updater.sh.
+## No drawing here: the question and the button are in menus/update_bar.gd. Design: docs/superpowers/specs/2026-12-29-updater-design.md. Test: tools/updater.sh.
 static var stall := 60.0            ## seconds without a byte: given up
 const AGAIN := 300.0             ## no answer: the next look
 static var site := "https://sikoramarek.com/games/final-invoice/"

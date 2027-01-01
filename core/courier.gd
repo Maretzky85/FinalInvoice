@@ -2,7 +2,7 @@ class_name Courier
 extends Node
 ## Brings notes (core/notebook.gd) to the maker's server, one at a time, and tries again later when there is no internet. Contract: docs/feedback-server-prompt.md.
 ## Address and key: res://server.json {"url", "key"}, not in git; without it nothing is ever sent and nothing here shows. The key can be dug out of the game: it keeps out noise, it is no secret.
-## Sends notes and recordings (core/recorder.gd) only after the player agreed on the first screen; who does not agree does not play this test version (ui/feedback.gd).
+## Sends notes and recordings (core/recorder.gd) only after the player agreed on the first screen; who does not agree does not play this test version (menus/feedback.gd).
 const FILE := "res://server.json"
 const TERMS := 3                 ## raise it when terms() says something new: everybody is asked again
 const AGAIN := 60.0              ## seconds until the next try, doubled up to MAX

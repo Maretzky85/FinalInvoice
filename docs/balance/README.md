@@ -56,7 +56,7 @@ In Tududi (project "Final Invoice (game)") the flights to do next are the tasks 
 Maro's answers in the report, 2026-12-31. Built so far: the market is gone.
 - **Keep:** streak bonuses, extra goals, small print (retune), rifts (fix the fourth), encounters and passengers, odd guns and modifications (all of them), The Endless Shift, crazy missions (lab only).
 - **Merge:** contraband into jobs (done), companies and reputation (keep the clients and the jokes), bounties with extra goals.
-- **Cut:** company gifts.
+- **Cut:** company gifts (done).
 - **Fly first:** module bay, co-pilot.
 - **Direction: a shooter with a garage, plus freedom.** Maro: "in Privateer I liked freedom, evolving main character and missions, not trading". So companies should open different missions rather than change prices by a few percent.
 - **Trade: the market is gone, cargo stays** (issue #1, done). Crates are paid out on landing at a fixed price; "smuggle" is a kind of job; rumours tell of work, not of prices; goods an encounter asks for are bought on the spot if they are not aboard; the newsstand prints jokes. A delivery pays 1.8% more for every unit of hold above 12, so that the Tax Mule keeps a purpose. Commit e728824 is the last one with the whole market, for whoever wants to own it. Eight bot careers earned 6% more than before (357k to 378k, spread 25k). Open: goods cost the same everywhere while fees grow, so a crate is worth 22% of a fee on Earth and 2% at the Ledger.

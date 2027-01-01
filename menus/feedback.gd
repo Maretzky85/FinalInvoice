@@ -1,6 +1,6 @@
 class_name UiFeedback
 extends CanvasLayer
-## The feedback button of a development version: F1, VIEW on a pad, or the tab at the right edge, on every screen. Stops everything, asks for a few words, adds the place and a picture. Read later under MY NOTES (ui/notes.gd).
+## The feedback button of a development version: F1, VIEW on a pad, or the tab at the right edge, on every screen. Stops everything, asks for a few words, adds the place and a picture. Read later under MY NOTES (menus/notes.gd).
 ## Lies above all screens and belongs to none (main.gd makes it). What is written and where to: core/notebook.gd.
 const ON := true                 ## false = a version without feedback
 const MOODS := [["GOOD", "good", "More of this.", Ui.GREEN], ["ANNOYING", "annoying", "It works, but I do not like it.", Ui.ORANGE], ["I DON'T GET IT", "unclear", "What is this, or what should I do?", Ui.CYAN], ["BROKEN", "broken", "This cannot be meant to happen.", Ui.RED]]

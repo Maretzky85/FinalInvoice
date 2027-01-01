@@ -1,4 +1,4 @@
-extends "res://ui/briefing.gd"
+extends "res://journey/briefing.gd"
 ## After the last mission: comic panels from its outro, then the career invoice and the credits line, then the title.
 var final_page := false
 
@@ -6,14 +6,14 @@ var final_page := false
 static func start(mission: Dictionary, told := false) -> void:
 	Game.args = {"mission": mission, "told": told}
 	if Game.screen: Game.screen.queue_free()
-	Game.screen = load("res://ui/ending.gd").new()
+	Game.screen = load("res://journey/ending.gd").new()
 	Game.screen.name = "Screen"
 	Game.host.add_child(Game.screen)
 
 func _init() -> void:
 	m = Game.args.mission
 	brief = UiEcon.outro(m)
-	final_page = Game.args.get("told", false)      # ui/tale.gd has told the rest
+	final_page = Game.args.get("told", false)      # journey/tale.gd has told the rest
 	music = "ending" if final_page else "win"
 
 func backdrop() -> void: UiBackdrop.make(self, "title" if final_page else "paper", 0.25 if final_page else 0.55)

@@ -1,6 +1,6 @@
 class_name Rogues
-## Portraits for job work: the Founder, the convoy skipper and the rival pilots. Same local space and pens as ui/portraits.gd.
-const Q := preload("res://ui/portraits.gd")
+## Portraits for job work: the Founder, the convoy skipper and the rival pilots. Same local space and pens as art/portraits.gd.
+const Q := preload("res://art/portraits.gd")
 const K := Color("07060d")
 
 static func draw(ci: CanvasItem, who: String, t: float, mo: float, b: bool) -> bool:

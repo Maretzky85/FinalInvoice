@@ -4,7 +4,7 @@ extends RefCounted
 ## Local space of every character: x, y in -100..100, y down. Unknown ids get a "file missing" silhouette.
 const K := Color("07060d")
 
-## bare = no background (ui/page_bar.gd).
+## bare = no background (port/page_bar.gd).
 static func draw(ci: CanvasItem, who: String, rect: Rect2, t: float, talking: bool, bare := false) -> void:
 	var col := Color(DB.item("characters", who).color) if DB.has("characters", who) else Color("a3abd0")
 	# background: burst + halftone in the character's colour

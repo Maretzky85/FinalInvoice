@@ -3,7 +3,6 @@ class_name Companies
 ## Good standing: cheaper parts, tips on jobs, fewer ambushes, one perk each. Bad standing: the opposite.
 const PERK_AT := 50
 const ANGRY := -30
-const GIFT := 8              ## opinion a gift buys
 const NAMES := [[-60, "WANTED"], [-30, "DISLIKED"], [-9, "FROWNED UPON"], [10, "UNKNOWN"], [25, "TOLERATED"], [50, "TRUSTED"], [80, "PARTNER"], [101, "FAMILY"]]
 
 static func rep(id: String) -> int:
@@ -65,7 +64,7 @@ static func on_mission(def: Dictionary, r: Dictionary) -> void:
 		for l in lines: bill += mini(0, int(l[1]))
 		if bill < 0: lines.append(["Grave & Sons loyalty coffin", -bill])
 
-# ---------- prices, ambushes, gifts ----------
+# ---------- prices, ambushes ----------
 ## Price factor for new parts at a station: 0.9 for friends, 1.1 for enemies.
 static func part_factor(station := "") -> float:
 	return 1.0 - 0.1 * clampf(rep(owner(station)) / 80.0, -1.0, 1.0)
@@ -83,19 +82,3 @@ static func ambush_risk(risk: float, to: String) -> float:
 	elif r >= 25: risk *= 0.75
 	if perk("legal"): risk *= 0.5
 	return clampf(risk, 0.0, 0.7)
-
-static func gift_cost(id: String) -> int:
-	return int(Encounters.unit(best_region()) * (1.6 + maxf(0.0, rep(id)) * 0.04) / 10.0) * 10
-
-static func gift(id: String) -> int:
-	if int(Game.p.credits) < gift_cost(id) or rep(id) >= 40: return 0        # friendship above that has to be earned
-	var cost := gift_cost(id)
-	var n := add(id, GIFT)
-	Game.pay(-cost, "gift for %s, opinion +%d" % [str(DB.item("companies", id).name).capitalize(), n])
-	return n
-
-static func best_region() -> String:
-	var out := "earth"
-	for r in DB.all("regions"):
-		if r.id in Game.p.regions: out = r.id
-	return out

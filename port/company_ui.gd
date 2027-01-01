@@ -1,6 +1,6 @@
 class_name UiCompany
 extends RefCounted
-## Drawing helpers for companies and news: logo, reputation bar, client list with gifts, news ticker.
+## Drawing helpers for companies and news: logo, reputation bar, client list, news ticker.
 
 static func col(id: String) -> Color: return Color(DB.item("companies", id).color) if DB.has("companies", id) else Ui.DIM
 
@@ -60,7 +60,7 @@ static func news_box(c: CanvasItem, w: float, news: Array) -> void:
 	if news.size() == 1: Ui.text(c, Vector2(68, 54), news[0].text, 25, Ui.DIM, {"w": w - 50.0})
 	for i in mini(2, news.size()): headline(c, Vector2(30, 14 + i * 40), w, news[i])
 
-## The client list: reputation, perks and a gift button each.
+## The client list: reputation and perks.
 static func open(screen: UiScreen, done := Callable()) -> void:
 	var m := UiCompanyList.new()
 	if done.is_valid(): m.closed.connect(done)

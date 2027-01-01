@@ -1,6 +1,6 @@
 class_name UiPage
 extends Control
-## One page of the station screen. base = the station (ui/base.gd).
+## One page of the station screen. base = the station (port/base.gd).
 var base
 var id := ""                       ## see UiPort.PAGES
 func open() -> void: pass          ## build children; size is set

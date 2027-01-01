@@ -320,9 +320,7 @@ func run() -> void:
 		worldly()
 		Game.goto("base")
 		await shot("base_news_dock", 1.4)
-		await press("ui_up")
-		await press("ui_up")
-		await press("ui_accept")
+		UiCompany.open(Game.screen)
 		await shot("base_news_clients", 0.6)
 		Game.goto("map")
 		await shot("base_news_map", 1.2)
@@ -400,7 +398,7 @@ func run() -> void:
 			if n < d.shots.size() - 1: scr._next()
 	if want("ending"):
 		sample()
-		var e: Script = load("res://ui/ending.gd")
+		var e: Script = load("res://journey/ending.gd")
 		e.start({"id": "z", "region": "ledger", "name": "Closing Balance", "finale": true, "outro": [{"who": "auditor", "text": "Recount. I demand a recount. You are a rounding error with a spaceship."}, {"who": "accounts", "text": "Balance: zero. For the first time since the beginning, nobody owes anybody anything. Please advise."}, {"who": "handler", "text": "So. Ten percent of zero. Fantastic."}]})
 		await shot("ending_1", 1.5)
 		for i in 5: await press("ui_accept", 0.3)
@@ -410,7 +408,7 @@ func run() -> void:
 		var story_mission := Mission.new()                          # only for its name
 		story_mission.def = DB.item("missions", "earth_5")
 		Game.screen = story_mission
-		var p: Control = load("res://ui/pause.gd").new()
+		var p: Control = load("res://menus/pause.gd").new()
 		add_child(p)
 		await shot("pause", 0.8)
 		UiOptions.open(p.root)

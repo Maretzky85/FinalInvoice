@@ -1,8 +1,8 @@
 class_name Regulars
 extends RefCounted
-## Faces built from data: "face" in data/characters/regulars.json. Same pens and local space as ui/portraits.gd (-100..100, y down).
+## Faces built from data: "face" in data/characters/regulars.json. Same pens and local space as art/portraits.gd (-100..100, y down).
 ## {sp: human|twins|robot|ghost|plant|bird|bomb|shutter|cube, head, skin, hair[style, colour], hat[], beard[], brow[], glasses[], suit[], nose, eyes{lid, iris, r, glow, shifty}, extra[]}
-const Q := preload("res://ui/portraits.gd")
+const Q := preload("res://art/portraits.gd")
 const K := Color("07060d")
 const HEADS := {
 	"round": [[-34, -52], [34, -52], [52, -20], [50, 18], [30, 48], [10, 56], [-10, 56], [-30, 48], [-50, 18], [-52, -20]],

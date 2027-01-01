@@ -82,8 +82,7 @@ const PAGES := [
 		["up", "4dff9a", "HOW IT GOES UP", "Fly an extra job for a company and it likes you more. Its rival likes you a little less. Failing costs 3."],
 		["coin", "ffd23a", "FRIENDS", "Their ports sell you parts for less and add a tip to the fee."],
 		["skull", "ff4a5a", "ENEMIES", "At -30 and below: higher prices in their ports, and ambushes on the way there."],
-		["lock", "c45cff", "THE PERK", "From 50 up you get one extra: safe cargo, free towing, half an overtime bar, or fewer ambushes."],
-		["coin", "ff5fa8", "GIFTS", "On the companies page you can buy +8 opinion with money, up to 40. Pure luxury. Buy guns first."]]]]
+		["lock", "c45cff", "THE PERK", "From 50 up you get one extra: safe cargo, free towing, half an overtime bar, or fewer ambushes."]]]]
 var box: UiPanel
 var body: Control
 var n := 0
