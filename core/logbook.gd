@@ -21,13 +21,13 @@ static func line(def: Dictionary, r: Dictionary) -> PackedStringArray:
 		Game.p.flags.get("tries", {}).get(def.get("id", ""), 0), int(Pilot.strength().dps), Game.p.ship, " ".join(gear), "", "", "", ""]
 	return PackedStringArray(a.map(func(x): return str(x)))
 
-## What the pilot thought of the last flight: fun 1 to 5, hard and boss -2 (far too easy) to 2 (far too hard), and a note in their own words.
-static func rate(fun: int, hard: int, boss := Tuning.NONE, note := "") -> void:
+## What the pilot thought of the last flight: fun 1 to 5, hard and boss -2 (far too easy) to 2 (far too hard), and a note in their own words. more: which test it was (Checklist), only for the black box.
+static func rate(fun: int, hard: int, boss := Tuning.NONE, note := "", more := {}) -> void:
 	var all := FileAccess.get_file_as_string(PATH).strip_edges(false, true).split("\n")
 	if all.size() < 2 or not all[-1].ends_with(",,,,"): return
 	all[-1] = all[-1].trim_suffix(",,,,") + ",%d,%d,%s,\"%s\"" % [fun, hard, "" if boss == Tuning.NONE else str(boss), note.replace("\"", "'").replace("\n", " ")]
 	_put(all)
-	if Dev.on(): BlackBox.rate({"fun": fun, "hard": hard, "boss": boss, "note": note})
+	if Dev.on(): BlackBox.rate({"fun": fun, "hard": hard, "boss": boss, "note": note}.merged(more))
 
 static func _put(all: PackedStringArray) -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)

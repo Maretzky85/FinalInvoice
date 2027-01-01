@@ -171,6 +171,28 @@ func run() -> void:
 		Game.screen._go("shield")
 		await shot("lab_shield", 0.4)
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.save_path(Dev.SLOT)))
+	if want("tests"):                                    # the test list and its questions
+		Game.settings.test_list = true
+		Game.goto("lab")
+		await shot("tests_lab", 1.6)
+		Game.screen._show("more")
+		await shot("tests_switch", 0.4)
+		Checklist.begin(DB.item("tests", "guns-sweep"), 1)
+		var def: Dictionary = Game.screen.def
+		Game.goto("results", {"mission": def, "result": Game.finish_mission(def, {"win": true, "money": 4000, "kills": 80, "total": 100, "time": 190.0, "loot": []})})
+		await wait(1.0)
+		UiVerdict.ask(Game.screen, def, Callable())
+		await shot("tests_verdict", 0.8)
+		await press("ui_accept")
+		await shot("tests_words", 0.8)
+		await press("ui_up")
+		await press("ui_accept")
+		await shot("tests_own", 0.8)
+		Game.goto("lab")
+		await wait(1.0)
+		UiVerdict.go_on(Game.screen, def)
+		await shot("tests_next", 0.8)
+		Game.settings.erase("test_list")
 	if want("scheme"):
 		sample()
 		Game.p.stats.best_combo = 72
@@ -472,3 +494,5 @@ func jobs() -> void:
 	var e := Jobs.make("escort", "moon", 7, 0.4, 4, ["deposit", "blackout"])
 	Game.goto("results", {"mission": e, "result": Game.finish_mission(e, {"win": true, "money": 900, "kills": 80, "total": 120, "best_combo": 31, "time": 130.0, "hits": 4, "fee": 0.0, "cuts": [["Deposit withheld (4 hits)", -0.32]], "job": ["Convoy ship delivered", "0% of it"], "loot": [], "crates": {}})})
 	await shot("job_disputed", 6.0)
+
+func wait(t: float) -> void: await get_tree().create_timer(t).timeout

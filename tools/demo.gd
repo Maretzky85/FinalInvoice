@@ -3,6 +3,7 @@ extends Node
 ##  mission=ID | job=KIND:REGION:DANGER[:RIDER+RIDER] (n=how many) | job=founder[::again] | job=endless:LAST_REGION | all=REGION     kit=0..5 (loadout strength)  speed=N (steps per frame; headless)  skill=0.8
 ##  shots=DIR every=SECS (needs a display, e.g. xvfb-run)  god=1  diff=easy|normal|hard  from=SECS (skip the timeline ahead)  max=SECS  ship=ID
 ##  seed=N  flies the same mission every time and prints a fingerprint of the flight (tools/same.sh compares two versions of the code with it)
+##  test=ID | test=all  the flights of the test list (core/checklist.gd), each with its own pilot
 ##  walk=1  a typical pilot for each story mission (Dev.pilot), as in the balance walk
 ##  module=ram  crew=goose   crowd=0.6  so many times the enemy shots, each as much stronger (Mission.crowd)
 ##  prints CROWD: enemy shots on the screen, usual / busy (the busiest tenth) / worst, busy without a boss, and whose they are in busy moments
@@ -48,7 +49,9 @@ func _ready() -> void:
 	if a.has("story"): Challenge.tune(a.story)
 	Challenge.on = a.get("match", "1") == "1"
 	if a.has("contraband"): Game.p.cargo = {"fun": int(a.contraband)}          # customs will want a look
-	if a.has("job"):
+	if a.has("test"):
+		for t in DB.all("tests"): if a.test in ["all", t.id]: for i in t.flights.size(): queue.append([t, i])
+	elif a.has("job"):
 		var c: PackedStringArray = a.job.split(":")
 		match c[0]:
 			"endless":      # job=endless:<last unlocked region>
@@ -79,7 +82,9 @@ func next() -> void:
 	trace = 0
 	duel = 0.0
 	m = Mission.new()
-	m.def = queue.pop_front()
+	var q = queue.pop_front()
+	m.def = Checklist.prepare(q[0], q[1]) if q is Array else q
+	if q is Array: print("TEST ", Checklist.words(q[0], q[1]))
 	if a.has("walk"):
 		Dev.pilot(m.def)
 		Game.p.difficulty = a.diff

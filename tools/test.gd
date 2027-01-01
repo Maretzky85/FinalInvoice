@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "migrate", "flights", "pilot", "threat", "wishes", "earned", "takeoff", "tape", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "push", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "hired", "shots", "lab", "keepers", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks", "voices"]
+const GROUPS := ["scripts", "migrate", "flights", "pilot", "threat", "wishes", "earned", "takeoff", "tape", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "push", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "hired", "shots", "checklist", "lab", "keepers", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks", "voices"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -947,6 +947,96 @@ func keepers() -> void:
 				last = s
 				if i < lines.size(): heard[s] = true
 			ok(heard.size() == lines.size(), "%s says everything once first: %s" % [l.id, about])
+
+## The test list: every flight of every test is what its file says, and nothing of it stays behind.
+func checklist() -> void:
+	if FileAccess.file_exists(Game.save_path(0)) or FileAccess.file_exists(Checklist.PATH):
+		ok(false, "checklist: somebody's own files are here. Run it with tools/test.sh")
+		return
+	var items := {}
+	for a in JSON.parse_string(FileAccess.get_file_as_string("res://docs/balance/areas.json")).areas: for i in a.items: items["%s-%s" % [a.id, i.id]] = i
+	ok(DB.all("tests").size() == 11, "eleven tests")
+	for t in DB.all("tests"):
+		ok(items.has(t.item) and t.ask == items[t.item].ask, t.id + ": the question of its item")
+		ok(t.picks.size() == 3 and t.picks.all(func(s): return s.length() in range(2, 40)), t.id + ": three short answers")
+		for i in t.flights.size():
+			var f: Dictionary = t.flights[i]
+			var what := "%s %d: " % [t.id, i]
+			var def := Checklist.prepare(t, i)
+			ok(not def.is_empty() and def.events.size() > 0 and def.region != "ledger", what + "a mission")
+			ok(def.lab and def.test == {"id": t.id, "round": int(t.round), "flight": i, "of": t.flights.size()} and not def.get("walk", false), what + "knows its test")
+			ok((not f.has("ship") or Game.p.ship == f.ship) and Game.p.difficulty == f.get("difficulty", "normal"), what + "ship and difficulty")
+			for sl in f.get("parts", {}):
+				var q = f.parts[sl]
+				var it = Game.p.loadout[sl]
+				ok(it == null if q == null else it != null and it.id == q[0] and int(it.lvl) == int(q[1]) and int(it.lvl) <= Loadout.max_level(it.id) and Loadout.fits(it.id, sl) and Loadout.has_slot(sl), what + sl)
+			if f.get("bare", false): for sl in Loadout.SLOTS: ok(Game.p.loadout[sl] == null or sl in ["shield", "generator"] or f.parts.has(sl), what + "bare, " + sl)
+			if f.mission.kind == "job": ok(def.kind == f.mission.id and int(def.danger) == 3 and def.region == DB.item("missions", f.like).region, what + "the job")
+			for r in f.get("riders", []): ok(r in def.riders, what + "small print " + r)
+			ok(Checklist.words(t, i) != "", what + "words")
+			ok(JSON.stringify(Checklist.prepare(t, i).events) == JSON.stringify(def.events), what + "the same flight every time")
+	# which one is next
+	var ids := func() -> Array: return Checklist.waiting().map(func(t): return t.id)
+	ok(ids.call().size() == 11 and Checklist.next().id == "guns-equal" and Checklist.state("guns-equal") == "TO FLY", "a fresh list")
+	Checklist.skip("guns-equal")
+	ok(ids.call().size() == 11 and Checklist.next().id == "guns-sweep" and ids.call()[-1] == "guns-equal", "skipped: behind all others")
+	Checklist.answer("guns-sweep", "right", "x")
+	ok(ids.call().size() == 10 and Checklist.state("guns-sweep") == "RIGHT", "answered")
+	Checklist.answer("guns-found", "again", "")
+	ok(ids.call().size() == 10 and ids.call()[-1] == "guns-found", "again: still waiting, the last one")
+	DB.item("tests", "guns-sweep").round = 2
+	ok(ids.call().size() == 11 and Checklist.state("guns-sweep") == "TO FLY", "a new round")
+	DB.item("tests", "guns-sweep").round = 1
+	# started with a command
+	ok(Checklist.wanted(PackedStringArray()) == {} and Checklist.wanted(PackedStringArray(["fullscreen"])) == {} and not Checklist.called, "an ordinary start")
+	ok(Checklist.wanted(PackedStringArray(["test"])).test.id == "story-crowd" and Checklist.called, "the next test")
+	ok(Checklist.wanted(PackedStringArray(["test=guns-sweep"])).test.id == "guns-sweep", "a certain test")
+	ok(Checklist.wanted(PackedStringArray(["test=nonsense"])).say == "There is no test called nonsense.", "an unknown name")
+	for t in DB.all("tests"): Checklist.answer(t.id, "work", "")
+	ok(Checklist.next().is_empty() and Checklist.wanted(PackedStringArray(["test"])).say == "Nothing left to fly.", "nothing left")
+	ok(Checklist.wanted(PackedStringArray(["test=guns-sweep"])).test.id == "guns-sweep", "a certain one can be flown again")
+	var conf: Dictionary = Courier.conf
+	var agreed = Game.settings.get("agreed")
+	Courier.conf = {"url": "x", "key": "x"}
+	Game.settings.erase("agreed")
+	ok(Checklist.wanted(PackedStringArray(["test"])) == {}, "the first screen is not skipped")
+	Courier.conf = conf
+	if agreed != null: Game.settings.agreed = agreed
+	Checklist.called = false
+	# broken files
+	for s in ["not json", "[1]", '{"done": {"gone": {"round": 1}, "guns-sweep": 7}, "last": "x"}']:
+		var f := FileAccess.open(Checklist.PATH, FileAccess.WRITE)
+		f.store_string(s)
+		f.close()
+		ok(ids.call().size() == 11, "a broken list: " + s)
+	DirAccess.remove_absolute(Checklist.PATH)
+	# nothing of a test stays behind
+	var was := Game.slot
+	var host: Node = Game.host
+	Game.start_new(0, "normal")
+	Dev.enter()
+	Dev.fresh()
+	Dev.board("mule")
+	Dev.sign_up("job", "raze")
+	Dev.rules.now.god = true
+	Dev.remember()
+	var files := [Game.save_path(0), Game.save_path(Dev.SLOT), Dev.PATH]
+	var before := files.map(func(f): return FileAccess.get_file_as_string(f))
+	for t in DB.all("tests"):
+		Game.host = Node.new()
+		Checklist.begin(t)
+		ok(not Dev.rules.now.god and Dev.trying(), t.id + ": honest")
+		Game.save()
+		Dev.remember()
+		Game.host.free()
+		Game.screen = null
+		ok(files.map(func(f): return FileAccess.get_file_as_string(f)) == before, t.id + ": leaves no trace")
+	Dev.enter()
+	ok(Game.p.ship == "mule" and Dev.setup.mission.id == "raze" and Dev.rules.now.god, "the lab is as it was")
+	Dev.fresh()
+	for f in files: DirAccess.remove_absolute(f)
+	Game.host = host
+	Game.slot = was
 
 func lab() -> void:
 	if FileAccess.file_exists(Game.save_path(0)):

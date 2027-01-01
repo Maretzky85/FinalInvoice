@@ -6,6 +6,7 @@ const LEFT := 640.0
 static var page := "pilot"
 var deep := ""             ## a page behind a page: a slot of the ship, "sets", "walk" or "yours"
 var word := Dev.PROMISE
+var test: UiBtn            ## the next one of the test list (core/checklist.gd), null = not on this computer
 var steps := {}            ## page -> its button on the left
 var fly: UiBtn
 var fair: UiBtn
@@ -21,6 +22,9 @@ var lit := 0               ## the row that is chosen, where the focus goes first
 func _init() -> void:
 	music = "title"
 	Dev.enter()
+	if Game.args.get("tab", "") == "tests": page = "tests"
+	elif page == "tests": page = "pilot"
+	word = Game.args.get("say", word)
 
 func backdrop() -> void: UiBackdrop.make(self, "gate", 0.45)
 
@@ -31,9 +35,13 @@ func build() -> void:
 		Ui.text(c, Vector2(360, 40), word, 28, Ui.TEXT, {"w": W - 400.0}), {"frame": false})
 	steps.clear()
 	var y := 116.0
+	test = null
+	if Checklist.shown():
+		test = UiBtn.at(stage, Rect2(36, y, LEFT, 78), "", _fly_test, {"accent": Ui.GREEN, "right": ">", "on_focus": _show.bind("tests")})
+		y += 80.0
 	for i in PAGES.size():
 		var id: String = PAGES[i][0]
-		var h := 84.0 if i < 4 else 60.0
+		var h := (84.0 if i < 4 else 60.0) if test == null else (78.0 if i < 4 else 52.0)          # one more button: the others make room
 		if i == 4: y += 8.0
 		steps[id] = UiBtn.at(stage, Rect2(36, y, LEFT, h), PAGES[i][1], _enter, {"accent": Ui.CYAN if i < 4 else Ui.PURPLE, "right": ">", "on_focus": _show.bind(id)})
 		y += h + 2.0
@@ -41,10 +49,11 @@ func build() -> void:
 	fit = UiPanel.make(stage, Rect2(36, y, LEFT, 118), Ui.DIM, _draw_fit)
 	y += 122.0
 	fly = UiBtn.at(stage, Rect2(36, y, LEFT, 96), "FLY", _fly, {"accent": Ui.GREEN, "icon": "special", "font_size": 50, "snd": "go"})
-	fair = UiBtn.at(stage, Rect2(36, y + 98, LEFT, 58), "MAKE IT FAIR", _fair, {"accent": Ui.CYAN, "snd": "ui_equip"})
-	fresh = UiBtn.at(stage, Rect2(36, y + 158, LEFT, 58), "START FRESH", _ask_fresh, {"accent": Ui.RED})
-	home = UiBtn.at(stage, Rect2(36, y + 218, LEFT, 58), "BACK TO THE TITLE", leave.bind("title"), {"accent": Ui.GOLD})
-	Ui.chain(steps.values() + [fly, fair, fresh, home])
+	var low := 58.0 if test == null else 50.0
+	fair = UiBtn.at(stage, Rect2(36, y + 98, LEFT, low), "MAKE IT FAIR", _fair, {"accent": Ui.CYAN, "snd": "ui_equip"})
+	fresh = UiBtn.at(stage, Rect2(36, y + 100 + low, LEFT, low), "START FRESH", _ask_fresh, {"accent": Ui.RED})
+	home = UiBtn.at(stage, Rect2(36, y + 102 + 2.0 * low, LEFT, low), "BACK TO THE TITLE", leave.bind("title"), {"accent": Ui.GOLD})
+	Ui.chain(([test] if test else []) + steps.values() + [fly, fair, fresh, home])
 	list = UiList.make(stage, Rect2(LEFT + 60, 112, W - LEFT - 90, H - 112 - 70))
 	bench = null
 	_fill()
@@ -52,13 +61,13 @@ func build() -> void:
 
 func refocus() -> void:
 	if bench: bench.list.grab(bench._fitted())
-	else: Ui.grab(fly)
+	else: Ui.grab(test if test and not Checklist.next().is_empty() else fly)
 
 func on_cancel() -> void:
 	if bench: _go("")
 	elif list.focused() < 0: leave("title")
 	elif deep != "": _go("")
-	else: Ui.grab(steps[page])
+	else: Ui.grab(_left())
 	Sfx.play("ui_back")
 
 func _fly() -> void:
@@ -80,6 +89,9 @@ func _show(id: String) -> void:
 
 func _enter() -> void: list.grab("", lit)
 
+## The button on the left that the open page belongs to.
+func _left() -> UiBtn: return test if page == "tests" else steps[page]
+
 ## Behind a page, or with "" back to it.
 func _go(to: String) -> void:
 	var was := deep
@@ -98,7 +110,7 @@ func _bench() -> bool:
 	var want := Loadout.SLOTS.has(deep)
 	head.queue_redraw()
 	if want and bench != null: return true
-	for c in steps.values() + [fit, fly, fair, fresh, home, list]: c.visible = not want
+	for c in ([test] if test else []) + steps.values() + [fit, fly, fair, fresh, home, list]: c.visible = not want
 	if want:
 		bench = UiLabParts.put(stage, Rect2(36, 112, W - 72, H - 112 - 70), deep)
 		bench.said.connect(func(s):
@@ -121,13 +133,20 @@ func _fill() -> void:
 	if deep != "": _row("BACK", _go.bind(""), {"accent": Ui.GOLD})
 	list.done()
 	lit = maxi(lit, 0)
-	var from: UiBtn = steps[page]
+	var from := _left()
 	for b in list.rows: b.focus_neighbor_left = b.get_path_to(from)
 	for id in steps:
 		steps[id].sub = _sum(id)
 		steps[id].on = id == page
 		steps[id].focus_neighbor_right = steps[id].get_path_to(list.rows[lit]) if id == page else NodePath()
 		steps[id].queue_redraw()
+	if test:
+		var nx := Checklist.next()
+		test.title = "NEXT TEST" if not nx.is_empty() else "NOTHING LEFT TO FLY"
+		test.sub = nx.get("name", "All tests are answered.")
+		test.on = page == "tests"
+		test.focus_neighbor_right = test.get_path_to(list.rows[lit]) if test.on else NodePath()
+		test.queue_redraw()
 	fly.sub = _sum("mission")
 	var def := Dev.mission()
 	match_ = LabFit.of(def) if not def.is_empty() else {}
@@ -207,6 +226,29 @@ func _rule(k: String) -> void:
 		for v in q.values: _pick(q.values[v], Dev.rules.now[k] == v, func(): Dev.rules.now[k] = v, "%s: %s." % [str(q.name).capitalize(), str(q.values[v]).to_lower()])
 
 # ---------- pages ----------
+func _fly_test() -> void:
+	var nx := Checklist.next()
+	if nx.is_empty(): _enter()
+	else: leave_by(Checklist.begin.bind(nx))
+
+func _page_tests() -> void:
+	var nx := Checklist.next()
+	if nx.is_empty(): list.heading("NOTHING LEFT TO FLY", Ui.GREEN, "New tests come with a new version. Any of these can be flown again.")
+	else:
+		list.heading(nx.name, Ui.GREEN, "%d of %d to fly" % [Checklist.waiting().size(), DB.all("tests").size()])
+		list.heading("WATCH FOR", Ui.CYAN, nx.watch)
+		for i in nx.flights.size():
+			if i == 0: _row("FLY IT", _fly_test, {"sub": Checklist.words(nx, 0), "accent": Ui.GREEN, "h": 84.0})
+			else: list.heading("", Ui.DIM, Checklist.words(nx, i))
+		_row("SKIP FOR NOW", func():
+			Checklist.skip(nx.id)
+			_say("Skipped. It comes back after the others."), {"sub": "", "accent": Ui.GOLD})
+	list.heading("ALL TESTS", Ui.GOLD)
+	for t in DB.all("tests"):
+		var st := Checklist.state(t.id)
+		_row(t.name, func(): leave_by(Checklist.begin.bind(t)), {"sub": "%d flight%s" % [t.flights.size(), "" if t.flights.size() == 1 else "s"], "right": st, "right_col": Ui.GREEN if st == "RIGHT" else (Ui.ORANGE if st == "NEEDS WORK" else Ui.DIM)}, t.id)
+	lit = 0
+
 func _page_pilot() -> void:
 	list.heading("WHO FLIES?", Ui.GOLD, "Brings a typical ship, parts and money.")
 	for i in Dev.STARTS.size(): _pilot(Dev.STARTS[i].to_upper(), str(i), "New pilot: %s." % Dev.STARTS[i])
@@ -295,6 +337,10 @@ func _do(text: String, cb: Callable, says: String, o := {}) -> void:
 
 func _page_more() -> void:
 	list.heading("MORE", Ui.PURPLE)
+	_switch("TEST LIST", bool(Game.settings.get("test_list", false)), func():
+		Game.settings.test_list = not Game.settings.get("test_list", false)
+		Game.save_settings()
+		_rebuild.call_deferred(), "For the maker of this game: flights that are set up already, and a question after each.")
 	_row("BALANCE WALK", _go.bind("walk"), {"sub": "Fly, answer two questions, fly again. %d of 20 wars are right. Brings its own pilots." % Tuning.settled(), "right": ">", "accent": Ui.GOLD}, "walk")
 	_row("CRAZY MISSIONS", _go.bind("yours"), {"sub": "Written by your own language model, by you, or by chance.", "right": ">"}, "yours")
 	_switch("ASK ME AFTER EVERY FLIGHT", bool(Game.settings.get("rate", false)), func():

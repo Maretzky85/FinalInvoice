@@ -18,7 +18,7 @@ func _ready() -> void:
 	var keep := Game.settings.duplicate()
 	Game.settings.fullscreen = false
 	seed(int(a[1]) if a.size() > 1 else 77)
-	for part: Callable in [tour, workshop, orientation, chapters, options, stick, controls, feedback, credits, answers, reshape, laboratory, keeper, trip, monkey]:          # PART=tour,feedback: only these; feedback and answers need tour before them
+	for part: Callable in [tour, workshop, orientation, chapters, options, stick, controls, feedback, credits, answers, reshape, laboratory, checklist, keeper, trip, monkey]:          # PART=tour,feedback: only these; feedback and answers need tour before them
 		if OS.get_environment("PART") == "" or str(part.get_method()) in OS.get_environment("PART").split(","): await part.call()
 	Game.settings = keep
 	Game.save_settings()
@@ -59,6 +59,116 @@ func keeper() -> void:
 	wipe_slot(9)
 
 ## The test lab: a place of its own; what is chosen stays lit, is remembered, and FLY leads there and back.
+## The test list: on the screen only for the maker, one press to the flight, questions afterwards, all of it with a pad too.
+func checklist() -> void:
+	wipe_slot(Dev.SLOT)
+	for f in [Dev.PATH, Checklist.PATH]: DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	pad = false
+	Game.goto("lab")
+	await wait(1.2)
+	check(Game.screen.test == null and focus() == Game.screen.fly, "tests: hidden from everybody else")
+	Game.screen._show("more")
+	Game.screen.list.grab("TEST LIST")
+	await hits("ok")
+	await wait(0.6)
+	check(Game.screen.test != null and Checklist.shown(), "tests: the switch brings the list")
+	for p in [false, true]:
+		pad = p
+		var n := "tests, pad" if p else "tests"
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Checklist.PATH))
+		Game.goto("lab")
+		await wait(1.2)
+		var s := Game.screen
+		check(focus() == s.test and s.page == "tests" and s.test.sub == Checklist.next().name, n + ": the next one has the focus")
+		for b in [s.test, s.fly, s.fair, s.fresh, s.home] + s.steps.values(): check(b.position.y + b.size.y <= s.H - 60.0, n + ": room for " + b.title)
+		await hits("r")
+		check(s.list.focused() == 0 and s.list.rows.size() == DB.all("tests").size() + 2, n + ": right leads into the page")
+		await hits("d ok")
+		check(Checklist.next().id == "guns-sweep" and s.test.sub == Checklist.next().name, n + ": skipped")
+		await hits("no")
+		check(focus() == s.test, n + ": and back")
+		await hits("ok")
+		await flying(n, "guns-sweep", 0)
+		# walked out: nothing is answered, the first flight again
+		Game.screen.pause_ui = null
+		Game.goto("lab")
+		await wait(1.2)
+		check(Checklist.next().id == "guns-sweep" and focus() == Game.screen.test, n + ": walked out, still to fly")
+		await hits("ok")
+		await flying(n, "guns-sweep", 0)
+		await landed_test()
+		await hits("ok")                               # DO NOT COUNT THIS ONE
+		await wait(1.2)
+		check(at() == "lab" and Checklist.state("guns-sweep") == "TO FLY", n + ": not counted, is " + at())
+		await hits("ok")
+		await flying(n, "guns-sweep", 0)
+		await landed_test()
+		await rated()
+		check(Checklist.state("guns-sweep") == "TO FLY" and focus() is UiBtn and focus().title == "FLY NUMBER 2 OF 2", n + ": the second flight is offered")
+		await hits("ok")
+		await flying(n, "guns-sweep", 1)
+		await landed_test()
+		await rated()
+		await hits("d ok")                             # NEEDS WORK
+		await wait(0.4)
+		await hits("d ok")                             # the second answer
+		await wait(0.4)
+		check(Checklist.state("guns-sweep") == "NEEDS WORK" and Checklist._read().done["guns-sweep"].says == DB.item("tests", "guns-sweep").picks[1], n + ": written down")
+		check(BlackBox.last == null and focus() is UiBtn and focus().title.begins_with("NEXT: "), n + ": and the next test is offered")
+		await hits("ok")
+		await flying(n, "guns-found", 0)
+		await landed_test()
+		await rated()
+		await hits("d d ok")                           # FLY IT AGAIN
+		await wait(0.4)
+		await hits("u ok")                             # in own words
+		await wait(0.4)
+		check(focus() is LineEdit, n + ": own words")
+		if not p: focus().text = "too short"
+		await hits("ok")
+		await wait(0.4)
+		check(Checklist.state("guns-found") == "TO FLY" and Checklist.waiting()[-1].id == "guns-found", n + ": again, behind the others")
+		await hits("d ok")
+		await wait(1.2)
+		check(at() == "lab", n + ": enough for today, is " + at())
+	# nothing left
+	for t in DB.all("tests"): Checklist.answer(t.id, "right", "")
+	Game.goto("lab", {"tab": "tests", "say": "Nothing left to fly."})
+	await wait(1.2)
+	check(focus() == Game.screen.fly and Game.screen.test.title == "NOTHING LEFT TO FLY" and Game.screen.word == "Nothing left to fly.", "tests: nothing left")
+	Ui.grab(Game.screen.test)
+	await hits("ok")
+	check(at() == "lab" and Game.screen.list.focused() == 0, "tests: only the page opens")
+	Game.screen._show("more")
+	Game.screen.list.grab("TEST LIST")
+	await hits("ok")
+	await wait(0.6)
+	check(Game.screen.test == null and focus() != null, "tests: switched off")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Checklist.PATH))
+	pad = false
+	Game.goto("title")
+	await wait(0.6)
+
+func flying(n: String, id: String, flight: int) -> void:
+	await wait(1.2)
+	check(at() == "mission" and Game.screen.def.get("test", {}).get("id", "") == id and int(Game.screen.def.test.flight) == flight, "%s: flies %s %d, is %s" % [n, id, flight, at()])
+
+## To the first question after a flight.
+func landed_test() -> void:
+	result(Game.screen.def, true)
+	await wait(0.8)
+	await hits("ok")
+	await wait(0.8)
+	await hits("ok")
+	await wait(0.4)
+
+## GREAT, and JUST RIGHT.
+func rated() -> void:
+	await hits("d ok")
+	await wait(0.3)
+	await hits("ok")
+	await wait(0.4)
+
 func laboratory() -> void:
 	wipe_slot(Dev.SLOT)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Dev.PATH))

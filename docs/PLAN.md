@@ -403,3 +403,8 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - No trading market (issue #1): cargo is paid out on landing, smuggling is a side job, deliveries pay by the size of the hold, a newsstand in the port. Details: docs/balance/README.md, "Decided". e728824 is the last commit with the market.
 - Petty Cash does 25% more damage at every level, after Maro's flights on Earth 3.
 - New players hear VOICES (70%, calm).
+
+## v0.62 (2027-01-01): the test list
+- `core/checklist.gd`, `data/tests`, page "tests" of `lab/lab.gd`, `lab/verdict.gd`: what Maro should fly for the balance, set up and asked about by the game itself. Design and plan: docs/superpowers. Only with the lab's key, TEST LIST in the lab (MORE), or `./play.sh test`. All of it works with a pad and without typing.
+- Bots fly the list with `tools/demo.tscn -- test=all`. Pictures: `tools/ui_shots.sh DIR tests`. Tests: `checklist`, `PART=checklist tools/ui_nav.sh`.
+- Company gifts are gone. `ui/` is split by what it is for: docs/CONTRACT.md.
