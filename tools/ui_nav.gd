@@ -61,6 +61,7 @@ func keeper() -> void:
 ## The test lab: a place of its own; what is chosen stays lit, is remembered, and FLY leads there and back.
 ## The test list: on the screen only for the maker, one press to the flight, questions afterwards, all of it with a pad too.
 func checklist() -> void:
+	var whole := Checklist.only_first()
 	wipe_slot(Dev.SLOT)
 	for f in [Dev.PATH, Checklist.PATH]: DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
 	pad = false
@@ -145,6 +146,7 @@ func checklist() -> void:
 	await hits("ok")
 	await wait(0.6)
 	check(Game.screen.test == null and focus() != null, "tests: switched off")
+	DB.tables.tests = whole
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Checklist.PATH))
 	pad = false
 	Game.goto("title")

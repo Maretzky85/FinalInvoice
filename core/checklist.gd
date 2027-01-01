@@ -16,6 +16,13 @@ static var called := false                 ## the game was started for a test
 static func shown() -> bool: return called or bool(Game.settings.get("test_list", false)) or FileAccess.file_exists(Courier.LAB_FILE)
 
 # ---------- the list ----------
+## For checks of the code: only the tests of 0.62, whatever Maro is asked at the moment. Returns what was there.
+static func only_first() -> Dictionary:
+	var was: Dictionary = DB.tables.tests
+	DB.tables.tests = {}
+	for t in JSON.parse_string(FileAccess.get_file_as_string("res://data/tests/first.json")): DB.tables.tests[t.id] = was.get(t.id, t)
+	return was
+
 ## A list from the server: looked at and stored, not used yet. "" = good.
 static func take(text: String) -> String:
 	var j := JSON.new()

@@ -955,7 +955,6 @@ func checklist() -> void:
 		return
 	var items := {}
 	for a in JSON.parse_string(FileAccess.get_file_as_string("res://docs/balance/areas.json")).areas: for i in a.items: items["%s-%s" % [a.id, i.id]] = i
-	ok(DB.all("tests").size() == 11, "eleven tests")
 	for t in DB.all("tests"):
 		ok(items.has(t.item) and t.ask == items[t.item].ask, t.id + ": the question of its item")
 		ok(t.picks.size() == 3 and t.picks.all(func(s): return s.length() in range(2, 40)), t.id + ": three short answers")
@@ -964,7 +963,7 @@ func checklist() -> void:
 			var what := "%s %d: " % [t.id, i]
 			var def := Checklist.prepare(t, i)
 			ok(not def.is_empty() and def.events.size() > 0 and def.region != "ledger", what + "a mission")
-			ok(def.lab and def.test == {"id": t.id, "round": int(t.round), "flight": i, "of": t.flights.size()} and not def.get("walk", false), what + "knows its test")
+			ok(def.lab and def.test == {"id": t.id, "round": int(t.round), "flight": i, "of": Checklist.count(t)}.merged({"blind": true} if Checklist.blind(t) else {}) and not def.get("walk", false), what + "knows its test")
 			ok((not f.has("ship") or Game.p.ship == f.ship) and Game.p.difficulty == f.get("difficulty", "normal"), what + "ship and difficulty")
 			for sl in f.get("parts", {}):
 				var q = f.parts[sl]
@@ -975,6 +974,7 @@ func checklist() -> void:
 			for r in f.get("riders", []): ok(r in def.riders, what + "small print " + r)
 			ok(Checklist.words(t, i) != "", what + "words")
 			ok(JSON.stringify(Checklist.prepare(t, i).events) == JSON.stringify(def.events), what + "the same flight every time")
+	var whole := Checklist.only_first()
 	# which one is next
 	var ids := func() -> Array: return Checklist.waiting().map(func(t): return t.id)
 	ok(ids.call().size() == 11 and Checklist.next().id == "guns-equal" and Checklist.state("guns-equal") == "TO FLY", "a fresh list")
@@ -1037,6 +1037,7 @@ func checklist() -> void:
 	for f in files: DirAccess.remove_absolute(f)
 	Game.host = host
 	Game.slot = was
+	DB.tables.tests = whole
 
 ## Other numbers for one flight (core/trials.gd).
 func trials() -> void:
@@ -1101,6 +1102,8 @@ func _built(rev := 99) -> Dictionary: return {"format": 1, "rev": rev, "needs": 
 
 ## A list from the server is looked at before it is used (core/list_check.gd).
 func lists() -> void:
+	ok(ListCheck.wrong(_built()) == "", "what Maro is asked at the moment: " + ListCheck.wrong(_built()))
+	var whole := Checklist.only_first()
 	ok(ListCheck.wrong(_built()) == "", "the built-in list is good: " + ListCheck.wrong(_built()))
 	ok(ListCheck.wrong(JSON.parse_string(JSON.stringify(_built()))) == "", "also as it comes through the net")
 	for x in [null, [], 7, "x", {}]: ok(ListCheck.wrong(x) != "", "no list: %s" % [x])
@@ -1136,6 +1139,7 @@ func lists() -> void:
 	l.tests[0].change = [{"in": "weapons", "id": "ms_board", "mul": {"rack": 1.2}}]
 	ok(Trials.wrong(l.tests[0].change) == "" and "changes nothing on ms_board at this level" in ListCheck.wrong(l), "nothing at this level: " + ListCheck.wrong(l))
 	ok(JSON.stringify(DB.tables) == fresh and not Trials.on(), "looking leaves nothing")
+	DB.tables.tests = whole
 
 ## Two flights, one with other numbers, and lists that come and go.
 func compare() -> void:
