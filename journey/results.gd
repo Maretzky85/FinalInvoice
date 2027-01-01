@@ -341,8 +341,10 @@ func _note(boss: int, fun: int, hard: int) -> void:
 	if m.has("test"):
 		UiVerdict.ask(self, m, func(verdict: String, says: String):
 			Logbook.rate(fun, hard, boss, says, m.test.merged({"verdict": verdict}))
-			if verdict != "": Checklist.answer(m.test.id, verdict, says)
-			UiVerdict.go_on(self, m))
+			if verdict != "":
+				Checklist.answer(m.test.id, verdict, says, int(m.test.round))
+				Courier.ask_tests()
+			UiVerdict.go_on(self, m, verdict))
 		return
 	var done := func(s: String):
 		Logbook.rate(fun, hard, boss, s.strip_edges())

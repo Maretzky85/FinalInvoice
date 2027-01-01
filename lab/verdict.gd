@@ -1,5 +1,6 @@
 class_name UiVerdict
 ## What is asked after the flights of a test (core/checklist.gd), and what comes next. Everything can be answered without typing: Maro tests on the Steam Deck.
+const WHICH := [["THE FIRST", 0, Ui.CYAN], ["THE SECOND", 1, Ui.CYAN], ["NO DIFFERENCE", -1, Ui.GOLD], ["FLY BOTH AGAIN", -2, Ui.PURPLE]]          ## old or new numbers?
 const ANSWERS := [["RIGHT, LEAVE IT", "right", Ui.GREEN], ["NEEDS WORK", "work", Ui.ORANGE], ["FLY IT AGAIN", "again", Ui.CYAN]]
 
 static func _last(def: Dictionary) -> bool: return int(def.test.flight) + 1 >= int(def.test.of)
@@ -10,6 +11,9 @@ static func ask(s: UiScreen, def: Dictionary, then: Callable) -> void:
 		then.call("", "")
 		return
 	var t: Dictionary = DB.item("tests", def.test.id)
+	if t.has("change"):
+		_box(s, "WHICH WAS BETTER?", t.name, WHICH.map(func(q): return [q[0], func(): _words(s, t, func(words: String): then.call("again" if q[1] == -2 else "same" if q[1] == -1 else "new" if Checklist.changed(t, q[1]) else "old", words)), {"accent": q[2]}]))
+		return
 	_box(s, t.name, "Would you leave it like this?", ANSWERS.map(func(q): return [q[0], func(): _words(s, t, func(words: String): then.call(q[1], words)), {"accent": q[2]}]))
 
 static func _words(s: UiScreen, t: Dictionary, then: Callable) -> void:
@@ -18,15 +22,17 @@ static func _words(s: UiScreen, t: Dictionary, then: Callable) -> void:
 	_box(s, "ONE MORE THING", t.ask, o)
 
 ## The next flight, the next test, or enough.
-static func go_on(s: UiScreen, def: Dictionary) -> void:
+static func go_on(s: UiScreen, def: Dictionary, verdict := "") -> void:
 	var o := []
 	var t: Dictionary = DB.item("tests", def.test.id)
 	var i := int(def.test.flight) + 1
+	var told := "The %s had %s." % ["second" if Checklist.changed(t, 1) else "first", Trials.words(t.change)] if t.has("change") and verdict in ["old", "new", "same"] else ""
+	if _last(def): Checklist.adopt()
 	var nx := Checklist.next()
 	if not _last(def): o.append(["FLY NUMBER %d OF %d" % [i + 1, int(def.test.of)], func(): s.leave_by(Checklist.begin.bind(t, i)), {"accent": Ui.GREEN, "sub": Checklist.words(t, i), "h": 92.0}])
 	elif not nx.is_empty(): o.append(["NEXT: %s" % nx.name, func(): s.leave_by(Checklist.begin.bind(nx)), {"accent": Ui.GREEN, "sub": Checklist.words(nx, 0), "h": 92.0}])
 	o.append(["ENOUGH FOR TODAY", func(): s.leave("lab"), {"accent": Ui.GOLD}])
-	_box(s, "WRITTEN DOWN", "Nothing left to fly." if o.size() == 1 else "", o)
+	_box(s, "WRITTEN DOWN", " ".join([told, "Nothing left to fly." if o.size() == 1 else ""]).strip_edges(), o)
 
 ## Deferred: the question before is still closing. Back leads to the lab.
 static func _box(s: UiScreen, title: String, text: String, options: Array) -> void:

@@ -20,7 +20,8 @@ var rules := ""                  ## the switches that bend the rules, in words
 func _init(mission: Mission) -> void: m = mission
 
 func _ready() -> void:
-	_add("setup", {"mission": str(m.def.get("id", "")), "kind": str(m.def.get("kind", "story")), "danger": int(m.def.get("danger", 0)), "difficulty": str(Game.p.difficulty), "pilot": str(Dev.setup.pilot), "ship": str(Game.p.ship), "walk": bool(m.def.get("walk", false)), "test": str(m.def.get("test", {}).get("id", ""))})
+	_add("setup", {"mission": str(m.def.get("id", "")), "kind": str(m.def.get("kind", "story")), "danger": int(m.def.get("danger", 0)), "difficulty": str(Game.p.difficulty), "pilot": str(Dev.setup.pilot), "ship": str(Game.p.ship), "walk": bool(m.def.get("walk", false)), "test": str(m.def.get("test", {}).get("id", "")), "list": Checklist.rev if m.def.has("test") else 0})
+	if m.def.has("trial"): _add("trial", Trials.record(m.def.trial))
 	var gear := {}
 	for sl in Loadout.SLOTS:
 		var q = Game.p.loadout[sl]

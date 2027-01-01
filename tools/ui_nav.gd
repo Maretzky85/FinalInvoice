@@ -131,6 +131,7 @@ func checklist() -> void:
 		await hits("d ok")
 		await wait(1.2)
 		check(at() == "lab", n + ": enough for today, is " + at())
+	await compared()
 	# nothing left
 	for t in DB.all("tests"): Checklist.answer(t.id, "right", "")
 	Game.goto("lab", {"tab": "tests", "say": "Nothing left to fly."})
@@ -152,6 +153,59 @@ func checklist() -> void:
 func flying(n: String, id: String, flight: int) -> void:
 	await wait(1.2)
 	check(at() == "mission" and Game.screen.def.get("test", {}).get("id", "") == id and int(Game.screen.def.test.flight) == flight, "%s: flies %s %d, is %s" % [n, id, flight, at()])
+
+## Every word on the screen that is drawn by a control of ours.
+func says() -> String:
+	var a := []
+	for c in get_tree().root.find_children("*", "", true, false): for k in ["text", "title", "sub", "_text", "_title", "right"]: if k in c and c.get(k) is String: a.append(c.get(k))
+	return " ".join(a)
+
+## Old or new numbers: two flights that look the same, a question, and then the truth. A new list arrives in between.
+func compared() -> void:
+	var built: Dictionary = DB.tables.tests
+	for p in [false, true]:
+		pad = p
+		var n := "compare, pad" if p else "compare"
+		for f in [Checklist.PATH, Checklist.LIST]: DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+		var petty: Dictionary = built["guns-equal"].duplicate(true)
+		petty.merge({"id": "petty", "name": "PETTY CASH, OLD OR NEW?", "order": 0, "flights": [{"mission": {"kind": "story_mission", "id": "mars_1"}, "parts": {"front": ["vulcan", 5]}}], "change": [{"in": "weapons", "id": "vulcan", "mul": {"dmg": 1.25}}]}, true)
+		DB.tables.tests = {"petty": petty, "guns-equal": built["guns-equal"]}
+		Game.goto("lab")
+		await wait(1.2)
+		check(Checklist.next().id == "petty", n + ": is next")
+		await hits("ok")
+		var new := 0
+		for i in 2:
+			await flying(n, "petty", i)
+			if Trials.on(): new = i
+			check(Trials.on() == Game.screen.def.has("trial") and not "25%" in says() and not "DPS" in says(), "%s: flight %d does not tell" % [n, i])
+			await hits("pause")
+			await wait(0.5)
+			check(not "25%" in says() and not "damage on" in says(), "%s: nor does the pause menu" % n)
+			Game.screen.pause_ui = null
+			if i == 0: Checklist.take(JSON.stringify({"format": 1, "rev": 50 + int(p), "needs": "0.1", "tests": [built["guns-sweep"]]}))
+			await landed_test()
+			check(not Trials.on(), n + ": today's numbers again")
+			await rated()
+			if i == 0:
+				check(focus() is UiBtn and focus().title == "FLY NUMBER 2 OF 2" and not "25%" in says() and DB.has("tests", "petty"), n + ": the second one, the list stays")
+				await hits("ok")
+		check(focus() is UiBtn and focus().title == "THE FIRST", n + ": which was better")
+		await hits("d ok")                             # THE SECOND
+		await wait(0.4)
+		check(not "25%" in says(), n + ": not told yet")
+		await hits("ok")
+		await wait(0.4)
+		var want := "The %s had 25%% more damage on Petty Cash." % ["first", "second"][new]
+		check(Checklist._read().done.petty.verdict == ("new" if new == 1 else "old") and want in says(), "%s: the truth: %s" % [n, want])
+		check(not DB.has("tests", "petty") and focus() is UiBtn and focus().title == "NEXT: " + built["guns-sweep"].name, n + ": and then the new list")
+		await hits("d ok")
+		await wait(1.2)
+		check(at() == "lab" and not Trials.on(), n + ": enough")
+		Checklist.rev = Checklist.REV
+		Checklist.stored = 0
+	for f in [Checklist.PATH, Checklist.LIST]: DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	DB.tables.tests = built
 
 ## To the first question after a flight.
 func landed_test() -> void:

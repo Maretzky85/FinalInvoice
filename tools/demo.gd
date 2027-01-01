@@ -50,7 +50,7 @@ func _ready() -> void:
 	Challenge.on = a.get("match", "1") == "1"
 	if a.has("contraband"): Game.p.cargo = {"fun": int(a.contraband)}          # customs will want a look
 	if a.has("test"):
-		for t in DB.all("tests"): if a.test in ["all", t.id]: for i in t.flights.size(): queue.append([t, i])
+		for t in DB.all("tests"): if a.test in ["all", t.id]: for i in Checklist.count(t): queue.append([t, i])
 	elif a.has("job"):
 		var c: PackedStringArray = a.job.split(":")
 		match c[0]:
@@ -83,7 +83,9 @@ func next() -> void:
 	duel = 0.0
 	m = Mission.new()
 	var q = queue.pop_front()
+	if q is Array and q[1] == 0: Checklist._draw[q[0].id] = 1          # bots: first the old numbers
 	m.def = Checklist.prepare(q[0], q[1]) if q is Array else q
+	Trials.use(m.def.get("trial", []))
 	if q is Array: print("TEST ", Checklist.words(q[0], q[1]))
 	if a.has("walk"):
 		Dev.pilot(m.def)

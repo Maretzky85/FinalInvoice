@@ -82,7 +82,7 @@ It replaces the built-in list as a whole, so tests can be removed. `Checklist.RE
 
 **How it stays inside its flight.** The entry in `DB.tables` is exchanged for a changed copy; the original is never touched and is put back. `Game.goto` is the one door between screens: each time it puts everything back first, then applies what the next mission carries. So flying again keeps the change, and leaving in any way ends it. It lives only in memory, so a crash ends it too. What was calculated from the numbers and kept (`LabFit._known`) is forgotten on both occasions.
 
-A stronger gun can make enemies tougher (core/challenge.gd). That stays on: it is what a player would get.
+A ship that is stronger than expected meets tougher enemies (core/challenge.gd), which takes back most of the difference. In a comparison they are as tough as with today's numbers, in both flights: otherwise two things would be different and neither could be felt. (Changed while building, 2027-01-01. After such a change is released the enemies do react to it, so bots measure it again then.)
 
 **Recording.** `setup` gets the number of the list; a `trial` event lists the changes of this flight; the answer says `old`, `new` or `same`, never "first" or "second". `tools/flights.py` prints all three.
 

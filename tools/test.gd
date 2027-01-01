@@ -11,7 +11,7 @@ const GUNS := ["aimed","fan","ring","spiral","rain","homing","laser","mine","wal
 const BMOVES := ["sway","figure8","charge","hold"]
 const FORMS := ["line","v","col","arc","rand","pair","wall","sides"]
 
-const GROUPS := ["scripts", "migrate", "flights", "pilot", "threat", "wishes", "earned", "takeoff", "tape", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "push", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "hired", "shots", "checklist", "lab", "keepers", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks", "voices"]
+const GROUPS := ["scripts", "migrate", "flights", "pilot", "threat", "wishes", "earned", "takeoff", "tape", "school", "economy", "hold", "refunds", "missiles", "clauses", "rarity", "legends", "challenge", "push", "padmap", "gpu", "elites", "surprises", "guests", "luck", "graze", "pact", "goals", "scan", "smuggler", "odd", "odd_mods", "hits", "hired", "shots", "checklist", "trials", "lists", "compare", "lab", "keepers", "advice", "recipes", "walk", "stance", "modules", "crew", "forms", "bounties", "quote", "new_year", "paints", "content", "campaign", "jobs", "privateer", "streaks", "rifts", "places", "bars", "looks", "voices"]
 func _ready() -> void:
 	seed(5)
 	Game.slot = 97
@@ -959,8 +959,8 @@ func checklist() -> void:
 	for t in DB.all("tests"):
 		ok(items.has(t.item) and t.ask == items[t.item].ask, t.id + ": the question of its item")
 		ok(t.picks.size() == 3 and t.picks.all(func(s): return s.length() in range(2, 40)), t.id + ": three short answers")
-		for i in t.flights.size():
-			var f: Dictionary = t.flights[i]
+		for i in Checklist.count(t):
+			var f := Checklist.flight(t, i)
 			var what := "%s %d: " % [t.id, i]
 			var def := Checklist.prepare(t, i)
 			ok(not def.is_empty() and def.events.size() > 0 and def.region != "ledger", what + "a mission")
@@ -1037,6 +1037,171 @@ func checklist() -> void:
 	for f in files: DirAccess.remove_absolute(f)
 	Game.host = host
 	Game.slot = was
+
+## Other numbers for one flight (core/trials.gd).
+func trials() -> void:
+	var fresh := JSON.stringify(DB.tables)
+	var c := [{"in": "weapons", "id": "vulcan", "mul": {"dmg": 1.25}}]
+	var was := range(1, 8).map(func(l): return float(Arms.stats("vulcan", l).dmg))
+	var mag := float(Arms.stats("vulcan", 7).mag)
+	var fit: Dictionary = LabFit.expected(DB.item("missions", "mars_1")).duplicate()
+	Trials.use(c)
+	for l in range(1, 8): ok(is_equal_approx(float(Arms.stats("vulcan", l).dmg), was[l - 1] * 1.25), "level %d hits harder" % l)
+	Trials.use(c)
+	ok(is_equal_approx(float(Arms.stats("vulcan", 7).dmg), was[6] * 1.25) and Trials.on(), "twice is not twice as much")
+	LabFit.expected(DB.item("missions", "mars_1"))
+	Trials.use([])
+	ok(JSON.stringify(DB.tables) == fresh and not Trials.on(), "all back")
+	ok(LabFit.expected(DB.item("missions", "mars_1")) == fit, "and what was calculated from it")
+	Trials.use([{"in": "weapons", "id": "vulcan", "mul": {"mag": 1.25}}, {"in": "weapons", "id": "vulcan", "mul": {"rate": 2}}])
+	ok(float(Arms.stats("vulcan", 7).mag) == roundf(mag * 1.25) and is_equal_approx(float(Arms.stats("vulcan", 1).rate), 22.0), "two changes of one gun, a magazine has whole shots")
+	var guns := func(a: Array) -> Array: return a.map(func(g): return float(g.get("dmg", 0)))
+	var cube: Array = guns.call(DB.item("enemies", "beta_cube").guns)
+	var boss := func() -> Array: return DB.item("bosses", "nofix_policy").parts.map(func(p): return guns.call(p.get("guns", [])))
+	Trials.use([])
+	var policy: Array = boss.call()
+	Trials.use([{"in": "enemies", "id": "beta_cube", "mul": {"guns.dmg": 2, "guns.count": 0.25}}, {"in": "bosses", "id": "nofix_policy", "mul": {"parts.guns.dmg": 2}}, {"in": "gear", "id": "local_hold", "mul": {"cap": 0.5}}])
+	ok(guns.call(DB.item("enemies", "beta_cube").guns) == cube.map(func(x): return x * 2.0) and float(DB.item("enemies", "beta_cube").guns[0].count) == 1.0, "every gun of an enemy, never less than one shot")
+	ok(boss.call() == policy.map(func(a): return a.map(func(x): return x * 2.0)) and policy.any(func(a): return not a.is_empty()), "the guns on all parts of a boss")
+	ok(DB.item("gear", "local_hold").levels.map(func(l): return float(l.cap)) == [97.5, 115.0, 135.0, 157.5, 185.0], "what is only in the levels")
+	Trials.use([])
+	ok(JSON.stringify(DB.tables) == fresh, "all back again")
+	# in words
+	ok(Trials.words(c) == "25% more damage on Petty Cash" and Trials.words([{"in": "weapons", "id": "vulcan", "mul": {"dmg": 0.8, "reload": 1.5}}]) == "20% less damage on Petty Cash, 50% longer reloading on Petty Cash", "in words: " + Trials.words(c))
+	ok(Trials.record(c) == {"weapons/vulcan/dmg": 1.25}, "for the black box")
+	# what cannot be done
+	ok(Trials.wrong(c) == "" and Trials.wrong([]) == "", "good ones")
+	var many := {}
+	for w in DB.all("weapons"): if w.has("dmg") and many.size() < 11: many[w.id] = {"in": "weapons", "id": w.id, "mul": {"dmg": 2}}
+	var v := func(table, id, mul) -> Array: return [{"in": table, "id": id, "mul": mul}]
+	for bad_ in [7, {}, [7], [{}], v.call("people", "vulcan", {"dmg": 2}), v.call("weapons", "vulcn", {"dmg": 2}), v.call("weapons", 7, {"dmg": 2}), v.call("weapons", "vulcan", {}), v.call("weapons", "vulcan", [1]), v.call("weapons", "vulcan", {"nonsense": 2}), v.call("weapons", "vulcan", {"": 2}), v.call("weapons", "vulcan", {"name": 2}), v.call("weapons", "vulcan", {"price": 2}), v.call("weapons", "vulcan", {"levels.dmg": 2}), v.call("weapons", "vulcan", {"dmg.dmg": 2}),
+			v.call("weapons", "vulcan", {"dmg": 0.2}), v.call("weapons", "vulcan", {"dmg": 5}), v.call("weapons", "vulcan", {"dmg": "x"}), v.call("weapons", "vulcan", {"dmg": NAN}), c + c, many.values()]: ok(Trials.wrong(bad_) != "", "refused: %s" % [str(bad_).left(90)])
+	ok(JSON.stringify(DB.tables) == fresh, "looking changes nothing")
+	# Game.goto is the door
+	var host: Node = Game.host
+	var keep := Game.screen
+	Game.screen = null
+	Game.start_new(97, "normal")
+	var def: Dictionary = DB.item("missions", "mars_1").merged({"trial": c})
+	for next in [["mission", {"mission": def}, true], ["mission", {"mission": def}, true], ["title", {}, false], ["mission", {"mission": def}, true], ["mission", {"mission": DB.item("missions", "mars_1")}, false], ["mission", {"mission": def}, true], ["base", {}, false]]:
+		Game.host = Node.new()
+		Game.goto(next[0], next[1])
+		ok(Trials.on() == next[2] and is_equal_approx(float(Arms.stats("vulcan", 7).dmg), was[6] * (1.25 if next[2] else 1.0)), "through the door to " + next[0])
+		Game.host.free()
+		Game.screen = null
+	ok(JSON.stringify(DB.tables) == fresh, "nothing left of it")
+	Game.host = host
+	Game.screen = keep
+
+func _built(rev := 99) -> Dictionary: return {"format": 1, "rev": rev, "needs": "0.1", "tests": DB.all("tests").duplicate(true)}
+
+## A list from the server is looked at before it is used (core/list_check.gd).
+func lists() -> void:
+	ok(ListCheck.wrong(_built()) == "", "the built-in list is good: " + ListCheck.wrong(_built()))
+	ok(ListCheck.wrong(JSON.parse_string(JSON.stringify(_built()))) == "", "also as it comes through the net")
+	for x in [null, [], 7, "x", {}]: ok(ListCheck.wrong(x) != "", "no list: %s" % [x])
+	var spoil := [["format", func(l): l.format = 2], ["format x", func(l): l.format = "x"], ["no rev", func(l): l.erase("rev")], ["rev x", func(l): l.rev = "x"], ["rev 0", func(l): l.rev = 0], ["needs 7", func(l): l.needs = 7], ["needs x", func(l): l.needs = "x"],
+		["tests {}", func(l): l.tests = {}], ["tests []", func(l): l.tests = []], ["tests [7]", func(l): l.tests = [7]], ["61 tests", func(l): for i in 61: l.tests.append(l.tests[0].merged({"id": "t%d" % i}, true))]]
+	for k in ["id", "round", "order", "name", "watch", "ask", "item", "picks", "flights"]:
+		for v in [null, 7.5 if k != "order" else "x", "", [], {}]: spoil.append(["%s = %s" % [k, v], func(l): l.tests[0][k] = v])
+		spoil.append(["no " + k, func(l): l.tests[0].erase(k)])
+	for id in ["Ab", "a b", "a/b", "a".repeat(41)]: spoil.append(["id " + id, func(l): l.tests[0].id = id])
+	spoil.append_array([["id twice", func(l): l.tests[1].id = l.tests[0].id], ["round 0", func(l): l.tests[0].round = 0], ["long name", func(l): l.tests[0].name = "x".repeat(41)], ["long ask", func(l): l.tests[0].ask = "x".repeat(121)], ["two picks", func(l): l.tests[0].picks = ["a", "b"]], ["long pick", func(l): l.tests[0].picks[1] = "x".repeat(40)], ["pick 7", func(l): l.tests[0].picks[1] = 7],
+		["flights [7]", func(l): l.tests[0].flights = [7]], ["five flights", func(l): for i in 4: l.tests[0].flights.append(l.tests[0].flights[0])], ["blind", func(l): l.tests[0].blind = "x"]])
+	var f := func(change: Dictionary) -> Callable: return func(l): l.tests[0].flights[0].merge(change, true)
+	for change in [{"mission": 7}, {"mission": {}}, {"mission": {"kind": "x", "id": "mars_1"}}, {"mission": {"kind": "story_mission", "id": "x"}}, {"mission": {"kind": "story_mission", "id": "rift_1"}}, {"mission": {"kind": "story_mission", "id": "ledger_1"}}, {"mission": {"kind": "job", "id": "x"}, "like": "mars_1"}, {"mission": {"kind": "job", "id": "raze"}}, {"mission": {"kind": "job", "id": "raze"}, "like": "ledger_1"}, {"mission": {"kind": "job", "id": "raze", "sd": "x"}, "like": "mars_1"}, {"mission": {"kind": "hole", "id": "mars_1"}, "like": "mars_1"}, {"mission": {"kind": "hole", "id": "rift_1"}},
+			{"like": 7}, {"like": "x"}, {"difficulty": "x"}, {"difficulty": 7}, {"bare": 1}, {"danger": 0}, {"danger": 6}, {"ship": "x"}, {"ship": 7}, {"riders": ["x"]}, {"riders": [7]}, {"riders": "x"}, {"parts": []}, {"parts": {"nose": null}}, {"parts": {"front": null}}, {"parts": {}}, {"parts": {"front": ["x", 1]}}, {"parts": {"front": ["pulse"]}}, {"parts": {"front": [7, 1]}}, {"parts": {"front": "pulse"}}, {"parts": {"front": ["pulse", 0]}}, {"parts": {"front": ["pulse", 8]}}, {"parts": {"front": ["pulse", "x"]}}, {"parts": {"front": ["ms_dumb", 1]}}]: spoil.append([str(change), f.call(change)])
+	for w in DB.all("ships"): if not w.get("no_slots", []).is_empty(): spoil.append(["a slot this ship lacks", f.call({"ship": w.id, "parts": {"front": ["pulse", 1], w.no_slots[0]: null}})])
+	var c := [{"in": "weapons", "id": "pulse", "mul": {"dmg": 1.25}}]
+	spoil.append_array([["empty change", func(l): l.tests[0].change = []], ["bad change", func(l): l.tests[0].change = [{"in": "weapons", "id": "x", "mul": {"dmg": 2}}]], ["change 7", func(l): l.tests[0].change = 7], ["two flights and a change", func(l): l.tests[1].change = c]])
+	for s in spoil:
+		var l := _built()
+		s[1].call(l)
+		ok(ListCheck.wrong(l) != "", "refused: " + s[0])
+	var l := _built(8)
+	l.needs = "99.0"
+	ok(ListCheck.wrong(l) == "List 8 needs version 99.0: take the update on the title screen.", "a newer game")
+	l = _built()
+	l.tests[0].change = c
+	ok(ListCheck.wrong(l) == "", "a comparison is good: " + ListCheck.wrong(l))
+
+## Two flights, one with other numbers, and lists that come and go.
+func compare() -> void:
+	if FileAccess.file_exists(Checklist.PATH) or FileAccess.file_exists(Checklist.LIST) or FileAccess.file_exists(Game.save_path(0)):
+		ok(false, "compare: somebody's own files are here. Run it with tools/test.sh")
+		return
+	var built: Dictionary = DB.tables.tests
+	var fresh := JSON.stringify(DB.tables)
+	var t := {"id": "petty", "item": "guns-equal", "order": 0, "round": 1, "name": "PETTY CASH, OLD OR NEW?", "watch": "Does it feel like a cannon?", "ask": "Why?", "picks": ["a", "b", "c"], "flights": [{"mission": {"kind": "story_mission", "id": "mars_1"}, "parts": {"front": ["vulcan", 5]}}], "change": [{"in": "weapons", "id": "vulcan", "mul": {"dmg": 1.25}}]}
+	var l := _built(7)
+	l.tests = [t]
+	ok(ListCheck.wrong(l) == "", "good: " + ListCheck.wrong(l))
+	ok(Checklist.count(t) == 2 and Checklist.blind(t), "flown twice, blind")
+	var seen := {}
+	for i in 40:
+		Checklist._draw.erase(t.id)
+		var a := Checklist.prepare(t, 0)
+		var b := Checklist.prepare(t, 1)
+		ok(a.has("trial") != b.has("trial") and not Trials.on(), "one of them, and only in its flight")
+		ok(a.has("trial") == Checklist.prepare(t, 0).has("trial"), "drawn once for both")
+		ok(JSON.stringify(a.events) == JSON.stringify(b.events) and a.test.of == 2 and a.test.blind and b.test.flight == 1, "the same war")
+		seen[a.has("trial")] = true
+	ok(seen.size() == 2, "both orders happen")
+	for i in 2: ok(not "25%" in Checklist.words(t, i) and not "more" in Checklist.words(t, i), "the words do not tell")
+	ok(Checklist.words(t, 1) == "Flight 2 of 2. The same, one thing is different", Checklist.words(t, 1))
+	var open: Dictionary = t.merged({"blind": false})
+	ok(not Checklist.changed(open, 0) and Checklist.changed(open, 1) and not Checklist.prepare(open, 0).test.has("blind") and Checklist.words(open, 1).ends_with("The same with 25% more damage on Petty Cash"), "not blind: first the old one")
+	# the gun is stronger, the enemies are the same
+	Checklist._draw[t.id] = 1
+	var strong := t.duplicate(true)
+	strong.change[0].mul.dmg = 3
+	var old := Checklist.prepare(strong, 0)
+	var foe := Threat.of(old, true)
+	var dps := float(Pilot.strength().dps)
+	var new := Checklist.prepare(strong, 1)
+	Trials.use(new.trial)
+	ok(float(Pilot.strength().dps) > dps * 1.5 and JSON.stringify(Threat.of(new, true)) == JSON.stringify(foe) and Trials.on(), "the gun is stronger, the enemies are the same")
+	Trials.use([])
+	# a list from the server
+	var lab := Courier.lab
+	Courier.lab = {}
+	ok(Checklist.about() == "", "others hear nothing of lists")
+	Courier.lab = {"url": "x", "key": "x"}
+	ok(Checklist.about() == "List 1.", "built in")
+	ok(Checklist.take(JSON.stringify(l)) == "" and DB.tables.tests == built and Checklist.rev == Checklist.REV, "stored, not used yet")
+	ok(Checklist.adopt() and DB.all("tests").size() == 1 and Checklist.next().id == "petty" and Checklist.rev == 7 and not Checklist.adopt(), "used")
+	ok(Checklist.about() == "List 7, from the server.", Checklist.about())
+	Checklist.silent = true
+	ok(Checklist.about() == "List 7. No answer from the server.", Checklist.about())
+	Checklist.silent = false
+	var file := FileAccess.get_file_as_string(Checklist.LIST)
+	for s in ["", "no", "[]", JSON.stringify(_built(9).merged({"tests": [7]}, true))]: ok(Checklist.take(s) != "" and not Checklist.adopt() and Checklist.rev == 7 and FileAccess.get_file_as_string(Checklist.LIST) == file and Checklist.about().ends_with("Still list 7."), "a bad one changes nothing")
+	ok(Checklist.take(JSON.stringify(_built(9).merged({"needs": "99.0"}, true))).begins_with("List 9 needs version 99.0"), "for a newer game")
+	ok(Checklist.take(JSON.stringify(_built(6))) == "" and not Checklist.adopt() and Checklist.refused == "", "an older one is ignored")
+	Checklist.answer("petty", "new", "a", 1)
+	ok(Checklist.state("petty") == "NEW WAS BETTER" and Checklist.next().is_empty(), "answered")
+	Checklist.take(JSON.stringify(l.merged({"rev": 8}, true)))
+	ok(Checklist.adopt() and Checklist.next().is_empty(), "what is done stays done")
+	Checklist.take(JSON.stringify(_built(10).merged({"tests": built.values()}, true)))
+	ok(Checklist.adopt() and not DB.has("tests", "petty"), "a test is gone")
+	Checklist.answer("petty", "old", "b", 1)
+	ok(Checklist._read().done.petty.verdict == "old", "an answer that comes late is kept")
+	# the next start
+	Checklist.rev = Checklist.REV
+	DB.tables.tests = built
+	ok(Checklist.adopt() and Checklist.rev == 10, "still there after a restart")
+	for s in ["{", "[]", JSON.stringify(_built(1))]:
+		Checklist.rev = Checklist.REV
+		DB.tables.tests = built
+		var f := FileAccess.open(Checklist.LIST, FileAccess.WRITE)
+		f.store_string(s)
+		f.close()
+		ok(not Checklist.adopt() and DB.tables.tests == built, "damaged or old: the built-in one")
+	for p in [Checklist.PATH, Checklist.LIST]: DirAccess.remove_absolute(p)
+	Checklist.stored = 0
+	Checklist._draw.clear()
+	Courier.lab = lab
+	ok(JSON.stringify(DB.tables) == fresh, "nothing left of it")
 
 func lab() -> void:
 	if FileAccess.file_exists(Game.save_path(0)):

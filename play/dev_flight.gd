@@ -43,7 +43,8 @@ func clear() -> void:
 func _paint() -> void:
 	var at := Vector2(view.get_viewport_rect().size.x * 0.5 - 330.0, 8)
 	var s := "TEST LAB"
-	if Dev.rules.now.meter: s += "   %d DPS, best %d, paper %d" % [int(now()), int(best), int(Pilot.budget().dps)]
-	if Dev.rules.now.meter: s += "   %d SHOTS" % m.bullets.foe.size()
+	var meter: bool = Dev.rules.now.meter and not m.def.get("test", {}).get("blind", false)          # it would tell which flight has the other numbers
+	if meter: s += "   %d DPS, best %d, paper %d" % [int(now()), int(best), int(Pilot.budget().dps)]
+	if meter: s += "   %d SHOTS" % m.bullets.foe.size()
 	for q in Dev.rules.bent(): s += "   " + q.to_upper()
 	Ui.text(view, at, s, 26, Ui.GREEN, {"title": true, "w": 660.0, "al": 1})

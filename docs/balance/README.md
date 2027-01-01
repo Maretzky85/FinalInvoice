@@ -13,7 +13,7 @@ How the whole game gets balanced, with Maro in the middle. What "balanced" means
 2. **Pick one item**: first those that Maro marked "Needs work", then agreed bands that are broken, then guesses that are far out.
 3. **Propose one change**, big enough to be felt, in one of the files the item names. Say what else it will move.
 4. **Measure** that area again, and `story` and `money` too, because everything ends up there. `tools/test.sh` as always.
-5. **Maro flies** the test list: TEST LAB, NEXT TEST, or `./play.sh test`. Everything is set up, the game asks afterwards. A new thing to fly is a new entry in `data/tests`, something changed is the `round` of its test raised by one; both need a new version on the Deck. The answers: "What Maro and the players flew". A number inside its band is not enough, a good feeling with a number outside is.
+5. **Maro flies** the test list: TEST LAB, NEXT TEST, or `./play.sh test`. Everything is set up, the game asks afterwards. A new thing to fly is a new entry in `data/tests`, something changed is the `round` of its test raised by one. `tools/tests.py send` brings the list to the Deck without a release (the lab fetches it when it opens); commit the tests and REV afterwards. Only what changes the game itself needs a new version. The answers: "What Maro and the players flew". A number inside its band is not enough, a good feeling with a number outside is.
 6. Right: write the decision here under "Decided" and leave the item alone. Not right: back to 3, half the step if the direction changed.
 
 Numbers find what is broken. Only Maro says what is fun. Do not tune the Ledger by asking Maro to fly it: no spoilers.
@@ -65,3 +65,10 @@ Maro's answers in the report, 2026-12-31. Built so far: the market is gone.
 - **Petty Cash: 25% more damage at every level** (0.61). Maro flew Earth 3 on normal with a main gun, missile and shield only: Loose Change 5 won (hull never below 72%, "great"), Scattergram 5 won (15%, "little hard, but fine"), Petty Cash 7 lost at 2:12 ("too hard for underpowered gun. gun itself is great"). One flight each. Loose Change and Scattergram stay. **Confirmed on 0.61, leave it alone:** gun only, won, hull never below 58%, 79 kills a minute instead of 57 ("gun is great"); full ship with two level 4 drones, won, 62%, 12 hits instead of 30 ("almost ideal for a normal, sidekicks didnt dominate main gun, but overal easier then previous run"). The full ship was a Sparrow, the others a Pickpocket.
 - **Next to look at: sidekicks in the Ledger.** Paper damage against the main gun, typical pilot: rear gun Moon 109%, Mars 78%, Ledger 94%; both sidekicks Earth 48%, Moon 64%, Mars 81%, Ledger 166%. Tyrian 2.1, read from its own data: rear gun 70 to 80% at three quarters of the front gun's energy; both sidekicks from 10% to about 95% of a level 11 gun, a few very expensive ones far more, no levels, often ammo or charge. Not decided, a change of its own.
 - **Open:** the three pillars in Maro's words, the budget for the extras. Drafts for the pillars: I choose where I go and who I work for; my pilot and ship grow with every flight; war is paperwork.
+
+## Old or new numbers
+A test with `change` is flown twice, blind: once with today's numbers, once with the others (docs/CONTRACT.md, tests). The answer is OLD, NEW or NO DIFFERENCE.
+- **One gun: fly it `bare`.** With a full ship the other guns do most of the work: twice the damage of a level 5 main gun on Mars 1 made the ship only a quarter stronger (332 to 408).
+- **Bots first:** `tools/demo.tscn -- test=ID speed=60 seed=4` flies old, then new. If a bot sees no difference, Maro will not either.
+- Enemies are as tough as with today's numbers in both flights. After the release they react to a stronger gun (core/challenge.gd): measure again.
+- The winner goes into the real data, and the test out of the list.

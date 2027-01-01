@@ -138,6 +138,7 @@ func _ready() -> void:
 	check(Notebook.all()[-1].state == "refused" and (await server()).log.size() == n, "refused: not sent again and again")
 	await recordings()
 	await laboratory()
+	await lists()
 	print("courier ok" if fails == 0 else "courier FAILED: %d" % fails)
 	print("all done")
 	get_tree().quit()
@@ -234,3 +235,72 @@ func laboratory() -> void:
 	for k in ["setup", "gear", "strength", "rules", "fly", "hit", "burn", "end", "rate"]: check(ev.any(func(e): return e[1] == k), "in the box: " + k)
 	check(ev.filter(func(e): return e[1] == "hit").any(func(e): return e[2].by == "needle") and ev.filter(func(e): return e[1] == "rate")[0][2].note == "too many shots", "who it was, and what the pilot said")
 	print("a part: a lab flight, ", ev.size(), " events")
+
+func give(l: Dictionary, raw := "") -> void:
+	var h := HTTPRequest.new()
+	add_child(h)
+	h.request("http://127.0.0.1:%s/_tests" % port, [], HTTPClient.METHOD_PUT, raw if raw != "" else JSON.stringify(l))
+	await h.request_completed
+	h.queue_free()
+
+func asked() -> Array: return (await server()).log.filter(func(e): return e[1].begins_with("/api/v1/tests"))
+
+## The test list comes from the server, only with the lab's key and after a yes.
+func lists() -> void:
+	var built: Dictionary = DB.tables.tests
+	var l := {"format": 1, "rev": 7, "needs": "0.1", "tests": DB.all("tests").slice(0, 2)}
+	var key := Courier.lab
+	var came := [0]
+	Courier.me.tests_came.connect(func(): came[0] += 1)
+	Courier.lab = {}
+	Courier.ask_tests()
+	await now()
+	Courier.lab = key
+	Game.settings.agreed = 0
+	await now()
+	check((await asked()).is_empty(), "no list without the key or without a yes")
+	Game.settings.agreed = Courier.TERMS
+	await now()
+	check((await asked()) == [["GET", "/api/v1/tests?have=%d" % Checklist.REV]] and came[0] == 1 and not Courier.wish and not Checklist.adopt(), "there is none yet")
+	await now()
+	check((await asked()).size() == 1, "asked once")
+	await give(l)
+	for code in [500, 404]:
+		await server("/_fail/%d" % code)
+		Courier.ask_tests()
+		await now()
+		check(Checklist.silent and Courier.wish and Checklist.stored == 0, "no answer: %d" % code)
+	await now()
+	check(not Checklist.silent and not Courier.wish and Checklist.stored == 7 and DB.tables.tests == built, "the next try brings it, nothing changes yet")
+	check(Checklist.adopt() and DB.all("tests").size() == 2, "and then it is used")
+	Courier.ask_tests()
+	await now()
+	check((await asked())[-1][1].ends_with("have=7") and not Checklist.silent, "nothing newer")
+	for raw in ["no list", "{}", JSON.stringify(l.merged({"rev": 9, "tests": [7]}, true))]:
+		await give({}, raw)
+		Courier.ask_tests()
+		await now()
+		check(Checklist.refused != "" and not Checklist.adopt() and Checklist.rev == 7, "a bad list: " + raw.left(20))
+	await give(l.merged({"rev": 10}, true))
+	# a flight that waits is not held up, and the lab on the screen takes the list over
+	Game.settings.test_list = true
+	Game.goto("lab")
+	await wait(1.0)
+	await now()
+	check(Checklist.rev == 10 and Checklist.refused == "" and Game.screen.test != null, "the open lab has it: %d" % Checklist.rev)
+	await give(l.merged({"rev": 11}, true))
+	UiModal.ask(Game.screen.stage, "A QUESTION", "", [["YES", Callable()]])
+	Courier.ask_tests()
+	await now()
+	check(Checklist.rev == 10 and Checklist.stored == 11, "not while something is asked")
+	Game.goto("title")
+	await wait(0.3)
+	Game.goto("lab")
+	check(Checklist.rev == 11, "but with the next visit")
+	BlackBox.last = Tape.new(BlackBox.DIR, BlackBox.KEEP)
+	BlackBox.rate({"fun": 3})
+	await server("/_fail/500")
+	Courier.ask_tests()
+	for i in 2: await now()
+	check(BlackBox.files().is_empty(), "flights go on being sent")
+	DirAccess.remove_absolute(Checklist.LIST)

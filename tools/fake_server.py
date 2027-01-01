@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""A stand-in for the feedback server, for tests: the contract of docs/feedback-server-prompt.md in memory. usage: tools/fake_server.py PORT; /_state shows what it has, /_fail/CODE makes the next answer that code."""
+"""A stand-in for the feedback server, for tests: the contract of docs/feedback-server-prompt.md in memory. usage: tools/fake_server.py PORT; /_state shows what it has, /_fail/CODE makes the next answer that code, PUT /_tests gives it a test list without looking."""
 import base64, json, re, sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
-notes, parts, lab, log, fail = {}, {}, {}, [], []
+notes, parts, lab, log, fail, tests = {}, {}, {}, [], [], []
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def out(self, code, d=None):
@@ -11,10 +11,23 @@ class H(BaseHTTPRequestHandler):
     def guard(self, body=b""):
         log.append([self.command, self.path])
         if fail: return self.out(fail.pop())
-        if self.path == "/api/v1/lab": return True if self.headers.get("X-Lab-Key") == "lab-key" and not self.headers.get("X-Api-Key") else self.out(401)
+        if self.path.split("?")[0] in ("/api/v1/lab", "/api/v1/tests"): return True if self.headers.get("X-Lab-Key") == "lab-key" and not self.headers.get("X-Api-Key") else self.out(401)
         if self.headers.get("X-Api-Key") != "test-key": return self.out(401)
         return True
+    def do_PUT(self):
+        body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        if self.path == "/_tests": tests[:] = [body]; return self.out(200)
+        if self.guard() is not True: return
+        rev = json.loads(body)["rev"]
+        if tests and rev <= json.loads(tests[0])["rev"]: return self.out(409, {"error": "not newer"})
+        tests[:] = [body]; self.out(200, {"rev": rev})
     def do_GET(self):
+        t = re.fullmatch(r"/api/v1/tests(\?have=(\d+))?", self.path)
+        if t:
+            if self.guard() is not True: return
+            new = tests and (not tests[0].startswith(b"{") or json.loads(tests[0]).get("rev", 9999) > int(t[2] or 0))
+            self.send_response(200 if new else 204); self.send_header("Content-Length", str(len(tests[0]) if new else 0)); self.end_headers()
+            return self.wfile.write(tests[0] if new else b"")
         m = re.fullmatch(r"/_fail/(\d+)", self.path)
         if m: fail.append(int(m[1]))
         self.out(200, {"notes": notes, "parts": parts, "lab": lab, "log": log})

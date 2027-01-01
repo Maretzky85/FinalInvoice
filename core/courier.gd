@@ -12,6 +12,8 @@ static var conf := {}            ## tests put their own here
 const LAB_FILE := "user://lab_key.json"
 static var lab := {}
 static var me: Courier
+static var wish := false         ## a newer test list, please
+signal tests_came                ## the server answered, or did not
 var http := HTTPRequest.new()
 var wait := 2.0
 var job := {}                    ## what is on its way: {lane, key, text}
@@ -45,6 +47,11 @@ func _ready() -> void:
 	add_child(http)
 	http.request_completed.connect(_back)
 
+## Is there a newer test list (core/checklist.gd)? Only asked with the lab's key.
+static func ask_tests() -> void:
+	wish = true
+	if me: me.rest.erase("tests")
+
 ## Something new to send.
 func hurry() -> void:
 	wait = 0.0
@@ -55,7 +62,7 @@ func _process(dt: float) -> void:
 	wait -= dt
 	if wait > 0.0: return
 	wait = 1.0
-	for lane in (["gone", "wipe", "note", "part"] if ready() else []) + ["lab"]:
+	for lane in (["gone", "wipe", "note", "part"] if ready() else []) + ["lab", "tests"]:
 		if Time.get_ticks_msec() < int(rest.get(lane, {}).get("until", 0)): continue
 		_next(lane)
 		if not job.is_empty(): return
@@ -78,6 +85,8 @@ func _next(lane: String) -> void:
 		"lab":
 			var f = _least(BlackBox.files() if not lab.is_empty() and _agreed() else [])
 			if f != null: _go({"lane": lane, "key": f}, HTTPClient.METHOD_POST, "/lab", FileAccess.get_file_as_string(f))
+		"tests":
+			if wish and not lab.is_empty() and _agreed(): _go({"lane": lane, "key": lane}, HTTPClient.METHOD_GET, "/tests?have=%d" % maxi(Checklist.rev, Checklist.stored))
 
 func _least(a: Array):
 	var best = null
@@ -101,8 +110,9 @@ static func install() -> String:
 ## The address in server.json ends in /feedback; the rest of the server is beside it.
 func _go(j: Dictionary, method: int, path: String, body := "") -> void:
 	job = j
-	var to := lab if j.lane == "lab" else conf
-	if http.request(str(to.url).get_base_dir() + path, ["Content-Type: application/json", ("X-Lab-Key: " if j.lane == "lab" else "X-Api-Key: ") + str(to.key), "User-Agent: FinalInvoice/" + str(ProjectSettings.get_setting("application/config/version", "?"))], method, body) != OK: _back(HTTPRequest.RESULT_CANT_CONNECT, 0, [], [])
+	var mine := str(j.lane) in ["lab", "tests"]
+	var to := lab if mine else conf
+	if http.request(str(to.url).get_base_dir() + path, ["Content-Type: application/json", ("X-Lab-Key: " if mine else "X-Api-Key: ") + str(to.key), "User-Agent: FinalInvoice/" + str(ProjectSettings.get_setting("application/config/version", "?"))], method, body) != OK: _back(HTTPRequest.RESULT_CANT_CONNECT, 0, [], [])
 
 func _back(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
 	var j := job
@@ -114,6 +124,9 @@ func _back(result: int, code: int, _h: PackedStringArray, body: PackedByteArray)
 	if j.lane == "gone" and code == 404 and "not there" in body.get_string_from_utf8(): ok = true
 	if not ok and not (never and j.lane in ["note", "part", "lab"]):
 		tried[j.key] = int(tried.get(j.key, 0)) + 1
+		if j.lane == "tests":
+			Checklist.silent = true
+			tests_came.emit()
 		var pause := AGAIN if code == 429 else float(rest.get(j.lane, {}).get("pause", AGAIN))
 		rest[j.lane] = {"until": Time.get_ticks_msec() + int(pause * 1000.0), "pause": minf(pause * 2.0, MAX)}
 		return
@@ -125,5 +138,11 @@ func _back(result: int, code: int, _h: PackedStringArray, body: PackedByteArray)
 			Game.settings.erase("wipe")
 			Game.save_settings()
 		"note": Notebook.mark(j.key, "sent" if ok else "refused", j.text)
+		"tests":
+			wish = false
+			Checklist.silent = false
+			Checklist.refused = ""
+			if code == 200: Checklist.take(body.get_string_from_utf8())
+			tests_came.emit()
 		"lab": BlackBox.put_away(j.key, BlackBox.SENT if ok else BlackBox.REFUSED)
 		"part": DirAccess.remove_absolute(ProjectSettings.globalize_path(j.key))

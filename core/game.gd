@@ -39,6 +39,7 @@ func _enter_tree() -> void:
 func goto(name: String, a := {}) -> void:
 	if screen is Mission and screen.school: screen.school.restore()          # before the next screen looks at the pilot
 	args = a
+	Trials.use(a.get("mission", {}).get("trial", []) if name == "mission" else [])          # other numbers live as long as their flight
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	if screen: screen.queue_free()

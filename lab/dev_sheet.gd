@@ -88,7 +88,7 @@ func _kinds() -> void:
 
 func _parts(kind: String) -> void:
 	for w in Catalogue.parts(kind):
-		var note := "%s, %s" % [UiGist.number(Dev.part(w.id)), UiGist.words(Dev.part(w.id))]
+		var note := UiGist.words(Dev.part(w.id)) if m.def.get("test", {}).get("blind", false) else "%s, %s" % [UiGist.number(Dev.part(w.id)), UiGist.words(Dev.part(w.id))]
 		_row(str(w.name).to_upper(), func():
 			word = "%s is on your ship." % w.name if Dev.fit(w.id) else "This ship has no slot for that."
 			_fill(), note, Catalogue.RANKS[Catalogue.rank(w)], [Ui.CYAN, Ui.GREEN, Ui.PURPLE, Ui.ORANGE][Catalogue.rank(w)])

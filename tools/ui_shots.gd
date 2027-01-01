@@ -192,6 +192,31 @@ func run() -> void:
 		await wait(1.0)
 		UiVerdict.go_on(Game.screen, def)
 		await shot("tests_next", 0.8)
+		var petty: Dictionary = DB.item("tests", "guns-equal").duplicate(true)
+		petty.merge({"name": "PETTY CASH, OLD OR NEW?", "flights": [{"mission": {"kind": "story_mission", "id": "mars_1"}, "parts": {"front": ["vulcan", 5]}}], "change": [{"in": "weapons", "id": "vulcan", "mul": {"dmg": 1.25}}]}, true)
+		var was: Dictionary = DB.tables.tests["guns-equal"]
+		DB.tables.tests["guns-equal"] = petty
+		var key := Courier.lab
+		Courier.lab = {"url": "https://127.0.0.1/x", "key": "x"}
+		Checklist.silent = true
+		Game.goto("lab")
+		await shot("tests_compare", 1.6)
+		Checklist.silent = false
+		Checklist.begin(petty, 1)
+		await wait(4.0)
+		await press("pause")
+		await shot("tests_pause", 0.8)
+		def = Game.screen.def
+		Game.goto("results", {"mission": def, "result": Game.finish_mission(def, {"win": true, "money": 4000, "kills": 80, "total": 100, "time": 190.0, "loot": []})})
+		await wait(1.0)
+		UiVerdict.ask(Game.screen, def, Callable())
+		await shot("tests_which", 0.8)
+		Game.goto("lab")
+		await wait(1.0)
+		UiVerdict.go_on(Game.screen, def, "new")
+		await shot("tests_truth", 0.8)
+		DB.tables.tests["guns-equal"] = was
+		Courier.lab = key
 		Game.settings.erase("test_list")
 	if want("scheme"):
 		sample()

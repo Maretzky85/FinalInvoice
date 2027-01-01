@@ -22,6 +22,7 @@ var lit := 0               ## the row that is chosen, where the focus goes first
 func _init() -> void:
 	music = "title"
 	Dev.enter()
+	Checklist.adopt()
 	if Game.args.get("tab", "") == "tests": page = "tests"
 	elif page == "tests": page = "pilot"
 	word = Game.args.get("say", word)
@@ -58,6 +59,16 @@ func build() -> void:
 	bench = null
 	_fill()
 	refocus.call_deferred()
+	if Courier.me and not Courier.me.tests_came.is_connected(_news):
+		Courier.me.tests_came.connect(_news)
+		Courier.ask_tests()
+
+## The server answered. Nothing changes under somebody who is being asked something: then the next visit brings it.
+func _news() -> void:
+	if leaving or bench or not stage.find_children("*", "UiModal", true, false).is_empty(): return
+	var other := Checklist.adopt()
+	if other or page == "tests": _fill()
+	if other and get_viewport().gui_get_focus_owner() == null: refocus()
 
 func refocus() -> void:
 	if bench: bench.list.grab(bench._fitted())
@@ -233,20 +244,20 @@ func _fly_test() -> void:
 
 func _page_tests() -> void:
 	var nx := Checklist.next()
-	if nx.is_empty(): list.heading("NOTHING LEFT TO FLY", Ui.GREEN, "New tests come with a new version. Any of these can be flown again.")
+	if nx.is_empty(): list.heading("NOTHING LEFT TO FLY", Ui.GREEN, "New tests come from the server or with a new version. Any of these can be flown again.")
 	else:
 		list.heading(nx.name, Ui.GREEN, "%d of %d to fly" % [Checklist.waiting().size(), DB.all("tests").size()])
 		list.heading("WATCH FOR", Ui.CYAN, nx.watch)
-		for i in nx.flights.size():
+		for i in Checklist.count(nx):
 			if i == 0: _row("FLY IT", _fly_test, {"sub": Checklist.words(nx, 0), "accent": Ui.GREEN, "h": 84.0})
 			else: list.heading("", Ui.DIM, Checklist.words(nx, i))
 		_row("SKIP FOR NOW", func():
 			Checklist.skip(nx.id)
 			_say("Skipped. It comes back after the others."), {"sub": "", "accent": Ui.GOLD})
-	list.heading("ALL TESTS", Ui.GOLD)
+	list.heading("ALL TESTS", Ui.GOLD, Checklist.about())
 	for t in DB.all("tests"):
 		var st := Checklist.state(t.id)
-		_row(t.name, func(): leave_by(Checklist.begin.bind(t)), {"sub": "%d flight%s" % [t.flights.size(), "" if t.flights.size() == 1 else "s"], "right": st, "right_col": Ui.GREEN if st == "RIGHT" else (Ui.ORANGE if st == "NEEDS WORK" else Ui.DIM)}, t.id)
+		_row(t.name, func(): leave_by(Checklist.begin.bind(t)), {"sub": "%d flight%s" % [Checklist.count(t), "" if Checklist.count(t) == 1 else "s"], "right": st, "right_col": Ui.GREEN if st in ["RIGHT", "OLD WAS BETTER", "NEW WAS BETTER", "NO DIFFERENCE"] else (Ui.ORANGE if st == "NEEDS WORK" else Ui.DIM)}, t.id)
 	lit = 0
 
 func _page_pilot() -> void:

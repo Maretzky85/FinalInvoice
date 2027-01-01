@@ -408,3 +408,8 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - `core/checklist.gd`, `data/tests`, page "tests" of `lab/lab.gd`, `lab/verdict.gd`: what Maro should fly for the balance, set up and asked about by the game itself. Design and plan: docs/superpowers. Only with the lab's key, TEST LIST in the lab (MORE), or `./play.sh test`. All of it works with a pad and without typing.
 - Bots fly the list with `tools/demo.tscn -- test=all`. Pictures: `tools/ui_shots.sh DIR tests`. Tests: `checklist`, `PART=checklist tools/ui_nav.sh`.
 - Company gifts are gone. `ui/` is split by what it is for: docs/CONTRACT.md.
+
+## v0.63: tests from the server, old or new numbers
+- The lab fetches its test list (core/courier.gd, lane "tests"; only with the lab's key), looks at all of it (core/list_check.gd) and uses it between two tests. Sent with `tools/tests.py`. The server: homelab-iac, apps/invoice, /api/v1/tests.
+- `core/trials.gd`: other numbers for one flight, switched only by `Game.goto`. Blind comparisons, lab/verdict.gd. Design and plans: docs/superpowers.
+- Tests: `trials`, `lists`, `compare`, `tools/courier.sh`, `PART=checklist tools/ui_nav.sh`.

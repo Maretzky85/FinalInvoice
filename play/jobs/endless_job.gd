@@ -10,7 +10,7 @@ var wait := 0.0                 ## when the last shift ran out of enemies to sen
 
 func start() -> void:
 	base = m.threat.duplicate()
-	power = Pilot.strength()
+	power = Trials.plain(Pilot.strength)
 	best = int(Game.p.flags.get("endless_best", {}).get("time", 0))
 	_take_shift(Jobs.shift(0, duty.rng, power))
 	duty.region = m.def.region
