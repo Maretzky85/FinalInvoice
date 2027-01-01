@@ -325,6 +325,9 @@ const FUN := [["GREAT, AGAIN!", 5, Ui.GOLD], ["GOOD", 4, Ui.GREEN], ["IT WAS OK"
 const HARD := [["FAR TOO EASY", -2, Ui.CYAN], ["A BIT TOO EASY", -1, Ui.CYAN], ["JUST RIGHT", 0, Ui.GREEN], ["A BIT TOO HARD", 1, Ui.ORANGE], ["FAR TOO HARD", 2, Ui.RED]]
 func _rate() -> void:
 	var boss := int(r.get("met", 0)) > 0          # nobody can judge a boss they never saw
+	if boss and m.has("whole"):          # started at the boss: there was nothing before it
+		_question("1 OF 2: WAS IT FUN?", FUN, 0, func(fun: int): _question("2 OF 2: THE BOSS, HOW HARD?", HARD, 2, func(hard: int): _note(hard, fun, hard), false), true)
+		return
 	var of := 3 if boss else 2
 	_question("1 OF %d: WAS IT FUN?" % of, FUN, 0, func(fun: int):
 		_question("2 OF 3: BEFORE THE BOSS, HOW HARD?" if boss else "2 OF 2: HOW HARD WAS IT?", HARD, 2, func(hard: int):

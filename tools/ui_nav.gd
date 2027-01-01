@@ -110,29 +110,32 @@ func checklist() -> void:
 		await flying(n, "guns-sweep", 1)
 		await landed_test()
 		await rated()
-		await hits("d ok")                             # NEEDS WORK
-		await wait(0.4)
+		check("DID YOU HAVE TO AIM?" in says(), n + ": its own question first")
 		await hits("d ok")                             # the second answer
 		await wait(0.4)
-		check(Checklist.state("guns-sweep") == "NEEDS WORK" and Checklist._read().done["guns-sweep"].says == DB.item("tests", "guns-sweep").picks[1], n + ": written down")
+		check("SHOULD I CHANGE THESE GUNS?" in says() and "You said: Only with one of them" in says(), n + ": then what to do")
+		await hits("d ok")                             # YES, CHANGE IT
+		await wait(0.4)
+		check(Checklist.state("guns-sweep") == "CHANGE IT" and Checklist._read().done["guns-sweep"].says == DB.item("tests", "guns-sweep").picks[1], n + ": written down")
 		check(BlackBox.last == null and focus() is UiBtn and focus().title.begins_with("NEXT: "), n + ": and the next test is offered")
 		await hits("ok")
 		await flying(n, "guns-found", 0)
 		await landed_test()
 		await rated()
-		await hits("d d ok")                           # FLY IT AGAIN
-		await wait(0.4)
 		await hits("u ok")                             # in own words
 		await wait(0.4)
 		check(focus() is LineEdit, n + ": own words")
 		if not p: focus().text = "too short"
 		await hits("ok")
 		await wait(0.4)
+		await hits("d d ok")                           # NOT SURE, FLY AGAIN
+		await wait(0.4)
 		check(Checklist.state("guns-found") == "TO FLY" and Checklist.waiting()[-1].id == "guns-found", n + ": again, behind the others")
 		await hits("d ok")
 		await wait(1.2)
 		check(at() == "lab", n + ": enough for today, is " + at())
 	await compared()
+	await from_boss()
 	# nothing left
 	for t in DB.all("tests"): Checklist.answer(t.id, "right", "")
 	Game.goto("lab", {"tab": "tests", "say": "Nothing left to fly."})
@@ -208,6 +211,42 @@ func compared() -> void:
 		Checklist.stored = 0
 	for f in [Checklist.PATH, Checklist.LIST]: DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
 	DB.tables.tests = built
+
+## A test that starts just before the boss: so does every new try, and nobody asks what was before it.
+func from_boss() -> void:
+	var was: Dictionary = DB.tables.tests
+	DB.tables.tests = {"late": {"id": "late", "item": "story-climb", "order": 0, "round": 1, "name": "LATE", "watch": "x", "ask": "Fair?", "picks": ["a", "b", "c"], "about": "this boss", "flights": [{"mission": {"kind": "story_mission", "id": "mars_2"}, "late": true}]}}
+	pad = false
+	Checklist.begin(DB.item("tests", "late"))
+	await flying("late", "late", 0)
+	check(Game.screen.def.has("whole"), "late: starts at the boss")
+	UiDev.key()
+	await wait(0.6)
+	check("FROM THE BEGINNING" in says() and not "JUST BEFORE THE BOSS" in says(), "late: one way to start again")
+	var sheets := get_tree().root.find_children("*", "UiDev", true, false)
+	check(sheets.size() == 1, "late: the lab's menu is open")
+	if sheets.size() == 1:
+		sheets[0].list.grab("FROM THE BEGINNING")
+		await hits("ok")
+		await flying("late, again", "late", 0)
+		check(Game.screen.def.has("whole"), "late: again from the boss")
+	var m: Dictionary = Game.screen.def
+	Game.goto("results", {"mission": m, "result": Game.finish_mission(m, {"win": false, "money": 0, "kills": 3, "total": 100, "time": 30.0, "met": 1, "loot": []})})
+	await wait(0.8)
+	await hits("ok")
+	await wait(0.8)
+	await hits("ok")
+	await wait(0.4)
+	check("1 OF 2: WAS IT FUN?" in says(), "late: two questions")
+	await hits("d ok")
+	await wait(0.4)
+	check("2 OF 2: THE BOSS, HOW HARD?" in says() and not "BEFORE THE BOSS" in says(), "late: only about the boss")
+	await hits("ok")
+	await wait(0.4)
+	check("FAIR?" in says(), "late: then its own question")
+	Game.goto("lab")
+	await wait(1.2)
+	DB.tables.tests = was
 
 ## To the first question after a flight.
 func landed_test() -> void:

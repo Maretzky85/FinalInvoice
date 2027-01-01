@@ -956,7 +956,8 @@ func checklist() -> void:
 	var items := {}
 	for a in JSON.parse_string(FileAccess.get_file_as_string("res://docs/balance/areas.json")).areas: for i in a.items: items["%s-%s" % [a.id, i.id]] = i
 	for t in DB.all("tests"):
-		ok(items.has(t.item) and t.ask == items[t.item].ask, t.id + ": the question of its item")
+		ok(items.has(t.item), t.id + ": belongs to an item")
+		ok(t.has("about") and t.ask.ends_with("?"), t.id + ": a question, and what it is about")
 		ok(t.picks.size() == 3 and t.picks.all(func(s): return s.length() in range(2, 40)), t.id + ": three short answers")
 		for i in Checklist.count(t):
 			var f := Checklist.flight(t, i)
@@ -973,6 +974,8 @@ func checklist() -> void:
 			if f.mission.kind == "job": ok(def.kind == f.mission.id and int(def.danger) == 3 and def.region == DB.item("missions", f.like).region, what + "the job")
 			for r in f.get("riders", []): ok(r in def.riders, what + "small print " + r)
 			ok(Checklist.words(t, i) != "", what + "words")
+			var first: Array = def.events.filter(func(e): return e.has("boss"))
+			ok(f.get("late", false) == def.has("whole") and (not def.has("whole") or (first.size() > 0 and float(first[0].t) <= 6.01 and def.has("test") and def.has("trial") == Checklist.changed(t, i))), what + "starts where it should")
 			ok(JSON.stringify(Checklist.prepare(t, i).events) == JSON.stringify(def.events), what + "the same flight every time")
 	var whole := Checklist.only_first()
 	# which one is next
@@ -981,7 +984,7 @@ func checklist() -> void:
 	Checklist.skip("guns-equal")
 	ok(ids.call().size() == 11 and Checklist.next().id == "guns-sweep" and ids.call()[-1] == "guns-equal", "skipped: behind all others")
 	Checklist.answer("guns-sweep", "right", "x")
-	ok(ids.call().size() == 10 and Checklist.state("guns-sweep") == "RIGHT", "answered")
+	ok(ids.call().size() == 10 and Checklist.state("guns-sweep") == "KEEP IT", "answered")
 	Checklist.answer("guns-found", "again", "")
 	ok(ids.call().size() == 10 and ids.call()[-1] == "guns-found", "again: still waiting, the last one")
 	DB.item("tests", "guns-sweep").round = 2
@@ -1114,10 +1117,10 @@ func lists() -> void:
 		spoil.append(["no " + k, func(l): l.tests[0].erase(k)])
 	for id in ["Ab", "a b", "a/b", "a".repeat(41)]: spoil.append(["id " + id, func(l): l.tests[0].id = id])
 	spoil.append_array([["id twice", func(l): l.tests[1].id = l.tests[0].id], ["round 0", func(l): l.tests[0].round = 0], ["long name", func(l): l.tests[0].name = "x".repeat(41)], ["long ask", func(l): l.tests[0].ask = "x".repeat(121)], ["two picks", func(l): l.tests[0].picks = ["a", "b"]], ["long pick", func(l): l.tests[0].picks[1] = "x".repeat(40)], ["pick 7", func(l): l.tests[0].picks[1] = 7],
-		["flights [7]", func(l): l.tests[0].flights = [7]], ["five flights", func(l): for i in 4: l.tests[0].flights.append(l.tests[0].flights[0])], ["blind", func(l): l.tests[0].blind = "x"]])
+		["flights [7]", func(l): l.tests[0].flights = [7]], ["five flights", func(l): for i in 4: l.tests[0].flights.append(l.tests[0].flights[0])], ["blind", func(l): l.tests[0].blind = "x"], ["about", func(l): l.tests[0].about = ""], ["about 7", func(l): l.tests[0].about = 7]])
 	var f := func(change: Dictionary) -> Callable: return func(l): l.tests[0].flights[0].merge(change, true)
 	for change in [{"mission": 7}, {"mission": {}}, {"mission": {"kind": "x", "id": "mars_1"}}, {"mission": {"kind": "story_mission", "id": "x"}}, {"mission": {"kind": "story_mission", "id": "rift_1"}}, {"mission": {"kind": "story_mission", "id": "ledger_1"}}, {"mission": {"kind": "job", "id": "x"}, "like": "mars_1"}, {"mission": {"kind": "job", "id": "raze"}}, {"mission": {"kind": "job", "id": "raze"}, "like": "ledger_1"}, {"mission": {"kind": "job", "id": "raze", "sd": "x"}, "like": "mars_1"}, {"mission": {"kind": "hole", "id": "mars_1"}, "like": "mars_1"}, {"mission": {"kind": "hole", "id": "rift_1"}},
-			{"like": 7}, {"like": "x"}, {"difficulty": "x"}, {"difficulty": 7}, {"bare": 1}, {"danger": 0}, {"danger": 6}, {"ship": "x"}, {"ship": 7}, {"riders": ["x"]}, {"riders": [7]}, {"riders": "x"}, {"parts": []}, {"parts": {"nose": null}}, {"parts": {"front": null}}, {"parts": {}}, {"parts": {"front": ["x", 1]}}, {"parts": {"front": ["pulse"]}}, {"parts": {"front": [7, 1]}}, {"parts": {"front": "pulse"}}, {"parts": {"front": ["pulse", 0]}}, {"parts": {"front": ["pulse", 8]}}, {"parts": {"front": ["pulse", "x"]}}, {"parts": {"front": ["ms_dumb", 1]}}]: spoil.append([str(change), f.call(change)])
+			{"like": 7}, {"like": "x"}, {"difficulty": "x"}, {"difficulty": 7}, {"bare": 1}, {"late": 1}, {"late": true, "mission": {"kind": "story_mission", "id": "earth_1"}}, {"late": true, "mission": {"kind": "job", "id": "raze"}, "like": "mars_2"}, {"danger": 0}, {"danger": 6}, {"ship": "x"}, {"ship": 7}, {"riders": ["x"]}, {"riders": [7]}, {"riders": "x"}, {"parts": []}, {"parts": {"nose": null}}, {"parts": {"front": null}}, {"parts": {}}, {"parts": {"front": ["x", 1]}}, {"parts": {"front": ["pulse"]}}, {"parts": {"front": [7, 1]}}, {"parts": {"front": "pulse"}}, {"parts": {"front": ["pulse", 0]}}, {"parts": {"front": ["pulse", 8]}}, {"parts": {"front": ["pulse", "x"]}}, {"parts": {"front": ["ms_dumb", 1]}}]: spoil.append([str(change), f.call(change)])
 	for w in DB.all("ships"): if not w.get("no_slots", []).is_empty(): spoil.append(["a slot this ship lacks", f.call({"ship": w.id, "parts": {"front": ["pulse", 1], w.no_slots[0]: null}})])
 	var c := [{"in": "weapons", "id": "pulse", "mul": {"dmg": 1.25}}]
 	spoil.append_array([["empty change", func(l): l.tests[0].change = []], ["bad change", func(l): l.tests[0].change = [{"in": "weapons", "id": "x", "mul": {"dmg": 2}}]], ["change 7", func(l): l.tests[0].change = 7], ["two flights and a change", func(l): l.tests[1].change = c]])
@@ -1131,6 +1134,16 @@ func lists() -> void:
 	l = _built()
 	l.tests[0].change = c
 	ok(ListCheck.wrong(l) == "", "a comparison is good: " + ListCheck.wrong(l))
+	var boss := _built()
+	boss.tests[0].erase("parts")
+	boss.tests[0].flights = [{"mission": {"kind": "story_mission", "id": "mars_2"}, "late": true}]
+	boss.tests[0].change = [{"in": "bosses", "id": "mars_holy", "mul": {"phases.guns.dmg": 0.6}}]
+	ok(ListCheck.wrong(boss) == "", "a boss, from just before it: " + ListCheck.wrong(boss))
+	boss.tests[0].flights[0].erase("late")
+	ok("late" in ListCheck.wrong(boss), "a boss nobody may reach is refused")
+	boss.tests[0].flights[0].late = true
+	boss.tests[0].change[0].id = "mars_steward"
+	ok("is not in this war" in ListCheck.wrong(boss), "the wrong boss: " + ListCheck.wrong(boss))
 	var fresh := JSON.stringify(DB.tables)
 	for q in [["weapons", "vulcan", "dmg", 2], ["ships", "mule", "hull", 2], ["weapons", "wave", "dmg", 2], ["gear", "shield_5", "cap", 2]]:
 		l.tests[0].change = [{"in": q[0], "id": q[1], "mul": {q[2]: q[3]}}]
@@ -1191,7 +1204,7 @@ func compare() -> void:
 	Courier.lab = {}
 	ok(Checklist.about() == "", "others hear nothing of lists")
 	Courier.lab = {"url": "x", "key": "x"}
-	ok(Checklist.about() == "List 1.", "built in")
+	ok(Checklist.about() == "List %d." % Checklist.REV, "built in")
 	ok(Checklist.take(JSON.stringify(l)) == "" and DB.tables.tests == built and Checklist.rev == Checklist.REV, "stored, not used yet")
 	ok(Checklist.adopt() and DB.all("tests").size() == 1 and Checklist.next().id == "petty" and Checklist.rev == 7 and not Checklist.adopt(), "used")
 	ok(Checklist.about() == "List 7, from the server.", Checklist.about())

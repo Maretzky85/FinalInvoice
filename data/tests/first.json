@@ -1,41 +1,41 @@
 [
- {"id": "guns-equal", "item": "guns-equal", "order": 1, "round": 1, "name": "EVERY SHOP GUN HAS A JOB", "watch": "Can the cheapest gun carry a war alone?", "ask": "Is there a gun you would never buy, or one you would always buy?", "picks": ["It can do it", "Only just", "I would never buy it"],
+ {"id": "guns-equal", "item": "guns-equal", "order": 1, "round": 1, "name": "ONLY THE CHEAPEST GUN", "watch": "Can you win with only the Pulse Popper?", "ask": "Can the Pulse Popper win this war alone?", "picks": ["Yes", "Only just", "No"], "about": "this gun",
   "flights": [
    {"mission": {"kind": "story_mission", "id": "earth_3"}, "bare": true, "parts": {"front": ["pulse", 7], "missile": ["ms_dumb", 2]}}]},
- {"id": "guns-sweep", "item": "guns-sweep", "order": 2, "round": 1, "name": "GUNS THAT SWEEP THE LEVEL", "watch": "Do you still have to aim?", "ask": "Were you shooting at something, or just holding the button?", "picks": ["I was aiming", "Ripple Effect plays itself", "Both play themselves"],
+ {"id": "guns-sweep", "item": "guns-sweep", "order": 2, "round": 1, "name": "DO YOU STILL HAVE TO AIM?", "watch": "Do you aim, or just hold the button?", "ask": "Did you have to aim?", "picks": ["Yes, with both guns", "Only with one of them", "No, with neither"], "about": "these guns",
   "flights": [
    {"mission": {"kind": "story_mission", "id": "moon_2"}, "parts": {"front": ["wave", 6], "front2": null}},
    {"mission": {"kind": "story_mission", "id": "moon_2"}, "parts": {"front": ["scatter", 6], "front2": null}}]},
- {"id": "guns-found", "item": "guns-found", "order": 3, "round": 1, "name": "A LEGEND ON MARS", "watch": "Exciting, or is the war over too soon?", "ask": "Exciting, or did the war stop mattering?", "picks": ["Exciting", "Nice, no more", "The war stopped mattering"],
+ {"id": "guns-found", "item": "guns-found", "order": 3, "round": 1, "name": "A LEGEND ON MARS", "watch": "Is the war still exciting with this gun?", "ask": "Was the war exciting with this gun?", "picks": ["Yes", "A little", "No, too easy"], "about": "this gun",
   "flights": [
    {"mission": {"kind": "story_mission", "id": "mars_3"}, "parts": {"front": ["leg_fee", 5], "front2": null}}]},
- {"id": "story-crowd", "item": "story-crowd", "order": 4, "round": 1, "name": "FEW SHOTS, HEAVY SHOTS", "watch": "Do you look at the enemies, or for gaps?", "ask": "Did you look at the enemies, or for gaps between the shots?", "picks": ["I looked at the enemies", "A bit of both", "I looked for gaps"],
+ {"id": "story-crowd", "item": "story-crowd", "order": 4, "round": 1, "name": "FEW SHOTS, HEAVY SHOTS", "watch": "Where do your eyes go: enemies, or gaps?", "ask": "What did you look at most?", "picks": ["The enemies", "Both the same", "The gaps between the shots"], "about": "these two wars",
   "flights": [
    {"mission": {"kind": "story_mission", "id": "mars_4"}},
    {"mission": {"kind": "story_mission", "id": "mars_5"}}]},
- {"id": "ships-ladder", "item": "ships-ladder", "order": 5, "round": 1, "name": "A DEARER SHIP IS WORTH IT", "watch": "Can you feel which one cost more?", "ask": "Could you tell them apart with your eyes closed?", "picks": ["The Stiletto is clearly better", "A little better", "No difference"],
+ {"id": "ships-ladder", "item": "ships-ladder", "order": 5, "round": 1, "name": "A DEARER SHIP IS WORTH IT", "watch": "Does the second ship feel better?", "ask": "Was the second ship better?", "picks": ["Yes, clearly", "Yes, a little", "No"], "about": "these ships",
   "flights": [
    {"mission": {"kind": "story_mission", "id": "mars_1"}, "ship": "mule"},
    {"mission": {"kind": "story_mission", "id": "mars_1"}, "ship": "stiletto"}]},
- {"id": "jobs-crowd", "item": "jobs-crowd", "order": 6, "round": 1, "name": "A JOB NEXT TO A WAR", "watch": "Which one is more crowded?", "ask": "More crowded than the war?", "picks": ["The war", "About the same", "The job"],
+ {"id": "jobs-crowd", "item": "jobs-crowd", "order": 6, "round": 1, "name": "A JOB NEXT TO A WAR", "watch": "Which flight is more crowded?", "ask": "Which flight was more crowded?", "picks": ["The first, the war", "About the same", "The second, the job"], "about": "these jobs",
   "flights": [
    {"mission": {"kind": "story_mission", "id": "mars_2"}},
    {"mission": {"kind": "job", "id": "patrol", "sd": 1}, "like": "mars_2"}]},
- {"id": "jobs-fair", "item": "jobs-fair", "order": 7, "round": 1, "name": "THREE SKULLS MEAN THREE SKULLS", "watch": "Are all three equally hard?", "ask": "Did the skulls tell the truth?", "picks": ["All three told the truth", "One was too easy", "One was too hard"],
+ {"id": "jobs-fair", "item": "jobs-fair", "order": 7, "round": 1, "name": "THREE SKULLS MEAN THREE SKULLS", "watch": "Are all three jobs equally hard?", "ask": "Were the three jobs equally hard?", "picks": ["Yes", "No, one was easier", "No, one was harder"], "about": "the skulls",
   "flights": [
    {"mission": {"kind": "job", "id": "hunt", "sd": 1}, "like": "earth_4"},
    {"mission": {"kind": "job", "id": "escort", "sd": 1}, "like": "moon_3"},
    {"mission": {"kind": "job", "id": "raze", "sd": 1}, "like": "mars_3"}]},
- {"id": "jobs-smuggle", "item": "jobs-smuggle", "order": 8, "round": 1, "name": "SMUGGLING IS WORTH THE TROUBLE", "watch": "The customs patrol.", "ask": "Was your heart beating, and was it worth it?", "picks": ["Heart beating, worth it", "Exciting, not worth it", "Boring"],
+ {"id": "jobs-smuggle", "item": "jobs-smuggle", "order": 8, "round": 1, "name": "IS SMUGGLING EXCITING?", "watch": "The customs patrol.", "ask": "Was smuggling exciting?", "picks": ["Yes", "A little", "No, boring"], "about": "smuggling",
   "flights": [
    {"mission": {"kind": "job", "id": "smuggle", "sd": 1}, "like": "moon_3"}]},
- {"id": "hazard-print", "item": "hazard-print", "order": 9, "round": 1, "name": "SMALL PRINT IS A REAL CHOICE", "watch": "Would you sign this again?", "ask": "Which one do you always take? Which never?", "picks": ["I would take both", "Only one of them", "Neither"],
+ {"id": "hazard-print", "item": "hazard-print", "order": 9, "round": 1, "name": "SMALL PRINT IS A REAL CHOICE", "watch": "What the small print does to this flight.", "ask": "Would you sign this small print again?", "picks": ["Yes, both", "Only one of them", "No, neither"], "about": "this small print",
   "flights": [
    {"mission": {"kind": "job", "id": "patrol", "sd": 1}, "like": "moon_3", "riders": ["uninsured", "quarter"]}]},
- {"id": "hazard-rifts", "item": "hazard-rifts", "order": 10, "round": 1, "name": "RIFTS ARE STRANGE, NOT CRUEL", "watch": "What kills you, and do you see it coming?", "ask": "Did you know what killed you?", "picks": ["I knew what killed me", "Not always", "No idea"],
+ {"id": "hazard-rifts", "item": "hazard-rifts", "order": 10, "round": 1, "name": "RIFTS ARE STRANGE, NOT CRUEL", "watch": "What hits you, and do you see it coming?", "ask": "Did you know what hit you?", "picks": ["Yes, always", "Not always", "No"], "about": "this rift",
   "flights": [
    {"mission": {"kind": "hole", "id": "rift_2"}, "like": "moon_3"}]},
- {"id": "cargo-freight", "item": "cargo-freight", "order": 11, "round": 1, "name": "A DELIVERY IN THE TAX MULE", "watch": "Does the big hold feel worth it?", "ask": "Would you change ships for a delivery?", "picks": ["I would change ships", "Only for more money", "No"],
+ {"id": "cargo-freight", "item": "cargo-freight", "order": 11, "round": 1, "name": "A DELIVERY IN THE TAX MULE", "watch": "Is the big hold worth the slow ship?", "ask": "Would you take the Mule for deliveries?", "picks": ["Yes", "Only if it paid more", "No"], "about": "deliveries",
   "flights": [
    {"mission": {"kind": "job", "id": "courier", "sd": 1}, "like": "mars_2", "ship": "mule"}]}
 ]

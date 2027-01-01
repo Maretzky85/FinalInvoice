@@ -33,7 +33,7 @@ def head(f):
     print("    ship %s, guns %d, hull and shield %d%s" % (clean(s["ship"]), f["strength"].get("dps", 0), f["strength"].get("tough", 0), "   RULES BENT: " + ", ".join("%s from %s" % (clean(d["are"]) or "none", clock(at)) for at, d in f["rules"]) if f["rules"] else ""))
     all_ = sum(f["hurt"].values()) or 1
     print("    hurt by " + ", ".join("%s %d%%" % (k, 100 * v / all_) for k, v in f["hurt"].most_common(5)))
-    if r.get("test") or s.get("test"): print("    test %s%s%s" % (clean(r.get("test") or s["test"]), ", round %d, flight %d of %d" % (int(r["round"]), int(r["flight"]) + 1, int(r["of"])) if r.get("test") else "", ": " + {"right": "RIGHT", "work": "NEEDS WORK", "again": "FLY AGAIN", "old": "OLD WAS BETTER", "new": "NEW WAS BETTER", "same": "NO DIFFERENCE"}.get(r["verdict"], "?") if r.get("verdict") else ""))
+    if r.get("test") or s.get("test"): print("    test %s%s%s" % (clean(r.get("test") or s["test"]), ", round %d, flight %d of %d" % (int(r["round"]), int(r["flight"]) + 1, int(r["of"])) if r.get("test") else "", ": " + {"right": "KEEP IT", "work": "CHANGE IT", "again": "FLY AGAIN", "old": "OLD WAS BETTER", "new": "NEW WAS BETTER", "same": "NO DIFFERENCE"}.get(r["verdict"], "?") if r.get("verdict") else ""))
     if s.get("list"): print("    list %d%s" % (int(s["list"]), "   CHANGED: " + ", ".join("%s x%g" % (clean(k), v) for k, v in f["trial"].items()) if f["trial"] else ""))
     if r: print("    the pilot: fun %s of 5, hard %+d%s" % (r.get("fun"), r.get("hard", 0), "  \"%s\"" % clean(r["note"]) if r.get("note") else ""))
 

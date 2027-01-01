@@ -32,11 +32,13 @@ static func _test(t: Dictionary) -> String:
 	for f in t.flights:
 		var s := _flight(f) if f is Dictionary else "a flight that is none"
 		if s != "": return s
+	if t.has("about") and not _text(t.about, 40): return "about is empty or too long"
 	if not t.get("blind", true) is bool: return "blind is yes or no"
 	if not t.has("change"): return ""
 	if t.flights.size() != 1: return "a change needs exactly one flight"
 	if t.change is Array and t.change.is_empty(): return "the change is empty"
 	var s := Trials.wrong(t.change)
+	if s == "" and t.change.any(func(c): return c["in"] == "bosses") and not t.flights[0].get("late", false): return "a boss is compared from just before the boss: late"
 	return s if s != "" else _felt(t.flights[0], t.change)
 
 ## A change of something that is not on board, or that makes no difference at the level that is flown, would be two equal flights and a wrong answer.
@@ -49,6 +51,7 @@ static func _felt(f: Dictionary, change: Array) -> String:
 		var p = parts[sl] if parts.has(sl) else null if it == null or (f.get("bare", false) and not sl in ["shield", "generator"]) else [it.id, it.lvl]
 		if p != null and Loadout.has_slot(sl, f.get("ship", who.ship)): on[p[0]] = on.get(p[0], []) + [int(p[1])]
 	for c in change:
+		if c["in"] == "bosses" and not DB.item("missions", f.mission.id).get("events", []).any(func(e): return e.get("boss", "") == c.id): return "%s is not in this war" % c.id
 		if c["in"] == "ships" and c.id != f.get("ship", who.ship): return "%s is not the ship that is flown" % c.id
 		if not c["in"] in Trials.LEVELS: continue
 		if not on.has(c.id): return "%s is not on board" % c.id
@@ -73,6 +76,8 @@ static func _flight(f: Dictionary) -> String:
 	if DB.item("missions", f.get("like", q.id)).region == "ledger" or DB.item("missions", q.id if DB.has("missions", q.id) else f.like).region == "ledger": return "the Ledger is not for testing"
 	if not f.get("difficulty", "normal") is String or not Game.DIFF.has(f.get("difficulty", "normal")): return "no such difficulty"
 	if not f.get("bare", false) is bool: return "bare is yes or no"
+	if not f.get("late", false) is bool: return "late is yes or no"
+	if f.get("late", false) and (q.kind != "story_mission" or Takeoff.boss_time(DB.item("missions", q.id)) <= 0.0): return "late: there is no boss to start at"
 	if not _whole(f.get("danger", 3), 1, 5): return "danger is 1 to 5"
 	var ship = f.get("ship", "sparrow")
 	if not ship is String or not DB.has("ships", ship): return "no such ship"

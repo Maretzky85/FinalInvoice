@@ -413,3 +413,7 @@ Looks and sounds only; 36 of 36 recorded flights are the same as in version 28.
 - The lab fetches its test list (core/courier.gd, lane "tests"; only with the lab's key), looks at all of it (core/list_check.gd) and uses it between two tests. Sent with `tools/tests.py`. The server: homelab-iac, apps/invoice, /api/v1/tests.
 - `core/trials.gd`: other numbers for one flight, switched only by `Game.goto`. Blind comparisons, lab/verdict.gd. Design and plans: docs/superpowers.
 - Tests: `trials`, `lists`, `compare`, `tools/courier.sh`, `PART=checklist tools/ui_nav.sh`.
+
+## v0.64: plain questions
+- Maro did not understand the questions of the test list, and died before the boss that was asked about. Every test has one plain question now, then SHOULD I CHANGE ...? (`about`). A flight can start just before the boss (`late`), again too; then only the boss is rated. core/list_check.gd refuses to compare a boss without it.
+- Tests: `checklist`, `lists`, `PART=checklist tools/ui_nav.sh` (from_boss).

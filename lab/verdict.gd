@@ -1,7 +1,7 @@
 class_name UiVerdict
 ## What is asked after the flights of a test (core/checklist.gd), and what comes next. Everything can be answered without typing: Maro tests on the Steam Deck.
 const WHICH := [["THE FIRST", 0, Ui.CYAN], ["THE SECOND", 1, Ui.CYAN], ["NO DIFFERENCE", -1, Ui.GOLD], ["FLY BOTH AGAIN", -2, Ui.PURPLE]]          ## old or new numbers?
-const ANSWERS := [["RIGHT, LEAVE IT", "right", Ui.GREEN], ["NEEDS WORK", "work", Ui.ORANGE], ["FLY IT AGAIN", "again", Ui.CYAN]]
+const ANSWERS := [["NO, KEEP IT", "right", Ui.GREEN], ["YES, CHANGE IT", "work", Ui.ORANGE], ["NOT SURE, FLY AGAIN", "again", Ui.CYAN]]
 
 static func _last(def: Dictionary) -> bool: return int(def.test.flight) + 1 >= int(def.test.of)
 
@@ -14,12 +14,12 @@ static func ask(s: UiScreen, def: Dictionary, then: Callable) -> void:
 	if t.has("change"):
 		_box(s, "WHICH WAS BETTER?", t.name, WHICH.map(func(q): return [q[0], func(): _words(s, t, func(words: String): then.call("again" if q[1] == -2 else "same" if q[1] == -1 else "new" if Checklist.changed(t, q[1]) else "old", words)), {"accent": q[2]}]))
 		return
-	_box(s, t.name, "Would you leave it like this?", ANSWERS.map(func(q): return [q[0], func(): _words(s, t, func(words: String): then.call(q[1], words)), {"accent": q[2]}]))
+	_words(s, t, func(words: String): _box(s, "SHOULD I CHANGE %s?" % str(t.get("about", "this")).to_upper(), "You said: %s" % words if words != "" else "", ANSWERS.map(func(q): return [q[0], func(): then.call(q[1], words), {"accent": q[2]}])))
 
 static func _words(s: UiScreen, t: Dictionary, then: Callable) -> void:
 	var o: Array = t.picks.map(func(p): return [str(p).to_upper(), then.bind(p)])
 	o.append(["SAY IT IN MY OWN WORDS", func(): (func(): UiAsk.open(s.stage, "IN YOUR OWN WORDS", t.ask, "", func(x: String): then.call(x.strip_edges()), true)).call_deferred(), {"accent": Ui.PURPLE}])
-	_box(s, "ONE MORE THING", t.ask, o)
+	_box(s, str(t.ask).to_upper(), "", o)
 
 ## The next flight, the next test, or enough.
 static func go_on(s: UiScreen, def: Dictionary, verdict := "") -> void:

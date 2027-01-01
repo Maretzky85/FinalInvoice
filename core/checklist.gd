@@ -2,9 +2,9 @@ class_name Checklist
 ## The test list: flights that Maro should fly for the balance, each with everything set up, and a question afterwards. The tests are data (data/tests, format in docs/CONTRACT.md).
 ## Here: which one is next, how it is set up, what was answered. The screens: lab/lab.gd (page "tests") and lab/verdict.gd. Nothing of a test stays in the lab.
 const PATH := "user://tests.json"          ## {done: {id: {round, verdict, says}}, last: {id: how late it was put behind the others}}
-const VERDICTS := {"right": "RIGHT", "work": "NEEDS WORK", "old": "OLD WAS BETTER", "new": "NEW WAS BETTER", "same": "NO DIFFERENCE"}
+const VERDICTS := {"right": "KEEP IT", "work": "CHANGE IT", "old": "OLD WAS BETTER", "new": "NEW WAS BETTER", "same": "NO DIFFERENCE"}
 const LIST := "user://test_list.json"      ## the last good one from the server
-const REV := 2                             ## the number of the built-in list (data/tests); tools/tests.py raises it
+const REV := 3                             ## the number of the built-in list (data/tests); tools/tests.py raises it
 static var rev := REV                      ## the number of the list in use
 static var stored := 0                     ## the number of the one on the disk
 static var silent := false                 ## the server did not answer
@@ -129,6 +129,7 @@ static func words(t: Dictionary, i: int) -> String:
 	if f.has("ship"): a.append(DB.item("ships", f.ship).name)
 	for sl in f.get("parts", {}): if f.parts[sl] != null: a.append("%s level %d" % [DB.part(f.parts[sl][0]).name, int(f.parts[sl][1])])
 	if f.get("bare", false): a.append("nothing else")
+	if f.get("late", false): a.append("from just before the boss")
 	for r in f.get("riders", []): a.append(DB.item("riders", r).name)
 	return n + ", ".join(a)
 
@@ -156,7 +157,7 @@ static func prepare(t: Dictionary, i: int) -> Dictionary:
 	def.test = {"id": t.id, "round": int(t.round), "flight": i, "of": count(t)}
 	if blind(t): def.test.blind = true
 	if not change.is_empty(): def.trial = change
-	return Takeoff.of(def)
+	return Takeoff.of(def, f.get("late", false))
 
 ## Flies it. `walking` keeps the lab from remembering ship and switches of the test; Dev.enter() brings back what was there.
 static func begin(t: Dictionary, i := 0) -> void:

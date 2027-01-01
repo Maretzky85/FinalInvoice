@@ -73,8 +73,9 @@ func _main() -> void:
 	_do("CLEAR THE SCREEN", func(): m.lab.clear(), "Done. You may feel something about it later.")
 	_row("WIN THIS", _out.bind(func(): m.finish(true)))
 	list.heading("START THIS FLIGHT AGAIN", Ui.CYAN)
-	_row("FROM THE BEGINNING", _again.bind(false))
-	if Takeoff.boss_time(Takeoff.again(_flown(), false)) > 0.0: _row("JUST BEFORE THE BOSS", _again.bind(true))
+	var test := m.def.has("test")          # the same start every time, or two flights cannot be compared
+	_row("FROM THE BEGINNING", _again.bind(test and _flown().has("whole")))
+	if not test and Takeoff.boss_time(Takeoff.again(_flown(), false)) > 0.0: _row("JUST BEFORE THE BOSS", _again.bind(true))
 	_parts_rows()
 	_row("DONE", close, "", "", Ui.GOLD)
 

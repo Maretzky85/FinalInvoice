@@ -257,7 +257,7 @@ func _page_tests() -> void:
 	list.heading("ALL TESTS", Ui.GOLD, Checklist.about())
 	for t in DB.all("tests"):
 		var st := Checklist.state(t.id)
-		_row(t.name, func(): leave_by(Checklist.begin.bind(t)), {"sub": "%d flight%s" % [Checklist.count(t), "" if Checklist.count(t) == 1 else "s"], "right": st, "right_col": Ui.GREEN if st in ["RIGHT", "OLD WAS BETTER", "NEW WAS BETTER", "NO DIFFERENCE"] else (Ui.ORANGE if st == "NEEDS WORK" else Ui.DIM)}, t.id)
+		_row(t.name, func(): leave_by(Checklist.begin.bind(t)), {"sub": "%d flight%s" % [Checklist.count(t), "" if Checklist.count(t) == 1 else "s"], "right": st, "right_col": Ui.GREEN if st in ["KEEP IT", "OLD WAS BETTER", "NEW WAS BETTER", "NO DIFFERENCE"] else (Ui.ORANGE if st == "CHANGE IT" else Ui.DIM)}, t.id)
 	lit = 0
 
 func _page_pilot() -> void:
